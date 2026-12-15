@@ -30,7 +30,7 @@ Estructura de cada carrusel (4:5): 01 Portada, 02 Reseña, 03 Inscripción. Los 
 |---|---|---|---|
 | Cecy | Espacio (azul marino) con acento Señal y Ámbar | Crema con acento Señal | Ignición (coral) |
 | Dorita | Ignición, textos Tueste y Crema | Crema con acento Ignición | Ámbar con textos Tueste |
-| Mirian | Petróleo con acento Ámbar | Niebla con acento Petróleo | Acero con textos Tueste y Crema |
+| Mirian | Espacio (el azul principal de NAVE) con acento Ámbar | Niebla con acento Petróleo | Acero con textos Tueste y Crema |
 
 Distribución de la portada de Dorita: igual que Cecy en tamaños, pero con la foto abajo a la derecha, bajo el nombre, para no tapar el rostro. En la de Mirian la foto va en el mismo lugar, ajustada a su recorte (más angosto).
 
