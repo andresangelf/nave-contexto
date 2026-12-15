@@ -143,7 +143,7 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 ### Las cinco áreas
 
-**El marketing que mueve el negocio.** El marketing es un gasto cuando no tiene rumbo, pero se vuelve una inversión cuando nace de la visión del negocio. Este eje explora el marketing como una forma de pensar la empresa: entender a quién sirves, qué promesa haces y cómo esa promesa se convierte en confianza y crecimiento. - Yoly Guerra
+**El marketing que mueve el negocio.** El marketing es un gasto cuando no tiene rumbo, pero se vuelve una inversión cuando nace de la visión del negocio. Este eje explora la construcción de marca como el centro de esa visión: una identidad clara, una promesa que se cumple y una forma de mostrarse que hace que las personas te reconozcan, te prefieran y vuelvan. - Yoly Guerra
 
 **Finanzas para escalar.** El dinero cuenta la historia de cada decisión. Este eje explora cómo un líder piensa el riesgo, la ambición y el tiempo, y qué significa construir algo que crezca sin perder su equilibrio. - Alejandro McCormack
 
@@ -151,7 +151,7 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 **Tecnología con propósito.** La tecnología vale por lo que hace posible, no por lo nueva que es. Este eje explora cómo elegir con intención, poner a las personas en el centro y usar cada herramienta para llegar más lejos en el futuro. - Raul Barrenechea
 
-**El plan detrás de cada venta.** Vender no es cuestión de suerte ni de talento aislado: es un sistema que se diseña. Este eje explora cómo un líder define a quién venderle, traza el camino desde la primera conversación hasta el cierre y anticipa sus resultados para crecer con dirección. -
+**El plan detrás de la venta.** Vender no es cuestión de suerte ni de talento aislado: es un sistema que se diseña. Este eje explora cómo un líder define a quién venderle, traza el camino desde la primera conversación hasta el cierre y anticipa sus resultados para crecer con dirección. - Mirian Alas y David Morales
 
 ### Tópicos por área
 
