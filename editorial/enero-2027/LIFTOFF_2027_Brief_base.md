@@ -143,15 +143,15 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 ### Las cinco áreas
 
-**Marketing.** Cómo una empresa se da a conocer, gana la confianza de sus clientes y convierte la atención en ventas. Abarca marca, comunidad, contenido, ventas a empresas y la medición de cada esfuerzo, con casos de negocios que crecieron en mercados pequeños y competidos.
+**Marketing: de la atención a la venta.** Charlas sobre cómo construir una marca reconocible antes de depender de la pauta, cómo convertir seguidores y comunidad en clientes que se pueden medir, y cómo venderle a otras empresas en Centroamérica, donde la confianza pesa tanto como la oferta.
 
-**Finanzas.** Cómo se financia, se ordena y se sostiene un negocio que quiere crecer. Abarca flujo de caja, precios y márgenes, acceso a crédito e inversión, y las decisiones que permiten escalar sin que los costos crezcan al mismo ritmo.
+**Finanzas: el combustible para crecer.** Charlas sobre qué buscan hoy inversionistas, bancos y fintech antes de financiar un proyecto, cómo manejar flujo, precios y márgenes para crecer sin quedarse sin caja, y qué decisiones permiten escalar los ingresos sin multiplicar los costos.
 
-**Liderazgo.** Cómo se dirige a las personas que hacen posible el proyecto. Abarca formar y retener equipos, tomar decisiones bajo presión, delegar la operación y construir una cultura que aguante el crecimiento, contado por quienes ya pasaron de fundar a liderar.
+**Liderazgo: formar y dirigir la tripulación.** Charlas sobre cómo atraer, formar y retener talento en un mercado competido, cómo tomar decisiones grandes bajo presión y sin toda la información, y cómo pasar de fundador que lo hace todo a líder de un equipo que opera sin él.
 
-**Tecnología.** Cómo las herramientas digitales cambian la forma de operar, vender y decidir. Abarca inteligencia artificial aplicada, datos, automatización y desarrollo de productos digitales, siempre desde casos reales y con claridad sobre lo que cuesta y lo que no resuelve.
+**Tecnología: herramientas que sí cambian la operación.** Charlas sobre dónde ahorra tiempo de verdad la inteligencia artificial y dónde todavía no conviene, qué datos medir para decidir mejor desde el inicio, y qué hace falta para construir productos digitales en El Salvador y venderlos a la región y a Estados Unidos.
 
-**Innovación.** Cómo se crean nuevos productos, servicios y modelos de negocio sin poner en riesgo lo que ya funciona. Abarca validar ideas, experimentar dentro de empresas establecidas y aprovechar las oportunidades que abre El Salvador como mercado y como laboratorio.
+**Innovación: probar lo nuevo sin perder lo que funciona.** Charlas sobre cómo innovar dentro de una empresa tradicional, qué oportunidades y riesgos abren las nuevas reglas de El Salvador, como los activos digitales, y cómo validar que una idea tiene mercado antes de invertir en construirla.
 
 ### Tópicos por área
 
