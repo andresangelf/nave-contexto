@@ -22,15 +22,17 @@ LIFTOFF 2027 es el evento con el que NAVE abre el año del sector emprendedor: u
 
 **En una línea:** LIFTOFF 2027 es el día en que emprendedores deciden cómo crecer este año, junto a quienes ya despegaron desde El Salvador.
 
-**Definición oficial (para landing, prensa e invitaciones):**
+**Descripción oficial, aprobada por Ángel (para landing, prensa e invitaciones):**
 
-LIFTOFF 2027 es el punto de despegue para empresas, organizaciones, emprendedores y fundadores que quieren escalar sus proyectos este año con un plan a la altura de sus ideas.
+LIFTOFF 2027 es el punto de despegue para líderes, empresarios, emprendedores, fundadores, dueños y personas que quieren escalar sus proyectos este año con un plan a la altura de sus ideas.
 
-Aquí conectarás con la nueva generación de líderes de negocios de El Salvador. Escucharás charlas magistrales sobre marketing, finanzas, liderazgo, tecnología e innovación de quienes ya hicieron despegar sus empresas. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas tecnologías, estrategias e ideas. Y entre cada sesión sumarás a tu red a las personas con quienes vas a construir tu próxima misión.
+Aquí conectarás con la nueva generación de líderes de negocios de El Salvador:
 
-Únete al programa espacial.
+Escucharás charlas magistrales sobre marketing, finanzas, liderazgo, tecnología e innovación de parte de quienes ya despegaron y lideran la transformación de sus empresas y rubros. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas estrategias e ideas a tu operación. Y sumarás a tu red de contactos a las personas con quienes construir tu próxima misión.
 
-**LIFTOFF 2027 · Listos para el despegue.**
+¿Qué estás esperando?
+
+**LIFTOFF 2027 · Únete al programa espacial.**
 
 **Cómo sale de los mensajes clave:**
 
@@ -64,7 +66,7 @@ Aquí conectarás con la nueva generación de líderes de negocios de El Salvado
 - **Entrenamiento (NAVE Academy):** los talleres son el primer piloto de formato Academy.
 - **Tripulación:** speakers y asistentes que se conocen en las mesas de networking.
 
-**Apellido: Listos para el despegue. Otras opciones consideradas:**
+**Apellido: Únete al programa espacial. Otras opciones consideradas:**
 
 | Opción | Cuándo funciona mejor |
 | --- | --- |
