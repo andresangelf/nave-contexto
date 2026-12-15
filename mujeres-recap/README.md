@@ -74,7 +74,7 @@ Ejecutiva salvadoreña con más de 14 años en la industria tecnológica, especi
 - **Frases:** «Ponga cara de viva». «Dios es bueno todo el tiempo y todo el tiempo Dios es bueno».
 - **Principios:** Creer en Dios. Soñar con valentía. Prepararse con disciplina. Liderar con humildad. Atreverse a hacer que las cosas pasen.
 
-Texto publicado en su arte: «CEO y Co-Founder de NAVE, con 14 años en tecnología»; trayectoria «Primera mujer en llegar a la Gerencia General de su empresa de tecnología»; formación y logros: MBA en Dirección de Empresas, Lic. en Comunicaciones Integradas de Marketing, Mujer Poderosa en Tecnología.
+Texto publicado en su arte: «CEO y Co-Founder de NAVE, con 14 años en tecnología»; trayectoria «Abre camino a otras mujeres en tecnología: dirigió equipos, impulsó la transformación digital y hoy construye nuevas empresas desde NAVE»; formación y logros: MBA en Dirección de Empresas, Lic. en Comunicaciones Integradas de Marketing, Mujer Poderosa en Tecnología.
 
 ## Copy del post de Dorita
 
