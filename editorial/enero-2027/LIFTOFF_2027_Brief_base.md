@@ -26,9 +26,11 @@ LIFTOFF 2027 es el evento con el que NAVE abre el año del sector emprendedor: u
 
 LIFTOFF 2027 es el punto de despegue para empresas, organizaciones, emprendedores y fundadores que quieren escalar sus proyectos este año con un plan a la altura de sus ideas.
 
-Aquí conectarás con la nueva generación de líderes de negocios de El Salvador. Escucharás en charlas magistrales a quienes ya hicieron despegar sus empresas, elegirás talleres prácticos según tus necesidades y las de tu negocio para conocer y aplicar nuevas tecnologías, estrategias e ideas, y entre cada sesión sumarás a tu red a las personas con quienes vas a construir tu próxima misión.
+Aquí conectarás con la nueva generación de líderes de negocios de El Salvador. Escucharás charlas magistrales sobre marketing, finanzas, liderazgo, tecnología e innovación de quienes ya hicieron despegar sus empresas. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas tecnologías, estrategias e ideas. Y entre cada sesión sumarás a tu red a las personas con quienes vas a construir tu próxima misión.
 
-LIFTOFF 2027 · un evento del Space Program de NAVE.
+Únete al programa espacial.
+
+**LIFTOFF 2027 · Listos para el despegue.**
 
 **Cómo sale de los mensajes clave:**
 
@@ -62,7 +64,7 @@ LIFTOFF 2027 · un evento del Space Program de NAVE.
 - **Entrenamiento (NAVE Academy):** los talleres son el primer piloto de formato Academy.
 - **Tripulación:** speakers y asistentes que se conocen en las mesas de networking.
 
-**Apellido (elegir uno):**
+**Apellido: Listos para el despegue. Otras opciones consideradas:**
 
 | Opción | Cuándo funciona mejor |
 | --- | --- |
@@ -184,7 +186,7 @@ La campaña corre en cuatro fases de cuenta regresiva, del 18 de diciembre al 18
 
 **Decisiones abiertas:**
 
-- [ ] Elegir el apellido de LIFTOFF 2027.
+- [ ] Asignar un speaker de marketing: la descripción promete charlas de marketing, finanzas, liderazgo, tecnología e innovación.
 - [ ] Fijar precios de los cuatro productos.
 - [ ] Confirmar si NAVE Academy aparece por nombre en LIFTOFF o solo como formato de talleres.
 - [ ] Definir el responsable general del evento y quién aprueba las piezas (Ángel y Mirian según el Documento Maestro).
