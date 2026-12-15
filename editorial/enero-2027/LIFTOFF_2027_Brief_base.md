@@ -143,15 +143,15 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 ### Las cinco áreas
 
-**El marketing que mueve el negocio.** El marketing es un gasto cuando no tiene rumbo, y una inversión cuando responde a la estrategia de la empresa. Cómo un líder conecta la marca con la venta, decide en qué invertir y qué medir, y convierte la atención en crecimiento real, más allá de la pauta.
+**El marketing que mueve el negocio.** El marketing es un gasto cuando no tiene rumbo, pero se vuelve una inversión cuando nace de la visión del negocio. Este eje explora el marketing como una forma de pensar la empresa: entender a quién sirves, qué promesa haces y cómo esa promesa se convierte en confianza y crecimiento.
 
-**Finanzas para escalar.** Las finanzas como el lenguaje de las decisiones. Cómo un líder piensa el riesgo, la inversión y el tiempo para que su empresa escale: cuándo acelerar, cuándo esperar y cómo crecer sin que los costos crezcan al mismo ritmo.
+**Finanzas para escalar.** El dinero cuenta la historia de cada decisión. Este eje explora cómo un líder piensa el riesgo, la ambición y el tiempo, y qué significa construir algo que crezca sin perder su equilibrio.
 
-**Liderazgo en tiempos de IA.** Cuando las máquinas asumen tareas, liderar se vuelve más humano. Cómo un líder define el rumbo, forma equipos que trabajan junto a la inteligencia artificial y sostiene la cultura y la confianza mientras cambia la forma de trabajar.
+**Liderazgo en tiempos de IA.** Cuando las máquinas asumen tareas, liderar se vuelve más humano. Este eje explora el criterio, la visión y la confianza que ninguna herramienta reemplaza, y cómo guiar a un equipo en medio del cambio.
 
-**Tecnología con propósito.** Adoptar tecnología no es seguir la moda: es resolver algo que importa. Cómo un líder distingue las herramientas que multiplican el talento de su gente de las que solo suman pasos, y cómo prepara a su organización para lo que viene.
+**Tecnología con propósito.** La tecnología vale por lo que hace posible, no por lo nueva que es. Este eje explora cómo elegir con intención, poner a las personas en el centro y usar cada herramienta para llegar más lejos en el futuro.
 
-**Innovar sin perder tu esencia.** Innovar no es dejar de ser quien eres. Cómo un líder abre espacio a lo nuevo, incluso en rubros y modelos tradicionales, sin perder los valores y la identidad que hacen única a su empresa, y cómo aprende rápido de lo que no funciona.
+**Innovar sin perder tu esencia.** Innovar no es dejar de ser quien eres. Este eje explora la curiosidad, la valentía de cuestionar lo establecido y el equilibrio entre explorar lo nuevo y honrar lo que hace única a una empresa.
 
 ### Tópicos por área
 
