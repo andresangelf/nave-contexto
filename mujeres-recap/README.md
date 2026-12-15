@@ -21,10 +21,20 @@ Brandbook `Ol6gNUSuwNLbNZyemQISgG`, página Mujeres, nodo `852:21436`.
 | Carrusel | Estado |
 |---|---|
 | Cecy de Díaz | Final, con correcciones de Cecy |
-| Dorita Ocampo | En curso: misma distribución, otros colores, portada ajustada; faltan las fotos |
-| Mirian Alas | Pendiente |
+| Dorita Ocampo | Armado en Figma (sección «Carrusel Dorita Ocampo»), textos y colores listos; falta subir sus fotos a Figma |
+| Mirian Alas | Armado en Figma (sección «Carrusel Mirian Alas»), textos y colores listos; falta subir sus fotos a Figma |
 
-Estructura de cada carrusel (4:5): 01 Portada, 02 Reseña, 03 Inscripción. Paleta de Cecy: portada azul marino, reseña crema, inscripción coral.
+Estructura de cada carrusel (4:5): 01 Portada, 02 Reseña, 03 Inscripción. Los colores siempre son de la paleta NAVE (Crema, Niebla, Espacio, Tueste, Ignición, Ámbar, Acero, Petróleo, Señal), con un solo acento protagonista por pieza.
+
+| Carrusel | Portada | Reseña | Inscripción |
+|---|---|---|---|
+| Cecy | Espacio (azul marino) con acento Señal y Ámbar | Crema con acento Señal | Ignición (coral) |
+| Dorita | Ignición, textos Tueste y Crema | Crema con acento Ignición | Ámbar con textos Tueste |
+| Mirian | Petróleo con acento Ámbar | Niebla con acento Petróleo | Acero con textos Tueste y Crema |
+
+Distribución de la portada de Dorita: igual que Cecy en tamaños, pero con la foto abajo a la derecha, bajo el nombre, para no tapar el rostro. En la de Mirian la foto va en el mismo lugar, ajustada a su recorte (más angosto).
+
+Recortes usados en los carruseles: `dorita/` (portada y panel de la reseña, desde fotos nuevas de Ángel) y `mirian/` (desde `Recorte_Mirian_Alas.png`, ampliado 2x).
 
 ## Cecy de Díaz
 
@@ -47,6 +57,23 @@ Ejecutiva salvadoreña con 30 años de trayectoria en el sector bancario, desarr
 - **Marca personal «Dorita Sueña»:** conferencista de motivación, liderazgo y crecimiento personal; promueve el empoderamiento femenino, la fe, la gratitud, la resiliencia y el servicio. Aspira a dejar un legado de esperanza e inspiración.
 - **Frases:** «Sueña, porque los sueños tienen la bendita costumbre de hacerse realidad». «Me sigo maravillando en Su presencia». «Quien no vive para servir, no sirve para vivir» (Madre Teresa de Calcuta).
 - **Credo:** Liderar con propósito. Servir con amor. Vivir con fe. Inspirar con el ejemplo. Soñar sin límites.
+
+## Mirian Alas
+
+**CEO y Co-Founder de NAVE** · Ejecutiva empresarial · Emprendedora · Conferencista · Mujer de fe · Liderazgo femenino · Innovación y tecnología
+
+Ejecutiva salvadoreña con más de 14 años en la industria tecnológica, especializada en dirección empresarial, liderazgo estratégico, desarrollo de talento humano, innovación, transformación digital y estrategia comercial.
+
+- **Formación:** Lic. en Comunicaciones Integradas de Marketing (Escuela de Comunicación Mónica Herrera) y MBA. Fue docente universitaria en su alma mater y conferencista internacional en liderazgo y gestión empresarial.
+- **Trayectoria:** empezó en agencias de publicidad, asumió su primera gerencia a los 23 años y desarrolló su carrera más de una década en PBS Group, donde fue la primera mujer Gerente General de PBS El Salvador. También estuvo al frente de Hightech Corporation. Impulsó proyectos de transformación digital, innovación, cultura organizacional y equipos de alto desempeño.
+- **Reconocimientos:** «Mujer Poderosa» en la categoría Mujer en Tecnología (ConectaB2B y revista Mercados & Tendencias); destacada por El Economista y El Diario de Hoy.
+- **Gremio:** fue vicepresidenta de la Junta Directiva de CASATIC (Cámara Salvadoreña de Tecnologías de la Información y la Comunicación).
+- **Hoy:** CEO y Co-Founder de NAVE Company, compañía tecnológica y venture builder salvadoreño que impulsa nuevas empresas, soluciones tecnológicas y espacios de encuentro para emprendedores, entre ellos NAVE Café.
+- **Mensaje:** una aspirante a liderar debe decirlo en voz alta, prepararse con disciplina y contar con quien crea en su potencial. Impulsa que niñas y jóvenes se vean en puestos directivos, sobre todo en tecnología.
+- **Frases:** «Ponga cara de viva». «Dios es bueno todo el tiempo y todo el tiempo Dios es bueno».
+- **Principios:** Creer en Dios. Soñar con valentía. Prepararse con disciplina. Liderar con humildad. Atreverse a hacer que las cosas pasen.
+
+Texto publicado en su arte: «CEO y Co-Founder de NAVE, con 14 años en tecnología»; trayectoria «Primera mujer Gerente General de PBS El Salvador»; formación y logros: MBA en Dirección de Empresas, Lic. en Comunicaciones Integradas de Marketing, Mujer Poderosa en Tecnología.
 
 ## Copy del post de Dorita
 
