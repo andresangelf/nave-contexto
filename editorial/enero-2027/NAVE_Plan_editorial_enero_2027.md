@@ -48,9 +48,9 @@ La comunicación arranca en diciembre: el Kickoff necesita cuatro semanas de anu
 
 Todo evento pide en el registro el mínimo de NAVE 02: nombre, contacto, empresa, cómo llegó y qué busca. Ese registro es la base de seguimiento, no una lista de difusión.
 
-## Kickoff de Emprendedores: concepto
+## LIFTOFF 2027: concepto
 
-**Nombre de trabajo: Ventana de Lanzamiento 2027 · Kickoff de Emprendedores NAVE.** En un programa espacial, la ventana de lanzamiento es el periodo corto en que las condiciones permiten despegar; enero es esa ventana para el año fiscal de cada emprendedor. El día no celebra a NAVE: prepara la misión de cada asistente (el Astronauta) con tripulación, herramientas y contactos.
+**Nombre: LIFTOFF 2027 · un evento del Space Program de NAVE.** El liftoff es el instante en que el cohete deja la plataforma; enero es ese instante para el año fiscal de cada emprendedor. Brief completo: LIFTOFF 2027 · Brief base. El día no celebra a NAVE: prepara la misión de cada asistente (el Astronauta) con tripulación, herramientas y contactos.
 
 **Promesa del evento (voz Houston):** «Un día para preparar tu misión de 2027». Titular alterno: «Tu año despega el 15 de enero».
 
@@ -82,7 +82,7 @@ El día tiene cuatro magistrales en la mañana, cuatro talleres en dos rondas pa
 | Hora | Bloque | Formato | Lugar | Perfil de speaker | Tema propuesto |
 | --- | --- | --- | --- | --- | --- |
 | 7:30–8:30 | Acreditación y café de bienvenida | Llegada | Barra | — | Entrega de bitácora de misión |
-| 8:30–8:45 | Apertura: la ventana de lanzamiento | Bienvenida | Auditorio | Ángel / NAVE | Por qué enero, qué es NAVE 02 |
+| 8:30–8:45 | Apertura de LIFTOFF | Bienvenida | Auditorio | Ángel / NAVE | Por qué enero, qué es NAVE 02 |
 | 8:45–9:25 | Magistral 1 · Estado de la misión | Charla 30 + preguntas 10 | Auditorio | Inversionista o gestor de fondo | Qué se financió en 2026 y qué buscará el capital en 2027 |
 | 9:30–10:10 | Magistral 2 · Despegar desde aquí | Charla 30 + preguntas 10 | Auditorio | Fundador con escala regional | De idea a ronda regional: decisiones que no se repiten |
 | 10:10–10:40 | Pausa y mesa de tripulación | Networking guiado | Astillero | — | Mesas por industria |
@@ -117,7 +117,7 @@ Cada speaker cubre un actor del Programa Espacial: quien financia (Combustible),
 
 **Mezcla a cuidar:** al menos dos mujeres entre los cinco magistrales y no más de dos speakers de fintech, para que el día no parezca un evento financiero.
 
-**Mensaje de invitación (base):** «El 15 de enero abrimos la ventana de lanzamiento de 2027 en NAVE: un día para que emprendedores preparen su año. Queremos que compartas cómo \[logro concreto\]. Son 30 minutos de charla y 10 de preguntas, a las \[hora\].»
+**Mensaje de invitación (base):** «El 15 de enero despega LIFTOFF 2027 en NAVE: un día para que emprendedores preparen su año. Queremos que compartas cómo \[logro concreto\]. Son 30 minutos de charla y 10 de preguntas, a las \[hora\].»
 
 ## Briefs de los otros tres eventos
 
@@ -153,7 +153,7 @@ Cada speaker cubre un actor del Programa Espacial: quien financia (Combustible),
 
 ## Decisiones pendientes
 
-- [ ] Confirmar el nombre del Kickoff (Ventana de Lanzamiento u otro) antes del save the date del 18 de diciembre.
+- [ ] Confirmar el apellido de LIFTOFF 2027 (nombre ya decidido) antes del save the date del 18 de diciembre.
 - [ ] Invitar a Alejandro McCormack y elegir los otros 3 magistrales y el cierre.
 - [ ] Precios de entrada general, taller, Pase de tripulación y patrocinio.
 - [ ] Aforo real del Auditorio, Artemis y Atlantis para fijar cupos.
