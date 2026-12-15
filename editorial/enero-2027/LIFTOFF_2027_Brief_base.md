@@ -22,7 +22,13 @@ LIFTOFF 2027 es el evento con el que NAVE abre el año del sector emprendedor: u
 
 **En una línea:** LIFTOFF 2027 es el día en que emprendedores deciden cómo crecer este año, junto a quienes ya despegaron desde El Salvador.
 
-**Definición oficial (para landing, prensa e invitaciones):** LIFTOFF 2027 es un evento de un día para emprendedores y fundadores que quieren arrancar el año con un plan y no solo con propósitos. El viernes 15 de enero, en Nave Café, quienes ya despegaron desde El Salvador comparten casos y datos propios en cuatro charlas magistrales. Por la tarde, cada asistente elige los talleres prácticos que le sirven a su negocio, y durante todo el día conoce a las personas con las que va a construir su año. Es un evento del Space Program de NAVE.
+**Definición oficial (para landing, prensa e invitaciones):**
+
+LIFTOFF 2027 es el punto de despegue para empresas, organizaciones, emprendedores y fundadores que quieren escalar sus proyectos este año con un plan a la altura de sus ideas.
+
+El viernes 15 de enero, en Nave Café, conectas con la nueva generación de líderes de negocios de El Salvador. En la mañana, cuatro charlas magistrales de quienes ya despegaron, con casos y datos propios. En la tarde, talleres prácticos que eliges según tu negocio, para conocer y aplicar nuevas tecnologías. Y durante todo el día, una red de contactos para construir y hacer despegar tu próxima gran misión.
+
+LIFTOFF 2027 · un evento del Space Program de NAVE.
 
 **Cómo sale de los mensajes clave:**
 
