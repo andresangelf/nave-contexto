@@ -149,7 +149,7 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 **Liderazgo en tiempos de IA.** Cuando las máquinas asumen tareas, liderar se vuelve más humano. Cómo un líder define el rumbo, forma equipos que trabajan junto a la inteligencia artificial y sostiene la cultura y la confianza mientras cambia la forma de trabajar.
 
-**Tecnología como extensión de la persona.** La tecnología no reemplaza a las personas: amplía lo que pueden imaginar y hacer. Cómo un líder elige herramientas que multiplican el talento de su gente en lugar de sumar pasos, y cómo prepara a su organización para lo que viene.
+**Tecnología con propósito.** Adoptar tecnología no es seguir la moda: es resolver algo que importa. Cómo un líder distingue las herramientas que multiplican el talento de su gente de las que solo suman pasos, y cómo prepara a su organización para lo que viene.
 
 **Innovar sin perder tu esencia.** Innovar no es dejar de ser quien eres. Cómo un líder abre espacio a lo nuevo, incluso en rubros y modelos tradicionales, sin perder los valores y la identidad que hacen única a su empresa, y cómo aprende rápido de lo que no funciona.
 
