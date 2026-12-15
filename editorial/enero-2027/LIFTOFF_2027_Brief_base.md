@@ -151,7 +151,7 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 **Tecnología con propósito.** La tecnología vale por lo que hace posible, no por lo nueva que es. Este eje explora cómo elegir con intención, poner a las personas en el centro y usar cada herramienta para llegar más lejos en el futuro. - Raul Barrenechea
 
-**Vender es construir confianza.** Nadie compra lo que no entiende ni a quien no le cree. Este eje explora la venta como una relación: escuchar antes de ofrecer, entender lo que el cliente de verdad necesita y convertir cada conversación en una alianza que dura. -
+**El plan detrás de cada venta.** Vender no es cuestión de suerte ni de talento aislado: es un sistema que se diseña. Este eje explora cómo un líder define a quién venderle, traza el camino desde la primera conversación hasta el cierre y anticipa sus resultados para crecer con dirección. -
 
 ### Tópicos por área
 
@@ -169,9 +169,9 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 | 10 | Tecnología | IA en la operación diaria | ¿Dónde ahorra tiempo de verdad la IA y dónde todavía no conviene? |
 | 11 | Tecnología | Datos para decidir | ¿Qué medir cuando una empresa apenas empieza a ordenar su información? |
 | 12 | Tecnología | Producto digital desde El Salvador | ¿Qué se necesita para construir y vender tecnología a la región y a EE. UU.? |
-| 13 | Ventas | Vender es escuchar | ¿Cómo se descubre lo que el cliente de verdad necesita antes de ofrecerle algo? |
+| 13 | Ventas | Saber a quién venderle | ¿Cómo se elige el cliente ideal y se enfoca el esfuerzo comercial en él? |
 | 14 | Ventas | De la conversación al cierre | ¿Qué pasa entre el primer contacto y la decisión de compra, y cómo se acompaña ese camino? |
-| 15 | Ventas | Clientes que vuelven | ¿Cómo una venta se convierte en una relación de largo plazo? |
+| 15 | Ventas | Ventas que se anticipan | ¿Cómo se proyectan las ventas del año y se ajusta el plan cuando la realidad cambia? |
 
 **Uso sugerido:** cinco tópicos para las magistrales (uno por área) y los demás como insumo para talleres, el conversatorio de Tecnólogos y los eventos de Mujeres de NAVE.
 
