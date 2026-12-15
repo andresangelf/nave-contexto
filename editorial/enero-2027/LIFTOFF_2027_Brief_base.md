@@ -143,15 +143,15 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 ### Las cinco áreas
 
-**Marketing: de la atención a la venta.** Charlas sobre cómo construir una marca reconocible antes de depender de la pauta, cómo convertir seguidores y comunidad en clientes que se pueden medir, y cómo venderle a otras empresas en Centroamérica, donde la confianza pesa tanto como la oferta.
+**Marketing: contar lo que construyes.** La marca como una promesa que se cumple. Cómo un líder define qué representa su empresa, a quién le habla y por qué debería importarle, y cómo la reputación y la comunidad se convierten en el motor del crecimiento, más allá de la pauta y el gasto.
 
-**Finanzas: el combustible para crecer.** Charlas sobre qué buscan hoy inversionistas, bancos y fintech antes de financiar un proyecto, cómo manejar flujo, precios y márgenes para crecer sin quedarse sin caja, y qué decisiones permiten escalar los ingresos sin multiplicar los costos.
+**Finanzas: el combustible de la misión.** Las finanzas como el lenguaje de las decisiones. Cómo un líder piensa el riesgo, la inversión y el tiempo: cuándo acelerar, cuándo esperar y qué significa crecer de una forma que se sostenga.
 
-**Liderazgo: formar y dirigir la tripulación.** Charlas sobre cómo atraer, formar y retener talento en un mercado competido, cómo tomar decisiones grandes bajo presión y sin toda la información, y cómo pasar de fundador que lo hace todo a líder de un equipo que opera sin él.
+**Liderazgo: nadie llega al espacio solo.** Liderar como el arte de crear las condiciones para que otros den lo mejor de sí. Visión, cultura y confianza, y el paso de hacerlo todo a construir un equipo capaz de sostener la misión.
 
-**Tecnología: herramientas que sí cambian la operación.** Charlas sobre dónde ahorra tiempo de verdad la inteligencia artificial y dónde todavía no conviene, qué datos medir para decidir mejor desde el inicio, y qué hace falta para construir productos digitales en El Salvador y venderlos a la región y a Estados Unidos.
+**Tecnología: ver más lejos.** La tecnología como una forma de ampliar lo que una organización puede imaginar y hacer. Cómo un líder entiende el cambio, decide qué adoptar y prepara a su gente para trabajar con las herramientas que vienen.
 
-**Innovación: probar lo nuevo sin perder lo que funciona.** Charlas sobre cómo innovar dentro de una empresa tradicional, qué oportunidades y riesgos abren las nuevas reglas de El Salvador, como los activos digitales, y cómo validar que una idea tiene mercado antes de invertir en construirla.
+**Innovación: explorar sin perder el rumbo.** La innovación como una actitud antes que un departamento. Curiosidad, experimentación y la valentía de cuestionar lo establecido: cómo un líder abre espacio a lo nuevo, incluso en rubros y modelos tradicionales, y aprende rápido de lo que no funciona.
 
 ### Tópicos por área
 
