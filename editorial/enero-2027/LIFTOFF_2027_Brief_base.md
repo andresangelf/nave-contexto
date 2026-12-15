@@ -18,6 +18,31 @@ LIFTOFF 2027 es el evento con el que NAVE abre el año del sector emprendedor: u
 | Antes | Conversatorio de Tecnólogos, miércoles 13 |
 | Después | Lanzamiento de Mujeres de NAVE, miércoles 20, anunciado desde el escenario |
 
+## Qué es LIFTOFF 2027
+
+**En una línea:** LIFTOFF 2027 es el día en que emprendedores deciden cómo crecer este año, junto a quienes ya despegaron desde El Salvador.
+
+**Definición oficial (para landing, prensa e invitaciones):** LIFTOFF 2027 es un evento de un día para emprendedores y fundadores que quieren arrancar el año con un plan y no solo con propósitos. El viernes 15 de enero, en Nave Café, quienes ya despegaron desde El Salvador comparten casos y datos propios en cuatro charlas magistrales. Por la tarde, cada asistente elige los talleres prácticos que le sirven a su negocio, y durante todo el día conoce a las personas con las que va a construir su año. Es un evento del Space Program de NAVE.
+
+**Cómo sale de los mensajes clave:**
+
+| Mensaje clave | Qué define de LIFTOFF |
+| --- | --- |
+| Enero es el mejor momento para decidir cómo crecer, y nadie lo decide solo. | El porqué y el cuándo: un evento de arranque de año, hecho en comunidad |
+| Los speakers ya despegaron desde El Salvador, con casos y datos propios. | La mañana: experiencia local verificable, no motivación |
+| La tarde es práctica: eliges los talleres que le sirven a tu negocio. | La tarde: formación aplicada que cada quien arma a su medida |
+| Sales con contactos, no solo con notas. | El resultado: una red, no solo contenido |
+
+**Qué es y qué no es:**
+
+| LIFTOFF es | LIFTOFF no es |
+| --- | --- |
+| Un día de trabajo para preparar tu año | Una conferencia de motivación |
+| Casos locales con datos | Charlas de tendencias globales recicladas |
+| Talleres que eliges según tu negocio | Una agenda única para todos |
+| Networking guiado entre pares | Una feria de stands |
+| Un evento anual que crece cada enero | Una presentación comercial de NAVE |
+
 ## Concepto y mensaje
 
 **Idea central:** el liftoff es el instante en que el cohete deja la plataforma. Todo lo que pasa antes (diseño, entrenamiento, combustible, equipo en tierra) existe para ese segundo. LIFTOFF 2027 es ese segundo para el año de cada emprendedor: el día en que deja de planear y despega con tripulación, herramientas y contactos.
