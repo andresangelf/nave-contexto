@@ -24,11 +24,11 @@ LIFTOFF 2027 es el evento con el que NAVE abre el año del sector emprendedor: u
 
 **Descripción oficial, aprobada por Ángel (para landing, prensa e invitaciones):**
 
-LIFTOFF 2027 es el punto de despegue para líderes, empresarios, emprendedores, fundadores, dueños y personas que quieren escalar sus proyectos este año con un plan a la altura de sus ideas.
+LIFTOFF 2027 es el punto de despegue para líderes, empresarios, emprendedores, fundadores, dueños y personas que quieren planificar su año y escalar con una estrategia a la altura de sus ideas.
 
 Aquí conectarás con la nueva generación de líderes de negocios de El Salvador:
 
-Escucharás charlas magistrales sobre marketing, finanzas, liderazgo, tecnología y ventas de parte de quienes ya despegaron y lideran la transformación de sus empresas y rubros. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas estrategias e ideas a tu operación. Y sumarás a tu red de contactos a las personas con quienes construir tu próxima misión.
+Escucharás charlas magistrales sobre planificación estratégica, marketing y ventas, finanzas, liderazgo y tecnología de parte de quienes ya despegaron y lideran la transformación de sus empresas y rubros. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas estrategias e ideas a tu operación. Y sumarás a tu red de contactos a las personas con quienes construir tu próxima misión. Saldrás con un plan para tu año y con la tripulación para cumplirlo.
 
 ¿Qué estás esperando?
 
@@ -143,7 +143,9 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 ### Las cinco áreas
 
-**El marketing que mueve el negocio.** El marketing es un gasto cuando no tiene rumbo, pero se vuelve una inversión cuando nace de la visión del negocio. Este eje explora la construcción de marca como el centro de esa visión: una identidad clara, una promesa que se cumple y una forma de mostrarse que hace que las personas te reconozcan, te prefieran y vuelvan. - Yoly Guerra
+Todo LIFTOFF converge en la planificación estratégica. La charla de planificación es el eje que integra a los demás: marketing y ventas, finanzas, liderazgo y tecnología son los recursos que cada plan pone en movimiento.
+
+**Marketing y ventas que mueven el negocio.** El marketing es un gasto cuando no tiene rumbo, pero se vuelve una inversión cuando trabaja junto a las ventas y responde a la visión del negocio. Este eje explora cómo atraer a los clientes correctos, convertir el interés en ventas y saber qué esfuerzos realmente hacen crecer la empresa. - Yoly Guerra
 
 **Finanzas para escalar.** El dinero cuenta la historia de cada decisión. Este eje explora cómo un líder piensa el riesgo, la ambición y el tiempo, y qué significa construir algo que crezca sin perder su equilibrio. - Alejandro McCormack
 
@@ -151,15 +153,15 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 **Tecnología con propósito.** La tecnología vale por lo que hace posible, no por lo nueva que es. Este eje explora cómo elegir con intención, poner a las personas en el centro y usar cada herramienta para llegar más lejos en el futuro. - Raul Barrenechea
 
-**El plan detrás de la venta.** Vender no es cuestión de suerte ni de talento aislado: es un sistema que se diseña. Este eje explora cómo un líder define a quién venderle, traza el camino desde la primera conversación hasta el cierre y anticipa sus resultados para crecer con dirección. - Mirian Alas y David Morales
+**Planificación estratégica: el plan de vuelo.** Ninguna misión despega sin un plan. Este eje integra a todos los demás: cómo un líder define hacia dónde va su empresa, ordena sus recursos (marketing y ventas, finanzas, equipo y tecnología) y convierte la ambición del año en prioridades, metas y decisiones que se pueden cumplir. - Mirian Alas y David Morales
 
 ### Tópicos por área
 
 | # | Área | Tópico | Pregunta guía |
 | --- | --- | --- | --- |
-| 1 | Marketing | Marca antes que pauta | ¿Cómo se construye reconocimiento cuando el presupuesto es corto? |
-| 2 | Marketing | De seguidores a clientes | ¿Qué convierte una comunidad en ventas que se pueden medir? |
-| 3 | Marketing | Vender a empresas | ¿Cómo compran las empresas en Centroamérica y qué las hace confiar? |
+| 1 | Marketing y ventas | Atraer a los clientes correctos | ¿Cómo se define a quién le hablas y dónde invertir para llegar a esa persona? |
+| 2 | Marketing y ventas | De seguidores a clientes | ¿Qué convierte una comunidad en ventas que se pueden medir? |
+| 3 | Marketing y ventas | Vender a empresas | ¿Cómo compran las empresas en Centroamérica y qué las hace confiar? |
 | 4 | Finanzas | Combustible 2027 | ¿Qué buscan hoy inversionistas, bancos y fintech antes de financiarte? |
 | 5 | Finanzas | Crecer sin quedarse sin caja | ¿Cómo se manejan flujo, precios y márgenes cuando el negocio acelera? |
 | 6 | Finanzas | Escalar, no solo crecer | ¿Qué estructuras aumentan ingresos sin multiplicar los costos? |
@@ -169,9 +171,9 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 | 10 | Tecnología | IA en la operación diaria | ¿Dónde ahorra tiempo de verdad la IA y dónde todavía no conviene? |
 | 11 | Tecnología | Datos para decidir | ¿Qué medir cuando una empresa apenas empieza a ordenar su información? |
 | 12 | Tecnología | Producto digital desde El Salvador | ¿Qué se necesita para construir y vender tecnología a la región y a EE. UU.? |
-| 13 | Ventas | Saber a quién venderle | ¿Cómo se elige el cliente ideal y se enfoca el esfuerzo comercial en él? |
-| 14 | Ventas | De la conversación al cierre | ¿Qué pasa entre el primer contacto y la decisión de compra, y cómo se acompaña ese camino? |
-| 15 | Ventas | Ventas que se anticipan | ¿Cómo se proyectan las ventas del año y se ajusta el plan cuando la realidad cambia? |
+| 13 | Planificación estratégica | El plan de vuelo del año | ¿Cómo se traduce la visión en metas, prioridades y presupuesto para los próximos 12 meses? |
+| 14 | Planificación estratégica | Ordenar los recursos | ¿Cómo se reparten tiempo, dinero y equipo entre marketing, ventas, operación y tecnología? |
+| 15 | Planificación estratégica | Medir y corregir el rumbo | ¿Qué indicadores dicen si el plan funciona y cuándo hay que ajustarlo? |
 
 **Uso sugerido:** cinco tópicos para las magistrales (uno por área) y los demás como insumo para talleres, el conversatorio de Tecnólogos y los eventos de Mujeres de NAVE.
 
