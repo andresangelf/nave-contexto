@@ -137,6 +137,30 @@ El día sigue la secuencia de un lanzamiento: briefing en la mañana, entrenamie
 
 **Lo que recibe cada speaker:** brief de su bloque, ficha de la audiencia, horario de ensayo técnico, piezas de difusión con su foto y una invitación extra para su equipo.
 
+## Banco de tópicos para charlas
+
+Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra un problema concreto del emprendedor y deja al speaker libre para contarlo desde su caso. La pregunta guía es el punto de partida para construir la charla con el speaker.
+
+| # | Área | Tópico | Pregunta guía |
+| --- | --- | --- | --- |
+| 1 | Marketing | Marca antes que pauta | ¿Cómo se construye reconocimiento cuando el presupuesto es corto? |
+| 2 | Marketing | De seguidores a clientes | ¿Qué convierte una comunidad en ventas que se pueden medir? |
+| 3 | Marketing | Vender a empresas | ¿Cómo compran las empresas en Centroamérica y qué las hace confiar? |
+| 4 | Finanzas | Combustible 2027 | ¿Qué buscan hoy inversionistas, bancos y fintech antes de financiarte? |
+| 5 | Finanzas | Crecer sin quedarse sin caja | ¿Cómo se manejan flujo, precios y márgenes cuando el negocio acelera? |
+| 6 | Finanzas | Escalar, no solo crecer | ¿Qué estructuras aumentan ingresos sin multiplicar los costos? |
+| 7 | Liderazgo | Formar la tripulación | ¿Cómo se atrae, forma y retiene talento en un mercado competido? |
+| 8 | Liderazgo | Decidir bajo presión | ¿Cómo se toman decisiones grandes sin tener toda la información? |
+| 9 | Liderazgo | Del fundador al equipo | ¿Cuándo y cómo se suelta la operación para dirigir la empresa? |
+| 10 | Tecnología | IA en la operación diaria | ¿Dónde ahorra tiempo de verdad la IA y dónde todavía no conviene? |
+| 11 | Tecnología | Datos para decidir | ¿Qué medir cuando una empresa apenas empieza a ordenar su información? |
+| 12 | Tecnología | Producto digital desde El Salvador | ¿Qué se necesita para construir y vender tecnología a la región y a EE. UU.? |
+| 13 | Innovación | Innovar en una empresa tradicional | ¿Cómo se prueba algo nuevo sin poner en riesgo lo que ya funciona? |
+| 14 | Innovación | El Salvador como laboratorio | ¿Qué oportunidades abren las nuevas reglas, como los activos digitales, y cuáles son sus riesgos? |
+| 15 | Innovación | Validar antes de construir | ¿Cómo se sabe que una idea tiene mercado antes de invertir en ella? |
+
+**Uso sugerido:** cinco tópicos para las magistrales (uno por área) y los demás como insumo para talleres, el conversatorio de Tecnólogos y los eventos de Mujeres de NAVE.
+
 ## Oferta
 
 Cuatro productos con nombres del lanzamiento. Los precios quedan por definir con finanzas, una vez conocidos el costo del evento y el aforo vendible.
