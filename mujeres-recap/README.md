@@ -65,16 +65,15 @@ Ejecutiva salvadoreña con 30 años de trayectoria en el sector bancario, desarr
 Ejecutiva salvadoreña con más de 14 años en la industria tecnológica, especializada en dirección empresarial, liderazgo estratégico, desarrollo de talento humano, innovación, transformación digital y estrategia comercial.
 
 - **Formación:** Lic. en Comunicaciones Integradas de Marketing (Escuela de Comunicación Mónica Herrera) y MBA. Fue docente universitaria en su alma mater y conferencista internacional en liderazgo y gestión empresarial.
-- **Trayectoria:** empezó en agencias de publicidad, asumió su primera gerencia a los 23 años y desarrolló su carrera más de una década en una empresa de tecnología, donde fue la primera mujer en llegar a la Gerencia General en El Salvador. Después dirigió otra compañía del sector. Impulsó proyectos de transformación digital, innovación, cultura organizacional y equipos de alto desempeño.
+- **Trayectoria:** empezó en agencias de publicidad, asumió su primera gerencia a los 23 años y desarrolló su carrera más de una década en PBS Group, donde fue la primera mujer Gerente General de PBS El Salvador. También estuvo al frente de Hightech Corporation. Impulsó proyectos de transformación digital, innovación, cultura organizacional y equipos de alto desempeño.
 - **Reconocimientos:** «Mujer Poderosa» en la categoría Mujer en Tecnología (ConectaB2B y revista Mercados & Tendencias); destacada por El Economista y El Diario de Hoy.
 - **Gremio:** fue vicepresidenta de la Junta Directiva de CASATIC (Cámara Salvadoreña de Tecnologías de la Información y la Comunicación).
 - **Hoy:** CEO y Co-Founder de NAVE Company, compañía tecnológica y venture builder salvadoreño que impulsa nuevas empresas, soluciones tecnológicas y espacios de encuentro para emprendedores, entre ellos NAVE Café.
-- **Regla de Ángel:** no nombrar a PBS en ninguna pieza; se pueden usar las enseñanzas y la filosofía que le dejó, sin la marca.
 - **Mensaje:** una aspirante a liderar debe decirlo en voz alta, prepararse con disciplina y contar con quien crea en su potencial. Impulsa que niñas y jóvenes se vean en puestos directivos, sobre todo en tecnología.
 - **Frases:** «Ponga cara de viva». «Dios es bueno todo el tiempo y todo el tiempo Dios es bueno».
 - **Principios:** Creer en Dios. Soñar con valentía. Prepararse con disciplina. Liderar con humildad. Atreverse a hacer que las cosas pasen.
 
-Texto publicado en su arte: «CEO y Co-Founder de NAVE, con 14 años en tecnología»; trayectoria «Abre camino a otras mujeres en tecnología: dirigió equipos, impulsó la transformación digital y hoy construye nuevas empresas desde NAVE»; formación y logros: MBA en Dirección de Empresas, Lic. en Comunicaciones Integradas de Marketing, Mujer Poderosa en Tecnología.
+Texto publicado en su arte: «CEO y Co-Founder de NAVE, con 14 años en tecnología»; trayectoria «Primera mujer Gerente General de PBS El Salvador»; formación y logros: MBA en Dirección de Empresas, Lic. en Comunicaciones Integradas de Marketing, Mujer Poderosa en Tecnología.
 
 ## Copy del post de Dorita
 
