@@ -143,15 +143,15 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 ### Las cinco áreas
 
-**Marketing: contar lo que construyes.** La marca como una promesa que se cumple. Cómo un líder define qué representa su empresa, a quién le habla y por qué debería importarle, y cómo la reputación y la comunidad se convierten en el motor del crecimiento, más allá de la pauta y el gasto.
+**Marketing y ventas.** El reto que comparte todo líder: que el mercado entienda lo que construyes y quiera comprarlo. Cómo se conecta la marca con la venta, cómo se gana la confianza de clientes cada vez más exigentes y cómo la atención se convierte en crecimiento real, más allá de la pauta y el gasto.
 
-**Finanzas: el combustible de la misión.** Las finanzas como el lenguaje de las decisiones. Cómo un líder piensa el riesgo, la inversión y el tiempo: cuándo acelerar, cuándo esperar y qué significa crecer de una forma que se sostenga.
+**Finanzas para escalar.** Las finanzas como el lenguaje de las decisiones. Cómo un líder piensa el riesgo, la inversión y el tiempo para que su empresa escale: cuándo acelerar, cuándo esperar y cómo crecer sin que los costos crezcan al mismo ritmo.
 
-**Liderazgo: nadie llega al espacio solo.** Liderar como el arte de crear las condiciones para que otros den lo mejor de sí. Visión, cultura y confianza, y el paso de hacerlo todo a construir un equipo capaz de sostener la misión.
+**Liderazgo en tiempos de IA.** Cuando las máquinas asumen tareas, liderar se vuelve más humano. Cómo un líder define el rumbo, forma equipos que trabajan junto a la inteligencia artificial y sostiene la cultura y la confianza mientras cambia la forma de trabajar.
 
-**Tecnología: ver más lejos.** La tecnología como una forma de ampliar lo que una organización puede imaginar y hacer. Cómo un líder entiende el cambio, decide qué adoptar y prepara a su gente para trabajar con las herramientas que vienen.
+**Tecnología como extensión de la persona.** La tecnología no reemplaza a las personas: amplía lo que pueden imaginar y hacer. Cómo un líder elige herramientas que multiplican el talento de su gente en lugar de sumar pasos, y cómo prepara a su organización para lo que viene.
 
-**Innovación: explorar sin perder el rumbo.** La innovación como una actitud antes que un departamento. Curiosidad, experimentación y la valentía de cuestionar lo establecido: cómo un líder abre espacio a lo nuevo, incluso en rubros y modelos tradicionales, y aprende rápido de lo que no funciona.
+**Innovar sin perder tu esencia.** Innovar no es dejar de ser quien eres. Cómo un líder abre espacio a lo nuevo, incluso en rubros y modelos tradicionales, sin perder los valores y la identidad que hacen única a su empresa, y cómo aprende rápido de lo que no funciona.
 
 ### Tópicos por área
 
