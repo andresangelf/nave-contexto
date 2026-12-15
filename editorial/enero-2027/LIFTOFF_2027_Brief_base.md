@@ -28,7 +28,7 @@ LIFTOFF 2027 es el punto de despegue para líderes, empresarios, emprendedores, 
 
 Aquí conectarás con la nueva generación de líderes de negocios de El Salvador y aprenderás a convertir tus objetivos en acciones concretas, para que el crecimiento de tu empresa deje de depender del azar o de reaccionar a lo urgente:
 
-Escucharás charlas magistrales sobre planificación estratégica, marketing y ventas, finanzas, liderazgo y tecnología de parte de quienes ya despegaron y lideran la transformación de sus empresas y rubros. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas estrategias e ideas a tu operación. Y sumarás a tu red de contactos a las personas con quienes construir tu próxima misión. Saldrás con un plan para tu año y con la tripulación para cumplirlo.
+Escucharás charlas magistrales sobre estrategias integrales, marketing y ventas, finanzas, liderazgo y tecnología de parte de quienes ya despegaron y lideran la transformación de sus empresas y rubros. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas estrategias e ideas a tu operación. Y sumarás a tu red de contactos a las personas con quienes construir tu próxima misión. Saldrás con un plan para tu año y la tripulación para cumplirlo.
 
 ¿Qué estás esperando?
 
