@@ -141,6 +141,20 @@ El día sigue la secuencia de un lanzamiento: briefing en la mañana, entrenamie
 
 Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra un problema concreto del emprendedor y deja al speaker libre para contarlo desde su caso. La pregunta guía es el punto de partida para construir la charla con el speaker.
 
+### Las cinco áreas
+
+**Marketing.** Cómo una empresa se da a conocer, gana la confianza de sus clientes y convierte la atención en ventas. Abarca marca, comunidad, contenido, ventas a empresas y la medición de cada esfuerzo, con casos de negocios que crecieron en mercados pequeños y competidos.
+
+**Finanzas.** Cómo se financia, se ordena y se sostiene un negocio que quiere crecer. Abarca flujo de caja, precios y márgenes, acceso a crédito e inversión, y las decisiones que permiten escalar sin que los costos crezcan al mismo ritmo.
+
+**Liderazgo.** Cómo se dirige a las personas que hacen posible el proyecto. Abarca formar y retener equipos, tomar decisiones bajo presión, delegar la operación y construir una cultura que aguante el crecimiento, contado por quienes ya pasaron de fundar a liderar.
+
+**Tecnología.** Cómo las herramientas digitales cambian la forma de operar, vender y decidir. Abarca inteligencia artificial aplicada, datos, automatización y desarrollo de productos digitales, siempre desde casos reales y con claridad sobre lo que cuesta y lo que no resuelve.
+
+**Innovación.** Cómo se crean nuevos productos, servicios y modelos de negocio sin poner en riesgo lo que ya funciona. Abarca validar ideas, experimentar dentro de empresas establecidas y aprovechar las oportunidades que abre El Salvador como mercado y como laboratorio.
+
+### Tópicos por área
+
 | # | Área | Tópico | Pregunta guía |
 | --- | --- | --- | --- |
 | 1 | Marketing | Marca antes que pauta | ¿Cómo se construye reconocimiento cuando el presupuesto es corto? |
