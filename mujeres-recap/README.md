@@ -63,3 +63,12 @@ Ejecutiva salvadoreña con 30 años de trayectoria en el sector bancario, desarr
 > 🔗 Inscríbete en el link de la bio.
 >
 > #Recap2026 #NAVECafé #LiderazgoConPropósito #DoritaSueña
+
+## Email recordatorio (`email/`)
+
+`email/Recap2026_recordatorio_email.html` es el recordatorio para inscritas e inscritos, con la línea gráfica NAVE: fondo tablero `#04131C`, Crema, Ámbar como señal, Ignición solo en el botón y filetes Acero. Standerd y Lenia Mono son licenciadas y no se incrustan en correo: se usan sus respaldos libres Inter Tight y JetBrains Mono, con caída a Helvetica y Courier New.
+
+- **Asunto sugerido:** Este miércoles: Recap 2026 en Nave Café · 5:30 p. m.
+- **Preencabezado:** Agradezco, aprendo y cambio. Te esperamos el miércoles 16 a las 5:30 p. m. en Nave Café.
+- **Imágenes:** se sirven desde raw.githubusercontent.com en la rama `claude/project-thread-r16ll5`. No borrar la rama antes del evento, o cambiar las URL a `main` después de fusionar.
+- **Calendario:** el botón crea el evento de 5:30 a 7:30 p. m. (duración supuesta de 2 horas).
