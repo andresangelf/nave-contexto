@@ -143,7 +143,7 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 ### Las cinco áreas
 
-**Marketing con visión de negocio.** El marketing es un gasto cuando no tiene rumbo, y una inversión cuando responde a la estrategia de la empresa. Cómo un líder conecta la marca con la venta, decide en qué invertir y qué medir, y convierte la atención en crecimiento real, más allá de la pauta.
+**El marketing que mueve el negocio.** El marketing es un gasto cuando no tiene rumbo, y una inversión cuando responde a la estrategia de la empresa. Cómo un líder conecta la marca con la venta, decide en qué invertir y qué medir, y convierte la atención en crecimiento real, más allá de la pauta.
 
 **Finanzas para escalar.** Las finanzas como el lenguaje de las decisiones. Cómo un líder piensa el riesgo, la inversión y el tiempo para que su empresa escale: cuándo acelerar, cuándo esperar y cómo crecer sin que los costos crezcan al mismo ritmo.
 
