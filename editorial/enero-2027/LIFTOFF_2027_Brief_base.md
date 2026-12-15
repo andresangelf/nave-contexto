@@ -28,7 +28,7 @@ LIFTOFF 2027 es el punto de despegue para líderes, empresarios, emprendedores, 
 
 Aquí conectarás con la nueva generación de líderes de negocios de El Salvador:
 
-Escucharás charlas magistrales sobre marketing, finanzas, liderazgo, tecnología e innovación de parte de quienes ya despegaron y lideran la transformación de sus empresas y rubros. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas estrategias e ideas a tu operación. Y sumarás a tu red de contactos a las personas con quienes construir tu próxima misión.
+Escucharás charlas magistrales sobre marketing, finanzas, liderazgo, tecnología y ventas de parte de quienes ya despegaron y lideran la transformación de sus empresas y rubros. Elegirás talleres prácticos según tus necesidades y las de tu negocio para aplicar nuevas estrategias e ideas a tu operación. Y sumarás a tu red de contactos a las personas con quienes construir tu próxima misión.
 
 ¿Qué estás esperando?
 
@@ -143,15 +143,15 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 
 ### Las cinco áreas
 
-**El marketing que mueve el negocio.** El marketing es un gasto cuando no tiene rumbo, pero se vuelve una inversión cuando nace de la visión del negocio. Este eje explora el marketing como una forma de pensar la empresa: entender a quién sirves, qué promesa haces y cómo esa promesa se convierte en confianza y crecimiento.
+**El marketing que mueve el negocio.** El marketing es un gasto cuando no tiene rumbo, pero se vuelve una inversión cuando nace de la visión del negocio. Este eje explora el marketing como una forma de pensar la empresa: entender a quién sirves, qué promesa haces y cómo esa promesa se convierte en confianza y crecimiento. - Yoly Guerra
 
-**Finanzas para escalar.** El dinero cuenta la historia de cada decisión. Este eje explora cómo un líder piensa el riesgo, la ambición y el tiempo, y qué significa construir algo que crezca sin perder su equilibrio.
+**Finanzas para escalar.** El dinero cuenta la historia de cada decisión. Este eje explora cómo un líder piensa el riesgo, la ambición y el tiempo, y qué significa construir algo que crezca sin perder su equilibrio. - Alejandro McCormack
 
-**Liderazgo en tiempos de IA.** Cuando las máquinas asumen tareas, liderar se vuelve más humano. Este eje explora el criterio, la visión y la confianza que ninguna herramienta reemplaza, y cómo guiar a un equipo en medio del cambio.
+**Liderazgo en tiempos de IA.** Cuando las máquinas asumen tareas, liderar se vuelve más humano. Este eje explora el criterio, la visión y la confianza que ninguna herramienta reemplaza, y cómo guiar a un equipo en medio del cambio. - Claudia Cifuentes
 
-**Tecnología con propósito.** La tecnología vale por lo que hace posible, no por lo nueva que es. Este eje explora cómo elegir con intención, poner a las personas en el centro y usar cada herramienta para llegar más lejos en el futuro.
+**Tecnología con propósito.** La tecnología vale por lo que hace posible, no por lo nueva que es. Este eje explora cómo elegir con intención, poner a las personas en el centro y usar cada herramienta para llegar más lejos en el futuro. - Raul Barrenechea
 
-**Innovar sin perder tu esencia.** Innovar no es dejar de ser quien eres. Este eje explora la curiosidad, la valentía de cuestionar lo establecido y el equilibrio entre explorar lo nuevo y honrar lo que hace única a una empresa.
+**Vender es construir confianza.** Nadie compra lo que no entiende ni a quien no le cree. Este eje explora la venta como una relación: escuchar antes de ofrecer, entender lo que el cliente de verdad necesita y convertir cada conversación en una alianza que dura. -
 
 ### Tópicos por área
 
@@ -169,9 +169,9 @@ Quince tópicos, tres por cada área de la descripción oficial. Cada uno nombra
 | 10 | Tecnología | IA en la operación diaria | ¿Dónde ahorra tiempo de verdad la IA y dónde todavía no conviene? |
 | 11 | Tecnología | Datos para decidir | ¿Qué medir cuando una empresa apenas empieza a ordenar su información? |
 | 12 | Tecnología | Producto digital desde El Salvador | ¿Qué se necesita para construir y vender tecnología a la región y a EE. UU.? |
-| 13 | Innovación | Innovar en una empresa tradicional | ¿Cómo se prueba algo nuevo sin poner en riesgo lo que ya funciona? |
-| 14 | Innovación | El Salvador como laboratorio | ¿Qué oportunidades abren las nuevas reglas, como los activos digitales, y cuáles son sus riesgos? |
-| 15 | Innovación | Validar antes de construir | ¿Cómo se sabe que una idea tiene mercado antes de invertir en ella? |
+| 13 | Ventas | Vender es escuchar | ¿Cómo se descubre lo que el cliente de verdad necesita antes de ofrecerle algo? |
+| 14 | Ventas | De la conversación al cierre | ¿Qué pasa entre el primer contacto y la decisión de compra, y cómo se acompaña ese camino? |
+| 15 | Ventas | Clientes que vuelven | ¿Cómo una venta se convierte en una relación de largo plazo? |
 
 **Uso sugerido:** cinco tópicos para las magistrales (uno por área) y los demás como insumo para talleres, el conversatorio de Tecnólogos y los eventos de Mujeres de NAVE.
 
@@ -226,7 +226,7 @@ La campaña corre en cuatro fases de cuenta regresiva, del 18 de diciembre al 18
 
 **Decisiones abiertas:**
 
-- [ ] Asignar un speaker de marketing: la descripción promete charlas de marketing, finanzas, liderazgo, tecnología e innovación.
+- [ ] Confirmar speaker del eje de ventas y a los speakers ya asignados a los otros cuatro ejes.
 - [ ] Fijar precios de los cuatro productos.
 - [ ] Confirmar si NAVE Academy aparece por nombre en LIFTOFF o solo como formato de talleres.
 - [ ] Definir el responsable general del evento y quién aprueba las piezas (Ángel y Mirian según el Documento Maestro).
