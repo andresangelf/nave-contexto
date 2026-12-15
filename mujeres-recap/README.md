@@ -24,6 +24,8 @@ Brandbook `Ol6gNUSuwNLbNZyemQISgG`, página Mujeres, nodo `852:21436`.
 | Dorita Ocampo | Armado en Figma (sección «Carrusel Dorita Ocampo»), textos y colores listos; falta subir sus fotos a Figma |
 | Mirian Alas | Armado en Figma (sección «Carrusel Mirian Alas»), textos y colores listos; falta subir sus fotos a Figma |
 
+| Las 3 voces (combinado) | Armado en Figma (sección «Carrusel Las 3 voces», nodo `1060:1876`): 01 portada «Conoce a las 3» con las tres invitadas, 02 a 04 reseñas de Cecy, Dorita y Mirian, 05 inscripción. Todas llevan el CTA «Inscríbete en el link de la bio» en el pie |
+
 Estructura de cada carrusel (4:5): 01 Portada, 02 Reseña, 03 Inscripción. Los colores siempre son de la paleta NAVE (Crema, Niebla, Espacio, Tueste, Ignición, Ámbar, Acero, Petróleo, Señal), con un solo acento protagonista por pieza.
 
 | Carrusel | Portada | Reseña | Inscripción |
