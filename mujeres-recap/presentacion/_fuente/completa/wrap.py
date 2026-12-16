@@ -15,6 +15,7 @@ cec = B(open('/tmp/merge/cecy.html','rb').read())
 dor = sorted(glob.glob('/tmp/merge/dj/*.jpg'))
 dimgs = ''.join(f'<img class="ds" data-i="{i}" src="data:image/jpeg;base64,{B(open(f,"rb").read())}" alt="Lámina {i+1}">' for i, f in enumerate(dor))
 aud = B(open('/tmp/merge/d15.mp3','rb').read())
+vid = B(open('/tmp/merge/bienv.mp4','rb').read())
 
 html = f'''<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,6 +57,7 @@ iframe{{position:absolute;inset:0;width:100%;height:100%;border:0;background:#00
 .loop .bar::after{{content:"";position:absolute;inset:0;width:30%;background:var(--ambar);animation:sweep 3.2s ease-in-out infinite}}
 @keyframes sweep{{0%{{transform:translateX(-100%)}}100%{{transform:translateX(340%)}}}}
 /* dorita */
+.vid{{background:#000}}.vid video{{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}}
 .dor{{background:#000;display:grid;place-items:center;cursor:pointer}}
 .dor .ds{{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s ease}}
 .dor .ds.on{{opacity:1}}
@@ -73,11 +75,13 @@ iframe{{position:absolute;inset:0;width:100%;height:100%;border:0;background:#00
 <script type="text/plain" id="src-mirian">{mir}</script>
 <script type="text/plain" id="src-cecy">{cec}</script>
 <template id="tpl-dor">{dimgs}<audio id="d15" src="data:audio/mpeg;base64,{aud}" preload="auto"></audio></template>
+<template id="tpl-vid"><video id="bvid" src="data:video/mp4;base64,{vid}" playsinline preload="auto"></video></template>
 <template id="tpl-logo">{logo}</template>
 <script>
 {{
 const SECS=[
  {{t:'loop',name:'Bienvenida',cap:'Miércoles 16 dic · NAVE Café',big:'<b>Recap</b> 2026',sub:'Agradezco, aprendo y cambio.'}},
+ {{t:'vid',name:'Video de bienvenida'}},
  {{t:'loop',name:'Inicio · Mirian Alas',cap:'Recap 2026',big:'Mirian Alas',sub:'CEO y Co-Founder de NAVE'}},
  {{t:'frame',name:'Mirian · Agradezco, aprendo y cambio',src:'src-mirian',kind:'mirian'}},
  {{t:'loop',name:'Cierre · Mirian',cap:'Recap 2026 · NAVE Café'}},
@@ -99,6 +103,8 @@ const els=SECS.map((s,i)=>{{
     d.classList.add('loop');
     d.innerHTML=`<canvas></canvas><span class="ring r3"><i></i></span><span class="ring r2"><i></i></span><span class="ring r1"><i></i></span><div class="mid">${{logo}}${{s.big?`<div class="big">${{s.big}}</div>`:''}}${{s.sub?`<div class="sub">${{s.sub}}</div>`:''}}<div class="cap">${{s.cap||''}}</div></div><span class="bar"></span>`;
     d.addEventListener('click',()=>next());
+  }}else if(s.t==='vid'){{
+    d.classList.add('vid');d.innerHTML=document.getElementById('tpl-vid').innerHTML;d.addEventListener('click',()=>next());
   }}else if(s.t==='frame'){{
     const f=document.createElement('iframe');f.setAttribute('allow','fullscreen');f.setAttribute('allowfullscreen','');
     f.srcdoc=dec(s.src);d.appendChild(f);s.f=f;
@@ -122,6 +128,7 @@ function show(n,fromEnd){{
   els[cur].classList.remove('on');cur=n;els[cur].classList.add('on');
   const s=SECS[cur];
   if(s.t==='dor'){{showDor(fromEnd?dsl().length-1:0)}}else{{try{{aud().pause()}}catch(e){{}}}}
+  const bv=document.getElementById('bvid');if(bv){{if(s.t==='vid'){{bv.currentTime=0;bv.play().catch(()=>{{}})}}else bv.pause()}}
   if(s.t==='frame'){{const dk=deckOf(s);try{{dk&&(fromEnd?dk.toEnd():dk.toStart())}}catch(e){{}}setTimeout(()=>{{s.f.focus();s.f.contentWindow&&s.f.contentWindow.focus()}},50)}}
   else{{window.focus();document.body.focus()}}
   document.querySelectorAll('#mlist button').forEach((b,k)=>b.classList.toggle('cur',k===cur));
