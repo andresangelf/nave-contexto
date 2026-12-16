@@ -134,7 +134,7 @@ function show(n,fromEnd){{
   document.querySelectorAll('#mlist button').forEach((b,k)=>b.classList.toggle('cur',k===cur));
   try{{history.replaceState(null,'','#s'+(cur+1))}}catch(e){{}}
 }}
-function next(){{const s=SECS[cur];if(s.t==='dor'&&dIdx<dsl().length-1){{showDor(dIdx+1);return}}if(cur<SECS.length-1)show(cur+1,false)}}
+function next(){{const s=SECS[cur];if(cur===0&&window.__vidDone){{show(2,false);return}}if(s.t==='dor'&&dIdx<dsl().length-1){{showDor(dIdx+1);return}}if(cur<SECS.length-1)show(cur+1,false)}}
 function prev(){{const s=SECS[cur];if(s.t==='dor'&&dIdx>0){{showDor(dIdx-1);return}}if(cur>0)show(cur-1,true)}}
 const NEXT=['ArrowRight','PageDown',' ','Enter','ArrowDown'],PREV=['ArrowLeft','PageUp','Backspace','ArrowUp'];
 function fs(){{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{{}})}}
@@ -162,7 +162,8 @@ function hook(s){{
   }},true);
   w.addEventListener('mousemove',wake);
 }}
-window.__navNext=()=>next();window.__navPrev=()=>prev();
+window.__navNext=()=>next();
+const bv0=document.getElementById('bvid');if(bv0)bv0.addEventListener('ended',()=>{{window.__vidDone=true;if(SECS[cur].t==='vid')show(0,false)}});window.__navPrev=()=>prev();
 addEventListener('keydown',e=>{{
   if(common(e))return;
   if(SECS[cur].t==='frame')return;
