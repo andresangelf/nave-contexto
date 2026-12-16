@@ -77,9 +77,9 @@ body.bare .chrome{opacity:0}
 .lede strong{color:var(--fg);font-weight:600}
 
 /* word reveal */
-.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
-.w>span{display:inline-block;transform:translateY(105%);opacity:0;transition:transform 1s var(--ease),opacity .6s}
-.slide.active .frag:not(.vis) .w>span{transform:translateY(105%);opacity:0;transition-delay:0s}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.2em .06em .2em;margin:-.2em -.06em -.2em}
+.w>span{display:inline-block;transform:translateY(140%);opacity:0;transition:transform 1s var(--ease),opacity .6s}
+.slide.active .frag:not(.vis) .w>span{transform:translateY(140%);opacity:0;transition-delay:0s}
 .slide.active .w>span,.frag.vis .w>span{transform:none;opacity:1;transition-delay:calc(var(--i)*55ms + var(--d,0ms))}
 
 /* generic rise */
