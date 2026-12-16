@@ -13,4 +13,4 @@ Fotos: recortes de los artes de Figma (Brandbook, página Mujeres, carrusel «Tr
 Fuente: `_fuente/template.html` + `_fuente/build.py` (incrusta fuentes e imágenes).
 
 ## Reparto de voces (v2)
-Mirian guía. Sus tres historias se reparten una por capítulo: salud en Agradezco (04), renuncia en Aprendo (10), propósito en Cambio (16). En la 02 las nombra en una frase cada una. Cada nota de lámina empieza con «ARRANCA:» y dice quién abre esa lámina (Mirian, Cecy, Dorita o ronda de las tres).
+Mirian guía. Sus tres historias se reparten una por capítulo: salud en Agradezco (04), renuncia en Aprendo (10), propósito en Cambio (16). En la 02 las nombra en una frase cada una. Es un conversatorio: la pregunta queda en pantalla y responden en conjunto. Cada nota empieza con «PRIMERA VOZ (sugerida)», solo para saber quién toma la palabra primero.
