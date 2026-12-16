@@ -234,11 +234,12 @@ body.bare .chrome{opacity:0}
 
 /* pause */
 .pause{padding-top:220px}
-.pause .grid4{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:1150px;margin-top:50px;border-top:2px solid var(--rule)}
+.pause .grid4{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:1600px;margin-top:50px;border-top:2px solid var(--rule)}
 .pause .cell{padding:38px 40px 38px 0;border-bottom:2px solid var(--rule)}
 .pause .cell:nth-child(2n){padding-left:40px;border-left:2px solid var(--rule)}
 .pause .cell .mono{font-size:17px;color:var(--acc);font-weight:600;margin-bottom:14px}
-.pause .cell .t{font-size:56px;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.pause .cell .t{font-size:68px;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.timer[hidden]{display:none!important}
 .timer{position:absolute;right:140px;top:300px;width:420px;height:420px;cursor:pointer}
 .timer svg{width:100%;height:100%;transform:rotate(-90deg)}
 .timer circle{fill:none;stroke-width:10}
@@ -428,7 +429,7 @@ Si esa no fue la vivencia, basta con la segunda pregunta.">
       <span class="chip rise" style="--d:1000ms">Irme</span>
       <span class="chip rise" style="--d:1150ms">Quedarme</span>
     </div>
-    <div class="bridge frag" data-step="1"><span class="mono">Puente</span><span>Al mirar atrás, ¿qué me sostuvo?</span></div>
+    <div class="bridge frag" data-step="1"><span>Al mirar atrás, ¿qué me sostuvo?</span></div>
   </section>
 
   <!-- ================= 04 AGRADEZCO ================= -->
@@ -505,7 +506,7 @@ Clic: puente al capítulo 02. «Ya vimos qué nos sostuvo. Ahora, ¿qué entendi
     <div class="kicker mono">09 · Vínculo</div>
     <div class="q dimmable" data-split>¿Quién me sostuvo y <em>todavía no se lo he dicho?</em></div>
     <div class="lede dimmable rise" style="--d:1100ms;font-size:56px;color:var(--fg);font-weight:600">Gracias, <span class="blank"></span><span class="caret"></span></div>
-    <div class="bridge frag" data-step="1"><span class="mono">Puente</span><span>Ya vimos qué nos sostuvo. Ahora, ¿qué entendimos de lo que pasó?</span></div>
+    <div class="bridge frag" data-step="1"><span>Ya vimos qué nos sostuvo. Ahora, ¿qué entendimos de lo que pasó?</span></div>
   </section>
 
   <!-- ================= 10 APRENDO ================= -->
@@ -566,11 +567,10 @@ Si mencionás el estudio (Roediger y Karpicke, 2006), es evidencia sobre retenci
   </section>
 
   <!-- ================= 14 PAUSA ================= -->
-  <section class="slide pause t-dark-2" data-act="2" data-num="14" data-title="Pausa · Tu Recap, dos minutos"
-    data-notes="Mantené las cuatro preguntas. Dales dos minutos para volver a la escena que eligieron en la portada.
-Tecla T o clic sobre el círculo: inicia o pausa el temporizador de 2:00. R lo reinicia.
+  <section class="slide pause t-dark-2" data-act="2" data-num="14" data-title="Tu Recap · ¿Qué pasó? ¿Qué me enseñó? ¿Qué haré distinto? ¿Cuándo lo voy a probar?"
+    data-notes="Las cuatro preguntas para que cada persona vuelva a la escena que eligió en la portada.
 Ya no están escuchando el Recap de alguien más: están haciendo el suyo.">
-    <div class="kicker mono">14 · Pausa · Tu Recap</div>
+    <div class="kicker mono">14 · Tu Recap</div>
     <div class="grid4">
       <div class="cell rise" style="--d:200ms"><div class="mono">01</div><div class="t">¿Qué pasó?</div></div>
       <div class="cell rise" style="--d:400ms"><div class="mono">02</div><div class="t">¿Qué me enseñó?</div></div>
@@ -578,7 +578,7 @@ Ya no están escuchando el Recap de alguien más: están haciendo el suyo.">
       <div class="cell rise" style="--d:800ms"><div class="mono">04</div><div class="t">¿Cuándo lo voy a probar?</div></div>
     </div>
     <div class="back rise" style="--d:1100ms">Volvé a la escena que elegiste al inicio.</div>
-    <div class="timer rise" id="timer" style="--d:600ms">
+    <div class="timer rise" id="timer" hidden style="--d:600ms">
       <svg viewBox="0 0 420 420"><circle class="bg" cx="210" cy="210" r="195"/><circle class="fg" cx="210" cy="210" r="195"/></svg>
       <div class="read"><b id="tread">2:00</b><span class="mono" id="tstate">Clic para empezar</span></div>
     </div>
@@ -590,7 +590,7 @@ Ya no están escuchando el Recap de alguien más: están haciendo el suyo.">
 Clic: puente al capítulo 03. «Si de verdad me llevo esto, ¿qué decisión cambia la próxima vez?»">
     <div class="kicker mono">15 · Cierre del bloque</div>
     <div class="q dimmable" data-split>¿Qué sé hoy que <em>ya no quiero pasar por alto?</em></div>
-    <div class="bridge frag" data-step="1"><span class="mono" style="color:var(--crema)">Puente</span><span>Si de verdad me llevo esto, ¿qué decisión cambia la próxima vez?</span></div>
+    <div class="bridge frag" data-step="1"><span>Si de verdad me llevo esto, ¿qué decisión cambia la próxima vez?</span></div>
   </section>
 
   <!-- ================= 16 CAMBIO ================= -->
@@ -740,7 +740,6 @@ El único requisito para pertenecer es que no seas perfecta.">
   <div><kbd>N</kbd>Notas de la ponente</div>
   <div><kbd>P</kbd>Vista de presentadora (ventana aparte)</div>
   <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>Nombre de quien habla · <kbd>0</kbd>ocultar</div>
-  <div><kbd>T</kbd>Temporizador de la pausa · <kbd>R</kbd>reiniciar</div>
   <div><kbd>B</kbd>Ocultar encabezado y pie</div>
   <div><kbd>?</kbd>Esta ayuda</div>
 </div>
@@ -925,8 +924,6 @@ addEventListener('keydown',e=>{
   else if(k==='n'||k==='N'){notes.classList.toggle('vis')}
   else if(k==='p'||k==='P'){openPresenter()}
   else if(k==='b'||k==='B'){document.body.classList.toggle('bare')}
-  else if(k==='t'||k==='T'){toggleTimer()}
-  else if(k==='r'||k==='R'){resetTimer()}
   else if(k==='?'||k==='h'||k==='H'){help.classList.toggle('vis')}
   else if(k==='Escape'){help.classList.remove('vis');notes.classList.remove('vis')}
   else if('0123'.includes(k)){speaker(+k)}
