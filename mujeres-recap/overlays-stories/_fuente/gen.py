@@ -54,6 +54,12 @@ pages['10_gracias']=f'''{TOP}
 <div class="abs" style="left:96px;right:96px;bottom:430px">
 <div class="t" style="font-size:190px">Gracias.</div>
 <div style="font-size:56px;font-weight:500;letter-spacing:-.025em;margin-top:34px">Nos vemos en 2027.</div></div>{BOT}'''
+pages['11_estamos_por_comenzar']=f'''<div class="abs" style="left:0;right:0;top:50%;transform:translateY(-50%);text-align:center">
+<div class="mono" style="font-size:24px;letter-spacing:.3em;opacity:.85">Recap 2026</div>
+<div style="font-size:104px;font-weight:500;letter-spacing:-.04em;line-height:1.02;margin-top:34px">Estamos por<br>comenzar</div>
+<div style="width:64px;height:2px;background:#FFF5EE;margin:52px auto 0;opacity:.7"></div>
+<div class="mono" style="font-size:22px;letter-spacing:.3em;margin-top:44px;opacity:.85">5:30 p.m. · NAVE Café</div></div>
+<div class="abs" style="left:0;right:0;bottom:290px;display:flex;justify-content:center">{logo_html.replace('class="logo"','class="logo" style="width:260px"',1)}</div>'''
 for k,v in pages.items():
     open(f'/tmp/ov/{k}.html','w').write(f'<!doctype html><meta charset=utf-8><style>{css}</style><body>{v}</body>')
 print(len(pages))
