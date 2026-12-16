@@ -874,10 +874,11 @@ function updateChrome(){
 }
 
 /* steps */
-function maxSteps(s){return s.classList.contains('commit')?1:0}
+function drama(s){return +s.dataset.num>=20}
+function maxSteps(s){return s.classList.contains('commit')?1:drama(s)?+(s.dataset.steps||0):0}
 function applyStep(){
   const s=slides[cur];
-  s.querySelectorAll('.frag').forEach(f=>f.classList.add('vis'));
+  s.querySelectorAll('.frag').forEach(f=>f.classList.toggle('vis',!drama(s)||step>=+f.dataset.step));
   s.querySelectorAll('[data-step-show]').forEach(f=>f.classList.toggle('vis',step>=1));
   const hasFragDim=s.querySelector('.dimmable');
   s.dataset.dim=(hasFragDim&&step>0&&!s.classList.contains('commit'))?'1':'0';
