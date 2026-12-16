@@ -887,15 +887,16 @@ function go(n,dir=1,st=0){
     applyTheme(next);stage.classList.toggle('is-cover',n===0);updateChrome();applyStep();
     runField(next.contains(field));
     if(!next.contains(document.getElementById('timer')))pauseTimer();
-    history.replaceState(null,'','#'+(n+1));
+    try{history.replaceState(null,'','#'+(n+1))}catch(e){}
   };
   if(wipeCol&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     const w=document.getElementById('wipe');w.style.background=wipeCol;w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
     setTimeout(doSwap,480);
   }else doSwap();
 }
-function next(){const s=slides[cur];if(step<maxSteps(s)){step++;applyStep()}else if(cur<N-1)go(cur+1,1,0)}
-function prev(){if(step>0){step--;applyStep()}else if(cur>0){const p=cur-1;go(p,-1,maxSteps(slides[p]))}}
+window.__deck={atEnd:()=>cur===N-1&&step>=maxSteps(slides[N-1]),atStart:()=>cur===0&&step===0,toEnd:()=>go(N-1,1,maxSteps(slides[N-1])),toStart:()=>go(0,-1,0)};
+function next(){const s=slides[cur];if(step<maxSteps(s)){step++;applyStep()}else if(cur<N-1)go(cur+1,1,0);else{try{if(parent!==window&&parent.__navNext)parent.__navNext()}catch(e){}}}
+function prev(){if(step>0){step--;applyStep()}else if(cur>0){const p=cur-1;go(p,-1,maxSteps(slides[p]))}else{try{if(parent!==window&&parent.__navPrev)parent.__navPrev()}catch(e){}}}
 
 /* timer */
 const TOTAL=120;let tLeft=TOTAL,tRun=false,tInt=null;
