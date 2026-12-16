@@ -279,9 +279,32 @@ body.bare .chrome{opacity:0}
 /* invite */
 .invite .q{font-size:120px;max-width:1400px}
 .invite .row{display:flex;gap:80px;align-items:flex-end;margin-top:70px}
-.invite .prog{font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
-.invite .prog small{display:block;font-size:17px;color:var(--mute);margin-bottom:16px}
+.invite .prog{font-size:96px;letter-spacing:-.045em;font-weight:750;color:var(--ignicion);line-height:1;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.invite .prog small{display:block;font-size:17px;letter-spacing:.14em;font-weight:600;color:var(--mute);color:var(--mute);margin-bottom:16px}
 .qr{width:240px;height:240px;background:var(--crema);display:grid;place-items:center;color:var(--espacio);font-size:14px;text-align:center;padding:20px}
+
+
+/* propósito */
+.formula .eq{display:flex;align-items:flex-end;gap:44px;margin-top:40px;flex-wrap:nowrap}
+.formula .term{display:flex;flex-direction:column;gap:14px}
+.formula .term .mono{font-size:20px;color:var(--mute);font-weight:600}
+.formula .term b{font-size:150px;line-height:.9;letter-spacing:-.055em;font-weight:750}
+.formula .term b.amo{color:var(--ambar)}
+.formula .term b.odio{color:var(--ignicion)}
+.formula .term.res b{color:var(--crema);background:linear-gradient(var(--senal),var(--senal)) 0 88%/100% .3em no-repeat}
+.formula .op{font-size:120px;font-weight:300;color:var(--mute);line-height:1;padding-bottom:14px}
+.mine{padding-top:210px}
+.mine .lists{display:grid;grid-template-columns:1fr 1fr;gap:80px;max-width:1500px}
+.mine .lab{font-size:22px;font-weight:600;color:var(--fg);display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.mine .lab b{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--espacio);font-size:28px}
+.mine ul{list-style:none;border-top:2px solid var(--rule)}
+.mine li{font-size:40px;font-weight:550;letter-spacing:-.02em;padding:14px 0;border-bottom:2px solid var(--rule)}
+.mine .purpose{margin-top:44px;padding:34px 44px;background:var(--senal);max-width:1680px}
+.mine .purpose .mono{font-size:17px;font-weight:600;color:var(--crema);opacity:.8;margin-bottom:14px}
+.mine .purpose .pt{font-size:50px;line-height:1.12;font-weight:650;letter-spacing:-.03em;color:var(--crema)}
+.mine .purpose .pt em{font-style:normal;color:var(--crema);background:linear-gradient(rgba(1,36,54,.45),rgba(1,36,54,.45)) 0 88%/100% .3em no-repeat}
+.slide[data-dim="1"].mine .dimmable{opacity:1}
+.imperf .big{font-size:250px;color:var(--crema)}
 
 /* lower third */
 #lower{position:absolute;left:120px;bottom:150px;z-index:40;display:flex;align-items:center;gap:22px;padding:14px 34px 14px 14px;background:var(--crema);color:var(--espacio);box-shadow:0 20px 60px -20px rgba(1,36,54,.5);transform:translateY(30px);opacity:0;transition:transform .7s var(--ease),opacity .5s;pointer-events:none}
@@ -333,15 +356,14 @@ body.presenter #pv{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;paddin
 
   <!-- ================= 01 PORTADA ================= -->
   <section class="slide cover t-dark-1" data-act="1" data-num="01" data-title="Portada · ¿Qué hiciste este año sin sentirte del todo lista?" data-steps="1"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian
-Recap 2026: Agradezco, aprendo y cambio es el título del evento.
+    data-notes="Recap 2026: Agradezco, aprendo y cambio es el título del evento.
 Primer clic: aparece la pregunta. Decila en voz alta y dejá unos segundos de silencio para que cada persona piense en una escena propia.
 Esta pregunta vuelve al final (lámina 19).">
     <div class="orbit"><i></i></div>
     <div class="dimmable">
       <div class="title"><span class="ch-row" data-split><b>Recap</b> 2026</span></div>
       <div class="sub rise" style="--d:500ms">Agradezco, aprendo y cambio.</div>
-      <div class="meta mono rise" style="--d:750ms"><span>Conversatorio</span><span>Tres voces, una tarde</span></div>
+      <div class="meta mono rise" style="--d:750ms"><span>Mirian Alas</span><span>CEO y Co-Founder de NAVE</span></div>
     </div>
     <div class="qwrap frag" data-step="1">
       <div class="q" data-split>¿Qué hiciste este año sin sentirte <em>del todo lista?</em></div>
@@ -351,11 +373,7 @@ Esta pregunta vuelve al final (lámina 19).">
 
   <!-- ================= PONENTES ================= -->
   <section class="slide speakers t-crema-1" data-act="1" data-num="00" data-title="Las ponentes · Tres voces, una tarde"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian presenta a Cecy y Dorita
-Cómo fluye: la pregunta queda en pantalla, Mirian la lanza y responde quien quiera; las demás suman, contrastan o se preguntan entre ellas. No hay turnos fijos ni contenido que exponer.
-Presentación de las tres ponentes: Cecy de Díaz, Dorita Ocampo y Mirian Alas.
-Mirian guía: sus tres historias (salud, renuncia, propósito) se reparten una por capítulo. Cecy y Dorita suman historias que contrasten, sin tener que contestar lo mismo.
-Atajo: teclas 1, 2 y 3 muestran el nombre de quien habla (Cecy, Dorita, Mirian). 0 lo oculta.">
+    data-notes="Mirian presenta el Recap y a las voces de la tarde. Todo el contenido que sigue es de Mirian y de su vida.">
     <div class="head">
       <div>
         <div class="kicker mono">Las voces del Recap 2026</div>
@@ -383,8 +401,7 @@ Atajo: teclas 1, 2 y 3 muestran el nombre de quien habla (Cecy, Dorita, Mirian).
 
   <!-- ================= 02 HISTORIA ================= -->
   <section class="slide t-dark-1" data-act="1" data-num="02" data-title="Historia · ¿En qué momento tuve que decidir, aun con miedo?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian (sus tres momentos)
-Mirian nombra sus tres momentos de 2026 en una frase cada uno: salud, renuncia y propósito.
+    data-notes="Mirian nombra sus tres momentos de 2026 en una frase cada uno: salud, renuncia y propósito.
 Solo el hecho: dónde estaba, qué estaba en juego, qué decidió. La lección, después.
 Cada historia vuelve en un capítulo: salud en Agradezco (04), renuncia en Aprendo (10), propósito en Cambio (16).">
     <div class="kicker mono">02 · La historia</div>
@@ -400,8 +417,7 @@ Cada historia vuelve en un capítulo: salud en Agradezco (04), renuncia en Apren
 
   <!-- ================= 03 VALENTÍA ================= -->
   <section class="slide t-crema-1" data-act="1" data-num="03" data-title="Valentía · ¿Qué hice mientras todavía tenía miedo?" data-steps="1"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Cecy, luego Dorita (1 min cada una); Mirian da el puente
-Énfasis en el gesto concreto: pedir ayuda, poner un límite, irte o quedarte, según lo que realmente pasó.
+    data-notes="Énfasis en el gesto concreto: pedir ayuda, poner un límite, irte o quedarte, según lo que realmente pasó.
 Clic: aparece el puente. «En ese momento pensé que lo había hecho sola. Al mirar atrás, ¿qué me sostuvo?»
 Si esa no fue la vivencia, basta con la segunda pregunta.">
     <div class="kicker mono">03 · Valentía</div>
@@ -417,8 +433,7 @@ Si esa no fue la vivencia, basta con la segunda pregunta.">
 
   <!-- ================= 04 AGRADEZCO ================= -->
   <section class="slide opener t-amb" data-act="1" data-num="04" data-title="Agradezco · ¿Qué me sostuvo cuando el año no salió como esperaba?" data-wipe="var(--espacio)"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian, con la historia de salud; luego Cecy y Dorita
-Abre el capítulo 01.
+    data-notes="Abre el capítulo 01.
 Reabrí la misma escena de la historia, ahora buscando algo que en el momento pasó desapercibido.">
     <div class="num">01</div>
     <div class="chap mono">Capítulo 01 · Vuelvo a la salud</div>
@@ -428,17 +443,15 @@ Reabrí la misma escena de la historia, ahora buscando algo que en el momento pa
 
   <!-- ================= 05 GRATITUD SIN NEGAR EL DOLOR ================= -->
   <section class="slide t-dark-1" data-act="1" data-num="05" data-title="Gratitud sin negar el dolor · ¿Qué puedo agradecer sin agradecer lo que me dolió?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Dorita; luego Cecy y Mirian si quieren
-La pregunta más fuerte del bloque. Dejala respirar: silencio antes de hablar.
-Si la ponente conserva Proverbios, que lo cuente como algo que a ella la sostuvo, no como una respuesta que todas tengan que compartir.">
+    data-notes="La pregunta más fuerte del bloque. Dejala respirar: silencio antes de hablar.
+Si Mirian conserva Proverbios, que lo cuente como algo que a ella la sostuvo, no como una respuesta que todas tengan que compartir.">
     <div class="kicker mono">05 · Gratitud sin negar el dolor</div>
     <div class="q xl" data-split style="--d:300ms">¿Qué puedo agradecer <em>sin</em> agradecer lo que me dolió?</div>
   </section>
 
   <!-- ================= 06 EVIDENCIA ================= -->
   <section class="slide t-crema-1" data-act="1" data-num="06" data-title="Evidencia · ¿Sirve mirar lo que sí estuvo ahí cuando las cosas van mal?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian (30 segundos con el dato)
-Un solo estudio en voz alta. Hablá de lo que se observó en ese grupo, no de la gratitud como remedio.
+    data-notes="Un solo estudio en voz alta. Hablá de lo que se observó en ese grupo, no de la gratitud como remedio.
 Emmons y McCullough (2003), estudio 3: adultos con enfermedades neuromusculares; quienes anotaron cada día por qué agradecían, durante 21 días, reportaron más ánimo positivo y mejor sueño que el grupo de comparación.
 Si la presentación original tenía otros estudios, quedan como respaldo verbal.">
     <div class="split">
@@ -456,8 +469,7 @@ Si la presentación original tenía otros estudios, quedan como respaldo verbal.
 
   <!-- ================= 07 ATENCIÓN ================= -->
   <section class="slide t-dark-1" data-act="1" data-num="07" data-title="Atención · ¿Qué empiezo a notar cuando agradezco?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Cecy
-Pasá del cerebro en abstracto a un detalle de la historia que antes no veías.
+    data-notes="Pasá del cerebro en abstracto a un detalle de la historia que antes no veías.
 Apoyo opcional (cartas): Kini et al. (2016). Quienes escribieron cartas de gratitud mostraron, tres meses después, más actividad en zonas del cerebro asociadas a la gratitud. Es una pista, sin prometer un cambio permanente.">
     <div class="field" id="field"></div>
     <div style="max-width:1000px">
@@ -470,8 +482,7 @@ Apoyo opcional (cartas): Kini et al. (2016). Quienes escribieron cartas de grati
 
   <!-- ================= 08 PRÁCTICA ================= -->
   <section class="slide t-amb" data-act="1" data-num="08" data-title="Práctica · ¿Cómo lo pruebo en una semana normal?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian propone la práctica
-En vez de repetir beneficios físicos o insinuar que 21 días es una regla: una práctica simple.
+    data-notes="En vez de repetir beneficios físicos o insinuar que 21 días es una regla: una práctica simple.
 Una vez al día, anotar una cosa que te sostuvo y por qué. Una semana para probar, sin plazos mágicos.">
     <div class="kicker mono">08 · Práctica</div>
     <div class="q md" data-split>¿Cómo lo pruebo en una <em>semana normal?</em></div>
@@ -489,8 +500,7 @@ Una vez al día, anotar una cosa que te sostuvo y por qué. Una semana para prob
 
   <!-- ================= 09 VÍNCULO ================= -->
   <section class="slide t-dark-1" data-act="1" data-num="09" data-title="Vínculo · ¿Quién me sostuvo y todavía no se lo he dicho?" data-steps="1"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Ronda: las tres nombran a una persona; Mirian da el puente
-Cerrá en una persona concreta, no en otra cita.
+    data-notes="Cerrá en una persona concreta, no en otra cita.
 Clic: puente al capítulo 02. «Ya vimos qué nos sostuvo. Ahora, ¿qué entendimos de lo que pasó?»">
     <div class="kicker mono">09 · Vínculo</div>
     <div class="q dimmable" data-split>¿Quién me sostuvo y <em>todavía no se lo he dicho?</em></div>
@@ -500,9 +510,8 @@ Clic: puente al capítulo 02. «Ya vimos qué nos sostuvo. Ahora, ¿qué entendi
 
   <!-- ================= 10 APRENDO ================= -->
   <section class="slide opener t-ign" data-act="2" data-num="10" data-title="Aprendo · ¿Qué entiendo hoy que no entendía cuando pasó?" data-wipe="var(--crema)"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian, con la historia de la renuncia; luego Dorita y Cecy
-Abre el capítulo 02. Volvé a la decisión del inicio.
-La ponente cuenta qué pensaba entonces y qué puede ver ahora.">
+    data-notes="Abre el capítulo 02. Volvé a la decisión del inicio.
+Mirian cuenta qué pensaba entonces y qué puede ver ahora.">
     <div class="num">02</div>
     <div class="chap mono">Capítulo 02 · Vuelvo a la renuncia</div>
     <div class="big" data-chars>Aprendo</div>
@@ -511,8 +520,7 @@ La ponente cuenta qué pensaba entonces y qué puede ver ahora.">
 
   <!-- ================= 11 EMOCIÓN ================= -->
   <section class="slide t-crema-2" data-act="2" data-num="11" data-title="Emoción · ¿Qué me hizo sentir? ¿Y qué me enseñó?" data-steps="1"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Cecy (sentí y aprendí); luego Dorita
-Separá las respuestas: primero qué sentiste, luego (clic) qué te enseñó.
+    data-notes="Separá las respuestas: primero qué sentiste, luego (clic) qué te enseñó.
 Algo puede haberte aliviado sin haberte enseñado todavía qué hacer distinto.
 Se quitó la cita sobre motivación y convicción: abría otro tema justo aquí.">
     <div class="kicker mono">11 · Emoción</div>
@@ -530,8 +538,7 @@ Se quitó la cita sobre motivación y convicción: abría otro tema justo aquí.
 
   <!-- ================= 12 REFLEXIÓN ================= -->
   <section class="slide t-dark-2" data-act="2" data-num="12" data-title="Reflexión · ¿Qué aparece cuando dejo de pasar al siguiente pendiente?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Dorita
-Lo que engancha: una ponente cuenta algo que solo entendió cuando tuvo tiempo de volver a mirarlo.
+    data-notes="Lo que engancha: Mirian cuenta algo que solo entendió cuando tuvo tiempo de volver a mirarlo.
 Estudio como frase de respaldo, no como centro: Di Stefano, Gino, Pisano y Staats (2016). Personas en formación que dedicaron 15 minutos al final del día a reflexionar rindieron mejor en la evaluación final.">
     <div class="todo"><ul>
       <li>Responder correos</li><li>Reunión 9:00</li><li>Llamar al banco</li><li>Revisar presupuesto</li><li>Recoger a los niños</li><li>Enviar propuesta</li><li>Pagar servicios</li><li>Preparar la semana</li><li class="stop">Volver a mirar lo que pasó</li><li>Siguiente pendiente</li><li>Siguiente pendiente</li>
@@ -545,9 +552,8 @@ Estudio como frase de respaldo, no como centro: Di Stefano, Gino, Pisano y Staat
 
   <!-- ================= 13 PRUEBA ================= -->
   <section class="slide t-crema-2" data-act="2" data-num="13" data-title="Prueba · ¿Cómo se notaría que aprendí?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Cecy
-En lugar de la comparación escolar entre releer y ponerse a prueba: un contraste visible.
-«Antes respondía así; la próxima vez quiero responder así.» La ponente completa ambos lados con su historia.
+    data-notes="En lugar de la comparación escolar entre releer y ponerse a prueba: un contraste visible.
+«Antes respondía así; la próxima vez quiero responder así.» Mirian completa ambos lados con su historia.
 Si mencionás el estudio (Roediger y Karpicke, 2006), es evidencia sobre retención, no prueba de cambio personal.">
     <div class="kicker mono">13 · Prueba</div>
     <div class="q sm" data-split>¿Cómo se notaría que aprendí si mañana me pasa <em>algo parecido?</em></div>
@@ -561,8 +567,7 @@ Si mencionás el estudio (Roediger y Karpicke, 2006), es evidencia sobre retenci
 
   <!-- ================= 14 PAUSA ================= -->
   <section class="slide pause t-dark-2" data-act="2" data-num="14" data-title="Pausa · Tu Recap, dos minutos"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian conduce la pausa; las tres en silencio
-Mantené las cuatro preguntas. Dales dos minutos para volver a la escena que eligieron en la portada.
+    data-notes="Mantené las cuatro preguntas. Dales dos minutos para volver a la escena que eligieron en la portada.
 Tecla T o clic sobre el círculo: inicia o pausa el temporizador de 2:00. R lo reinicia.
 Ya no están escuchando el Recap de alguien más: están haciendo el suyo.">
     <div class="kicker mono">14 · Pausa · Tu Recap</div>
@@ -581,8 +586,7 @@ Ya no están escuchando el Recap de alguien más: están haciendo el suyo.">
 
   <!-- ================= 15 CIERRE DEL BLOQUE ================= -->
   <section class="slide t-ign" data-act="2" data-num="15" data-title="Cierre del bloque · ¿Qué sé hoy que ya no quiero pasar por alto?" data-steps="1"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Ronda: una lección por persona; Mirian da el puente
-La ponente responde con una lección específica de su historia (en lugar de la cita de la montaña).
+    data-notes="Mirian responde con una lección específica de su historia (en lugar de la cita de la montaña).
 Clic: puente al capítulo 03. «Si de verdad me llevo esto, ¿qué decisión cambia la próxima vez?»">
     <div class="kicker mono">15 · Cierre del bloque</div>
     <div class="q dimmable" data-split>¿Qué sé hoy que <em>ya no quiero pasar por alto?</em></div>
@@ -591,8 +595,7 @@ Clic: puente al capítulo 03. «Si de verdad me llevo esto, ¿qué decisión cam
 
   <!-- ================= 16 CAMBIO ================= -->
   <section class="slide opener t-sen" data-act="3" data-num="16" data-title="Cambio · ¿Qué voy a hacer distinto la próxima vez?" data-wipe="var(--espacio)"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian, con la historia del propósito; luego Cecy y Dorita
-Abre el capítulo 03. Aterrizá 2027 en una situación que podría pasar la semana que viene.
+    data-notes="Abre el capítulo 03. Aterrizá 2027 en una situación que podría pasar la semana que viene.
 Es más fácil comprometerse con una respuesta concreta que con una versión ideal de una misma.">
     <div class="num">03</div>
     <div class="chap mono">Capítulo 03 · Vuelvo al propósito</div>
@@ -603,8 +606,7 @@ Es más fácil comprometerse con una respuesta concreta que con una versión ide
 
   <!-- ================= 17 CAPACIDAD DE CAMBIAR ================= -->
   <section class="slide t-crema-3" data-act="3" data-num="17" data-title="Capacidad de cambiar · ¿Qué respuesta nueva puedo empezar a practicar?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Dorita, con su primera acción
-En vez de otro bloque teórico sobre el cerebro: mostrale al público una primera acción de la ponente.
+    data-notes="En vez de otro bloque teórico sobre el cerebro: mostrale al público una primera acción de Mirian.
 Se quitó «sin emoción no hay aprendizaje ni cambio»: demasiado absoluta y no hace falta.">
     <div class="kicker mono">17 · Capacidad de cambiar</div>
     <div class="q md" data-split>¿Qué respuesta nueva puedo <em>empezar a practicar?</em></div>
@@ -615,8 +617,7 @@ Se quitó «sin emoción no hay aprendizaje ni cambio»: demasiado absoluta y no
 
   <!-- ================= 18 HÁBITO ================= -->
   <section class="slide t-dark-3" data-act="3" data-num="18" data-title="Hábito · ¿Qué hago si un día vuelvo a lo de antes?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Cecy
-La pregunta reconoce lo que la audiencia ya piensa: sostener un cambio cuesta.
+    data-notes="La pregunta reconoce lo que la audiencia ya piensa: sostener un cambio cuesta.
 Estudio para desarmar el mito del plazo fijo: Lally et al. (2010). Formar un hábito tomó entre 18 y 254 días según la persona (mediana 66), y saltarse un día no deshizo el proceso.
 Cerrá con cómo retomar, no con un número de días.">
     <div class="path">
@@ -637,11 +638,10 @@ Cerrá con cómo retomar, no con un número de días.">
 
   <!-- ================= 19 COMPROMISO ================= -->
   <section class="slide commit t-sen" data-act="3" data-num="19" data-title="Compromiso · Cuando vuelva a pasar ___, ¿qué voy a hacer?" data-steps="2"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian guía la frase y cierra volviendo a sus tres escenas
-Que completen una sola frase.
+    data-notes="Que completen una sola frase.
 Clic 1: aparece el ejemplo escrito. «Cuando me pidan que decida en el momento, voy a pedir tiempo para pensarlo.»
 Clic 2: cierre. Volvé a la primera escena: «Esa vez di el paso con miedo. Hoy sé qué me sostuvo, qué aprendí y cómo quiero responder la próxima vez.»
-Si no hay programa listo, esta lámina ya es un final completo.">
+Después vienen el propósito de Mirian, Imperfectas y la invitación.">
     <div class="kicker mono">19 · Compromiso</div>
     <div class="frase" data-split>Cuando vuelva a pasar <span class="blank"></span>,<br>voy a <span class="blank"></span>.</div>
     <div class="typed frag" data-step="1"><span class="lbl mono">Por ejemplo</span><span id="typeTarget" data-text="Cuando me pidan que decida en el momento, voy a pedir tiempo para pensarlo."></span><span class="caret"></span></div>
@@ -651,14 +651,68 @@ Si no hay programa listo, esta lámina ya es un final completo.">
     </div>
   </section>
 
-  <!-- ================= 20 INVITACIÓN ================= -->
-  <section class="slide invite t-dark-3" data-act="3" data-num="20" data-title="Invitación · ¿Querés seguir practicando esto acompañada?"
-    data-notes="PRIMERA VOZ (sugerida, no guion): Mirian
-Invitación opcional, después del cierre. Si faltan el nombre del programa o el QR, terminá en la 19.">
-    <div class="kicker mono">20 · Invitación</div>
+
+  <!-- ================= 20 PROPÓSITO ================= -->
+  <section class="slide opener t-crema-3" data-act="3" data-num="20" data-title="Propósito · ¿Quiénes tienen claro el propósito de su vida?" data-wipe="var(--senal)"
+    data-notes="Pregunta abierta al público: que levanten la mano quienes tienen claro el propósito de su vida.
+Dejá que se vea cuántas manos hay (o cuántas no) antes de avanzar.">
+    <div class="chap mono">Antes de cerrar</div>
+    <div class="big" data-chars style="color:var(--senal)">Propósito</div>
+    <div class="q" data-split style="--d:700ms">¿Quiénes tienen claro <em>el propósito de su vida?</em></div>
+    <div class="breath mono rise" style="--d:1600ms;display:flex;align-items:center;gap:22px;margin-top:40px;font-size:18px;color:var(--mute)"><span class="pulse"></span>Levantá la mano</div>
+  </section>
+
+  <!-- ================= 21 FÓRMULA ================= -->
+  <section class="slide formula t-dark-3" data-act="3" data-num="21" data-title="La fórmula · Lo que amás + lo que odiás"
+    data-notes="La fórmula para descubrir el propósito de tu vida: sumar lo que amás y lo que odiás.
+Lo que amás te dice qué te da energía; lo que odiás, qué no podés dejar pasar.">
+    <div class="kicker mono">21 · La fórmula</div>
+    <div class="eq">
+      <div class="term rise" style="--d:300ms"><span class="mono">Lo que</span><b class="amo">amás</b></div>
+      <div class="op rise" style="--d:700ms">+</div>
+      <div class="term rise" style="--d:1000ms"><span class="mono">Lo que</span><b class="odio">odiás</b></div>
+      <div class="op rise" style="--d:1400ms">=</div>
+      <div class="term res rise" style="--d:1700ms"><span class="mono">Tu</span><b>propósito</b></div>
+    </div>
+  </section>
+
+  <!-- ================= 22 MI PROPÓSITO ================= -->
+  <section class="slide mine t-dark-3" data-act="3" data-num="22" data-title="Mi propósito · Lo que amo + lo que odio" data-steps="2"
+    data-notes="Mirian aplica la fórmula a su vida.
+Pantalla inicial: lo que amo. Clic 1: lo que odio. Clic 2: mi propósito.">
+    <div class="kicker mono">22 · Con esta fórmula, ¿cuál es mi propósito?</div>
+    <div class="lists">
+      <div class="lst rise" style="--d:300ms">
+        <div class="lab mono"><b style="background:var(--ambar)">+</b>Amo</div>
+        <ul><li>Compartir</li><li>Hablar y conversar</li><li>Marketing y ventas</li><li>Tecnología</li></ul>
+      </div>
+      <div class="lst frag" data-step="1">
+        <div class="lab mono"><b style="background:var(--ignicion)">−</b>Odio</div>
+        <ul><li>El estancamiento</li><li>La rendición</li><li>Las naves rotas</li><li>Mujeres sin sueños, ambición o visión</li></ul>
+      </div>
+    </div>
+    <div class="purpose frag" data-step="2">
+      <div class="mono">Mi propósito</div>
+      <div class="pt" data-split>Una comunidad femenina que transforme la vida de mujeres a través de <em>la fe, el liderazgo y la tecnología.</em></div>
+    </div>
+  </section>
+
+  <!-- ================= 23 IMPERFECTAS ================= -->
+  <section class="slide opener imperf t-ign" data-act="3" data-num="23" data-title="Imperfectas · El único requisito es que no seas perfecta" data-wipe="var(--crema)"
+    data-notes="Nombre de la comunidad: Imperfectas.
+El único requisito para pertenecer es que no seas perfecta.">
+    <div class="chap mono">La comunidad</div>
+    <div class="big" data-chars>Imperfectas</div>
+    <div class="q" data-split style="--d:900ms">El único requisito para pertenecer es que <em>no seas perfecta.</em></div>
+  </section>
+
+  <!-- ================= 24 INVITACIÓN ================= -->
+  <section class="slide invite t-dark-3" data-act="3" data-num="24" data-title="Invitación · ¿Querés seguir practicando esto acompañada?"
+    data-notes="Invitación a Imperfectas, la comunidad de Mirian.">
+    <div class="kicker mono">24 · Invitación</div>
     <div class="q" data-split>¿Querés seguir practicando esto <em>acompañada?</em></div>
     <div class="row">
-      <div class="prog rise" style="--d:900ms"><small class="mono">Seguimos en NAVE Café</small>{{PROGRAM}}</div>
+      <div class="prog rise" style="--d:900ms"><small class="mono">Sumate a la comunidad</small>Imperfectas</div>
       {{QR}}
     </div>
   </section>
@@ -670,7 +724,7 @@ Invitación opcional, después del cierre. Si faltan el nombre del programa o el
       <div class="act" data-a="2"><span class="lbl mono">02 Aprendo</span><span class="bar"><i></i></span></div>
       <div class="act" data-a="3"><span class="lbl mono">03 Cambio</span><span class="bar"><i></i></span></div>
     </div>
-    <div class="counter mono" id="counter"><b>01</b> / 20</div>
+    <div class="counter mono" id="counter"><b>01</b> / 24</div>
   </footer>
 
   <div id="lower"><span class="bar"></span><div class="av"><img alt=""></div><div><div class="nm"></div><div class="rl mono"></div></div></div>
@@ -779,7 +833,7 @@ function updateChrome(){
   const s=slides[cur];const a=+s.dataset.act;
   const inAct=slides.filter(x=>+x.dataset.act===a);const idx=inAct.indexOf(s);
   acts.forEach(el=>{const n=+el.dataset.a;el.classList.toggle('on',n===a);el.querySelector('i').style.setProperty('--p',n<a?1:n>a?0:(idx+1)/inAct.length)});
-  document.getElementById('counter').innerHTML=`<b>${s.dataset.num}</b> / 20`;
+  document.getElementById('counter').innerHTML=`<b>${s.dataset.num}</b> / 24`;
 }
 
 /* steps */
@@ -834,6 +888,7 @@ function resetTimer(){pauseTimer();tLeft=TOTAL;renderTimer()}
 tbox.addEventListener('click',e=>{e.stopPropagation();toggleTimer()});
 renderTimer();
 tstate.textContent='Clic para empezar';
+
 
 /* lower third */
 const lower=document.getElementById('lower');
