@@ -137,6 +137,8 @@ body.bare .chrome{opacity:0}
 .cover .title{font-size:232px;line-height:.86;letter-spacing:-.06em;font-weight:750}
 .cover .title b{color:var(--ambar);font-weight:750}
 .thanks{justify-content:center;padding-top:200px}
+.verse .q{font-size:118px;max-width:1500px}
+.verse .ref{margin-top:50px;font-size:20px;font-weight:600;color:var(--ignicion)}
 .cover .sub{font-size:58px;font-weight:500;letter-spacing:-.025em;margin-top:34px}
 .cover .meta{margin-top:56px;font-size:20px;font-weight:600;color:var(--mute);display:flex;gap:40px}
 .cover .meta span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ambar);margin-right:14px;transform:translateY(-2px)}
@@ -719,8 +721,16 @@ El único requisito para pertenecer es que no seas perfecta.">
   </section>
 
 
-  <!-- ================= 25 GRACIAS ================= -->
-  <section class="slide cover thanks t-dark-1" data-act="3" data-num="25" data-title="Muchas gracias"
+
+  <!-- ================= 25 FRASE ================= -->
+  <section class="slide verse t-crema-2" data-act="3" data-num="25" data-title="Frase final · Cuando llegue lo perfecto"
+    data-notes="Frase de cierre antes de Muchas gracias. 1 Corintios 13:10 (NVI).">
+    <div class="q" data-split style="--d:300ms">«Pero cuando llegue lo perfecto, <em>lo imperfecto desaparecerá.»</em></div>
+    <div class="ref mono rise" style="--d:1600ms">1 Corintios 13:10 · NVI</div>
+  </section>
+
+  <!-- ================= 26 GRACIAS ================= -->
+  <section class="slide cover thanks t-dark-1" data-act="3" data-num="26" data-title="Muchas gracias"
     data-notes="Cierre. Gracias por hacer tu Recap con nosotras.">
     <div class="orbit"><i></i></div>
     <div class="title"><span data-split><b>Muchas</b> gracias.</span></div>
@@ -752,7 +762,7 @@ El único requisito para pertenecer es que no seas perfecta.">
       <div class="act" data-a="2"><span class="lbl mono">02 Aprendo</span><span class="bar"><i></i></span></div>
       <div class="act" data-a="3"><span class="lbl mono">03 Cambio</span><span class="bar"><i></i></span></div>
     </div>
-    <div class="counter mono" id="counter"><b>01</b> / 25</div>
+    <div class="counter mono" id="counter"><b>01</b> / 26</div>
   </footer>
 
   <div id="lower"><span class="bar"></span><div class="av"><img alt=""></div><div><div class="nm"></div><div class="rl mono"></div></div></div>
@@ -860,7 +870,7 @@ function updateChrome(){
   const s=slides[cur];const a=+s.dataset.act;
   const inAct=slides.filter(x=>+x.dataset.act===a);const idx=inAct.indexOf(s);
   acts.forEach(el=>{const n=+el.dataset.a;el.classList.toggle('on',n===a);el.querySelector('i').style.setProperty('--p',n<a?1:n>a?0:(idx+1)/inAct.length)});
-  document.getElementById('counter').innerHTML=`<b>${s.dataset.num}</b> / 25`;
+  document.getElementById('counter').innerHTML=`<b>${s.dataset.num}</b> / 26`;
 }
 
 /* steps */
