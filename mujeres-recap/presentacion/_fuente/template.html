@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recap 2026 · Agradezco, aprendo y cambio · NAVE Café</title>
+<meta name="claude:search" content="Presentación animada para un conversatorio de cierre de año en NAVE Café. Se avanza lámina por lámina con preguntas grandes sobre agradecer, aprender y cambiar, con fotos de las ponentes, temporizador de pausa y notas para la presentadora. Fondos azul profundo, crema, ámbar, coral y azul señal.">
+<style>
+@font-face{font-family:"NV Sans";src:local("Standerd"),local("Standerd Regular"),url(data:font/woff2;base64,{{FONT_INTER_LATIN}}) format("woff2");font-weight:300 800;font-display:block;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"NV Sans";src:url(data:font/woff2;base64,{{FONT_INTER_EXT}}) format("woff2");font-weight:300 800;font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"NV Mono";src:local("Lenia Mono"),url(data:font/woff2;base64,{{FONT_MONO}}) format("woff2");font-weight:400 700;font-display:block}
+
+:root{
+  --espacio:#012436;--crema:#FFF5EE;--niebla:#D7E1E2;--tueste:#210A05;
+  --ignicion:#E55C41;--ambar:#EFA441;--acero:#798E91;--petroleo:#005A88;--senal:#0067DE;
+  --ease:cubic-bezier(.2,.75,.15,1);--ease-io:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--espacio);overflow:hidden}
+body{font-family:"NV Sans","Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;cursor:default}
+body.hide-cursor{cursor:none}
+
+/* ---------- themes ---------- */
+.t-dark-1,.t-dark-2,.t-dark-3{--bg:var(--espacio);--fg:var(--crema);--mute:rgba(255,245,238,.62);--rule:rgba(255,245,238,.16);--card:rgba(255,245,238,.06);--logo-cafe:var(--acc);--stars:1}
+.t-dark-1{--acc:var(--ambar);--em:var(--ambar);--mark:transparent}
+.t-dark-2{--acc:var(--ignicion);--em:var(--ignicion);--mark:transparent}
+.t-dark-3{--acc:var(--senal);--em:var(--crema);--mark:rgba(0,103,222,.75)}
+.t-crema-1,.t-crema-2,.t-crema-3{--bg:var(--crema);--fg:var(--espacio);--mute:rgba(1,36,54,.62);--rule:rgba(1,36,54,.14);--card:#fff;--logo-cafe:var(--acc);--stars:0}
+.t-crema-1{--acc:var(--ambar);--em:var(--espacio);--mark:rgba(239,164,65,.75)}
+.t-crema-2{--acc:var(--ignicion);--em:var(--ignicion);--mark:transparent}
+.t-crema-3{--acc:var(--senal);--em:var(--senal);--mark:transparent}
+.t-amb{--bg:var(--ambar);--fg:var(--espacio);--mute:rgba(1,36,54,.68);--rule:rgba(1,36,54,.2);--card:rgba(255,245,238,.5);--acc:var(--espacio);--em:var(--espacio);--mark:rgba(255,245,238,.62);--logo-cafe:var(--espacio);--stars:0}
+.t-ign{--bg:var(--ignicion);--fg:var(--tueste);--mute:rgba(33,10,5,.66);--rule:rgba(33,10,5,.2);--card:rgba(255,245,238,.16);--acc:var(--crema);--em:var(--crema);--mark:transparent;--logo-cafe:var(--tueste);--stars:0}
+.t-sen{--bg:var(--senal);--fg:var(--crema);--mute:rgba(255,245,238,.75);--rule:rgba(255,245,238,.26);--card:rgba(1,36,54,.22);--acc:var(--crema);--em:var(--crema);--mark:rgba(1,36,54,.5);--logo-cafe:var(--crema);--stars:0}
+
+/* ---------- stage ---------- */
+#viewport{position:fixed;inset:0;background:var(--bg);transition:background-color .9s var(--ease-io)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;color:var(--fg);background:var(--bg);transition:background-color .9s var(--ease-io),color .9s var(--ease-io)}
+#stars{position:absolute;inset:0;width:100%;height:100%;opacity:calc(var(--stars)*1);transition:opacity 1.2s var(--ease-io);pointer-events:none}
+
+/* chrome */
+.chrome{position:absolute;left:120px;right:120px;z-index:20;pointer-events:none;transition:opacity .6s}
+.chrome.top{top:72px;display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:26px;border-bottom:2px solid var(--rule);transition:border-color .9s,opacity .6s}
+.brandline .rc{font-size:46px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.brandline .rc b{color:var(--hdr,var(--acc));font-weight:700;transition:color .9s}
+.mono{font-family:"NV Mono","JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em}
+.brandline .tag{font-size:15px;margin-top:10px;font-weight:600}
+.when{font-size:15px;text-align:right;line-height:1.6;font-weight:600}
+.chrome.bot{bottom:56px;display:flex;align-items:center;justify-content:space-between}
+.logo{height:34px;width:auto;color:var(--fg);transition:color .9s}
+.logo path{transition:fill .9s}
+.acts{display:flex;gap:28px;align-items:center}
+.act{display:flex;flex-direction:column;gap:10px;width:200px}
+.act .lbl{font-size:13px;color:var(--mute);transition:color .5s}
+.act.on .lbl{color:var(--fg)}
+.act .bar{height:3px;background:var(--rule);position:relative;overflow:hidden;border-radius:2px}
+.act .bar i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--p,0));background:var(--fg);transition:transform .8s var(--ease)}
+.counter{font-size:15px;min-width:110px;text-align:right;color:var(--mute)}
+.counter b{color:var(--fg);font-weight:600}
+body.bare .chrome{opacity:0}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;padding:230px 120px 150px;display:flex;flex-direction:column;justify-content:center;visibility:hidden;opacity:0;z-index:1}
+.slide.active{visibility:visible;opacity:1;z-index:5}
+.slide.leaving{visibility:visible;z-index:4;animation:leave .7s var(--ease-io) forwards}
+@keyframes leave{to{opacity:0;transform:translateY(-30px) scale(.985);filter:blur(6px)}}
+
+.kicker{font-size:20px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:18px;margin-bottom:40px}
+.kicker::before{content:"";width:56px;height:2px;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);transition:transform .9s var(--ease) .15s}
+.slide.active .kicker::before{transform:scaleX(1)}
+.q{font-size:112px;line-height:1.02;letter-spacing:-.035em;font-weight:650;max-width:1560px;text-wrap:balance}
+.q.xl{font-size:148px;letter-spacing:-.045em}
+.q.md{font-size:92px}
+.q.sm{font-size:76px}
+.q em,.big em{font-style:normal;color:var(--em);background:linear-gradient(var(--mark),var(--mark)) 0 88%/100% .3em no-repeat;transition:color .9s}
+.lede{font-size:36px;line-height:1.3;color:var(--mute);max-width:1100px;margin-top:44px;font-weight:450;letter-spacing:-.01em;text-wrap:pretty}
+.lede strong{color:var(--fg);font-weight:600}
+
+/* word reveal */
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em}
+.w>span{display:inline-block;transform:translateY(105%);opacity:0;transition:transform 1s var(--ease),opacity .6s}
+.slide.active .frag:not(.vis) .w>span{transform:translateY(105%);opacity:0;transition-delay:0s}
+.slide.active .w>span,.frag.vis .w>span{transform:none;opacity:1;transition-delay:calc(var(--i)*55ms + var(--d,0ms))}
+
+/* generic rise */
+.rise{opacity:0;transform:translateY(34px);transition:opacity .8s var(--ease),transform 1s var(--ease)}
+.slide.active .rise{opacity:1;transform:none;transition-delay:var(--d,0ms)}
+.frag{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .9s var(--ease);pointer-events:none}
+.frag.vis{opacity:1;transform:none;pointer-events:auto}
+.dimmable{transition:opacity .8s var(--ease),filter .8s}
+.slide[data-dim="1"] .dimmable{opacity:.22;filter:blur(1.5px)}
+.cover .dimmable{transform-origin:0 0;transition:opacity .9s var(--ease),filter .9s,transform 1.1s var(--ease)}
+.cover[data-dim="1"] .dimmable{transform:translateY(-70px) scale(.86);opacity:.2}
+.is-cover .chrome.top .brandline{opacity:0}
+.chrome.top .brandline{transition:opacity .6s}
+
+/* bridge */
+.bridge{margin-top:60px;display:flex;gap:26px;align-items:baseline;font-size:44px;line-height:1.2;font-weight:500;letter-spacing:-.015em;max-width:1400px}
+.bridge .mono{font-size:16px;color:var(--acc);white-space:nowrap;transform:translateY(-8px)}
+.t-crema-1 .bridge .mono{color:var(--fg)}
+
+/* chips */
+.chips{display:flex;gap:18px;margin-top:56px;flex-wrap:wrap}
+.chip{font-size:32px;font-weight:550;padding:18px 34px;border-radius:999px;border:2px solid var(--fg);letter-spacing:-.01em}
+
+/* steps row */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:80px;max-width:1500px;position:relative}
+.steps .ln{position:absolute;left:14px;right:14px;top:14px;height:2px;background:var(--rule)}
+.steps .ln i{position:absolute;inset:0;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);transition:transform 2.2s var(--ease) .9s}
+.slide.active .steps .ln i{transform:scaleX(1)}
+.step{position:relative;padding-top:58px}
+.step .dot{position:absolute;top:0;left:0;width:30px;height:30px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.step .dot::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--acc);transform:scale(0);transition:transform .5s var(--ease) calc(var(--d,0ms) + 200ms)}
+.slide.active .step .dot::after{transform:scale(1)}
+.step .n{font-size:16px;color:var(--mute);margin-bottom:14px}
+.step .t{font-size:42px;font-weight:600;letter-spacing:-.02em}
+
+/* chapter opener */
+.opener .chap{font-size:22px;font-weight:600;margin-bottom:24px;color:var(--mute)}
+.opener .big{font-size:300px;line-height:.84;letter-spacing:-.06em;font-weight:750;margin-left:-14px;white-space:nowrap}
+.opener .big .ch{display:inline-block;transform:translateY(110%) rotate(6deg);opacity:0;transition:transform 1.1s var(--ease),opacity .5s}
+.opener.active .big .ch{transform:none;opacity:1;transition-delay:calc(var(--i)*45ms + 150ms)}
+.opener .q{font-size:72px;margin-top:70px;max-width:1300px;font-weight:600}
+.opener .num{position:absolute;right:120px;bottom:150px;font-size:420px;line-height:.75;font-weight:750;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--rule);opacity:0;transform:translateX(60px);transition:opacity 1.2s var(--ease) .4s,transform 1.6s var(--ease) .4s}
+.opener.active .num{opacity:1;transform:none}
+.wipe{position:absolute;inset:0;z-index:30;pointer-events:none;transform:translateX(-101%)}
+.wipe.go{animation:wipe 1.1s var(--ease-io) forwards}
+@keyframes wipe{0%{transform:translateX(-101%)}45%{transform:translateX(0)}55%{transform:translateX(0)}100%{transform:translateX(101%)}}
+
+/* halftone */
+.halftone{position:absolute;inset:0;background-image:radial-gradient(circle at center,var(--dot) 0 var(--r,3.4px),transparent calc(var(--r,3.4px) + .6px));background-size:var(--g,22px) var(--g,22px);-webkit-mask-image:linear-gradient(160deg,#000 10%,rgba(0,0,0,.25) 70%,transparent 95%);mask-image:linear-gradient(160deg,#000 10%,rgba(0,0,0,.25) 70%,transparent 95%)}
+.slide.active .halftone.drift{animation:drift 18s linear infinite}
+@keyframes drift{to{background-position:44px 22px}}
+
+/* ---------- cover ---------- */
+.cover{justify-content:flex-start;padding-top:250px}
+.cover .title{font-size:232px;line-height:.86;letter-spacing:-.06em;font-weight:750}
+.cover .title b{color:var(--ambar);font-weight:750}
+.cover .sub{font-size:58px;font-weight:500;letter-spacing:-.025em;margin-top:34px}
+.cover .meta{margin-top:56px;font-size:20px;font-weight:600;color:var(--mute);display:flex;gap:40px}
+.cover .meta span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ambar);margin-right:14px;transform:translateY(-2px)}
+.cover .qwrap{position:absolute;left:120px;right:120px;bottom:180px}
+.cover .qwrap .q{font-size:104px;max-width:1500px}
+.cover .breath{display:flex;align-items:center;gap:22px;margin-top:40px;font-size:18px;color:var(--mute)}
+.pulse{width:18px;height:18px;border-radius:50%;background:var(--acc);position:relative}
+.pulse::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--acc);animation:pulse 3.2s var(--ease-io) infinite}
+@keyframes pulse{0%{transform:scale(.5);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.orbit{position:absolute;right:-260px;top:120px;width:1100px;height:1100px;border-radius:50%;border:2px solid rgba(255,245,238,.08);pointer-events:none}
+.orbit::before{content:"";position:absolute;inset:150px;border-radius:50%;border:2px dashed rgba(255,245,238,.07)}
+.orbit i{position:absolute;left:50%;top:-11px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--ambar);box-shadow:0 0 40px var(--ambar)}
+.slide.active .orbit{animation:spin 80s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- speakers ---------- */
+.speakers .head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px}
+.speakers .kicker{margin-bottom:24px}
+.speakers{padding-top:205px}
+.speakers .head .q{font-size:88px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.card{display:flex;flex-direction:column}
+.panel{position:relative;height:390px;overflow:hidden;background:var(--pc)}
+.panel img{position:absolute;bottom:0;left:50%;height:96%;transform:translateX(-50%) translateY(40px);opacity:0;transition:transform 1.4s var(--ease),opacity 1s;filter:drop-shadow(0 20px 40px rgba(1,36,54,.18))}
+.slide.active .panel img{transform:translateX(-50%);opacity:1;transition-delay:calc(var(--d,0ms) + 250ms)}
+.panel{clip-path:inset(100% 0 0 0);transition:clip-path 1.1s var(--ease)}
+.slide.active .panel{clip-path:inset(0 0 0 0);transition-delay:var(--d,0ms)}
+.card .nm{font-size:46px;font-weight:700;letter-spacing:-.03em;margin-top:26px;line-height:1}
+.card .rl{font-size:26px;line-height:1.3;margin-top:14px;color:var(--mute);max-width:520px}
+.card .tg{font-size:14px;font-weight:600;margin-top:18px;color:var(--fg);display:flex;gap:10px;align-items:center}
+.card .tg::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--pc)}
+.opens{position:absolute;top:24px;left:24px;z-index:2;background:var(--crema);color:var(--espacio);font-size:13px;font-weight:700;padding:10px 16px}
+
+/* ---------- study card ---------- */
+.split{display:grid;grid-template-columns:1.15fr .85fr;gap:100px;align-items:end}
+.study{background:var(--card);padding:52px 56px;position:relative;border-top:6px solid var(--acc)}
+.t-crema-1 .study,.t-crema-2 .study,.t-crema-3 .study{box-shadow:0 30px 80px -40px rgba(1,36,54,.35)}
+.study .src{font-size:15px;font-weight:600;color:var(--mute);margin-bottom:22px}
+.study p{font-size:34px;line-height:1.3;letter-spacing:-.012em;font-weight:500}
+.study .fine{margin-top:28px;padding-top:22px;border-top:2px solid var(--rule);font-size:15px;color:var(--mute);font-weight:600;line-height:1.6}
+
+/* attention grid */
+.field{position:absolute;right:100px;top:230px;width:640px;height:640px;display:grid;grid-template-columns:repeat(12,1fr);gap:0;place-items:center}
+.field i{width:10px;height:10px;border-radius:50%;background:var(--fg);opacity:.14;transition:opacity 1s,transform 1s var(--ease),background .6s}
+.field i.lit{background:var(--acc);opacity:1;transform:scale(3.2);box-shadow:0 0 20px var(--acc)}
+
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:18px;margin-top:70px;max-width:1500px}
+.day{background:var(--card);height:210px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.day .d{font-size:18px;font-weight:600}
+.day svg{width:64px;height:64px}
+.day svg path{fill:none;stroke:var(--espacio);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;transition:stroke-dashoffset .6s var(--ease)}
+.slide.active .day svg path{stroke-dashoffset:0;transition-delay:calc(900ms + var(--i)*240ms)}
+.day::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:100%;background:var(--espacio);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s var(--ease)}
+.slide.active .day::after{transform:scaleX(1);transition-delay:calc(900ms + var(--i)*240ms)}
+.practice{font-size:44px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin-top:48px;max-width:1500px}
+
+/* blank line */
+.blank{display:inline-block;min-width:420px;border-bottom:5px solid var(--acc);height:.95em;vertical-align:baseline;position:relative}
+.caret{display:inline-block;width:5px;height:1em;background:var(--acc);margin-left:6px;vertical-align:-.12em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* then / now */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:80px;max-width:1600px;border-top:2px solid var(--rule)}
+.duo>div{padding:40px 60px 0 0}
+.duo>div+div{padding-left:60px;border-left:2px solid var(--rule)}
+.duo .mono{font-size:18px;color:var(--mute);font-weight:600;margin-bottom:22px}
+.duo .t{font-size:58px;font-weight:650;letter-spacing:-.03em;line-height:1.06}
+
+/* emotion columns */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:start}
+.cols2 .q{font-size:96px}
+.cols2 .lab{font-size:20px;font-weight:600;color:var(--mute);margin-bottom:32px;display:flex;gap:14px;align-items:center}
+.cols2 .lab b{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--crema);font-size:18px}
+.vline{width:2px;background:var(--rule);align-self:stretch}
+
+/* todo list */
+.todo{position:absolute;right:120px;top:260px;width:520px;height:560px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.todo ul{list-style:none;animation:none}
+.slide.active .todo ul{animation:scroll 5.5s cubic-bezier(.3,.0,.2,1) forwards}
+@keyframes scroll{from{transform:translateY(0)}to{transform:translateY(-560px)}}
+.todo li{font-size:30px;padding:22px 0;border-bottom:2px solid var(--rule);display:flex;gap:20px;align-items:center;color:var(--mute)}
+.todo li::before{content:"";width:26px;height:26px;border:2px solid var(--mute);border-radius:6px;flex:none}
+.todo li.stop{color:var(--fg);font-weight:600}
+.todo li.stop::before{border-color:var(--acc);background:var(--acc)}
+
+/* antes / próxima vez */
+.ab{display:grid;grid-template-columns:1fr 120px 1fr;align-items:center;margin-top:76px;max-width:1600px}
+.ab .box{padding:40px 44px;border:2px solid var(--rule);min-height:220px}
+.ab .box.next{border-color:var(--acc);background:var(--card)}
+.ab .mono{font-size:17px;font-weight:600;color:var(--mute);margin-bottom:20px}
+.ab .t{font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.ab .arr{justify-self:center;width:70px;height:2px;background:var(--fg);position:relative}
+.ab .arr::after{content:"";position:absolute;right:-2px;top:-9px;width:18px;height:18px;border-top:2px solid var(--fg);border-right:2px solid var(--fg);transform:rotate(45deg)}
+.footnote{margin-top:56px;font-size:16px;font-weight:600;color:var(--mute);line-height:1.6;max-width:1500px}
+
+/* pause */
+.pause{padding-top:220px}
+.pause .grid4{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:1150px;margin-top:50px;border-top:2px solid var(--rule)}
+.pause .cell{padding:38px 40px 38px 0;border-bottom:2px solid var(--rule)}
+.pause .cell:nth-child(2n){padding-left:40px;border-left:2px solid var(--rule)}
+.pause .cell .mono{font-size:17px;color:var(--acc);font-weight:600;margin-bottom:14px}
+.pause .cell .t{font-size:56px;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.timer{position:absolute;right:140px;top:300px;width:420px;height:420px;cursor:pointer}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:10}
+.timer .bg{stroke:var(--rule)}
+.timer .fg{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:1225;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.timer .read{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.timer .read b{font-size:116px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.timer .read span{font-size:15px;color:var(--mute);margin-top:6px}
+.timer.done .read b{animation:breathe 2.4s var(--ease-io) infinite}
+@keyframes breathe{50%{opacity:.35}}
+.pause .back{font-size:34px;color:var(--mute);margin-top:44px;font-weight:500;max-width:1200px}
+
+/* habit path */
+.path{position:absolute;right:120px;top:300px;width:760px;height:400px}
+.path svg{width:100%;height:100%;overflow:visible}
+.path .p{fill:none;stroke:var(--acc);stroke-width:6;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400}
+.slide.active .path .p{animation:draw 3.2s var(--ease) .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.path .gap{fill:var(--bg);stroke:var(--fg);stroke-width:3;opacity:0}
+.slide.active .path .gap{animation:fadein .6s 2s forwards}
+@keyframes fadein{to{opacity:1}}
+.path text{font-family:"NV Mono","JetBrains Mono",monospace;font-size:15px;letter-spacing:.14em;fill:var(--mute);text-transform:uppercase;font-weight:600;opacity:0}
+.slide.active .path text{animation:fadein .6s 2.4s forwards}
+
+/* commit */
+.commit .frase{font-size:84px;line-height:1.25;font-weight:650;letter-spacing:-.035em;max-width:1600px}
+.commit .frase .blank{min-width:460px;border-color:var(--crema)}
+.typed{display:block;margin-top:50px;font-size:46px;line-height:1.25;font-weight:500;letter-spacing:-.015em;min-height:2.6em;max-width:1500px}
+.typed .lbl{display:block;font-size:16px;margin-bottom:16px;color:var(--mute);font-weight:600}
+.typed .caret{background:var(--crema)}
+.closing{position:absolute;inset:0;background:var(--espacio);color:var(--crema);display:flex;flex-direction:column;justify-content:center;padding:230px 120px 150px;opacity:0;pointer-events:none;transition:opacity 1.2s var(--ease-io);z-index:3}
+.closing.vis{opacity:1}
+.closing .q{font-size:94px;max-width:1560px}
+.closing .q em{color:var(--ambar)}
+.closing .q .l{display:block}
+.closing .q .l + .l{margin-top:18px}
+
+/* invite */
+.invite .q{font-size:120px;max-width:1400px}
+.invite .row{display:flex;gap:80px;align-items:flex-end;margin-top:70px}
+.invite .prog{font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.invite .prog small{display:block;font-size:17px;color:var(--mute);margin-bottom:16px}
+.qr{width:240px;height:240px;background:var(--crema);display:grid;place-items:center;color:var(--espacio);font-size:14px;text-align:center;padding:20px}
+
+/* lower third */
+#lower{position:absolute;left:120px;bottom:150px;z-index:40;display:flex;align-items:center;gap:22px;padding:14px 34px 14px 14px;background:var(--crema);color:var(--espacio);box-shadow:0 20px 60px -20px rgba(1,36,54,.5);transform:translateY(30px);opacity:0;transition:transform .7s var(--ease),opacity .5s;pointer-events:none}
+#lower.vis{transform:none;opacity:1}
+#lower .av{width:84px;height:84px;border-radius:50%;overflow:hidden;background:var(--lc);position:relative}
+#lower .av img{position:absolute;left:50%;bottom:-6px;height:118%;transform:translateX(-50%)}
+#lower .nm{font-size:32px;font-weight:700;letter-spacing:-.02em}
+#lower .rl{font-size:13px;margin-top:6px;font-weight:600;color:rgba(1,36,54,.65)}
+#lower .bar{width:6px;align-self:stretch;background:var(--lc)}
+
+/* notes overlay */
+#notes{position:fixed;left:24px;right:24px;bottom:24px;max-height:44vh;overflow:auto;background:rgba(1,36,54,.94);color:var(--crema);padding:26px 32px;font-size:20px;line-height:1.5;z-index:100;display:none;border-left:6px solid var(--ambar);backdrop-filter:blur(8px)}
+#notes.vis{display:block}
+#notes h4{font-family:"NV Mono","JetBrains Mono",monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ambar);margin-bottom:10px}
+#help{position:fixed;top:24px;right:24px;background:rgba(1,36,54,.94);color:var(--crema);padding:24px 30px;font-size:16px;line-height:1.9;z-index:101;display:none;font-family:"NV Mono","JetBrains Mono",monospace}
+#help.vis{display:block}
+#help kbd{display:inline-block;min-width:34px;text-align:center;border:1px solid rgba(255,245,238,.4);padding:0 8px;margin-right:12px;border-radius:4px}
+#hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-family:"NV Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,245,238,.7);background:rgba(1,36,54,.75);padding:8px 16px;z-index:99;transition:opacity 1s;pointer-events:none}
+
+/* presenter */
+body.presenter{background:#0b1a24;overflow:auto}
+body.presenter #viewport{display:none}
+#pv{display:none}
+body.presenter #pv{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;padding:28px;min-height:100vh;color:var(--crema);font-family:"NV Sans","Inter Tight",sans-serif}
+#pv .box{background:rgba(255,245,238,.05);padding:24px 28px}
+#pv .lab{font-family:"NV Mono","JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ambar);margin-bottom:12px}
+#pv .cur{font-size:40px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
+#pv .nx{font-size:22px;color:rgba(255,245,238,.6);margin-top:8px}
+#pv .nt{font-size:23px;line-height:1.55;white-space:pre-line}
+#pv .clock{font-size:72px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+#pv button{font:600 16px "NV Sans",sans-serif;background:var(--crema);color:var(--espacio);border:0;padding:16px 26px;margin-right:10px;cursor:pointer}
+#pv .stepinfo{font-family:"NV Mono","JetBrains Mono",monospace;font-size:13px;color:rgba(255,245,238,.6);margin-top:10px;letter-spacing:.1em}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage" class="t-dark-1">
+  <canvas id="stars"></canvas>
+
+  <header class="chrome top">
+    <div class="brandline">
+      <div class="rc"><b>Recap</b> 2026</div>
+      <div class="tag mono">Agradezco, aprendo y cambio.</div>
+    </div>
+    <div class="when mono">Miércoles 16 dic<br>5:30 p.m. · NAVE Café</div>
+  </header>
+
+  <!-- ================= 01 PORTADA ================= -->
+  <section class="slide cover t-dark-1" data-act="1" data-num="01" data-title="Portada · ¿Qué hiciste este año sin sentirte del todo lista?" data-steps="1"
+    data-notes="Recap 2026: Agradezco, aprendo y cambio es el título del evento.
+Primer clic: aparece la pregunta. Decila en voz alta y dejá unos segundos de silencio para que cada persona piense en una escena propia.
+Esta pregunta vuelve al final (lámina 19).">
+    <div class="orbit"><i></i></div>
+    <div class="dimmable">
+      <div class="title"><span class="ch-row" data-split><b>Recap</b> 2026</span></div>
+      <div class="sub rise" style="--d:500ms">Agradezco, aprendo y cambio.</div>
+      <div class="meta mono rise" style="--d:750ms"><span>Conversatorio</span><span>Tres voces, una tarde</span></div>
+    </div>
+    <div class="qwrap frag" data-step="1">
+      <div class="q" data-split>¿Qué hiciste este año sin sentirte <em>del todo lista?</em></div>
+      <div class="breath mono"><span class="pulse"></span>Pensá en una escena propia</div>
+    </div>
+  </section>
+
+  <!-- ================= PONENTES ================= -->
+  <section class="slide speakers t-crema-1" data-act="1" data-num="00" data-title="Las ponentes · Tres voces, una tarde"
+    data-notes="Presentación de las tres ponentes: Cecy de Díaz, Dorita Ocampo y Mirian Alas.
+Mirian abre la conversación con su historia; Cecy y Dorita suman historias que contrasten, sin tener que contestar lo mismo.
+Atajo: teclas 1, 2 y 3 muestran el nombre de quien habla (Cecy, Dorita, Mirian). 0 lo oculta.">
+    <div class="head">
+      <div>
+        <div class="kicker mono">Las voces del Recap 2026</div>
+        <div class="q" data-split>Tres voces, <em>una tarde.</em></div>
+      </div>
+    </div>
+    <div class="trio">
+      <div class="card" style="--pc:var(--ambar)">
+        <div class="panel" style="--d:200ms"><div class="halftone drift" style="--dot:var(--tueste);--r:3.6px"></div><img src="{{IMG_CECY}}" alt="Cecy de Díaz"></div>
+        <div class="nm rise" style="--d:500ms">Cecy de Díaz</div>
+        <div class="rl rise" style="--d:600ms">Más de 20 años en banca y finanzas en El Salvador.</div>
+      </div>
+      <div class="card" style="--pc:var(--ignicion)">
+        <div class="panel" style="--d:380ms"><div class="halftone drift" style="--dot:var(--crema);--r:3.6px"></div><img src="{{IMG_DORITA}}" alt="Dorita Ocampo"></div>
+        <div class="nm rise" style="--d:680ms">Dorita Ocampo</div>
+        <div class="rl rise" style="--d:780ms">30 años de carrera en banca y servicio al cliente.</div>
+      </div>
+      <div class="card" style="--pc:var(--senal)">
+        <div class="panel" style="--d:560ms"><span class="opens mono">Abre la conversación</span><div class="halftone drift" style="--dot:var(--ambar);--r:3.6px"></div><img src="{{IMG_MIRIAN}}" alt="Mirian Alas"></div>
+        <div class="nm rise" style="--d:860ms">Mirian Alas</div>
+        <div class="rl rise" style="--d:960ms">CEO y Co-Founder de NAVE, con 14 años en tecnología.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 HISTORIA ================= -->
+  <section class="slide t-dark-1" data-act="1" data-num="02" data-title="Historia · ¿En qué momento tuve que decidir, aun con miedo?"
+    data-notes="Mirian elige UNA historia (salud, renuncia o propósito), no las tres.
+Mostrá dónde estabas, qué estaba en juego y qué decidiste.
+Contá el hecho; guardá la lección para después. Esta escena se retoma en Agradezco, Aprendo y Cambio.">
+    <div class="kicker mono">02 · La historia</div>
+    <div class="q" data-split>¿En qué momento tuve que decidir, <em>aun con miedo?</em></div>
+    <div class="steps">
+      <div class="ln"><i></i></div>
+      <div class="step rise" style="--d:900ms"><span class="dot" style="--d:900ms"></span><div class="n mono">01</div><div class="t">Dónde estaba</div></div>
+      <div class="step rise" style="--d:1500ms"><span class="dot" style="--d:1700ms"></span><div class="n mono">02</div><div class="t">Qué estaba en juego</div></div>
+      <div class="step rise" style="--d:2100ms"><span class="dot" style="--d:2500ms"></span><div class="n mono">03</div><div class="t">Qué decidí</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 03 VALENTÍA ================= -->
+  <section class="slide t-crema-1" data-act="1" data-num="03" data-title="Valentía · ¿Qué hice mientras todavía tenía miedo?" data-steps="1"
+    data-notes="Énfasis en el gesto concreto: pedir ayuda, poner un límite, irte o quedarte, según lo que realmente pasó.
+Clic: aparece el puente. «En ese momento pensé que lo había hecho sola. Al mirar atrás, ¿qué me sostuvo?»
+Si esa no fue la vivencia, basta con la segunda pregunta.">
+    <div class="kicker mono">03 · Valentía</div>
+    <div class="q dimmable" data-split>¿Qué hice mientras <em>todavía</em> tenía miedo?</div>
+    <div class="chips dimmable">
+      <span class="chip rise" style="--d:700ms">Pedir ayuda</span>
+      <span class="chip rise" style="--d:850ms">Poner un límite</span>
+      <span class="chip rise" style="--d:1000ms">Irme</span>
+      <span class="chip rise" style="--d:1150ms">Quedarme</span>
+    </div>
+    <div class="bridge frag" data-step="1"><span class="mono">Puente</span><span>Al mirar atrás, ¿qué me sostuvo?</span></div>
+  </section>
+
+  <!-- ================= 04 AGRADEZCO ================= -->
+  <section class="slide opener t-amb" data-act="1" data-num="04" data-title="Agradezco · ¿Qué me sostuvo cuando el año no salió como esperaba?" data-wipe="var(--espacio)"
+    data-notes="Abre el capítulo 01.
+Reabrí la misma escena de la historia, ahora buscando algo que en el momento pasó desapercibido.">
+    <div class="num">01</div>
+    <div class="chap mono">Capítulo 01</div>
+    <div class="big" data-chars>Agradezco</div>
+    <div class="q" data-split style="--d:700ms">¿Qué me sostuvo cuando el año <em>no salió como esperaba?</em></div>
+  </section>
+
+  <!-- ================= 05 GRATITUD SIN NEGAR EL DOLOR ================= -->
+  <section class="slide t-dark-1" data-act="1" data-num="05" data-title="Gratitud sin negar el dolor · ¿Qué puedo agradecer sin agradecer lo que me dolió?"
+    data-notes="La pregunta más fuerte del bloque. Dejala respirar: silencio antes de hablar.
+Si la ponente conserva Proverbios, que lo cuente como algo que a ella la sostuvo, no como una respuesta que todas tengan que compartir.">
+    <div class="kicker mono">05 · Gratitud sin negar el dolor</div>
+    <div class="q xl" data-split style="--d:300ms">¿Qué puedo agradecer <em>sin</em> agradecer lo que me dolió?</div>
+  </section>
+
+  <!-- ================= 06 EVIDENCIA ================= -->
+  <section class="slide t-crema-1" data-act="1" data-num="06" data-title="Evidencia · ¿Sirve mirar lo que sí estuvo ahí cuando las cosas van mal?"
+    data-notes="Un solo estudio en voz alta. Hablá de lo que se observó en ese grupo, no de la gratitud como remedio.
+Emmons y McCullough (2003), estudio 3: adultos con enfermedades neuromusculares; quienes anotaron cada día por qué agradecían, durante 21 días, reportaron más ánimo positivo y mejor sueño que el grupo de comparación.
+Si la presentación original tenía otros estudios, quedan como respaldo verbal.">
+    <div class="split">
+      <div>
+        <div class="kicker mono">06 · Evidencia</div>
+        <div class="q md" data-split>¿Sirve mirar lo que <em>sí estuvo ahí</em> cuando las cosas van mal?</div>
+      </div>
+      <div class="study rise" style="--d:900ms">
+        <div class="src mono">Lo que se observó</div>
+        <p>Personas con una enfermedad neuromuscular anotaron, durante tres semanas, por qué agradecían. Reportaron más ánimo positivo y durmieron mejor que el grupo de comparación.</p>
+        <div class="fine mono">Emmons y McCullough, 2003<br>Una observación en ese grupo, no un remedio.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 07 ATENCIÓN ================= -->
+  <section class="slide t-dark-1" data-act="1" data-num="07" data-title="Atención · ¿Qué empiezo a notar cuando agradezco?"
+    data-notes="Pasá del cerebro en abstracto a un detalle de la historia que antes no veías.
+Apoyo opcional (cartas): Kini et al. (2016). Quienes escribieron cartas de gratitud mostraron, tres meses después, más actividad en zonas del cerebro asociadas a la gratitud. Es una pista, sin prometer un cambio permanente.">
+    <div class="field" id="field"></div>
+    <div style="max-width:1000px">
+      <div class="kicker mono">07 · Atención</div>
+      <div class="q md" data-split>¿Qué empiezo a <em>notar</em> cuando agradezco?</div>
+      <div class="lede rise" style="--d:1100ms">Un detalle de la historia que en su momento <strong>pasó desapercibido.</strong></div>
+      <div class="footnote mono rise" style="--d:1400ms">Apoyo · Cartas de gratitud y actividad cerebral, Kini et al., 2016. Una pista, no una promesa.</div>
+    </div>
+  </section>
+
+  <!-- ================= 08 PRÁCTICA ================= -->
+  <section class="slide t-amb" data-act="1" data-num="08" data-title="Práctica · ¿Cómo lo pruebo en una semana normal?"
+    data-notes="En vez de repetir beneficios físicos o insinuar que 21 días es una regla: una práctica simple.
+Una vez al día, anotar una cosa que te sostuvo y por qué. Una semana para probar, sin plazos mágicos.">
+    <div class="kicker mono">08 · Práctica</div>
+    <div class="q md" data-split>¿Cómo lo pruebo en una <em>semana normal?</em></div>
+    <div class="practice rise" style="--d:700ms">Cada día, anotá una cosa que te sostuvo. Y por qué.</div>
+    <div class="week">
+      <div class="day rise" style="--d:500ms;--i:0"><span class="d mono">Lun</span><svg viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18"/></svg></div>
+      <div class="day rise" style="--d:560ms;--i:1"><span class="d mono">Mar</span><svg viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18"/></svg></div>
+      <div class="day rise" style="--d:620ms;--i:2"><span class="d mono">Mié</span><svg viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18"/></svg></div>
+      <div class="day rise" style="--d:680ms;--i:3"><span class="d mono">Jue</span><svg viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18"/></svg></div>
+      <div class="day rise" style="--d:740ms;--i:4"><span class="d mono">Vie</span><svg viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18"/></svg></div>
+      <div class="day rise" style="--d:800ms;--i:5"><span class="d mono">Sáb</span><svg viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18"/></svg></div>
+      <div class="day rise" style="--d:860ms;--i:6"><span class="d mono">Dom</span><svg viewBox="0 0 64 64"><path d="M12 34 L26 48 L52 18"/></svg></div>
+    </div>
+  </section>
+
+  <!-- ================= 09 VÍNCULO ================= -->
+  <section class="slide t-dark-1" data-act="1" data-num="09" data-title="Vínculo · ¿Quién me sostuvo y todavía no se lo he dicho?" data-steps="1"
+    data-notes="Cerrá en una persona concreta, no en otra cita.
+Clic: puente al capítulo 02. «Ya vimos qué nos sostuvo. Ahora, ¿qué entendimos de lo que pasó?»">
+    <div class="kicker mono">09 · Vínculo</div>
+    <div class="q dimmable" data-split>¿Quién me sostuvo y <em>todavía no se lo he dicho?</em></div>
+    <div class="lede dimmable rise" style="--d:1100ms;font-size:56px;color:var(--fg);font-weight:600">Gracias, <span class="blank"></span><span class="caret"></span></div>
+    <div class="bridge frag" data-step="1"><span class="mono">Puente</span><span>Ya vimos qué nos sostuvo. Ahora, ¿qué entendimos de lo que pasó?</span></div>
+  </section>
+
+  <!-- ================= 10 APRENDO ================= -->
+  <section class="slide opener t-ign" data-act="2" data-num="10" data-title="Aprendo · ¿Qué entiendo hoy que no entendía cuando pasó?" data-wipe="var(--crema)"
+    data-notes="Abre el capítulo 02. Volvé a la decisión del inicio.
+La ponente cuenta qué pensaba entonces y qué puede ver ahora.">
+    <div class="num">02</div>
+    <div class="chap mono">Capítulo 02</div>
+    <div class="big" data-chars>Aprendo</div>
+    <div class="q" data-split style="--d:700ms">¿Qué entiendo hoy que <em>no entendía</em> cuando pasó?</div>
+  </section>
+
+  <!-- ================= 11 EMOCIÓN ================= -->
+  <section class="slide t-crema-2" data-act="2" data-num="11" data-title="Emoción · ¿Qué me hizo sentir? ¿Y qué me enseñó?" data-steps="1"
+    data-notes="Separá las respuestas: primero qué sentiste, luego (clic) qué te enseñó.
+Algo puede haberte aliviado sin haberte enseñado todavía qué hacer distinto.
+Se quitó la cita sobre motivación y convicción: abría otro tema justo aquí.">
+    <div class="kicker mono">11 · Emoción</div>
+    <div class="cols2">
+      <div>
+        <div class="lab mono rise" style="--d:200ms"><b>1</b>Lo que sentí</div>
+        <div class="q" data-split style="--d:300ms">¿Qué me hizo sentir esa decisión?</div>
+      </div>
+      <div class="frag" data-step="1">
+        <div class="lab mono"><b>2</b>Lo que aprendí</div>
+        <div class="q" data-split><em>¿Y qué me enseñó?</em></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 12 REFLEXIÓN ================= -->
+  <section class="slide t-dark-2" data-act="2" data-num="12" data-title="Reflexión · ¿Qué aparece cuando dejo de pasar al siguiente pendiente?"
+    data-notes="Lo que engancha: una ponente cuenta algo que solo entendió cuando tuvo tiempo de volver a mirarlo.
+Estudio como frase de respaldo, no como centro: Di Stefano, Gino, Pisano y Staats (2016). Personas en formación que dedicaron 15 minutos al final del día a reflexionar rindieron mejor en la evaluación final.">
+    <div class="todo"><ul>
+      <li>Responder correos</li><li>Reunión 9:00</li><li>Llamar al banco</li><li>Revisar presupuesto</li><li>Recoger a los niños</li><li>Enviar propuesta</li><li>Pagar servicios</li><li>Preparar la semana</li><li class="stop">Volver a mirar lo que pasó</li><li>Siguiente pendiente</li><li>Siguiente pendiente</li>
+    </ul></div>
+    <div style="max-width:1080px">
+      <div class="kicker mono">12 · Reflexión</div>
+      <div class="q md" data-split>¿Qué aparece cuando dejo de pasar al <em>siguiente pendiente?</em></div>
+      <div class="footnote mono rise" style="--d:1500ms">Respaldo · 15 minutos de reflexión al final del día mejoraron el desempeño de personas en formación. Di Stefano, Gino, Pisano y Staats, 2016.</div>
+    </div>
+  </section>
+
+  <!-- ================= 13 PRUEBA ================= -->
+  <section class="slide t-crema-2" data-act="2" data-num="13" data-title="Prueba · ¿Cómo se notaría que aprendí?"
+    data-notes="En lugar de la comparación escolar entre releer y ponerse a prueba: un contraste visible.
+«Antes respondía así; la próxima vez quiero responder así.» La ponente completa ambos lados con su historia.
+Si mencionás el estudio (Roediger y Karpicke, 2006), es evidencia sobre retención, no prueba de cambio personal.">
+    <div class="kicker mono">13 · Prueba</div>
+    <div class="q sm" data-split>¿Cómo se notaría que aprendí si mañana me pasa <em>algo parecido?</em></div>
+    <div class="ab">
+      <div class="box rise" style="--d:900ms"><div class="mono">Antes</div><div class="t">Respondía así…</div></div>
+      <div class="arr rise" style="--d:1200ms"></div>
+      <div class="box next rise" style="--d:1500ms"><div class="mono">La próxima vez</div><div class="t">Quiero responder así…</div></div>
+    </div>
+    <div class="footnote mono rise" style="--d:1900ms">Ponerse a prueba ayuda a recordar más que releer (Roediger y Karpicke, 2006). Habla de retención, no de cambio personal.</div>
+  </section>
+
+  <!-- ================= 14 PAUSA ================= -->
+  <section class="slide pause t-dark-2" data-act="2" data-num="14" data-title="Pausa · Tu Recap, dos minutos"
+    data-notes="Mantené las cuatro preguntas. Dales dos minutos para volver a la escena que eligieron en la portada.
+Tecla T o clic sobre el círculo: inicia o pausa el temporizador de 2:00. R lo reinicia.
+Ya no están escuchando el Recap de alguien más: están haciendo el suyo.">
+    <div class="kicker mono">14 · Pausa · Tu Recap</div>
+    <div class="grid4">
+      <div class="cell rise" style="--d:200ms"><div class="mono">01</div><div class="t">¿Qué pasó?</div></div>
+      <div class="cell rise" style="--d:400ms"><div class="mono">02</div><div class="t">¿Qué me enseñó?</div></div>
+      <div class="cell rise" style="--d:600ms"><div class="mono">03</div><div class="t">¿Qué haré distinto?</div></div>
+      <div class="cell rise" style="--d:800ms"><div class="mono">04</div><div class="t">¿Cuándo lo voy a probar?</div></div>
+    </div>
+    <div class="back rise" style="--d:1100ms">Volvé a la escena que elegiste al inicio.</div>
+    <div class="timer rise" id="timer" style="--d:600ms">
+      <svg viewBox="0 0 420 420"><circle class="bg" cx="210" cy="210" r="195"/><circle class="fg" cx="210" cy="210" r="195"/></svg>
+      <div class="read"><b id="tread">2:00</b><span class="mono" id="tstate">Clic para empezar</span></div>
+    </div>
+  </section>
+
+  <!-- ================= 15 CIERRE DEL BLOQUE ================= -->
+  <section class="slide t-ign" data-act="2" data-num="15" data-title="Cierre del bloque · ¿Qué sé hoy que ya no quiero pasar por alto?" data-steps="1"
+    data-notes="La ponente responde con una lección específica de su historia (en lugar de la cita de la montaña).
+Clic: puente al capítulo 03. «Si de verdad me llevo esto, ¿qué decisión cambia la próxima vez?»">
+    <div class="kicker mono">15 · Cierre del bloque</div>
+    <div class="q dimmable" data-split>¿Qué sé hoy que <em>ya no quiero pasar por alto?</em></div>
+    <div class="bridge frag" data-step="1"><span class="mono" style="color:var(--crema)">Puente</span><span>Si de verdad me llevo esto, ¿qué decisión cambia la próxima vez?</span></div>
+  </section>
+
+  <!-- ================= 16 CAMBIO ================= -->
+  <section class="slide opener t-sen" data-act="3" data-num="16" data-title="Cambio · ¿Qué voy a hacer distinto la próxima vez?" data-wipe="var(--espacio)"
+    data-notes="Abre el capítulo 03. Aterrizá 2027 en una situación que podría pasar la semana que viene.
+Es más fácil comprometerse con una respuesta concreta que con una versión ideal de una misma.">
+    <div class="num">03</div>
+    <div class="chap mono">Capítulo 03</div>
+    <div class="big" data-chars>Cambio</div>
+    <div class="q" data-split style="--d:700ms">¿Qué voy a hacer distinto <em>la próxima vez?</em></div>
+    <div class="lede rise" style="--d:1500ms;color:var(--crema)">No en todo 2027. En algo que podría pasar la semana que viene.</div>
+  </section>
+
+  <!-- ================= 17 CAPACIDAD DE CAMBIAR ================= -->
+  <section class="slide t-crema-3" data-act="3" data-num="17" data-title="Capacidad de cambiar · ¿Qué respuesta nueva puedo empezar a practicar?"
+    data-notes="En vez de otro bloque teórico sobre el cerebro: mostrale al público una primera acción de la ponente.
+Se quitó «sin emoción no hay aprendizaje ni cambio»: demasiado absoluta y no hace falta.">
+    <div class="kicker mono">17 · Capacidad de cambiar</div>
+    <div class="q md" data-split>¿Qué respuesta nueva puedo <em>empezar a practicar?</em></div>
+    <div class="ab" style="grid-template-columns:1fr;max-width:1100px">
+      <div class="box next rise" style="--d:900ms"><div class="mono">Mi primera acción</div><div class="t" style="font-size:52px">Esta semana, voy a <span class="blank" style="min-width:300px"></span><span class="caret"></span></div></div>
+    </div>
+  </section>
+
+  <!-- ================= 18 HÁBITO ================= -->
+  <section class="slide t-dark-3" data-act="3" data-num="18" data-title="Hábito · ¿Qué hago si un día vuelvo a lo de antes?"
+    data-notes="La pregunta reconoce lo que la audiencia ya piensa: sostener un cambio cuesta.
+Estudio para desarmar el mito del plazo fijo: Lally et al. (2010). Formar un hábito tomó entre 18 y 254 días según la persona (mediana 66), y saltarse un día no deshizo el proceso.
+Cerrá con cómo retomar, no con un número de días.">
+    <div class="path">
+      <svg viewBox="0 0 760 400">
+        <path class="p" d="M10 340 C120 330 170 260 250 230 S330 200 370 300 S430 200 520 140 S680 60 750 40"/>
+        <circle class="gap" cx="370" cy="300" r="14"/>
+        <text x="300" y="350">Un día fallé</text>
+        <text x="560" y="180">Retomé</text>
+      </svg>
+    </div>
+    <div style="max-width:900px">
+      <div class="kicker mono">18 · Hábito</div>
+      <div class="q md" data-split>¿Qué hago si un día <em>vuelvo a lo de antes?</em></div>
+      <div class="lede rise" style="--d:1300ms;color:var(--crema)">No se trata de no fallar. <strong>Se trata de retomar.</strong></div>
+      <div class="footnote mono rise" style="--d:1700ms">Formar un hábito tomó entre 18 y 254 días según la persona. Saltarse un día no deshizo el proceso. Lally et al., 2010.</div>
+    </div>
+  </section>
+
+  <!-- ================= 19 COMPROMISO ================= -->
+  <section class="slide commit t-sen" data-act="3" data-num="19" data-title="Compromiso · Cuando vuelva a pasar ___, ¿qué voy a hacer?" data-steps="2"
+    data-notes="Que completen una sola frase.
+Clic 1: aparece el ejemplo escrito. «Cuando me pidan que decida en el momento, voy a pedir tiempo para pensarlo.»
+Clic 2: cierre. Volvé a la primera escena: «Esa vez di el paso con miedo. Hoy sé qué me sostuvo, qué aprendí y cómo quiero responder la próxima vez.»
+Si no hay programa listo, esta lámina ya es un final completo.">
+    <div class="kicker mono">19 · Compromiso</div>
+    <div class="frase" data-split>Cuando vuelva a pasar <span class="blank"></span>,<br>voy a <span class="blank"></span>.</div>
+    <div class="typed frag" data-step="1"><span class="lbl mono">Por ejemplo</span><span id="typeTarget" data-text="Cuando me pidan que decida en el momento, voy a pedir tiempo para pensarlo."></span><span class="caret"></span></div>
+    <div class="closing" data-step-show="2">
+      <div class="kicker mono" style="color:rgba(255,245,238,.62)">De vuelta a la primera escena</div>
+      <div class="q"><span class="l">Esa vez di el paso con miedo.</span><span class="l">Hoy sé qué me sostuvo, qué aprendí y <em>cómo quiero responder la próxima vez.</em></span></div>
+    </div>
+  </section>
+
+  <!-- ================= 20 INVITACIÓN ================= -->
+  <section class="slide invite t-dark-3" data-act="3" data-num="20" data-title="Invitación · ¿Querés seguir practicando esto acompañada?"
+    data-notes="Invitación opcional, después del cierre. Si faltan el nombre del programa o el QR, terminá en la 19.">
+    <div class="kicker mono">20 · Invitación</div>
+    <div class="q" data-split>¿Querés seguir practicando esto <em>acompañada?</em></div>
+    <div class="row">
+      <div class="prog rise" style="--d:900ms"><small class="mono">Seguimos en NAVE Café</small>{{PROGRAM}}</div>
+      {{QR}}
+    </div>
+  </section>
+
+  <footer class="chrome bot">
+    {{LOGO}}
+    <div class="acts">
+      <div class="act" data-a="1"><span class="lbl mono">01 Agradezco</span><span class="bar"><i></i></span></div>
+      <div class="act" data-a="2"><span class="lbl mono">02 Aprendo</span><span class="bar"><i></i></span></div>
+      <div class="act" data-a="3"><span class="lbl mono">03 Cambio</span><span class="bar"><i></i></span></div>
+    </div>
+    <div class="counter mono" id="counter"><b>01</b> / 20</div>
+  </footer>
+
+  <div id="lower"><span class="bar"></span><div class="av"><img alt=""></div><div><div class="nm"></div><div class="rl mono"></div></div></div>
+  <div class="wipe" id="wipe"></div>
+</div>
+</div>
+
+<div id="notes"><h4 id="ntitle"></h4><div id="ntext" style="white-space:pre-line"></div></div>
+<div id="help">
+  <div><kbd>→</kbd>Siguiente (espacio, clic)</div>
+  <div><kbd>←</kbd>Anterior</div>
+  <div><kbd>F</kbd>Pantalla completa</div>
+  <div><kbd>N</kbd>Notas de la ponente</div>
+  <div><kbd>P</kbd>Vista de presentadora (ventana aparte)</div>
+  <div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>Nombre de quien habla · <kbd>0</kbd>ocultar</div>
+  <div><kbd>T</kbd>Temporizador de la pausa · <kbd>R</kbd>reiniciar</div>
+  <div><kbd>B</kbd>Ocultar encabezado y pie</div>
+  <div><kbd>?</kbd>Esta ayuda</div>
+</div>
+<div id="hint">→ avanzar · F pantalla completa · ? atajos</div>
+
+<div id="pv">
+  <div>
+    <div class="box"><div class="lab">Ahora</div><div class="cur" id="pcur"></div><div class="stepinfo" id="pstep"></div><div class="nx" id="pnext"></div></div>
+    <div class="box" style="margin-top:20px"><div class="lab">Notas</div><div class="nt" id="pnotes"></div></div>
+  </div>
+  <div>
+    <div class="box"><div class="lab">Tiempo transcurrido</div><div class="clock" id="pel">00:00</div><div class="lab" style="margin-top:18px">Hora</div><div class="clock" id="pclock" style="font-size:44px"></div></div>
+    <div class="box" style="margin-top:20px"><button id="pprev">← Anterior</button><button id="pnextb">Siguiente →</button><button id="pres">Reiniciar tiempo</button></div>
+    <div class="box" style="margin-top:20px"><div class="lab">Quién habla</div><button data-sp="1">Cecy</button><button data-sp="2">Dorita</button><button data-sp="3">Mirian</button><button data-sp="0">Ocultar</button></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const IMG={1:"{{IMG_CECY}}",2:"{{IMG_DORITA}}",3:"{{IMG_MIRIAN}}"};
+const SPK={1:{n:"Cecy de Díaz",r:"Banca y finanzas",c:"var(--ambar)"},2:{n:"Dorita Ocampo",r:"Banca y servicio al cliente",c:"var(--ignicion)"},3:{n:"Mirian Alas",r:"CEO y Co-Founder de NAVE",c:"var(--senal)"}};
+const isPresenter=location.hash==="#presenter";
+if(location.search.includes('static')){const st=document.createElement('style');st.textContent='*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important;animation-delay:-30s!important}#hint{display:none}';document.head.appendChild(st)}
+const stage=document.getElementById('stage');
+const slides=[...document.querySelectorAll('.slide')];
+const N=slides.length;
+let cur=0,step=0;
+
+/* split words */
+document.querySelectorAll('[data-split]').forEach(el=>{
+  let i=0;
+  const walk=node=>{
+    [...node.childNodes].forEach(n=>{
+      if(n.nodeType===3){
+        const parts=n.textContent.split(/(\s+)/);const frag=document.createDocumentFragment();
+        parts.forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){frag.appendChild(document.createTextNode(' '));return;}
+          const w=document.createElement('span');w.className='w';const s=document.createElement('span');s.textContent=p;s.style.setProperty('--i',i++);w.appendChild(s);frag.appendChild(w);});
+        n.replaceWith(frag);
+      }else if(n.nodeType===1&&!n.classList.contains('blank')&&!n.classList.contains('caret')){walk(n)}
+      else if(n.nodeType===1){const w=document.createElement('span');w.className='w';const s=document.createElement('span');s.style.setProperty('--i',i++);n.replaceWith(w);w.appendChild(s);s.appendChild(n);}
+    });
+  };
+  walk(el);
+});
+document.querySelectorAll('[data-chars]').forEach(el=>{
+  const t=el.textContent;el.textContent='';[...t].forEach((c,i)=>{const s=document.createElement('span');s.className='ch';s.textContent=c;s.style.setProperty('--i',i);el.appendChild(s)});
+});
+
+/* attention field */
+const field=document.getElementById('field');
+for(let k=0;k<144;k++){field.appendChild(document.createElement('i'))}
+let fieldTimer=null;
+function runField(on){
+  clearInterval(fieldTimer);const dots=[...field.children];dots.forEach(d=>d.classList.remove('lit'));
+  if(!on)return;
+  const seq=[77,40,101,63];let j=0;
+  const lit=()=>{dots.forEach(d=>d.classList.remove('lit'));dots[seq[j%seq.length]].classList.add('lit');j++};
+  setTimeout(lit,1200);fieldTimer=setInterval(lit,3200);
+}
+
+/* stars */
+const cv=document.getElementById('stars'),cx=cv.getContext('2d');
+cv.width=1920;cv.height=1080;
+const stars=Array.from({length:170},()=>({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*1.6+.3,s:Math.random()*.15+.03,p:Math.random()*6.28}));
+let last=performance.now();
+function drawStars(t){
+  const dt=Math.min(64,t-last);last=t;
+  cx.clearRect(0,0,1920,1080);
+  for(const s of stars){s.x-=s.s*dt*.25;if(s.x<-4)s.x=1924;const a=.25+.35*Math.sin(t/1400+s.p);cx.globalAlpha=Math.max(.05,a);cx.fillStyle='#FFF5EE';cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
+  requestAnimationFrame(drawStars);
+}
+if(!isPresenter)requestAnimationFrame(drawStars);
+
+/* scale */
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;stage.style.transformOrigin='50% 50%';stage.style.left='50%';stage.style.top='50%';}
+stage.style.transform='';stage.style.marginLeft='0';
+addEventListener('resize',fit);fit();
+
+/* themes */
+const themeOf=el=>[...el.classList].find(c=>c.startsWith('t-'));
+function applyTheme(el){
+  [...stage.classList].filter(c=>c.startsWith('t-')).forEach(c=>stage.classList.remove(c));
+  stage.classList.add(themeOf(el));
+  document.getElementById('viewport').className=themeOf(el);
+}
+
+/* acts progress */
+const acts=[...document.querySelectorAll('.act')];
+function updateChrome(){
+  const s=slides[cur];const a=+s.dataset.act;
+  const inAct=slides.filter(x=>+x.dataset.act===a);const idx=inAct.indexOf(s);
+  acts.forEach(el=>{const n=+el.dataset.a;el.classList.toggle('on',n===a);el.querySelector('i').style.setProperty('--p',n<a?1:n>a?0:(idx+1)/inAct.length)});
+  document.getElementById('counter').innerHTML=`<b>${s.dataset.num}</b> / 20`;
+}
+
+/* steps */
+function maxSteps(s){return +(s.dataset.steps||0)}
+function applyStep(){
+  const s=slides[cur];
+  s.querySelectorAll('.frag').forEach(f=>f.classList.toggle('vis',step>=+f.dataset.step));
+  s.querySelectorAll('[data-step-show]').forEach(f=>f.classList.toggle('vis',step>=+f.dataset.stepShow));
+  const hasFragDim=s.querySelector('.dimmable');
+  s.dataset.dim=(hasFragDim&&step>0&&!s.classList.contains('commit'))?'1':'0';
+  if(s.classList.contains('commit')){const tt=document.getElementById('typeTarget');if(step===1)typeIt(tt);else if(step===0){clearTimeout(typeT);tt.textContent=''}}
+  broadcast();
+}
+let typeT=null;
+function typeIt(el){clearTimeout(typeT);const full=el.dataset.text;let i=0;el.textContent='';const tick=()=>{el.textContent=full.slice(0,++i);if(i<full.length)typeT=setTimeout(tick,i<2?200:34+Math.random()*40)};typeT=setTimeout(tick,500)}
+
+/* go */
+function go(n,dir=1,st=0){
+  n=Math.max(0,Math.min(N-1,n));
+  if(n===cur&&slides[cur].classList.contains('active')){step=st;applyStep();return}
+  const prev=slides[cur];
+  const next=slides[n];
+  const wipeCol=dir>0&&next.dataset.wipe;
+  const doSwap=()=>{
+    prev.classList.remove('active');prev.classList.add('leaving');
+    setTimeout(()=>prev.classList.remove('leaving'),700);
+    cur=n;step=st;
+    next.classList.remove('leaving');
+    void next.offsetWidth;
+    next.classList.add('active');
+    applyTheme(next);stage.classList.toggle('is-cover',n===0);updateChrome();applyStep();
+    runField(next.contains(field));
+    if(!next.contains(document.getElementById('timer')))pauseTimer();
+    history.replaceState(null,'','#'+(n+1));
+  };
+  if(wipeCol&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const w=document.getElementById('wipe');w.style.background=wipeCol;w.classList.remove('go');void w.offsetWidth;w.classList.add('go');
+    setTimeout(doSwap,480);
+  }else doSwap();
+}
+function next(){const s=slides[cur];if(step<maxSteps(s)){step++;applyStep()}else if(cur<N-1)go(cur+1,1,0)}
+function prev(){if(step>0){step--;applyStep()}else if(cur>0){const p=cur-1;go(p,-1,maxSteps(slides[p]))}}
+
+/* timer */
+const TOTAL=120;let tLeft=TOTAL,tRun=false,tInt=null;
+const tfg=document.querySelector('.timer .fg'),tread=document.getElementById('tread'),tstate=document.getElementById('tstate'),tbox=document.getElementById('timer');
+function renderTimer(){const m=Math.floor(tLeft/60),s=tLeft%60;tread.textContent=`${m}:${String(s).padStart(2,'0')}`;tfg.style.strokeDashoffset=1225*(1-tLeft/TOTAL);tbox.classList.toggle('done',tLeft===0);tstate.textContent=tLeft===0?'Tiempo':tRun?'En pausa · respirá':'Clic para empezar';}
+function startTimer(){if(tLeft===0)return;tRun=true;clearInterval(tInt);tInt=setInterval(()=>{tLeft=Math.max(0,tLeft-1);if(tLeft===0){clearInterval(tInt);tRun=false}renderTimer()},1000);renderTimer()}
+function pauseTimer(){tRun=false;clearInterval(tInt);renderTimer()}
+function toggleTimer(){tRun?pauseTimer():startTimer()}
+function resetTimer(){pauseTimer();tLeft=TOTAL;renderTimer()}
+tbox.addEventListener('click',e=>{e.stopPropagation();toggleTimer()});
+renderTimer();
+tstate.textContent='Clic para empezar';
+
+/* lower third */
+const lower=document.getElementById('lower');
+function speaker(k){
+  if(!SPK[k]){lower.classList.remove('vis');broadcast();return}
+  const p=SPK[k];lower.style.setProperty('--lc',p.c);lower.querySelector('img').src=IMG[k];lower.querySelector('.nm').textContent=p.n;lower.querySelector('.rl').textContent=p.r;
+  lower.classList.remove('vis');void lower.offsetWidth;lower.classList.add('vis');
+}
+
+/* notes */
+const notes=document.getElementById('notes');
+function renderNotes(){const s=slides[cur];document.getElementById('ntitle').textContent=`${s.dataset.num} · ${s.dataset.title}`;document.getElementById('ntext').textContent=s.dataset.notes||''}
+
+/* presenter link */
+let pw=null;
+function broadcast(){renderNotes();if(pw&&!pw.closed)pw.postMessage({type:'state',cur,step,N},'*')}
+function openPresenter(){pw=window.open(location.href.split('#')[0]+'#presenter','recap-presentadora','width=1200,height=800');setTimeout(broadcast,600)}
+
+addEventListener('message',e=>{
+  const d=e.data||{};
+  if(isPresenter&&d.type==='state'){renderPresenter(d.cur,d.step);return}
+  if(!isPresenter&&d.type==='cmd'){if(d.cmd==='next')next();else if(d.cmd==='prev')prev();else if(d.cmd==='spk')speaker(d.k);else if(d.cmd==='hello')broadcast()}
+});
+
+/* keys */
+const help=document.getElementById('help');
+addEventListener('keydown',e=>{
+  if(isPresenter){if(['ArrowRight','PageDown',' '].includes(e.key)){send('next');e.preventDefault()}if(['ArrowLeft','PageUp'].includes(e.key)){send('prev');e.preventDefault()}return}
+  const k=e.key;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+  else if(k==='Home')go(0,-1);else if(k==='End')go(N-1,1);
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==='n'||k==='N'){notes.classList.toggle('vis')}
+  else if(k==='p'||k==='P'){openPresenter()}
+  else if(k==='b'||k==='B'){document.body.classList.toggle('bare')}
+  else if(k==='t'||k==='T'){toggleTimer()}
+  else if(k==='r'||k==='R'){resetTimer()}
+  else if(k==='?'||k==='h'||k==='H'){help.classList.toggle('vis')}
+  else if(k==='Escape'){help.classList.remove('vis');notes.classList.remove('vis')}
+  else if('0123'.includes(k)){speaker(+k)}
+});
+document.getElementById('viewport').addEventListener('click',e=>{if(e.target.closest('#timer'))return;(e.clientX<innerWidth*.18)?prev():next()});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next():prev());tx=null});
+
+/* cursor + hint */
+let idle;addEventListener('mousemove',()=>{document.body.classList.remove('hide-cursor');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('hide-cursor'),2200)});
+setTimeout(()=>{const h=document.getElementById('hint');if(h)h.style.opacity=0},5000);
+
+/* presenter mode */
+function send(cmd,extra){if(window.opener)window.opener.postMessage(Object.assign({type:'cmd',cmd},extra||{}),'*')}
+let t0=Date.now();
+function renderPresenter(c,st){
+  const s=slides[c],n=slides[c+1];
+  document.getElementById('pcur').textContent=`${s.dataset.num} · ${s.dataset.title}`;
+  const ms=maxSteps(s);document.getElementById('pstep').textContent=ms?`CLIC ${st} DE ${ms}`:'';
+  document.getElementById('pnext').textContent=n?`Sigue: ${n.dataset.num} · ${n.dataset.title}`:'Última lámina';
+  document.getElementById('pnotes').textContent=s.dataset.notes||'';
+}
+if(isPresenter){
+  document.body.classList.add('presenter');
+  document.getElementById('hint').remove();
+  document.getElementById('pprev').onclick=()=>send('prev');
+  document.getElementById('pnextb').onclick=()=>send('next');
+  document.getElementById('pres').onclick=()=>{t0=Date.now()};
+  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>send('spk',{k:+b.dataset.sp}));
+  setInterval(()=>{const d=Math.floor((Date.now()-t0)/1000);document.getElementById('pel').textContent=`${String(Math.floor(d/60)).padStart(2,'0')}:${String(d%60).padStart(2,'0')}`;document.getElementById('pclock').textContent=new Date().toLocaleTimeString('es-SV',{hour:'numeric',minute:'2-digit'})},500);
+  renderPresenter(0,0);send('hello');
+}else{
+  const hp=location.hash.slice(1).split('.');const h=parseInt(hp[0]);const start=(h>=1&&h<=N)?h-1:0;
+  cur=start;slides[cur].classList.add('active');applyTheme(slides[cur]);stage.classList.toggle('is-cover',cur===0);updateChrome();step=Math.min(maxSteps(slides[cur]),parseInt(hp[1])||0);applyStep();runField(slides[cur].contains(field));
+}
+})();
+</script>
+</body>
+</html>

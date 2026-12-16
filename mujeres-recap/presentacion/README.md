@@ -1,0 +1,13 @@
+# Presentación HTML · Conversatorio Recap 2026 (16 dic 2026, 5:30 p.m., NAVE Café)
+
+`Recap2026_Conversatorio.html` es un solo archivo autocontenido (fuentes, fotos y logo incrustados). Funciona sin internet: abrir en Chrome y pulsar F.
+
+Estructura: Portada, Ponentes (Cecy de Díaz, Dorita Ocampo, Mirian Alas; Mirian abre la conversación) y láminas 02–20 en tres capítulos: 01 Agradezco (1–9), 02 Aprendo (10–15), 03 Cambio (16–20).
+
+Atajos: → / espacio avanzar · ← volver · F pantalla completa · N notas · P vista de presentadora (ventana aparte, solo en archivo local) · 1/2/3 nombre de quien habla, 0 oculta · T/R temporizador de 2:00 en la pausa (14) · B oculta encabezado y pie · ? ayuda. `#7` en la URL abre la lámina 7; `?static` desactiva animaciones para revisar.
+
+Colores solo de la paleta NAVE: Espacio, Crema, Ámbar (capítulo 1), Ignición (capítulo 2), Señal (capítulo 3), Tueste. Fuentes: usa Standerd y Lenia Mono si están instaladas; si no, Inter Tight y JetBrains Mono incrustadas.
+
+Fotos: recortes de los artes de Figma (Brandbook, página Mujeres, carrusel «Tres voces, una tarde»).
+
+Fuente: `_fuente/template.html` + `_fuente/build.py` (incrusta fuentes e imágenes).
