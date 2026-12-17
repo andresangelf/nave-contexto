@@ -14,3 +14,5 @@ Ajuste 2 (feedback de Ángel): transiciones del integrado corregidas (el barrido
 
 Sistema: cortes al pulso, barrido Ignición en los cambios de sección y palabra clave sobre bloque Ignición. Etiquetas en Lenia Mono y cierre en Crema con el logo en Espacio y la dirección (#242, Pasaje Los Pinos, Colonia Escalón). Copy con voz Houston, sin exclamaciones. Audio a −14 LUFS.
 Pendiente: confirmar los nombres de salas y métodos, y que la licencia de Epidemic Sound cubra la cuenta de Instagram.
+
+Ajuste 3: se corrigió el tirón en la reproducción. El render leía mal las tomas cuando una misma toma se usaba dos veces o arrancaba a mitad del archivo, y repetía o saltaba cuadros. Ahora cada plano es un archivo propio, exacto al cuadro (30 fps, todo intra), que empieza en cero. En Espacio se reemplazó la toma de la ventana, que temblaba de origen. El cierre del integrado ahora dice «Aquí las ideas se arman y despegan.».
