@@ -2,7 +2,20 @@
 
 Corte: 17 de diciembre de 2026 · Canvas: https://claude.ai/artifact/A7L4G84ErwnpsjfUn5Beau (página «V2 · Premium»)
 
-## V2 · Premium (vigente para revisión)
+## V3 · Exploración de logo (en revisión)
+
+Ángel pidió enfocarse en el logo. Seis conceptos sobre Espacio, con los recursos de NAVE (punto final en Ignición, trama de puntos, órbita, plataforma, datos en mono). Imagen: `v3/LIFTOFF_2027_logo_exploracion_v3.png`.
+
+| # | Concepto | Idea |
+| --- | --- | --- |
+| 01 | Punto de ignición | El punto final en Ignición deja la línea base con una estela de puntos |
+| 02 | La I despega | La I se separa de la plataforma con una estela corta |
+| 03 | Órbita | La O entra en órbita, con un satélite en Ignición |
+| 04 | Deja la plataforma | Línea base firme que se rompe en trayectoria de puntos |
+| 05 | Insignia de misión | Parche circular con «Únete al programa espacial», fecha y la estela |
+| 06 | La palabra despega | Las últimas letras suben siguiendo la curva de la trayectoria |
+
+## V2 · Premium
 
 Una sola dirección, construida sobre la línea gráfica de NAVE (Documento Maestro §2.2–2.3) y en la misma familia que la pieza «Mañana despegamos»:
 
