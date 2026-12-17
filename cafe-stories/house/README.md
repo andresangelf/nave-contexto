@@ -1,0 +1,14 @@
+# NAVE Café · Stories y video integrado, versión house (17 dic 2026)
+
+Rehechas a pedido de Ángel: menos épicas, música house, más dinámicas y con el naranja exacto de la línea gráfica, Ignición #E55C41. La versión anterior, más épica, queda en `../` como referencia descartada.
+
+| Archivo | Duración | Música (Epidemic Sound) | Texto |
+|---|---|---|---|
+| NAVE_Cafe_nave.mp4 (integrado) | 18.4 s | By Your Side, West & Zander, 124 BPM | Houston, tenemos una idea: que el café sea el punto de partida. / Salas para tu tripulación. / Espacio para trabajar y conversar. / Nave Café es el astillero. |
+| NAVE_Cafe_llegada.mp4 | 12.9 s | Shockwave, Mizlo, 121 BPM | Café de especialidad. / La barra te recibe al entrar. |
+| NAVE_Cafe_barra.mp4 | 11.9 s | Rust and Stone (Instrumental), Molife, 121 BPM | Espresso o filtrado. / Pide el que gustes. Etiquetas: Origami, Chemex, Prensa francesa, AeroPress |
+| NAVE_Cafe_salas.mp4 | 11.6 s | By Your Side | Salas para tu tripulación. / Para reunirte, pensar y cerrar la cubierta. Etiquetas: Eagle, Artemis, Atlantis, Voyager |
+| NAVE_Cafe_espacio.mp4 | 11.9 s | Shockwave | Un lugar para trabajar y conversar. / Ideas que todavía no tienen nombre. |
+
+Sistema: cortes al pulso, barrido Ignición en los cambios de sección y palabra clave sobre bloque Ignición. Etiquetas en Lenia Mono y cierre en Crema con el logo en Espacio y la dirección (Casa 242, Pasaje Los Pinos, Escalón). Copy con voz Houston, sin exclamaciones. Audio a −14 LUFS.
+Pendiente: confirmar los nombres de salas y métodos, y que la licencia de Epidemic Sound cubra la cuenta de Instagram.
