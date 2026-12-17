@@ -10,5 +10,7 @@ Rehechas a pedido de Ángel: menos épicas, música house, más dinámicas y con
 | NAVE_Cafe_salas.mp4 | 11.6 s | By Your Side | Salas para tu tripulación. / Para reunirte, pensar y cerrar la cubierta. Etiquetas: Eagle, Artemis, Atlantis, Voyager |
 | NAVE_Cafe_espacio.mp4 | 11.9 s | Shockwave | Un lugar para trabajar y conversar. / Ideas que todavía no tienen nombre. |
 
+Ajuste 2 (feedback de Ángel): transiciones del integrado corregidas (el barrido Ignición entraba tarde y la intro tapaba la primera toma) y pantalla final minimal: logo más chico y textos en IBM Plex Mono, mayúsculas, 24 px, sin píldora ni punto.
+
 Sistema: cortes al pulso, barrido Ignición en los cambios de sección y palabra clave sobre bloque Ignición. Etiquetas en Lenia Mono y cierre en Crema con el logo en Espacio y la dirección (Casa 242, Pasaje Los Pinos, Escalón). Copy con voz Houston, sin exclamaciones. Audio a −14 LUFS.
 Pendiente: confirmar los nombres de salas y métodos, y que la licencia de Epidemic Sound cubra la cuenta de Instagram.
