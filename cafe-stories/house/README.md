@@ -4,7 +4,7 @@ Rehechas a pedido de Ángel: menos épicas, música house, más dinámicas y con
 
 | Archivo | Duración | Música (Epidemic Sound) | Texto |
 |---|---|---|---|
-| NAVE_Cafe_nave.mp4 (integrado) | 18.4 s | By Your Side, West & Zander, 124 BPM | Houston, tenemos una idea: que el café sea el punto de partida. / Salas para tu tripulación. / Espacio para trabajar y conversar. / Nave Café es el astillero. |
+| NAVE_Cafe_nave.mp4 (integrado) | 18.4 s | By Your Side, West & Zander, 124 BPM | Houston, tenemos una idea: que el café sea el punto de partida. / Salas para tu tripulación. / Espacio para trabajar y conversar. / Aquí las ideas se arman y despegan. |
 | NAVE_Cafe_llegada.mp4 | 12.9 s | Shockwave, Mizlo, 121 BPM | Café de especialidad. / La barra te recibe al entrar. |
 | NAVE_Cafe_barra.mp4 | 11.9 s | Rust and Stone (Instrumental), Molife, 121 BPM | Espresso o filtrado. / Pide el que gustes. Etiquetas: Origami, Chemex, Prensa francesa, AeroPress |
 | NAVE_Cafe_salas.mp4 | 11.6 s | By Your Side | Salas para tu tripulación. / Para reunirte, pensar y cerrar la cubierta. Etiquetas: Eagle, Artemis, Atlantis, Voyager |
@@ -16,3 +16,5 @@ Sistema: cortes al pulso, barrido Ignición en los cambios de sección y palabra
 Pendiente: confirmar los nombres de salas y métodos, y que la licencia de Epidemic Sound cubra la cuenta de Instagram.
 
 Ajuste 3: se corrigió el tirón en la reproducción. El render leía mal las tomas cuando una misma toma se usaba dos veces o arrancaba a mitad del archivo, y repetía o saltaba cuadros. Ahora cada plano es un archivo propio, exacto al cuadro (30 fps, todo intra), que empieza en cero. En Espacio se reemplazó la toma de la ventana, que temblaba de origen. El cierre del integrado ahora dice «Aquí las ideas se arman y despegan.».
+
+Ajuste 4 (21 dic 2026): saltos durante el paneo. El Ajuste 3 no señaló la causa principal. Las stories cortaban dentro de una misma toma en movimiento: la imagen daba un golpe de zoom y, en la barra, además se corría de lugar. En Barra pasaba en los segundos 2, 6 y 7. Ahora cada toma corre continua y solo se corta al pasar a otra distinta. Mismo arreglo en Llegada, Salas y Espacio; en Espacio, el último plano pasó a ser el de los métodos de filtrado. El integrado no tenía cortes internos y no cambió.
