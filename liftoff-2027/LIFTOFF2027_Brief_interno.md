@@ -46,37 +46,37 @@ Cada tripulación mezcla sectores y tamaños de empresa. Así nadie queda sentad
 
 ## 3. Cuatro preguntas que deciden un año
 
-Cada área es un sistema de la nave. Por la mañana una charla abre la pregunta y por la tarde un taller la lleva al negocio de cada quien. La IA aparece en las cuatro y se trabaja a fondo en Escala.
+Cada área es un sistema de la nave. Por la mañana, la charla habla de visión y mentalidad. Por la tarde, el taller lo aterriza con números y herramientas en el negocio de cada quien. La IA cruza las cuatro.
 
 ### Propulsión · Crecimiento (mercado, marketing y ventas)
 
-**¿De dónde vendrá el ingreso de 2027 y cuánto se repetirá?**
+**¿Hacia dónde quieres crecer y qué marca quieres construir?**
 
-- **Charla.** Cliente ideal y propuesta de valor, canales, embudo y seguimiento, recompra, precio y retorno del presupuesto de marketing. Con decisiones y números que cada quien pueda aplicar a su negocio.
+- **Charla.** El crecimiento visto desde la dirección: qué empresa quieres tener en unos años, a quién quieres servir, por qué te escogerían y qué oportunidades conviene dejar pasar.
 - **Taller.** Meta de ingreso por línea, pauta según objetivos, embudo con números y las acciones del año que responden a esa estrategia.
-- **Quién la da.** Alguien que volvió medible una venta irregular o escaló una marca desde cero, y puede mostrar qué cambió.
+- **Quién la da.** Alguien que escaló una marca o volvió constante una venta irregular, y puede contar qué decidió.
 
 ### Combustible · Capital (finanzas e inversión)
 
-**¿Qué proyectos merecen dinero y de dónde saldrá?**
+**¿A qué le vas a apostar este año y qué puede esperar?**
 
-- **Charla.** Presupuesto anual, flujo de caja, retorno y plazo, prioridades, fuentes de recursos y riesgo. Explicado para quien no es financiero, con decisiones reales y sin promocionar productos.
+- **Charla.** El dinero como una decisión de rumbo: qué dice de tus prioridades, cuándo conviene arriesgar, cuándo esperar y cómo perderle el miedo a los números. Con historias reales y sin promocionar productos.
 - **Taller.** Presupuesto base del año y lista de proyectos ordenados por retorno, costo y fuente.
 - **Quién la da.** Alguien que ha financiado el crecimiento de una empresa y ha tenido que decir que no a proyectos.
 
 ### Ingeniería · Escala (procesos, tecnología e IA)
 
-**¿Cómo crecemos sin sumar horas al mismo ritmo?**
+**¿Cómo sería tu empresa si no dependiera de tus horas?**
 
-- **Charla.** Mapa de procesos, cuellos de botella, automatización, uso práctico de IA y cuándo conviene construir o comprar. Muestra horas y costos antes y después, sin demostraciones de venta.
+- **Charla.** Qué cambia cuando quien dirige deja de resolverlo todo. Qué lugar darle a la tecnología y a la IA, qué debe seguir en manos de personas y cómo llevar al equipo por ese cambio.
 - **Taller.** Un proceso mapeado, un uso de IA que mejore la operación o la vida diaria, las horas por recuperar y la decisión de construir, comprar o delegar.
-- **Quién la da.** Alguien que ha recuperado horas o costos medibles en una operación real.
+- **Quién la da.** Alguien que recuperó tiempo o costos en una operación real y puede contar cómo cambió su forma de dirigir.
 
 ### Mando · Gobierno (liderazgo, equipo y ejecución)
 
-**¿Quién decide, quién ejecuta y cómo sabemos que vamos bien?**
+**¿Qué líder necesita tu empresa este año?**
 
-- **Charla.** Roles, delegación, indicadores, ritmo de seguimiento, cultura y cambio. Se queda en hábitos de dirección que se puedan empezar el lunes.
+- **Charla.** El paso de hacerlo todo a dirigir a otros: cómo compartir una visión, cómo confiar para soltar decisiones y cómo sostener el ánimo cuando pasa enero. También, qué significa liderar cuando la IA asume tareas.
 - **Taller.** Un responsable por meta, cinco indicadores y un calendario de revisión.
 - **Quién la da.** Alguien que dirigió un equipo que sostuvo un plan un año completo y puede hablar de sus tropiezos.
 
@@ -137,10 +137,10 @@ La bitácora tiene seis casillas y cada una hace una pregunta corta. El código 
 | Casilla | Pregunta |
 | --- | --- |
 | Destino | ¿Qué quieres haber logrado en diciembre? |
-| Propulsión | ¿De dónde vendrá tu ingreso? |
-| Combustible | ¿Qué proyecto merece el dinero? |
-| Ingeniería | ¿Qué horas vas a recuperar? |
-| Mando | ¿Quién responde por cada meta? |
+| Propulsión | ¿Hacia dónde vas a crecer? |
+| Combustible | ¿A qué le vas a apostar? |
+| Ingeniería | ¿Qué ya no debe depender de ti? |
+| Mando | ¿Qué líder vas a ser este año? |
 | Trayectoria | ¿Qué decisión no vas a dejar al azar? |
 
 | Nivel | Se alcanza | Recibe |
