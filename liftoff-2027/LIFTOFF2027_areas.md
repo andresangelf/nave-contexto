@@ -1,6 +1,6 @@
 # LIFTOFF 2027 · Charlas y experiencia del día (21 dic 2026)
 
-Áreas aprobadas; recorrido y horarios en propuesta (solo la charla final a las 5:30 p. m. está definida).
+Jueves 21 de enero de 2027, NAVE Café. 70 personas en cuatro tripulaciones, entrada de $79.99. Horario según el brief interno: Crecimiento 9:00, Capital 9:45, pausa 10:30, Escala 11:00, Gobierno 11:45, talleres de 2:00 a 5:00, charla final 5:30 p. m.
 
 ## Las cinco charlas
 | Área | Pregunta | Perfil de quien la presenta |
@@ -9,12 +9,14 @@
 | Capital (finanzas e inversión) | ¿Qué proyectos merecen dinero y de dónde saldrá? | Ha financiado crecimiento y ha dicho que no a proyectos |
 | Escala (procesos, tecnología e IA) | ¿Cómo crecemos sin sumar horas al mismo ritmo? | Ha recuperado horas o costos medibles |
 | Gobierno (liderazgo, equipo y ejecución) | ¿Quién decide, quién ejecuta y cómo sabemos que vamos bien? | Ha sostenido un plan con su equipo un año completo |
-| Final 5:30 p. m.: tu plan de vuelo 2027 | ¿Cómo se juntan las cuatro respuestas? | Facilita planificación estratégica en varias empresas |
+| Final 5:30 p. m.: tu plan de vuelo 2027 | ¿Cómo dejas de tomar decisiones al azar y le das rumbo a tu año? | La dan Mirian Alas y David Morales |
+
+La charla final es una guía práctica y aspiracional. Nadie llena metas, hitos ni objetivos en la sala; cada quien guarda una sola decisión en su bitácora.
 
 ## La misión del día
-El asistente es astronauta y NAVE el equipo en tierra. Una bitácora de vuelo (Destino, Propulsión, Combustible, Ingeniería, Mando y tripulación, Trayectoria) se llena a lo largo del día y cada casilla se sella con un parche.
+El asistente es astronauta y NAVE el equipo en tierra. La bitácora de vuelo es un sitio que se abre como una app en el teléfono. Sus casillas (Destino, Propulsión, Combustible, Ingeniería, Mando y tripulación, Trayectoria) se llenan a lo largo del día y cada una se sella con un parche digital.
 
 Recorrido: convocatoria (destino al inscribirse), abordaje, briefing, cuatro charlas, encuentro de tripulación, módulos (los cuatro talleres en rotación), revisión prevuelo, plan de vuelo, despegue y control de trayectoria en marzo. Mesa «Control de misión» de NAVE todo el día.
 
 ## Cómo se gana la misión
-Niveles: En plataforma, Motores encendidos, Atmósfera (4 charlas), Órbita (4 módulos), Misión cumplida (plan de vuelo). Recompensas: café, plantillas, carta de navegación, insignia y sorteo. Cuatro tripulaciones rotan en turnos de 40 minutos para vivir los cuatro talleres. Ningún premio depende del permiso comercial.
+Niveles: En plataforma, Motores encendidos, Atmósfera (4 charlas), Órbita (4 módulos), Misión cumplida (guardar la decisión del año). Recompensas: café, plantillas, carta de navegación, insignia y sorteo. Cuatro tripulaciones de 17 o 18 personas rotan en turnos de 40 minutos para vivir los cuatro talleres. Ningún premio depende del permiso comercial.
