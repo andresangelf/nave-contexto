@@ -1,0 +1,46 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NAVE//Plan editorial enero 2027//ES
+CALSCALE:GREGORIAN
+BEGIN:VTIMEZONE
+TZID:America/El_Salvador
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0600
+TZNAME:CST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:nave-2027-01-barismo@nave-contexto
+DTSTAMP:20261215T180000Z
+DTSTART;TZID=America/El_Salvador:20270109T090000
+DTEND;TZID=America/El_Salvador:20270109T180000
+SUMMARY:NAVE Café · Barismo: taller de método (AM) + competencia de latte art (PM)
+LOCATION:Nave Café\, Casa 242\, Pasaje Los Pinos\, Col. Escalón\, San Salvador
+END:VEVENT
+BEGIN:VEVENT
+UID:nave-2027-01-tecnologos@nave-contexto
+DTSTAMP:20261215T180000Z
+DTSTART;TZID=America/El_Salvador:20270113T183000
+DTEND;TZID=America/El_Salvador:20270113T203000
+SUMMARY:NAVE Systems · Conversatorio de Tecnólogos
+LOCATION:Nave Café\, Casa 242\, Pasaje Los Pinos\, Col. Escalón\, San Salvador
+END:VEVENT
+BEGIN:VEVENT
+UID:nave-2027-01-kickoff@nave-contexto
+DTSTAMP:20261215T180000Z
+DTSTART;TZID=America/El_Salvador:20270115T073000
+DTEND;TZID=America/El_Salvador:20270115T190000
+SUMMARY:LIFTOFF 2027 · Kickoff de Emprendedores NAVE
+LOCATION:Nave Café\, Casa 242\, Pasaje Los Pinos\, Col. Escalón\, San Salvador
+END:VEVENT
+BEGIN:VEVENT
+UID:nave-2027-01-mujeres@nave-contexto
+DTSTAMP:20261215T180000Z
+DTSTART;TZID=America/El_Salvador:20270120T183000
+DTEND;TZID=America/El_Salvador:20270120T203000
+SUMMARY:NAVE · Lanzamiento Mujeres de NAVE
+LOCATION:Nave Café\, Casa 242\, Pasaje Los Pinos\, Col. Escalón\, San Salvador
+END:VEVENT
+END:VCALENDAR
