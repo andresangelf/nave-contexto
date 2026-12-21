@@ -1,0 +1,24 @@
+# Salas · 10% para estudiantes de ESI (arte 4:5)
+
+- Arte: `Salas_ESI_10_descuento_4x5.png` / `.jpg` (1080 × 1350).
+- Figma: Brandbook, página «Linkedin», frame «Salas · Descuento ESI 10% · 4:5» (nodo 1114:1199, y = 16900).
+- Foto: Sala Artemis, IMG_1226 editada (Salas.zip/Export). Logo NAVE Café: instancia de «Logotipo/Horizontal oscuro».
+- Logo ESI: versión blanca oficial de esieduc.org (logo-blanco.png), vectorizada con potrace y en Crema #FFF5EE (`Logo_ESI_School_of_Management_crema_trazado.svg`, script `_trace_esi.py`). Confirmar con ESI que aprueban esta versión.
+- Paleta: Espacio #012436 (fondo y degradados), Crema #FFF5EE (texto), Ámbar #EFA441 (único acento: antetítulo y teléfono).
+
+## Texto del arte
+- PARA ESTUDIANTES DE ESI
+- 10% de descuento en Salas.
+- RESERVAS · Escríbenos por WhatsApp o llama al 2501 5032
+- CÓMO APLICA · Presenta tu carné de estudiante ESI.  ← supuesto, confirmar la mecánica con ESI
+- INCLUYEN A/C, JARRA DE CAFÉ Y AGUA · PASAJE LOS PINOS #242 · ESCALÓN
+
+## Caption sugerido
+Estudiantes de ESI School of Management: tienen 10% de descuento en las Salas de NAVE Café.
+
+Espacios para estudiar, presentar o trabajar en equipo, con aire acondicionado, jarra de café y agua. Presenta tu carné de estudiante ESI al reservar.
+
+Reserva por WhatsApp o llama al 2501 5032.
+📍 Pasaje Los Pinos #242, Colonia Escalón.
+
+En alianza con @[cuenta de ESI]
