@@ -23,4 +23,5 @@ Pedido de Ángel: distintos usos de la misma sala, filmados desde el mismo ángu
 - `NAVE_Cafe_usos_de_sala_portada.jpg`: 1080 × 1920, con el texto dentro del recorte 3:4 de la cuadrícula. La TV se ve apagada; en la grabación mostraba una app de música.
 - `NAVE_Cafe_usos_de_sala_copy.md`: descripción y texto alternativo.
 - Pendiente: confirmar que el teléfono 2501 5032 sigue vigente.
-- `NAVE_Cafe_usos_de_sala_portada_16mm.jpg`: portada con color más vivo y granulado tipo 16 mm, a pedido de Ángel. El texto queda limpio, sin grano. Es la vigente; la anterior queda como referencia.
+- `NAVE_Cafe_usos_de_sala_portada_16mm.jpg`: portada con color más vivo y granulado tipo 16 mm, a pedido de Ángel. El texto queda limpio, sin grano..
+- `portadas-16mm/`: segunda ronda, menos saturada y con otros frames (reunión, capacitación, lluvia de ideas y taller). Pendiente de que Ángel elija; la recomendada es `portada_reunion.jpg`.
