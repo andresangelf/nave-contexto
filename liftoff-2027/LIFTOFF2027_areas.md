@@ -1,16 +1,17 @@
-# LIFTOFF 2027 · Propuesta de áreas (21 dic 2026, sin aprobar)
+# LIFTOFF 2027 · Charlas y experiencia del día (21 dic 2026)
 
-Cuatro áreas de un plan anual (charla magistral en la mañana + taller práctico en la tarde) y una masterclass que las une. La IA cruza las cuatro.
+Áreas aprobadas; recorrido y horarios en propuesta (solo la charla final a las 5:30 p. m. está definida).
 
-| Área | Pregunta del plan | Charla (título tentativo) | El taller deja | Gana |
-| --- | --- | --- | --- | --- |
-| Crecimiento (mercado, marketing y ventas) | ¿De dónde vendrá el ingreso de 2027 y cuánto se repetirá? | Vender con sistema, no con suerte | Meta por línea, embudo con números y tres acciones del año | Ingresos |
-| Capital (finanzas e inversión) | ¿Qué proyectos merecen dinero y de dónde saldrá? | Cada proyecto tiene que ganarse su presupuesto | Presupuesto base y proyectos ordenados por retorno, costo y fuente | Retorno |
-| Escala (procesos, tecnología e IA) | ¿Cómo crecemos sin sumar horas al mismo ritmo? | Escalar no es trabajar más | Proceso mapeado, horas recuperables y decisión de construir, comprar o delegar | Tiempo |
-| Gobierno (liderazgo, equipo y ejecución) | ¿Quién decide, quién ejecuta y cómo sabemos que vamos bien? | Liderar para que el plan sobreviva a marzo | Responsable por meta, cinco indicadores y calendario de revisión | Control |
+## Las cinco charlas
+| Área | Pregunta | Perfil de quien la presenta |
+| --- | --- | --- |
+| Crecimiento (mercado, marketing y ventas) | ¿De dónde vendrá el ingreso de 2027 y cuánto se repetirá? | Ha convertido ventas irregulares en un proceso medible |
+| Capital (finanzas e inversión) | ¿Qué proyectos merecen dinero y de dónde saldrá? | Ha financiado crecimiento y ha dicho que no a proyectos |
+| Escala (procesos, tecnología e IA) | ¿Cómo crecemos sin sumar horas al mismo ritmo? | Ha recuperado horas o costos medibles |
+| Gobierno (liderazgo, equipo y ejecución) | ¿Quién decide, quién ejecuta y cómo sabemos que vamos bien? | Ha sostenido un plan con su equipo un año completo |
+| Final 5:30 p. m.: tu plan de vuelo 2027 | ¿Cómo se juntan las cuatro respuestas? | Facilita planificación estratégica en varias empresas |
 
-**Masterclass · Tu plan de vuelo 2027:** abre la mañana y entrega una hoja de una página (meta del año, una casilla por área, tres prioridades) que los talleres van llenando.
+## La misión del día
+El asistente es astronauta y NAVE el equipo en tierra. Una bitácora de vuelo (Destino, Propulsión, Combustible, Ingeniería, Mando y tripulación, Trayectoria) se llena a lo largo del día y cada casilla se sella con un parche.
 
-**NAVE:** cada taller marca qué hace el equipo solo y para qué necesita un socio de ejecución; esa lista abre el diagnóstico de NAVE Systems.
-
-**Por decidir:** un taller o dos por asistente.
+Recorrido: convocatoria (destino al inscribirse), abordaje, briefing, cuatro charlas, encuentro de tripulación, módulos (dos talleres de cuatro), revisión prevuelo, plan de vuelo, despegue y control de trayectoria en marzo. Mesa «Control de misión» de NAVE todo el día.
