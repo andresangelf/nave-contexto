@@ -4,16 +4,18 @@
 
 Misma sala. Otra misión.
 
-Mueves las mesas y la sala cambia contigo:
-· Reunión
-· Capacitación
-· Taller
-· Trabajo en equipo
-· Lluvia de ideas, en el piso si hace falta
+En Nave Café, las mesas tienen ruedas y la sala se acomoda a lo que vienes a hacer:
 
-El café está a unos pasos.
+· Reunión: todos alrededor de una sola mesa.
+· Capacitación: mesas hacia el frente, con pizarra y pantalla.
+· Taller: espacio para levantarse y resolver juntos.
+· Trabajo en equipo: cada quien en lo suyo, en la misma sala.
+· Lluvia de ideas: mesas a un lado y todos al piso.
 
-Reserva por WhatsApp o al 2501 5032.
+El café de especialidad está a unos pasos, para antes, durante o después.
+
+Cuéntanos qué vas a hacer y cuántos son, y te ayudamos a elegir la sala. Reserva por WhatsApp o al 2501 5032.
+
 #242, Pasaje Los Pinos, Colonia Escalón, San Salvador.
 
 #NaveCafé #SanSalvador #ColoniaEscalón #SalasDeReuniones
