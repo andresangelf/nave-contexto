@@ -4,11 +4,12 @@
 - Figma: Brandbook, página «Linkedin», frame «Salas · Descuento ESI 10% · 4:5» (nodo 1114:1199, y = 16900).
 - Foto: Sala Artemis, IMG_1226 editada (Salas.zip/Export). Logo NAVE Café: instancia de «Logotipo/Horizontal oscuro».
 - Logo ESI: versión blanca oficial de esieduc.org (logo-blanco.png), vectorizada con potrace y en Crema #FFF5EE (`Logo_ESI_School_of_Management_crema_trazado.svg`, script `_trace_esi.py`). Confirmar con ESI que aprueban esta versión.
-- Paleta: Espacio #012436 (fondo y degradados), Crema #FFF5EE (texto), Ámbar #EFA441 (único acento: antetítulo y teléfono).
+- Paleta: Espacio #012436 (fondo y degradados), Crema #FFF5EE (texto), Ámbar #EFA441 (único acento: línea de público, teléfono y trama).
+- Trama (21 dic, pedido de Ángel): puntos Ámbar al 50 % en la esquina superior derecha, retícula de 26 px con filas alternas, diámetro máx. 14 px que se desvanece en un radio de 520 px. Capa «Trama · esquina superior derecha», debajo del texto.
 
 ## Texto del arte
-- PARA ESTUDIANTES DE ESI
 - 10% de descuento en Salas.
+- PARA ESTUDIANTES DE ESI SCHOOL OF MANAGEMENT (ajuste de Ángel en Figma, debajo del titular)
 - RESERVAS · Escríbenos por WhatsApp o llama al 2501 5032
 - CÓMO APLICA · Presenta tu carné de estudiante ESI.  ← supuesto, confirmar la mecánica con ESI
 - INCLUYEN A/C, JARRA DE CAFÉ Y AGUA · PASAJE LOS PINOS #242 · ESCALÓN
