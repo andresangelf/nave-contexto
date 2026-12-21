@@ -7,7 +7,7 @@ Las cifras son un ejemplo, no datos de un cliente. Base: vende $100 y gasta $80.
 1. ¿Tu empresa crece o escala?
 2. Crecer es vender el doble y gastar el doble. / Te quedan $20 de cada $100.
 3. Escalar es vender el doble y gastar un poco más. / Te quedan $45 de cada $100.
-4. Crecer suma peso. Escalar multiplica impacto. / La franja es lo que te queda.
+4. Crecer suma peso. Escalar multiplica impacto. / Gráfico de curvas en puntos: en Crecer, ventas y costos suben juntos; en Escalar, las ventas despegan y los costos casi no se mueven (esquema, sin escala).
 5. Tres señales de que solo estás creciendo: contratas para poder vender más; si te ausentas, todo se detiene; tus datos viven en hojas sueltas. / ¿Cuál viste esta semana?
 6. ¿Quieres escalar? Hablemos. / Escríbenos por mensaje directo.
 
