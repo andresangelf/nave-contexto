@@ -16,9 +16,9 @@ Las charlas hablan de visión, mentalidad y objetivos estratégicos. Lo técnico
 La charla final es una guía práctica y aspiracional. Nadie llena metas, hitos ni objetivos en la sala; cada quien guarda una sola decisión en su bitácora.
 
 ## La misión del día
-El asistente es astronauta y NAVE el equipo en tierra. La bitácora de vuelo es un sitio que se abre como una app en el teléfono. Sus casillas (Destino, Propulsión, Combustible, Ingeniería, Mando y tripulación, Trayectoria) se llenan a lo largo del día y cada una se sella con un parche digital.
+El asistente es astronauta y NAVE el equipo en tierra. La bitácora de vuelo es un sitio que se abre como una app en el teléfono. Sus casillas (Destino, Propulsión, Combustible, Ingeniería, Mando y tripulación, Trayectoria) se llenan a lo largo del día. Lo primero que se ve es la nave de cada persona y cuánto lleva armada: tiene diez piezas, dos del formulario, cuatro de las charlas y cuatro de los talleres.
 
 Recorrido: convocatoria (destino al inscribirse), abordaje, briefing, cuatro charlas, encuentro de tripulación, módulos (los cuatro talleres en rotación), revisión prevuelo, plan de vuelo, despegue y control de trayectoria en marzo. Mesa «Control de misión» de NAVE todo el día.
 
 ## Cómo se gana la misión
-Niveles: En plataforma, Motores encendidos, Atmósfera (4 charlas), Órbita (4 módulos), Misión cumplida (guardar la decisión del año). Recompensas: café, plantillas, carta de navegación, insignia y sorteo. Cuatro tripulaciones de 17 o 18 personas rotan en turnos de 40 minutos para vivir los cuatro talleres. Ningún premio depende del permiso comercial.
+Niveles: En plataforma (nave al 10 %), Motores encendidos (20 %), Atmósfera (4 charlas, 60 %), Órbita (4 módulos, 100 %), Misión cumplida (guardar la decisión del año; la nave despega). Recompensas: café, plantillas, carta de navegación, insignia y sorteo. Cuatro tripulaciones de 17 o 18 personas rotan en turnos de 40 minutos para vivir los cuatro talleres. Ningún premio depende del permiso comercial.

@@ -109,30 +109,30 @@ Quien asiste es astronauta y comanda su misión. Nosotros somos el equipo en tie
 | --- | --- | --- |
 | 8:00 | Abordaje | Recibe café y una credencial con su destino y su tripulación. Abre la bitácora en el teléfono y califica las cuatro áreas de su empresa. |
 | 8:45 | Briefing | Contamos cómo será el día y las tripulaciones se conocen. |
-| 9:00 | Crecimiento | Charla de 40 minutos. Al cerrar, enciende Propulsión en su bitácora. |
-| 9:45 | Capital | Charla. Enciende Combustible. |
+| 9:00 | Crecimiento | Charla de 40 minutos. Al cerrar, su nave recibe el primer propulsor. |
+| 9:45 | Capital | Charla. Llega el primer tanque. |
 | 10:30 | Pausa | Café y media hora para conversar. |
-| 11:00 | Escala | Charla. Enciende Ingeniería. |
-| 11:45 | Gobierno | Charla. Enciende Mando. |
+| 11:00 | Escala | Charla. Llega la primera ala. |
+| 11:45 | Gobierno | Charla. Llega la cabina. |
 | 12:30 | Almuerzo de tripulación | Cada quien cuenta algo que necesita y algo que puede aportar. |
-| 2:00 | Módulos | Cuatro talleres de 40 minutos. Las tripulaciones rotan y todas pasan por los cuatro. |
+| 2:00 | Módulos | Cuatro talleres de 40 minutos. Las tripulaciones rotan por todos y cada taller suma otra pieza. |
 | 5:00 | Revisión prevuelo | Vuelve a calificar sus cuatro áreas y ve su antes y su después. |
 | 5:30 | Plan de vuelo | Mirian Alas y David Morales: una guía para dejar de decidir al azar. |
 | 6:30 | Despegue | Cada quien guarda su decisión del año. Cuenta regresiva, sorteo y foto de las tripulaciones. |
 
 ## 6. La bitácora vive en el teléfono
 
-Es un sitio que se abre como una app, con un enlace o un código QR. Acompaña a cada persona desde que se inscribe, guarda todo lo que responde y al final del día se va con ella en el teléfono.
+Es un sitio que se abre como una app, con un enlace o un código QR. Lo primero que cada persona ve es su nave y cuánto lleva armada. La completa con lo que responde y con las charlas y los talleres a los que asiste.
 
-- **Antes de llegar.** Al inscribirse escribe su destino y conoce a su tripulación.
-- **Durante el día.** Cada charla enciende un sistema de su nave y cada taller lo completa.
-- **Al despegar.** Ve su antes y su después, y guarda la decisión que no va a dejar al azar.
+- **Antes de llegar (10 % armada).** Al inscribirse escribe su destino y pone la primera pieza de su nave.
+- **Durante el día (60 % al mediodía).** Cada charla y cada taller suman una pieza. La siguiente siempre se ve marcada.
+- **Al despegar (100 %).** Con la nave completa, guarda la decisión que no va a dejar al azar.
 
 Con lo que cada quien responde, NAVE aprende qué necesita cada empresa. La persona decide qué comparte y si quiere que la llamemos después.
 
-### Cada avance enciende la nave
+### Cada avance arma la nave
 
-La bitácora tiene seis casillas y cada una hace una pregunta corta. El código para abrirla aparece al final de la charla. Al responder se enciende el sistema; por la tarde, el taller lo completa y la persona recibe un parche digital.
+La nave tiene diez piezas. Dos salen del formulario y cada área suma dos más: una en la charla y otra en el taller. Para ponerlas, la persona asiste y responde una pregunta corta en la bitácora.
 
 | Casilla | Pregunta |
 | --- | --- |
@@ -143,17 +143,17 @@ La bitácora tiene seis casillas y cada una hace una pregunta corta. El código 
 | Mando | ¿Qué líder vas a ser este año? |
 | Trayectoria | ¿Qué decisión no vas a dejar al azar? |
 
-| Nivel | Se alcanza | Recibe |
-| --- | --- | --- |
-| 1. En plataforma | Al inscribirse y escribir su destino | Credencial con su destino y su tripulación |
-| 2. Motores encendidos | Al llegar y calificar sus cuatro áreas | Café de bienvenida |
-| 3. Atmósfera | Con las cuatro charlas | Plantillas de las cuatro áreas |
-| 4. Órbita | Con los cuatro talleres | Carta de navegación: sus respuestas junto al promedio de la sala |
-| 5. Misión cumplida | Al guardar su decisión del año | Insignia, un café para volver y entrada al sorteo |
+| Nivel | Nave | Se alcanza | Recibe |
+| --- | --- | --- | --- |
+| 1. En plataforma | 10 % | Al inscribirse y escribir su destino | Credencial con su destino y su tripulación |
+| 2. Motores encendidos | 20 % | Al calificar sus cuatro áreas | Café de bienvenida |
+| 3. Atmósfera | 60 % | Con las cuatro charlas | Plantillas de las cuatro áreas |
+| 4. Órbita | 100 % | Con los cuatro talleres | Carta de navegación: sus respuestas junto al promedio de la sala |
+| 5. Misión cumplida | Despega | Al guardar su decisión del año | Insignia, un café para volver y entrada al sorteo |
 
 Una pantalla en la sala muestra cuánto ha avanzado la tripulación completa. No hay tabla de posiciones, porque cada quien avanza hacia su propio destino.
 
-Hay parches extra por conectar con tres personas y por pasar por Control de misión. El sorteo reparte horas de sala, diagnósticos con Systems y premios de patrocinadores.
+Hay parches por conectar con tres personas y por pasar por Control de misión. El sorteo reparte horas de sala, diagnósticos con Systems y premios de patrocinadores.
 
 ## 7. Así se siente estar a bordo
 
@@ -174,6 +174,7 @@ Las cuatro tripulaciones: Artemis (Ámbar), Voyager (Señal), Atlantis (Ignició
 - **Recursos.** Paneles con esquinas cortadas, como las placas del casco. Una flecha con el nombre o el dato principal. Un arco de puntos que sube desde el pie.
 - **Foto.** Ponentes en blanco y negro sobre panel azul. La casa y la gente, a color.
 - **Voz.** Hablamos como el equipo en tierra: con calma, con datos y con cariño por quien vuela. Basta una metáfora espacial por pieza.
+- **Muestra.** El arte de la charla de Alejandro McCormack, de Ábaco, junta todos los recursos: titular con una palabra en azul, flecha con el nombre y puntos al pie.
 
 ## Únete al programa espacial
 
