@@ -14,4 +14,4 @@ El cuaderno es del asistente; a NAVE solo llega lo que responde por QR en cada c
 | Despegue | permiso de contacto y diagnóstico | venta |
 | Marzo | avance y número propio repetido | crecimiento |
 
-Datos personales (Decreto 144 de El Salvador, reformado en 2026): aviso de privacidad previo, consentimiento expreso con casillas separadas (evento y contacto comercial), solo lo necesario, terceros solo ven cifras agregadas, permiso de representante para menores. El premio no depende del permiso comercial. Falta revisión de un abogado.
+Datos personales (Decreto 144 de El Salvador, reformado en 2026): aviso de privacidad previo, consentimiento expreso con casillas separadas (evento y contacto comercial), solo lo necesario, terceros solo ven cifras agregadas, permiso de representante para menores. El premio no depende del permiso comercial.
