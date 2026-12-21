@@ -16,3 +16,10 @@ Pedido de Ángel: distintos usos de la misma sala, filmados desde el mismo ángu
 - El color de cada toma se igualó al de la primera.
 - En Capacitación y Trabajo en equipo la TV se ve apagada: en la grabación mostraba una presentación de Luppo.
 - Pendiente: confirmar que la licencia de Epidemic Sound cubra la cuenta de Instagram y que las personas que aparecen autoricen la publicación.
+
+## Versión para feed (Reel)
+
+- `NAVE_Cafe_usos_de_sala_feed.mp4`: 17.9 s. El bloque de texto baja y se achica un poco para caber completo en el recorte 4:5, y el cierre dura un segundo más.
+- `NAVE_Cafe_usos_de_sala_portada.jpg`: 1080 × 1920, con el texto dentro del recorte 3:4 de la cuadrícula. La TV se ve apagada; en la grabación mostraba una app de música.
+- `NAVE_Cafe_usos_de_sala_copy.md`: descripción y texto alternativo.
+- Pendiente: confirmar que el teléfono 2501 5032 sigue vigente.
