@@ -125,7 +125,7 @@ Quien asiste es astronauta y comanda su misión. Nosotros somos el equipo en tie
 Es un sitio que se abre como una app, con un enlace o un código QR. Lo primero que cada persona ve es su nave y cuánto lleva armada. La completa con lo que responde y con las charlas y los talleres a los que asiste.
 
 - **Antes de llegar (10 % armada).** Al inscribirse escribe su destino y pone la primera pieza de su nave.
-- **Durante el día (60 % al mediodía).** Cada charla y cada taller suman una pieza. La siguiente siempre se ve marcada.
+- **Durante el día (60 % al mediodía).** Cada charla y cada taller suman una pieza. La que sigue se ve en ámbar.
 - **Al despegar (100 %).** Con la nave completa, guarda la decisión que no va a dejar al azar.
 
 Con lo que cada quien responde, NAVE aprende qué necesita cada empresa. La persona decide qué comparte y si quiere que la llamemos después.
