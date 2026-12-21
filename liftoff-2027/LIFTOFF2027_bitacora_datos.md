@@ -8,7 +8,7 @@ El cuaderno es del asistente; a NAVE solo llega lo que responde por QR en cada c
 | Abordaje | cuatro sistemas del 1 al 5 | punto de partida |
 | Cada charla | obstáculo, urgencia, nota, idea | oportunidades e impacto |
 | Encuentro | necesito / aporto | demanda y oferta |
-| Módulos | talleres elegidos, «mi equipo» o «un socio» | intención |
+| Módulos | en los cuatro talleres: «mi equipo» o «un socio» | intención |
 | Revisión prevuelo | nueva calificación | cambio percibido |
 | Plan de vuelo | tres prioridades y fecha | qué ofrecer y cuándo |
 | Despegue | permiso de contacto y diagnóstico | venta |

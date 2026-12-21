@@ -14,4 +14,7 @@
 ## La misión del día
 El asistente es astronauta y NAVE el equipo en tierra. Una bitácora de vuelo (Destino, Propulsión, Combustible, Ingeniería, Mando y tripulación, Trayectoria) se llena a lo largo del día y cada casilla se sella con un parche.
 
-Recorrido: convocatoria (destino al inscribirse), abordaje, briefing, cuatro charlas, encuentro de tripulación, módulos (dos talleres de cuatro), revisión prevuelo, plan de vuelo, despegue y control de trayectoria en marzo. Mesa «Control de misión» de NAVE todo el día.
+Recorrido: convocatoria (destino al inscribirse), abordaje, briefing, cuatro charlas, encuentro de tripulación, módulos (los cuatro talleres en rotación), revisión prevuelo, plan de vuelo, despegue y control de trayectoria en marzo. Mesa «Control de misión» de NAVE todo el día.
+
+## Cómo se gana la misión
+Niveles: En plataforma, Motores encendidos, Atmósfera (4 charlas), Órbita (4 módulos), Misión cumplida (plan de vuelo). Recompensas: café, plantillas, carta de navegación, insignia y sorteo. Cuatro tripulaciones rotan en turnos de 40 minutos para vivir los cuatro talleres. Ningún premio depende del permiso comercial.
