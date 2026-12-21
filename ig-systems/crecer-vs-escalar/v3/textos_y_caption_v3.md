@@ -1,6 +1,6 @@
 # Carrusel NÚCLEO 01 · ¿Tu empresa crece o escala? (v3 minimalista, 21 dic 2026)
 
-NAVE Systems · 5 láminas 4:5 (1080 × 1350). Editable en Figma: https://www.figma.com/design/Ol6gNUSuwNLbNZyemQISgG/?node-id=1164-1362
+NAVE Systems · 6 láminas 4:5 (1080 × 1350). Editable en Figma: https://www.figma.com/design/Ol6gNUSuwNLbNZyemQISgG/?node-id=1164-1362
 
 Las cifras son un ejemplo, no datos de un cliente. Base: vende $100 y gasta $80. Al duplicar ventas a $200, si crece gasta $160 (le queda 20 %) y si escala gasta $110 (le queda 45 %).
 
@@ -9,6 +9,7 @@ Las cifras son un ejemplo, no datos de un cliente. Base: vende $100 y gasta $80.
 3. Escalar es vender el doble y gastar un poco más. / Te quedan $45 de cada $100.
 4. Crecer suma peso. Escalar multiplica impacto. / La franja es lo que te queda.
 5. Tres señales de que solo estás creciendo: contratas para poder vender más; si te ausentas, todo se detiene; tus datos viven en hojas sueltas. / ¿Cuál viste esta semana?
+6. ¿Quieres escalar? Hablemos. / Escríbenos por mensaje directo.
 
 ## Caption
 
@@ -18,6 +19,6 @@ Si para atender a más clientes contratas más gente, pagas más horas y repites
 
 Escalar empieza antes de vender: ordenas los procesos, conectas los datos y automatizas lo repetitivo. Así, el próximo cliente te cuesta menos que el anterior.
 
-¿Cuál de las tres señales viste esta semana? Escribe el número en los comentarios y guarda este carrusel para tu próxima reunión de dirección.
+¿Cuál de las tres señales viste esta semana? Escribe el número en los comentarios. Y si quieres revisar tu caso con NAVE Systems, escríbenos por mensaje directo.
 
 (Las cifras del carrusel son un ejemplo ilustrativo.)
