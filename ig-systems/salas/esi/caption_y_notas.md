@@ -14,7 +14,7 @@
 - RESERVAS · Escríbenos por WhatsApp o llama al 2501 5032
 - CÓMO APLICA · Presenta tu carné de estudiante ESI.  ← supuesto, confirmar la mecánica con ESI
 - INCLUYEN A/C, JARRA DE CAFÉ Y AGUA · PASAJE LOS PINOS #242 · ESCALÓN
-- Redes (21 dic, pedido de Ángel): ● INSTAGRAM @nave.cafesv · ● LINKEDIN /navesystem (linkedin.com/company/navesystem, página «Nave Systems»). Estilo de la tarjeta de presentación: nodo Ámbar + etiqueta Lenia Mono + usuario.
+- Redes (21 dic, pedido de Ángel): ● TIKTOK @nave.cafe · ● LINKEDIN /navesystem (linkedin.com/company/navesystem, página «Nave Systems»). Primero iba Instagram @nave.cafesv; Ángel pidió cambiarlo por TikTok @nave.cafe. Estilo de la tarjeta de presentación: nodo Ámbar + etiqueta Lenia Mono + usuario.
 
 ## Caption sugerido
 Estudiantes de ESI School of Management: tienen 10% de descuento en las Salas de NAVE Café.
@@ -22,7 +22,7 @@ Estudiantes de ESI School of Management: tienen 10% de descuento en las Salas de
 Espacios para estudiar, presentar o trabajar en equipo, con aire acondicionado, jarra de café y agua. Presenta tu carné de estudiante ESI al reservar.
 
 Reserva por WhatsApp o llama al 2501 5032.
-Instagram: @nave.cafesv · LinkedIn: /navesystem
+TikTok: @nave.cafe · LinkedIn: /navesystem
 📍 Pasaje Los Pinos #242, Colonia Escalón.
 
 En alianza con @[cuenta de ESI]
