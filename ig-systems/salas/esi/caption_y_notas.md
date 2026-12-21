@@ -23,3 +23,10 @@ Reserva por WhatsApp o llama al 2501 5032.
 📍 Pasaje Los Pinos #242, Colonia Escalón.
 
 En alianza con @[cuenta de ESI]
+
+## Opciones de foto (21 dic, Ángel pidió ver más la sala)
+Copias del arte en Figma, a la derecha del original (mismo y = 16900), solo cambia la foto:
+- B · Voyager (IMG_1231, recorte desde y = 290): nodo 1118:1235
+- C · Founders (IMG_1228, y = 430): nodo 1118:1263
+- D · Atlantis (IMG_1229, y = 510): nodo 1118:1291
+Comparativa y JPG en `opciones-foto/`. El original A · Artemis (1114:1199) no se tocó.
