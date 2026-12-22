@@ -9,4 +9,4 @@
 - `web/`: juego publicado en la ficha de cada sala de cafe.nave.company (22 dic). Todo en 5:4 horizontal.
   - Artemis, Voyager, Atlantis, Founders y Garage: `_web_1_portada_editada`, `_web_2_editada` y `_web_3_detalle_editada`. Salen de las fotos EDITADAS de Ángel, solo recortadas, sin ajuste de color ni de nitidez.
   - Hangar: `_web_1_portada`, `_web_2` y `_web_3_detalle`, sin cambios.
-  - Eagle: `Eagle_web_1_ficha`, la ficha de WhatsApp (`salas/whatsapp-catalogo/05_Eagle/Eagle_3_ficha.jpg`) con los mismos datos, acomodada para que ningún recorte del sitio le quite texto.
+  - Eagle: `Eagle_web_1_ficha_10_personas`, la ficha de WhatsApp (`salas/whatsapp-catalogo/05_Eagle/Eagle_3_ficha.jpg`) con los mismos datos, acomodada para que ningún recorte del sitio le quite texto.
