@@ -140,7 +140,7 @@ Los números sobre cada captura señalan lo que se explica debajo. Tapé los nom
 2. La sala, el día, las horas y el total están completos y correctos.
 3. «Te llegaré un correo de confirmación.»
 
-**Por qué importa.** Este mensaje es el que Andrea va a reenviar a su equipo. No dice dónde queda NAVE, si hay parqueo ni cómo cancelar. Tampoco la felicita ni le dice que la esperan.
+**Por qué importa.** Este mensaje es el que Andrea va a reenviar a su equipo. No dice dónde queda NAVE, si hay parqueo ni cómo cancelar. Tampoco le dice que la esperan.
 
 **Qué debe cambiar.** La confirmación lleva dirección, mapa, parqueo y cómo cambiar o cancelar. El código va al final o solo en el correo (cambio 16).
 
@@ -222,7 +222,7 @@ La segunda parte de la prueba fue menos ordenada, como la gente real: fechas mal
 3. Explica que el Hangar tiene mínimo de 12, «así que técnicamente sí» caben 40.
 4. «El sistema me reporta que no está disponible.»
 
-**Por qué importa.** El agente responde unas veces con el catálogo y otras con una lista vieja que guarda en sus instrucciones. Por eso también dijo que el Hangar es para 46 y para 70, y que Voyager cuesta $25 y $20.
+**Por qué importa.** Las respuestas cambian como si el agente usara unas veces el catálogo y otras una lista vieja. También dijo que el Hangar es para 46 y para 70, y que Voyager cuesta $25 y $20.
 
 **Qué debe cambiar.** Borrar de sus instrucciones toda lista de salas y consultar el catálogo del sitio cada vez (cambio 6).
 
@@ -267,7 +267,7 @@ La voz que ya tiene la marca es serena y precisa. Para el chat le subí un poco 
 
 Palabras que salen del chat: ticket, hold, OTP, «el sistema me reporta», «no tengo herramientas», «lamentablemente», «¿te late?».
 
-Preparé aparte [155 ejemplos de respuestas de Houston](voz_houston_ejemplos.md) para entrenar a otra IA.
+Preparé aparte [155 ejemplos de respuestas de Houston](voz_houston_ejemplos.md) para entrenar a otra IA, y [las instrucciones del agente](instrucciones_para_pegar.md) listas para copiar.
 
 ## Lo que ya hace bien
 
