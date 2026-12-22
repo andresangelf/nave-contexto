@@ -2,529 +2,329 @@
 
 22 de diciembre de 2026
 
-El sitio muestra libres horas que ya están tomadas, no deja reservar para la próxima semana y en el celular se sale de la pantalla. Esos tres arreglos van primero. Las fotos y los datos de las siete salas ya están al día.
+El sitio muestra libres horas que ya están tomadas, no deja reservar para la próxima semana y en el celular se sale de la pantalla. Eso es lo primero que hay que arreglar. Las fotos y los datos de las siete salas ya están al día. Todo lo que falta está al final, [en la lista de cambios](#lista-de-cambios).
 
-## El recorrido de una persona real
+## Andrea necesita una sala
 
-Andrea coordina un equipo de seis. Quiere una sala el martes de la próxima semana, de 8 a 10 de la mañana, con café y factura a nombre de su empresa. Andrea es inventada; cada obstáculo es real y lo encontré el 22 de diciembre.
+Andrea coordina un equipo de seis y busca una sala para el martes 29 de diciembre, de 8 a 10 de la mañana. Quiere que haya café, necesita factura a nombre de su empresa y calcula que va a gastar unos $30. Nunca ha ido a NAVE: el enlace se lo pasó una compañera por WhatsApp.
 
-1. **Abre el enlace desde WhatsApp.** Llega sin foto ni descripción, y la pestaña dice «BookEstefi — Reserva de Espacios y Eventos Masivos». Duda de estar en el lugar correcto.
-2. **La página no cabe en su celular.** El menú se monta sobre el logo, «Registrarse» queda fuera de la pantalla y todo se mueve hacia los lados.
-3. **Busca una sala y encuentra un tablero.** Ve la hora, la temperatura y códigos (CTL 4, HNG). La primera sala con foto aparece unas tres pantallas más abajo.
-4. **Filtra «5 a 8 Pax».** Desaparecen Atlantis, Founders Room y Artemis, que son para seis personas y cuestan $15. Le quedan las de $20 a $60.
-5. **Entra a una sala y elige el día.** El martes 29 no existe. Hay hoy, los cuatro días siguientes, el sábado 2 y el lunes 4.
-6. **Elige la hora.** Las 8:00 tampoco existe: se empieza a las 9, aunque el café abre a las 7.
-7. **Busca a quién preguntarle.** No hay teléfono, WhatsApp, dirección ni horario en ninguna página.
-
-Andrea quería pagar $30 y se fue. Nada de lo que la frenó tiene que ver con la sala ni con el precio.
-
-## De nueve pasos a cuatro
-
-El orden actual pide escoger la sala antes de saber si está libre. La propuesta lo invierte: primero la necesidad, después solo las salas que la resuelven. El diseño completo está en [Figma](https://www.figma.com/design/Ol6gNUSuwNLbNZyemQISgG/?node-id=1199-1019).
-
-![Reservar hoy toma nueve pasos; la propuesta, cuatro](capturas/flujo_hoy_y_propuesta.png)
-
-![Los cuatro pasos de la propuesta en modo oscuro: inicio con tablero, salas libres, confirmar y reserva lista](capturas/nueva_10_modo_oscuro.jpg)
-
-Propuesta: los cuatro pasos en modo oscuro. En el resto del informe van en modo claro.
-
-Abajo va cada paso con su captura. El 6 es el que más reservas pierde, a mi juicio.
+Andrea es inventada, pero las pantallas y los tropiezos son los que tenía el sitio el 22 de diciembre. Los números entre paréntesis son los que están marcados en cada captura.
 
 ## Antes de reservar
 
-Las capturas son del 22 de diciembre y los números señalan cada problema sobre la imagen. Donde la propuesta cambia la pantalla, la nueva va al final del punto, para comparar.
-
-### El enlace que llega por WhatsApp
+### 1. Abre el enlace que le mandaron
 
 ![Vista del enlace en un chat: hoy llega con el título BookEstefi y sin foto; al lado, la propuesta con foto del Hangar, título de NAVE Café y precio](capturas/hoy_01_enlace.jpg)
 
 Hoy y propuesta: cómo se ve el enlace en un chat. Es una recreación con los textos reales del sitio.
 
-**Qué ve la persona**
+Andrea mira el enlace en el chat antes de tocarlo, para asegurarse de que es el café que le recomendaron, y no lo parece. El título es erróneo: dice «BookEstefi» y «Reserva de Espacios y Eventos Masivos». La descripción habla de un «marketplace unificado» con «garantía contra sobreventa», y no hay foto, precio ni dirección. Le pregunta a su compañera si es el correcto y lo abre con desconfianza.
 
-- Un título de otra marca: «BookEstefi — Reserva de Espacios y Eventos Masivos».
-- Una descripción que habla de un «marketplace unificado» con «garantía contra sobreventa».
-- Ninguna foto, ningún precio y ninguna dirección.
+**Debe cambiar:** el título tiene que decir NAVE Café y el precio de entrada, y la descripción, dónde queda y cómo se paga. La imagen, una sala real (cambio 9).
 
-**Por qué frena la reserva.** Las piezas de NAVE mandan a reservar por WhatsApp, así que este enlace es la puerta de entrada. Quien lo recibe no reconoce la marca ni entiende que son salas en la Escalón. Un enlace que parece ajeno da desconfianza antes de abrirlo.
+### 2. Entra desde el celular
 
-**Qué debe cambiar.** El título dice NAVE Café y el precio de entrada; la descripción, dónde queda y cómo se paga; la imagen es una sala real. Es de los arreglos más baratos de la lista (cambio 9).
+![Cuatro pantallas de celular de hoy: inicio, tres pantallas más abajo, una sala e inicio de sesión, con el encabezado cortado](capturas/hoy_03_celular.jpg)
 
-### La primera pantalla
+Hoy: el sitio en un celular simulado de 390 píxeles de ancho.
+
+La página se abre más ancha que el teléfono. El menú tapa el logo, «Iniciar Sesión» sale cortado y «Registrarse» queda fuera de la pantalla (1). Andrea quiere ver salas, pero lo primero que hay es un reloj y un tablero (2), y la primera foto aparece casi tres pantallas más abajo (3). Cuando por fin entra a una sala no encuentra el botón para reservar, porque la barra fija quedó debajo del borde (4). Prueba con «Iniciar Sesión» y esa ventana también sale cortada (5).
+
+La causa es el encabezado: mide entre 511 y 531 píxeles en pantallas de 360 a 430, y desacomoda todo lo demás. Para leer hay que mover la página hacia los lados. Andrea deja el celular y abre el sitio en la computadora.
+
+**Debe cambiar:** el encabezado lleva solo el logo, WhatsApp y un menú plegable. Lo primero que se ve es para buscar sala, y el botón de reservar siempre está a la vista (cambios 6 y 15).
+
+![Propuesta en celular: inicio, salas libres, una sala con el botón Reservar fijo abajo y el calendario](capturas/nueva_02_celular.jpg)
+
+Propuesta: el sitio en celular, con el botón siempre a la vista.
+
+### 3. Abre la página en la computadora
 
 ![Primera pantalla de hoy: un reloj grande, una tarjeta de Atlantis sin foto y el tablero de salidas con los nombres cortados](capturas/hoy_02_primera_pantalla.jpg)
 
 Hoy: la primera pantalla en computadora.
 
-**Qué ve la persona**
+El lugar más grande de la pantalla lo ocupan la hora, la fecha, la temperatura y la velocidad del WiFi (1). Al lado hay un tablero de salidas que Andrea intenta usar y no puede. Atlantis, Hangar, Artemis y Voyager aparecen todas como «SALA…», y los códigos CTL 4 o HNG no le dicen nada (2). Las siete salas salen libres «hasta 20:00», aunque el café cierra a las 19:00 (3). Ella va a decidir por la foto y el precio, y en esta pantalla no hay ni una foto de sala ni un precio.
 
-1. La hora, la fecha, la temperatura y la velocidad del WiFi ocupan el lugar más visible.
-2. El tablero corta los nombres. Atlantis, Hangar, Artemis y Voyager dicen lo mismo: «SALA…».
-3. Las siete salas salen libres «hasta 20:00», aunque el café cierra a las 19:00.
+**Debe cambiar:** arriba van una foto de sala, el precio de entrada y la pregunta: cuántos son, qué día y a qué hora. El tablero se queda, porque es lo que más se siente NAVE, pero debajo del buscador, con los nombres completos, horas reales y un botón para reservar cada sala. Después vienen todas las salas con foto y precio (cambios 4 y 15).
 
-**Por qué frena la reserva.** En esta pantalla no hay una sola foto de sala ni un solo precio, que son las dos cosas con las que alguien decide. Para elegir en el tablero hay que saber de antemano qué es «CTL 4» o «HNG», y nadie se lo explicó a la persona. [Reconocer es más fácil que recordar](https://www.nngroup.com/articles/ten-usability-heuristics/), y aquí toca adivinar.
+![Inicio propuesto: Reservá tu sala desde 15 dólares la hora, buscador con cuatro preguntas y, debajo, el tablero Libres hoy a todo el ancho](capturas/nueva_01_inicio.jpg)
 
-**Qué debe cambiar.** El tablero se queda: es lo más memorable del sitio y lo que más se siente NAVE. Lo que cambia es su trabajo. Primero van la pregunta («¿Cuántos son? ¿Qué día?») y las salas con foto y precio. El tablero acompaña, con nombres completos, horas reales y un toque que lleva directo a la sala (cambios 4 y 14).
+Propuesta: el buscador arriba y, debajo, el tablero con las salas libres de hoy.
 
-![Inicio propuesto: Reservá tu sala desde 15 dólares la hora, cuatro preguntas, tablero Libres hoy y salas con foto y precio](capturas/nueva_01_inicio.jpg)
-
-Propuesta: preguntas, tablero que vende y salas con foto y precio, sin bajar.
-
-### El celular
-
-![Cuatro pantallas de celular de hoy: inicio, tres pantallas más abajo, una sala e inicio de sesión, con el encabezado cortado](capturas/hoy_03_celular.jpg)
-
-Hoy: el sitio en un celular de 390 píxeles de ancho.
-
-**Qué ve la persona**
-
-1. El menú tapa el logo, «Iniciar Sesión» sale cortado y «Registrarse» queda fuera.
-2. El reloj y el tablero llenan las primeras pantallas.
-3. La primera foto de una sala aparece casi tres pantallas más abajo.
-4. Dentro de la sala no se ve ningún botón para reservar, porque la barra fija quedó debajo del borde.
-5. La ventana de inicio de sesión sale cortada a la derecha.
-
-**Por qué frena la reserva.** Un enlace que llega por WhatsApp casi siempre se abre en el celular, así que esta es la versión que más gente verá. El encabezado obliga a la página a medir entre 511 y 531 píxeles en pantallas de 360 a 430, y todo lo demás se desacomoda por eso. La [norma de accesibilidad](https://www.w3.org/WAI/WCAG22/quickref/) pide que una página quepa en 320 píxeles sin moverse hacia los lados.
-
-**Qué debe cambiar.** Logo y menú plegable en el encabezado, botón de reservar siempre a la vista y fotos desde la primera pantalla (cambios 6 y 14). El arreglo del encabezado es pequeño y destraba lo demás. Lo vi en un celular simulado; conviene confirmarlo en un iPhone y un Android reales.
-
-![Propuesta en celular: inicio, salas libres, una sala con el botón Reservar fijo abajo y el calendario](capturas/nueva_02_celular.jpg)
-
-Propuesta: las mismas pantallas en celular, con el botón siempre a la vista.
-
-### El tablero y las tarjetas se contradicen
+### 4. Compara el tablero con las tarjetas
 
 ![A la izquierda, el tablero marca libres ahora Artemis, Voyager y Hangar; a la derecha, sus tarjetas dicen Libre 15:00, Libre 16:30 y Libre mañana](capturas/hoy_04_tablero_y_tarjetas.jpg)
 
 Hoy: la misma página, a la misma hora, con dos respuestas distintas.
 
-**Qué ve la persona**
+Andrea baja a las tarjetas para saber cuál sala está libre. El tablero de arriba decía que Artemis, Voyager y Hangar están libres ahora, pero en la misma página sus tarjetas dicen «Libre 15:00», «Libre 16:30» y «Libre mañana». Son las 15:24 y la de Artemis todavía ofrece las 15:00. Ninguna de las dos respuestas es de fiar: las tarjetas usan una hora fija por sala, y el calendario tampoco revisa lo que ya está apartado.
 
-- El tablero dice que Artemis, Voyager y Hangar están libres ahora mismo.
-- Las tarjetas de esas tres salas, en la misma página, dicen «Libre 15:00», «Libre 16:30» y «Libre mañana».
-- A las 15:24, la tarjeta de Artemis todavía ofrecía las 15:00.
+**Debe cambiar:** el tablero, las tarjetas y el calendario tienen que leer las mismas reservas (cambio 4). Con horas reales el tablero ayuda a vender, porque se ve de una vez qué hay libre hoy.
 
-**Por qué frena la reserva.** La persona no sabe a cuál creerle. Y ninguna le dice la verdad: las tarjetas usan una hora fija por sala, no las reservas, y el calendario tampoco revisa lo que ya está apartado. Un sitio de reservas que falla en lo único que tiene que saber pierde la confianza en todo lo demás.
-
-**Qué debe cambiar.** Una sola fuente de disponibilidad para tablero, tarjetas y calendario (cambio 4). Con datos reales, el tablero deja de ser adorno y ayuda a vender: enseña de un vistazo qué hay libre hoy.
-
-### El filtro de personas
+### 5. Busca una sala para seis
 
 ![Catálogo de hoy con el filtro 5 a 8 Pax encendido: quedan Hangar, Eagle, Garage y Voyager](capturas/hoy_05_filtro.jpg)
 
 Hoy: lo que queda después de filtrar «5 a 8 Pax».
 
-**Qué ve la persona**
+Encima de las salas hay una explicación escrita para programadores: «candado atómico en memoria y validación GiST en base de datos» (1). El buscador sugiere «Control 2» y «Podcast»; Andrea los prueba y no sale nada (2). Como son seis, toca el filtro «5 a 8 Pax» (3) y le quedan Hangar, Eagle, Garage y Voyager, de $20 a $60 la hora.
 
-1. Una explicación técnica en lugar de una bienvenida: «candado atómico en memoria y validación GiST en base de datos».
-2. Un buscador que sugiere «Control 2» y «Podcast». Ninguno de los dos encuentra nada.
-3. Un filtro «5 a 8 Pax» que deja Hangar, Eagle, Garage y Voyager, y esconde las tres salas de seis personas.
+Las que más le convenían acaban de desaparecer. Atlantis, Artemis y Founders Room son justo para seis y cuestan $15, pero el filtro las esconde. Le queda pagar más por una sala medio vacía o irse.
 
-**Por qué frena la reserva.** Andrea busca sala para seis y el filtro le quita Atlantis, Artemis y Founders Room, que le quedan justas y cuestan $15. Le deja las de $20 a $60. El sitio la empuja a pagar más por una sala medio vacía, o a irse.
-
-**Qué debe cambiar.** Preguntar el número exacto y ordenar de la sala más justa a la más grande, sin esconder ninguna donde quepan (cambio 7). Como el equipo es el mismo en todas, la tarjeta debe resaltar lo que sí cambia: tamaño, precio y para qué sirve. Se quitan el buscador y las cifras viejas, «8 espacios · 3 a 46 personas» (cambio 11).
+**Debe cambiar:** preguntar cuántos son y ordenar las salas de la más justa a la más grande, con el total de cada una (cambio 7). En lugar del texto técnico puede decir «Reservá en un minuto y pagá en el local» (cambio 16). También hay que quitar «Podcast» y las cifras viejas, «8 espacios · 3 a 46 personas» (cambio 11).
 
 ![Propuesta: cinco salas libres para seis personas, de la más justa a la más grande, con el total de cada una](capturas/nueva_03_salas_libres.jpg)
 
 Propuesta: las salas libres para seis personas, con el total de cada una.
 
-### Una duda antes de decidir
+### 6. Busca a quién preguntarle
 
 ![Pie de página de hoy: tres recuadros sobre la base de datos y unas coordenadas como única dirección](capturas/hoy_06_pie_de_pagina.jpg)
 
 Hoy: el final de la página de inicio.
 
-**Qué ve la persona**
+Antes de elegir, Andrea quiere saber si hay parqueo, si dan factura y si puede pedir café. La carta del inicio no ayuda: muestra Órbita, Houston y Pan con pollo, que no están en la del local. Baja hasta el final de la página buscando un número de WhatsApp y encuentra tres recuadros sobre la base de datos, con frases como «Cero Sobreventa Atómica» y «restricción GiST EXCLUDE en PostgreSQL» (1). La única dirección son unas coordenadas, «13.7046° N · 89.2453° O» (2).
 
-1. Al final de la página, tres recuadros que explican la base de datos: «Cero Sobreventa Atómica», «restricción GiST EXCLUDE en PostgreSQL».
-2. Como única dirección, unas coordenadas: «13.7046° N · 89.2453° O».
+Ninguna página del sitio tiene teléfono, WhatsApp, dirección, horario ni datos del parqueo. Para preguntar hay que salirse y buscar el número en otro lado.
 
-**Por qué frena la reserva.** No hay teléfono, WhatsApp, dirección, horario ni parqueo en ninguna página. Quien quiere saber si hay parqueo o si dan factura no tiene a quién preguntarle, y buscar el número en otro lado es salirse de la reserva. Tampoco hay prueba de que detrás exista un lugar real.
-
-**Qué debe cambiar.** WhatsApp visible en cada página, con el mensaje ya escrito («Hola, quiero la sala Artemis el martes 29 a las 8»), y un pie con dirección, mapa, horario y parqueo (cambio 8). En los tres recuadros va lo que la persona quiere saber: se reserva sin cuenta, se paga en el local, y el agua y el café van incluidos.
+**Debe cambiar:** WhatsApp a la vista en cada página, con el mensaje ya escrito («Hola, quiero la sala Artemis el martes 29 a las 8»), y un pie con dirección, mapa, horario y parqueo (cambio 8). Los recuadros pueden contar que se reserva sin cuenta y se paga en el local. La carta tiene que ser la misma del local (cambio 25).
 
 ![Propuesta: encabezado con botón de WhatsApp y pie con dirección, parqueo, mapa, horario y teléfono](capturas/nueva_04_contacto.jpg)
 
 Propuesta: el encabezado y el pie que van en todas las páginas.
 
-## Los nueve pasos, uno por uno
+## La reserva
 
-Las capturas siguen una reserva de prueba: Artemis, viernes 25, de 18:00 a 19:00. No se confirmó.
+Andrea quita el filtro, encuentra Artemis y se queda con ella: caben seis y cuesta $15 la hora.
 
-### Paso 1. Elegir día, hora y duración
+### 7. Elige el día y la hora
 
 ![Selector de día y hora de Artemis: siete fechas sueltas, horas pasadas tachadas y las 15:00 ya marcadas](capturas/hoy_07_paso1_dia_y_hora.jpg)
 
 Hoy: elegir día y hora en la página de Artemis.
 
-**Qué ve la persona**
+Busca el martes 29 y no está. Después del sábado 26 siguen «Sáb 2» y «Lun 4», sin decir de qué mes (1). Tampoco puede empezar a las 8:00: las horas de inicio son 9, 10, 11, 14, 15, 16, 17 y 18. Ve varias tachadas como «Ocupado» y piensa que la sala está llena, pero son horas que ya pasaron (2). Son las 15:36 y la página trae marcadas las 15:00 (3).
 
-1. Después del sábado 26 siguen «Sáb 2» y «Lun 4», sin decir el mes. El martes 29 no existe.
-2. Las horas que ya pasaron salen tachadas como «Ocupado».
-3. A las 15:36, la página trae marcadas las 15:00, una hora que ya pasó.
+Aunque la sala esté vacía ese martes, no hay forma de pedirla, y aquí lo normal es irse. Para seguir el recorrido, Andrea cambia de plan: viernes 25, de 18:00 a 19:00. El sitio le vende ese día como cualquier otro, y NAVE cierra el 25.
 
-**Por qué frena la reserva.** Solo hay siete fechas y ocho horas de inicio: 9, 10, 11, 14, 15, 16, 17 y 18. Andrea quiere el martes 29 a las 8:00 y no puede pedir ni el día ni la hora, aunque la sala esté vacía. Faltan las 7, las 8, el mediodía y las medias horas; en cambio, se puede terminar a las 20:00, con el café cerrado. Y marcar como «Ocupado» lo que ya pasó hace ver llena una sala vacía. Después del cierre, «Hoy» aparece todo ocupado y el botón se apaga sin explicación.
-
-**Qué debe cambiar.** Calendario mensual con 60 días abiertos, inicio cada media hora dentro del horario real y los días cerrados fuera de la venta (cambio 5). Lo urgente es cerrar el 24, el 25 y el 31 de diciembre y el 1 de enero: el 24 y el 25 se venden hoy como días normales (cambio 1). Las horas pasadas se ocultan. La hora se fija en la de El Salvador: hoy depende del reloj de quien reserva, y desde Los Ángeles elegir las 10:00 aparta las 12:00 (cambio 12).
+**Debe cambiar:** lo urgente es sacar de la venta el 24, el 25 y el 31 de diciembre y el 1 de enero (cambio 1). Después, un calendario con el mes completo y 60 días abiertos, que deje empezar cada media hora desde las 7:00 y no muestre horas pasadas (cambio 5). La hora tiene que quedar fija en la de El Salvador: hoy, quien elige las 10:00 desde Los Ángeles aparta las 12:00 (cambio 12).
 
 ![Propuesta: calendario de diciembre con los días cerrados apagados y horas de inicio cada media hora desde las 7:00](capturas/nueva_05_calendario.jpg)
 
 Propuesta: el mes completo, con los días cerrados apagados y horas desde las 7:00.
 
-### Paso 2. Presionar «Bloquear Franja y Continuar»
+### 8. Presiona «Bloquear Franja y Continuar»
 
 ![Parte baja del formulario: Duración del Vuelo, garantía fianza de cero dólares y el botón Bloquear Franja y Continuar](capturas/hoy_08_paso2_bloquear_franja.jpg)
 
 Hoy: la duración, el total y el botón.
 
-**Qué ve la persona**
+Andrea baja a revisar cuánto va a pagar. La duración se llama «Duración del Vuelo» (1). El total está claro, $15, y eso hay que conservarlo, pero debajo dice «Garantía fianza: $0.00», que suena a otro cobro (2). El botón dice «Bloquear Franja y Continuar ($15.00)» (3). «Bloquear» le suena a que algo se traba. Duda un momento y lo presiona, pensando que la sala va a quedar a su nombre. Todavía no ha reservado nada, y nadie le ha dicho que se paga en el local.
 
-1. La duración se llama «Duración del Vuelo».
-2. Debajo del total aparece «Garantía fianza: $0.00».
-3. El botón principal dice «Bloquear Franja y Continuar ($15.00)».
-
-**Por qué frena la reserva.** Este es el momento de decidir y las tres frases hacen dudar. «Fianza» anuncia un cobro que no existe. «Bloquear» suena a que algo se traba, no a que la sala ya es tuya. Y en toda la página falta la mejor noticia: que se paga en el local. [Usar las palabras de la persona](https://www.nngroup.com/articles/ten-usability-heuristics/), y no las del sistema, es una regla básica de usabilidad.
-
-**Qué debe cambiar.** «Reservar por $15» y, debajo, «Sin crear cuenta. Pagás en el local». La línea de la fianza se quita (cambio 15). El lenguaje de vuelo queda para ambientar, no para dar instrucciones.
+**Debe cambiar:** el botón puede decir «Reservar por $15» y, debajo, «Sin crear cuenta. Pagás en el local». La duración se pregunta con «¿Cuánto tiempo?» y la línea de la fianza se quita (cambio 16). El lenguaje de vuelo puede quedarse en la ambientación; un botón tiene que decir lo que hace.
 
 ![Propuesta: página de Artemis con fotos, día, hora, duración, personas, total y el botón Reservar por 30 dólares](capturas/nueva_06_sala.jpg)
 
-Propuesta: la sala, con el total y un botón que dice lo que hace.
+Propuesta: la sala, con el total en el botón. Son $30 porque aquí Andrea pide las dos horas que quería.
 
-### Paso 3. Esquivar el inicio de sesión
+### 9. Le piden iniciar sesión
 
 ![Ventana de inicio de sesión: correo y contraseña arriba, y al final un enlace pequeño para continuar como invitado](capturas/hoy_09_paso3_inicio_de_sesion.jpg)
 
 Hoy: la ventana que aparece al querer reservar.
 
-**Qué ve la persona**
+Se abre una ventana que dice «Entra con tu correo y contraseña» (1). Andrea no tiene cuenta y solo quería dejar su nombre. El botón más grande, el naranja, es «Iniciar Sesión» (2). Lo que le sirve, «Continuar sin cuenta, como invitado», es un enlace pequeño al final de todo (3), así que cree que tiene que registrarse.
 
-1. Lo primero que lee es «Entra con tu correo y contraseña».
-2. El botón naranja, el más grande, es «Iniciar Sesión».
-3. «Continuar sin cuenta, como invitado» es un enlace pequeño, al final de todo.
+Si lo intenta, se traba: el texto pide una contraseña de 8 caracteres y el sistema exige 10, con mayúscula, número y símbolo. En los estudios de Baymard sobre compras en línea, [18% de quienes abandonaron](https://baymard.com/lists/cart-abandonment-rate) dio como razón que el sitio les pedía crear una cuenta.
 
-**Por qué frena la reserva.** Quien reserva por primera vez no tiene cuenta. En los estudios de Baymard sobre compras en línea, [18% de quienes abandonaron](https://baymard.com/lists/cart-abandonment-rate) dio como razón que el sitio les pedía crear una. Aquí ni siquiera hace falta, pero la ventana lo esconde. Y quien intenta registrarse encuentra otra traba: el texto pide 8 caracteres y el sistema exige 10, con mayúscula, número y símbolo. Tampoco hay cómo recuperar la contraseña.
+**Debe cambiar:** se reserva como invitado y la cuenta queda como opción en el menú (cambio 14). Quien quiera una necesita una sola regla de contraseña y un enlace para recuperarla, que hoy no existe (cambio 22).
 
-**Qué debe cambiar.** Esta ventana sale del camino: se reserva como invitado y la cuenta queda como opción en el menú (cambio 13). Para quien la use, una sola regla de contraseña y un enlace para recuperarla (cambio 21).
-
-### Paso 4. Escribir los datos
+### 10. Escribe sus datos
 
 ![Formulario Tus datos con un solo error arriba y la casilla de crear cuenta ya marcada](capturas/hoy_10_paso4_datos.jpg)
 
 Hoy: el formulario de invitado, después de enviarlo incompleto.
 
-**Qué ve la persona**
+Andrea encuentra el enlace de invitado y llega al formulario. Se le pasa un campo y sale un solo mensaje, arriba de todo, que no dice cuál falta (1). Los datos se los piden «para enviarte el código de acceso IoT y el recibo formal» (2). Busca dónde pedir el café y la factura, y no hay.
 
-1. Si falta algo, un solo mensaje arriba de todo, sin señalar cuál campo.
-2. Los datos se piden «para enviarte el código de acceso IoT y el recibo formal».
-3. «Crear una cuenta con estos datos (recomendado)» ya viene marcada.
+La casilla «Crear una cuenta con estos datos (recomendado)» ya viene marcada (3), pero no crea ninguna cuenta. Andrea va a creer que puede entrar después a ver su reserva, y no podrá.
 
-**Por qué frena la reserva.** Un [buen mensaje de error](https://www.nngroup.com/articles/error-message-guidelines/) va junto al campo y dice cómo corregirlo; este obliga a buscar. La casilla es más seria: viene marcada sin que la persona lo pida y no crea ninguna cuenta. Quien confía en ella después no tiene cómo entrar a ver su reserva.
+**Debe cambiar:** basta con nombre, WhatsApp y correo, con el error junto al campo que falta. En lugar de la casilla, cada reserva tiene un enlace propio (cambio 20). En esa misma pantalla se escoge el montaje, se pide algo de la barra y se dejan los datos de la factura, sin que nada de eso sea obligatorio (cambio 18).
 
-**Qué debe cambiar.** Tres datos: nombre, WhatsApp y correo, con el error junto a cada campo. La casilla se quita y la persona recibe un enlace propio de su reserva (cambio 19). En la misma pantalla, y sin obligar, escoge cómo se arma la sala, si quiere algo de la barra y si necesita factura (cambio 17). Andrea venía por café y factura, y hoy no tiene dónde decirlo.
-
-### Paso 5. Llenar o saltar «Tu plan de vuelo»
+### 11. Le hacen una encuesta
 
 ![Ventana Tu plan de vuelo con preguntas sobre motivo, cantidad habitual de personas y días](capturas/hoy_11_paso5_plan_de_vuelo.jpg)
 
 Hoy: la encuesta en medio de la reserva.
 
-**Qué ve la persona**
+Andrea ya escogió sala, día y hora, ya dejó sus datos y espera terminar. Lo que aparece es «Tu plan de vuelo», con una promesa: «Con esto te sugerimos primero los espacios idóneos para tu objetivo» (1). Le pregunta cuántas personas son «normalmente», no cuántas van el viernes (2). «Saltar» está en letra pequeña, junto al botón grande (3).
 
-1. Una promesa: «Con esto te sugerimos primero los espacios idóneos para tu objetivo».
-2. Cuántas personas son «normalmente», no cuántas van a esta reunión.
-3. La salida, «Saltar», en letra pequeña junto al botón grande.
+Da igual si contesta o la salta, porque la respuesta no se usa. Que van seis nadie se lo pregunta, y la reserva queda registrada para una persona, el mínimo de la sala.
 
-**Por qué frena la reserva.** La persona ya escogió sala, día y hora, y ya dejó sus datos: sugerirle espacios llega tarde. Además, la promesa no se cumple, porque la respuesta no se usa. Es un paso completo que no le da nada a nadie. Mientras tanto, el dato que sí importa, cuántos van, no se pregunta: el sitio registra siempre el mínimo de la sala, que es una persona, o 12 en el Hangar.
+**Debe cambiar:** quitar la encuesta. Cuántos son se pregunta al inicio, antes de mostrar las salas, que es donde sirve para recomendar (cambios 7 y 14).
 
-**Qué debe cambiar.** La pregunta pasa al inicio, antes de mostrar salas, donde sí sirve para recomendar (cambios 7 y 13).
-
-### Paso 6. Presionar «Bloquear Franja» otra vez
+### 12. Vuelve a la misma pantalla
 
 ![La página de Artemis después de dar los datos: igual que antes, con el mismo botón Bloquear Franja y Continuar](capturas/hoy_12_paso6_bloquear_otra_vez.jpg)
 
 Hoy: la pantalla a la que se vuelve después de dar los datos.
 
-**Qué ve la persona**
+La ventana se cierra y Andrea está otra vez en la página de Artemis. Lo único nuevo es su nombre en la esquina, con la palabra «Huésped» (1). Abajo sigue el mismo botón, «Bloquear Franja y Continuar ($15.00)» (2), y nada le avisa que todavía no ha reservado. Puede pensar que falló, o creer que ya quedó e irse tranquila sin tener sala. A mi juicio, aquí se pierden más reservas que en cualquier otra pantalla.
 
-1. El único cambio está en la esquina: su nombre, con la palabra «Huésped».
-2. El mismo botón de antes: «Bloquear Franja y Continuar ($15.00)».
+**Debe cambiar:** esta pantalla desaparece. Al presionar «Reservar», la hora queda apartada de una vez y ahí mismo se piden los datos (cambio 14).
 
-**Por qué frena la reserva.** La ventana se cierra y la persona vuelve a la misma pantalla, con el mismo botón. Nada le dice que todavía no reservó. Algunos van a creer que falló; otros, que ya quedó, y se van tranquilos sin tener sala. [Mostrar siempre en qué estado está todo](https://www.nngroup.com/articles/ten-usability-heuristics/) es la primera de las diez reglas de usabilidad de Nielsen, y este paso la rompe en el peor momento.
-
-**Qué debe cambiar.** El paso desaparece. Al presionar «Reservar», la hora queda apartada de una vez y la misma pantalla pide los datos (cambio 13).
-
-### Paso 7. Hallar «Confirmar» en la barra de arriba
+### 13. Busca dónde confirmar
 
 ![Página de Artemis con una barra de reserva temporal arriba, el botón Confirmar en la esquina y otro botón naranja abajo](capturas/hoy_13_paso7_confirmar_arriba.jpg)
 
 Hoy: la hora ya apartada. La respuesta del servidor es simulada.
 
-**Qué ve la persona**
+Andrea presiona el botón otra vez. Ahora aparece una barra encima de las fotos, con «Confirmar» en la esquina (1) y un reloj que ya empezó a correr: quedan menos de 10 minutos (2). El botón de siempre cambió a «Franja Protegida (Continuar al Pago)» (3). Son dos botones naranjas para lo mismo, con palabras distintas, y uno habla de un pago que no va a pasar ahí. Si recarga la página, la barra desaparece y la hora sigue bloqueada hasta que vence el tiempo.
 
-1. El botón para confirmar está en una barra nueva, encima de las fotos.
-2. Un reloj empieza a correr: quedan menos de 10 minutos.
-3. El botón de siempre ahora dice «Franja Protegida (Continuar al Pago)».
+**Debe cambiar:** una sola pantalla con un solo botón (cambio 14). El tiempo se puede decir con palabras, «Apartada para vos por 9:42», y recargar no borra nada (cambio 21).
 
-**Por qué frena la reserva.** Hay dos botones naranjas para lo mismo, en lugares distintos y con palabras distintas. Uno habla de pagar, que es justo lo que no va a pasar. Y si la persona recarga la página, la barra desaparece y la hora sigue bloqueada hasta que vence el tiempo.
-
-**Qué debe cambiar.** Una sola pantalla y un solo botón. El tiempo se dice en palabras, «Apartada para vos por 9:42», y recargar no borra nada (cambios 13 y 20).
-
-### Paso 7, si la hora ya estaba tomada
+### 14. O le dicen que la hora ya no está
 
 ![Aviso de hora ocupada con el texto código HTTP 409 y una explicación sobre candados atómicos](capturas/hoy_14_paso7_conflicto.jpg)
 
 Hoy: el aviso de hora ocupada. La respuesta del servidor es simulada.
 
-**Qué ve la persona**
+El mismo botón puede terminar de otra forma, si alguien más ya había apartado Artemis a las 18:00. Entonces Andrea lee «CÓDIGO HTTP 409 · COLISIÓN DE RESERVA» (1) y una explicación sobre «sobreventas» y «candados atómicos» (2). Toca «Elegir Otra Franja» (3) y regresa al calendario, donde esa hora sigue apareciendo libre.
 
-1. Un código de programador: «CÓDIGO HTTP 409 · COLISIÓN DE RESERVA».
-2. Una explicación sobre «sobreventas» y «candados atómicos».
-3. «Elegir Otra Franja», que la devuelve al mismo calendario, donde esa hora sigue apareciendo libre.
+Lo probé desde dos sesiones. Con Artemis apartada a las 18:00, la segunda persona la siguió viendo libre hasta presionar el botón. El bloqueo sí funciona, porque nadie más pudo tomarla. Lo que falla es avisar a tiempo.
 
-**Por qué frena la reserva.** El sitio la dejó elegir una hora ocupada y se lo dice hasta el final. Lo probé desde dos sesiones: aparté Artemis el viernes a las 18:00 y la segunda persona la siguió viendo libre hasta que presionó el botón. El aviso dice que alguien se adelantó «segundos antes», aunque hayan pasado minutos. Un [mensaje de error](https://www.nngroup.com/articles/error-message-guidelines/) debe esconder los códigos y ofrecer una salida; este hace lo contrario.
-
-**Qué debe cambiar.** Que una hora ocupada no se pueda elegir (cambio 4). Si dos personas coinciden de verdad, el aviso ofrece dos salidas a un toque: otra sala a la misma hora, o la misma sala más tarde (cambio 15).
+**Debe cambiar:** las horas ocupadas no se pueden elegir (cambio 4). Si dos personas coinciden de verdad, el aviso dice «Esa hora se acaba de ocupar» y ofrece otra sala a la misma hora o la misma sala más tarde (cambio 16).
 
 ![Propuesta: aviso Esa hora se acaba de ocupar, con dos botones, otra sala a la misma hora o la misma sala más tarde](capturas/nueva_07_hora_ocupada.jpg)
 
 Propuesta: el aviso, con dos salidas a un toque.
 
-### Pasos 8 y 9. Revisar todo de nuevo, aceptar las normas y confirmar
+### 15. Revisa todo otra vez y confirma
 
 ![Ventana Confirmar Reserva: datos repetidos, casilla de normas de convivencia y botón final apagado](capturas/hoy_15_pasos8y9_confirmar.jpg)
 
 Hoy: la última ventana antes de reservar.
 
-**Qué ve la persona**
+«Confirmar» abre otra ventana, con su nombre, correo y teléfono otra vez en forma de formulario (1). Le piden aceptar unas «normas de convivencia» que no se pueden leer (2), y el botón final está apagado sin decir por qué (3). Arriba dice «Se paga en el local al finalizar tu visita», cuando NAVE cobra antes de entrar. Andrea acepta algo que no leyó y sigue sin saber qué pasa si cancela o llega tarde.
 
-1. Nombre, correo y teléfono, otra vez en forma de formulario.
-2. Unas «normas de convivencia» que hay que aceptar y no se pueden leer.
-3. El botón final apagado, sin decir por qué.
-4. La frase «Se paga en el local al finalizar tu visita». NAVE cobra antes de entrar.
+También le cuesta leer. Hay letras de 8 y 9 píxeles, y el blanco sobre naranja tiene un contraste de 3.3, cuando el [mínimo recomendado](https://www.w3.org/WAI/WCAG22/quickref/) es 4.5.
 
-**Por qué frena la reserva.** La persona ya dio esos datos en el paso 4 y repetirlos no le aclara nada. Aceptar algo que no se puede leer da mala espina en cualquier sitio, y nadie le dice qué pasa si cancela o llega tarde. Además, el blanco sobre naranja de los botones tiene un contraste de 3.3, cuando el [mínimo recomendado](https://www.w3.org/WAI/WCAG22/quickref/) para texto es 4.5, y en la página hay letras de 8 y 9 píxeles.
-
-**Qué debe cambiar.** Una sola pantalla con los datos, el resumen y «Confirmar reserva». Las normas van a la vista y empiezan por las dos que dan confianza: cancelar no cuesta nada, y se paga en persona antes de entrar (cambio 18). El naranja lleva texto oscuro, que sube el contraste a 4.5, y ninguna letra baja de 12 píxeles (cambio 16).
+**Debe cambiar:** una sola pantalla con los datos, el resumen y «Confirmar reserva». Las normas van a la vista y empiezan por las dos que dan confianza: cancelar no cuesta nada y se paga en persona antes de entrar (cambio 19). El naranja lleva texto oscuro y ninguna letra baja de 12 píxeles (cambio 17).
 
 ![Propuesta: una sola pantalla con datos, montaje, barra, factura, normas, resumen y el botón Confirmar reserva](capturas/nueva_08_confirmar.jpg)
 
-Propuesta: una sola pantalla en lugar de los pasos 3 al 9.
+Propuesta: los datos, los extras y la confirmación, en una sola pantalla.
 
 ## Después de reservar
 
-### La confirmación
+### 16. Recibe la confirmación
 
 ![Pantalla de reserva confirmada con un PIN de ejemplo, etiquetas técnicas y el correo encolado](capturas/hoy_16_reserva_confirmada.jpg)
 
-Hoy: la confirmación. Los datos y el PIN son de ejemplo; no se confirmó ninguna reserva.
+Hoy: la confirmación, simulada. Los datos y el PIN son de ejemplo; no se confirmó ninguna reserva.
 
-**Qué ve la persona**
+Andrea confirma y busca adónde tiene que ir. Lee «Nave Café Corporativo · Planta baja, pasillo de salas», sin dirección, mapa ni parqueo (1), rodeado de etiquetas de sistema: «94%», «HMAC-SHA256», «RFC 5545 Sync OK» (2). Su correo sale «Encolado» (3). Le dan un PIN para la puerta, que no abre nada si las cerraduras no están instaladas. Puede descargar la cita o volver al catálogo (4), pero no cambiar ni cancelar.
 
-1. «Nave Café Corporativo · Planta baja, pasillo de salas». Sin dirección, mapa ni parqueo.
-2. Etiquetas de sistema: «MQTT\_TLS», «94%», «HMAC-SHA256», «RFC 5545 Sync OK».
-3. Su correo de confirmación, «Encolado».
-4. Una sola salida: volver al catálogo. No puede cambiar ni cancelar.
+«Mis Reservas» se guarda solo en ese navegador, así que en el celular no ve nada, y la dirección tiene que buscarla por su cuenta. El viernes 25 llega con su equipo y el café está cerrado.
 
-**Por qué importa.** Aquí ya no se pierde la reserva, se pierde la visita. Se paga al llegar y cancelar es gratis, así que faltar no cuesta nada: lo que sostiene la cita es saber adónde ir y poder avisar. La pantalla promete además un PIN para la puerta; si las cerraduras no están instaladas, esa promesa se rompe en recepción. Y «Mis Reservas» se guarda solo en ese navegador: quien reservó en la computadora no ve nada en el celular.
-
-**Qué debe cambiar.** «Listo, Andrea. Artemis es tuya», con dirección, «Cómo llegar», «Agregar al calendario» y «Cambiar o cancelar» desde un enlace propio (cambios 19 y 22). Un día antes, un recordatorio por WhatsApp con «confirmo» y «no puedo ir» (cambio 25).
+**Debe cambiar:** la pantalla dice «Listo, Andrea. Artemis es tuya» y trae la dirección, «Cómo llegar», «Agregar al calendario» y «Cambiar o cancelar» desde un enlace propio (cambios 20 y 23). Un día antes le llega un recordatorio por WhatsApp, para contestar «confirmo» o «no puedo ir» (cambio 26). Hace falta porque cancelar es gratis y se paga al llegar: sin ese mensaje, NAVE no sabe quién viene.
 
 ![Propuesta: Listo, Andrea. Artemis es tuya, con pase, dirección, cómo llegar, calendario y cambiar o cancelar](capturas/nueva_09_reserva_lista.jpg)
 
 Propuesta: la reserva lista, en forma de pase.
 
-## Por dentro
+## Del otro lado: el equipo de NAVE
 
-Lo que el cliente no ve, pero cambia lo que encuentra. Las capturas de los paneles llevan datos de ejemplo en lugar de los de clientes.
+La reserva de Andrea llega a los paneles de admin y host. Las capturas de hoy llevan datos de ejemplo en lugar de los de clientes. Los paneles propuestos están completos en [Figma](https://www.figma.com/design/Ol6gNUSuwNLbNZyemQISgG/?node-id=1213-865).
 
-### No se puede cerrar una sala ni una fecha
+### 17. El equipo quiere cerrar el viernes 25
 
 ![Formulario Editar espacio del panel de admin, con la casilla Reservable y el botón Guardar cambios marcados](capturas/hoy_17_panel_sala.jpg)
 
 Hoy: el único control para cerrar una sala, en el panel de admin.
 
-**Qué ve el equipo**
+Alguien entra al panel de admin para sacar de la venta los días que NAVE cierra. Busca un calendario y no hay. Lo más parecido está en «Editar espacio»: la casilla «Reservable (apaga para mantenimiento)», que apaga la sala todos los días, sin fecha de inicio ni de fin (1). Se guarda con «Guardar cambios» (2). Quien usa el panel de host ni siquiera tiene esa casilla.
 
-1. Una casilla por sala, «Reservable (apaga para mantenimiento)». La apaga todos los días, sin fecha de inicio ni de fin.
-2. La casilla se guarda con «Guardar cambios», el botón que borra datos de la sala.
-3. Host ni siquiera tiene esa casilla: solo ve las reservas. Y ningún panel tiene calendario.
+Para cerrar un feriado tiene que pedírselo al desarrollador, o apagar las siete salas y acordarse de encenderlas. Pasa lo mismo con un aire dañado, un evento privado o una limpieza. Además, al guardar, el panel borra las características, los servicios y las duraciones de la sala. Todo indica que por eso Atlantis solo se podía reservar por 2 horas.
 
-**Por qué frena la operación.** NAVE cierra el 24, el 25 y el 31 de diciembre y el 1 de enero, y nadie del equipo puede sacar esos días de la venta. Hay que pedírselo al desarrollador, o apagar las siete salas y acordarse de encenderlas. Lo mismo pasa con un aire dañado, un evento privado o una limpieza: la sala no está disponible y la web la sigue ofreciendo. El cliente se entera al llegar.
+**Debe cambiar:** un botón «Bloquear salas» en admin y en host. Se escogen una sala, varias o todas, por horas, un día o varios, y el motivo. Si ya hay una reserva ahí, el panel la muestra antes de guardar y no la cancela. Un calendario por sala y día enseña reservas y bloqueos. Cada bloqueo dice quién lo puso y se puede quitar (cambio 13). «Guardar cambios» tiene que guardar solo lo que se tocó (cambio 10); hasta entonces, nadie debería usarlo (cambio 2).
 
-**Qué debe cambiar.** Un botón «Bloquear» en los dos paneles, admin y host. Se escoge una sala, varias o todas; unas horas, un día o varios; y un motivo. Al guardar, la web deja de ofrecer ese tiempo. Si ya había una reserva ahí, el panel la muestra antes de guardar y no la cancela sola. Un calendario por sala y día enseña reservas y bloqueos juntos, con el nombre de quien bloqueó, y desbloquear toma un toque (cambio 33).
+![Propuesta: panel Bloquear salas con las siete salas marcadas, varios días, del jueves 24 al viernes 25 de diciembre, motivo feriado](capturas/nueva_11_bloquear_dias.jpg)
 
-*Aquí va la pantalla nueva: bloquear salas y fechas, en admin y en host.*
+Propuesta: cerrar las siete salas el 24 y el 25, de una vez.
 
-### El panel no ayuda a operar el día
+![Propuesta: bloquear Voyager de 8 a 12 con el aviso Ya hay una reserva a esa hora y la opción de bloquear solo de 10 a 12](capturas/nueva_12_bloquear_con_reserva.jpg)
+
+Propuesta: si ya hay una reserva, el panel avisa y ofrece bloquear solo las horas libres. Los nombres son inventados.
+
+### 18. El equipo recibe a quien reservó
 
 ![Panel del anfitrión con cuatro cifras arriba y una tabla de reservas con datos de ejemplo](capturas/hoy_18_panel_host.jpg)
 
 Hoy: el panel de host. Nombres, montos y reservas son de ejemplo.
 
-**Qué ve el equipo**
+Quien atiende abre el panel de host para ver quién viene hoy, a qué sala y si ya pagó. Arriba encuentra cuatro cifras, y una de ellas, «+18.4% vs mes anterior», está escrita en la página y nunca cambia (1). Las reservas están todas en una tabla, sin vista del día. «Renta cobrada» muestra el monto aunque la persona no haya llegado a pagar (2), y no hay dónde marcar que alguien llegó o pagó.
 
-1. «+18.4% vs mes anterior» está escrito en la página y nunca cambia. Igual la fianza en custodia, el «100% OK» y las cerraduras del panel de admin.
-2. «Renta cobrada» muestra el monto aunque la persona todavía no haya llegado a pagar.
-3. «Liberar Sala Ahora» sale también en reservas que no han empezado, y actúa al primer toque.
+En las reservas que no han empezado aparece «Liberar Sala Ahora», que actúa al primer toque (3), así que un toque de más puede dejar a un cliente sin sala. Ese botón no lo presioné; lo que hace lo leí en el código de la página.
 
-**Por qué importa.** Quien atiende decide con esta pantalla. Una cifra de adorno que parece real es peor que no tenerla. Y un botón que libera una reserva futura sin preguntar puede dejar a un cliente sin sala; no lo presioné, lo leí en el código de la página. Como NAVE cobra antes de entrar, lo que el equipo necesita marcar es otra cosa: quién llegó y quién ya pagó.
+**Debe cambiar:** el panel abre con el día de hoy y deja marcar llegada y pago. «Liberar» sale solo durante la reserva y pide confirmación. Se quitan las cifras fijas y la fianza, y también las cerraduras mientras no haya unas conectadas (cambio 27). Falta decidir qué puede hacer host y qué queda solo para admin (cambio 28).
 
-**Qué debe cambiar.** El panel abre con el día de hoy: quién viene, a qué sala, a qué hora y si ya pagó. «Liberar» sale solo durante la reserva y pide confirmación. Se quitan las cifras fijas, la fianza y las cerraduras mientras no haya unas conectadas (cambio 34).
+![Propuesta: panel de host con las reservas de hoy, el botón Llegó y pagó en cada una y las salas libres u ocupadas en este momento](capturas/nueva_13_host_hoy.jpg)
 
-*Aquí va la pantalla nueva: el día en el panel de host.*
+Propuesta: el día de hoy, con «Llegó y pagó» en cada reserva y, a la derecha, cómo está cada sala. Los nombres son inventados.
 
-### El panel borra datos al guardar
+## El mismo recorrido con la propuesta
 
-En «Editar espacio», el botón «Guardar cambios» manda vacías las características, los servicios y las duraciones de la sala. Todo indica que así quedó Atlantis, que solo se podía reservar por 2 horas. El 22 de diciembre quedó corregida, pero el mismo botón la puede volver a dañar.
+Con la propuesta, Andrea no cambia de plan. Dice que son seis, el martes 29, de 8 a 10, y ve solo las salas libres a esa hora, con Atlantis y Artemis de primeras, a $30. Escoge Artemis. Deja nombre, WhatsApp y correo, marca que quiere café y factura en esa misma pantalla, y confirma. Al terminar tiene la dirección, el mapa y un enlace por si necesita cambiar o cancelar.
 
-**Mientras no se arregle, no usen «Guardar cambios» en ninguna sala.** Agregar fotos no causa el problema, pero la foto nueva entra al final, no cambia la portada y no aparece en la galería de la sala.
+Hoy son nueve pasos, y el primero pide escoger la sala sin saber si está libre. En la propuesta son cuatro. El diseño completo está en [Figma](https://www.figma.com/design/Ol6gNUSuwNLbNZyemQISgG/?node-id=1199-1019).
 
-**Propuesta:** que el formulario guarde solo lo que se tocó, y agregar «Usar como portada», ordenar fotos y ordenar salas. Hoy el orden del catálogo cambia solo cada vez que se guarda algo.
+![Reservar hoy toma nueve pasos; la propuesta, cuatro](capturas/flujo_hoy_y_propuesta.png)
 
-### La carta y los nombres
+![Los cuatro pasos de la propuesta en modo oscuro: inicio con tablero, salas libres, confirmar y reserva lista](capturas/nueva_10_modo_oscuro.jpg)
 
-El inicio ofrece Órbita, Houston y Pan con pollo, que no están en la carta del 7 de diciembre, y la quesadilla sale a $2.50 cuando en la carta cuesta $2.75. La web debe publicar la misma carta del local (cambio 24). También hay una sala con dos nombres: «Piedra – Eagle» en la web y «Eagle» en las piezas. Conviene uno solo, igual en la web, en redes y en la puerta.
-
-## Las palabras
-
-La idea de la nave es un acierto cuando ambienta, como «Houston, tenemos una idea». Estorba cuando reemplaza una instrucción, un precio o un error. Además, el sitio habla de «tú» y las redes de NAVE hablan de «vos».
-
-| Hoy dice | Diría |
-| --- | --- |
-| Bloquear Franja y Continuar ($30.00) | Reservar por $30 |
-| Duración del Vuelo | ¿Cuánto tiempo? |
-| Aforo: 5 a 8 Pax | ¿Cuántos son? |
-| ¡Casi! Franja en curso · Código HTTP 409 · Colisión de reserva | Esa hora se acaba de ocupar. Tenés libre a las 16:00, o a la misma hora en Atlantis |
-| Reserva instantánea con candado atómico en memoria y validación GiST en base de datos | Reservá en un minuto y pagá en el local |
-| Garantía fianza: $0.00 | Quitarlo: hace pensar en un cobro que no existe |
-| Se paga en el local al finalizar tu visita | Pagás en persona, antes de entrar. Cancelar no cuesta nada |
-| Huésped | Solo el nombre de la persona |
-| Reservar el Sala Hangar | Reservar el Hangar |
-| MQTT\_TLS, HMAC-SHA256, RFC 5545 Sync OK, Sistemas Operativos 100% | Quitarlos |
-
-## Dónde podría ser distinta
-
-Corregir lo anterior la deja al nivel de cualquier buen sitio de reservas. Estas ideas son las que la harían propia de NAVE, de la más barata a la más ambiciosa.
-
-1. **Un enlace que ya viene lleno.** Las piezas de NAVE mandan a reservar por WhatsApp, y la web debería continuar ese chat. El equipo responde con un enlace que ya trae sala, día y hora; el cliente solo confirma.
-2. **Precio ESI a la vista.** La alianza da 10% a estudiantes y el sitio no tiene dónde aplicarlo. Bastaría una página propia que muestre los precios con descuento y qué carné presentar.
-3. **Un tablero que diga la verdad.** Es lo más memorable del sitio y hoy es decoración. Con datos reales, el mismo tablero podría estar en la web y en la pantalla del café.
-4. **Reservar por lo que vas a hacer.** «Una entrevista», «un taller para 12», «un lanzamiento». Cada opción propone sala, montaje, duración y total.
-5. **Paquetes con la barra.** «Mañana de trabajo para seis: Atlantis cuatro horas, jarra de café, agua y quesadillas». Vende dos negocios de NAVE en una sola decisión.
-6. **Todo el día en una mirada.** Una cuadrícula de salas por horas donde se toca el espacio libre. Sirve al cliente con prisa y también a quien atiende el teléfono.
-7. **El día de la visita.** Un mensaje una hora antes con mapa, parqueo y foto de la puerta. Si la siguiente hora está libre, un botón para extender.
-8. **Cuenta para empresas.** Horas prepagadas y una sola factura al mes. También es una puerta de entrada natural para clientes de NAVE Systems.
-
-## Lo que ya funciona y hay que cuidar
-
-- El precio por hora y el total están siempre a la vista, sin cargos sorpresa.
-- Se puede reservar sin crear cuenta, aunque hoy esa opción sea la más escondida.
-- Mientras alguien confirma, nadie más puede tomar esa hora. Lo probé desde dos sesiones y aguantó.
-- El sitio carga rápido: unos 2 segundos y 1.5 MB en celular.
-- El resumen de sala, hora y precio acompaña a la persona durante todo el proceso.
-- La identidad gráfica es reconocible y no parece plantilla.
-
-## Datos vigentes de las salas
-
-Con estos datos se trabaja cualquier diseño o pieza nueva. Los precios y las horas son los que están publicados hoy en la web, en el orden que pidió Ángel.
-
-| Sala | Personas | Precio por hora | Se reserva por |
-| --- | --- | --- | --- |
-| Eagle | 10 | $25 | 1, 2, 3 o 4 horas, o día completo (8) |
-| Voyager | 10 | $20 | 1, 2, 3 o 4 horas, o día completo (8) |
-| Atlantis | 6 | $15 | 1, 2, 3 o 4 horas, o día completo (8) |
-| Artemis | 6 | $15 | 1, 2, 3 o 4 horas, o día completo (8) |
-| Founders Room | 6 | $15 | 1, 2, 3 o 4 horas, o día completo (8) |
-| Garage | 10 | $30 | 1, 2, 3 o 4 horas |
-| Hangar | 70 | $60 | 2, 4 u 8 horas |
-
-- **Equipo, igual en todas:** televisión, aire acondicionado, pizarra, plumones, mesas y sillas modificables, y WiFi. Las fichas incluyen agua y café, menos la del Hangar.
-- **Contacto:** llamadas y WhatsApp al +503 2501 5032.
-- **Dirección:** #242, Pasaje Los Pinos, Colonia Escalón, con parqueo interno. [Ver en el mapa](https://maps.app.goo.gl/JiZHCxaq1mMkyEXA6).
-- **Horario:** lunes a sábado de 7:00 a. m. a 7:00 p. m.; domingo de 7:00 a. m. a 6:00 p. m.
-- **Días cerrados:** 24, 25 y 31 de diciembre y 1 de enero.
-- **Pago y cancelación:** se paga en persona, antes de entrar. Cancelar no tiene costo.
-- **No usar las calificaciones guardadas en el sitio** (4.9 con 14 a 45 reseñas por sala). La web no las muestra y no encontré de qué clientes salen.
-
-## Decisiones de Ángel
-
-Faltan tres, y en cada una va lo que yo haría si no hay otra indicación. Ya quedaron decididos las horas de las salas, el Hangar a $60 la hora, el pago antes de entrar, la cancelación sin costo y los días cerrados.
-
-| Tema | Por qué hay que decidir | Propuesta |
-| --- | --- | --- |
-| Montajes del Hangar | Auditorio quedó en 70; tipo colegio dice 22 y mesa de trabajo, 12 | Confirmar esas dos cifras |
-| Cerraduras | La web promete un PIN de 6 dígitos, y las cerraduras que muestra el panel son datos de ejemplo | Si no están instaladas, quitar la promesa |
-| Nombre de Eagle | La web dice «Piedra – Eagle» y las piezas, «Eagle» | Dejar solo «Eagle» |
-
-## Fotos publicadas
-
-Seis salas tienen portada y galería con las fotos editadas por Ángel, tres por sala, solo recortadas. Van en 5:4 horizontal, el formato que mejor aguanta los tres recortes del sitio: tarjeta, foto principal y miniatura cuadrada.
-
-![Catálogo antes y ahora: siete salas, con fotos editadas, ficha de Eagle y datos estandarizados](capturas/catalogo_antes_ahora.jpg)
-
-| Sala | Portada | Segunda foto | Tercera foto (acercamiento) |
-| --- | --- | --- | --- |
-| Artemis | Pared naranja, TV y rótulo de la sala | Mesas y ventana | TV y pizarra |
-| Voyager | Mesa larga con TV y pizarra | Mesa y ventana | TV y pizarra |
-| Atlantis | Mesa, TV y pizarra | Mesa y cortinas | TV y pizarra |
-| Founders Room | Mesa, TV y pizarra | Mesa y ventana | TV y pizarra |
-| Garage | Lounge con pared de ladrillo | Sillón, TV y pizarra | Mesa de centro |
-| Hangar | Salón con «Houston, tenemos una idea» | Mesas, desde el otro lado del salón | Rótulo y mesas |
-
-**Eagle lleva la ficha de WhatsApp mientras no haya fotos.** Tiene los mismos datos, con la capacidad actual de 10 personas, acomodados en 5:4 para que ningún recorte del sitio le quite texto.
-
-**Discovery está fuera del catálogo desde el 22 de diciembre.** No tenía ninguna reserva. Quedó archivada en el panel, con su historial, y marcada como no reservable. Su enlace directo todavía abre la página de la sala; cerrarlo le toca al desarrollador.
-
-Para la próxima sesión: pizarras limpias, pantallas encendidas con algo de NAVE, cámara en horizontal y al menos una foto con gente trabajando.
-
-## Cómo se hizo
-
-Recorrí el sitio como invitado el 22 de diciembre, en computadora y en celular simulado, hasta el último botón antes de confirmar. No confirmé ninguna reserva ni pagué nada. Las únicas huellas fueron dos apartados de Artemis el viernes 25 a las 18:00, que vencieron solos a los 10 minutos.
-
-Ese mismo día, a las 3:10 de la tarde, volví a revisarlo con las fotos y los datos nuevos. El código público es el mismo, así que los hallazgos de programación siguen en pie.
-
-Tres grupos de capturas necesitan una aclaración. La vista del enlace es una recreación con el título y la descripción reales. El paso 7, el aviso de hora tomada y la confirmación se tomaron con respuestas simuladas, sin enviar nada al servidor. Y en los paneles cambié los datos de clientes por ejemplos.
-
-Lo que pasa después de confirmar (correo, código de acceso, «Mis Reservas») lo leí en el código público, no lo vi funcionando. Tampoco lo probé con clientes. Antes de la segunda tanda, pediría a cinco personas ajenas a NAVE que reserven una sala con su propio celular, y las miraría sin ayudarles.
+Propuesta: los cuatro pasos en modo oscuro.
 
 ## Lista de cambios
 
-| N.º | Cambio | Estado | Le toca a | Cuándo |
-| --- | --- | --- | --- | --- |
-| 1 | [Cerrar el 24, 25 y 31 de diciembre y el 1 de enero](#no-se-puede-cerrar-una-sala-ni-una-fecha) en todas las salas. Urgente: el panel no puede hacerlo | Abierto | Desarrollador | Esta semana |
-| 2 | No usar [«Guardar cambios»](#el-panel-borra-datos-al-guardar) en el panel de salas hasta que esté arreglado | Abierto | Equipo NAVE | Esta semana |
-| 3 | Tomar fotos de Eagle, para cambiar la ficha provisional | Abierto | Equipo NAVE | Esta semana |
-| 4 | [Disponibilidad real](#el-tablero-y-las-tarjetas-se-contradicen) en calendario, tablero y tarjetas | Abierto | Desarrollador | Primera tanda |
-| 5 | [Calendario completo](#paso-1-elegir-día-hora-y-duración), desde las 7:00 y cada media hora, que abra en el siguiente día con espacio y no venda los días cerrados | En diseño | Diseño | Primera tanda |
-| 6 | [Encabezado que quepa en el celular](#el-celular) y botón de reservar siempre a la vista | En diseño | Diseño | Primera tanda |
-| 7 | [Filtro de personas](#el-filtro-de-personas) que muestre todas las salas donde cabe el grupo | En diseño | Diseño | Primera tanda |
-| 8 | [WhatsApp, dirección, mapa, horario y parqueo](#una-duda-antes-de-decidir) en todas las páginas | En diseño | Diseño | Primera tanda |
-| 9 | [Título, descripción e imagen](#el-enlace-que-llega-por-whatsapp) al compartir el enlace | Abierto | Desarrollador | Primera tanda |
-| 10 | [«Guardar cambios» sin borrar](#el-panel-borra-datos-al-guardar) ficha, servicios ni duraciones | Abierto | Desarrollador | Primera tanda |
-| 11 | Quitar los restos de Discovery y las cifras viejas: el enlace directo, el filtro «Podcast», los ejemplos del buscador, el código CAB del plano y «8 espacios · 3 a 46 personas», que hoy son 7 y 70 | Abierto | Desarrollador | Primera tanda |
-| 12 | [Hora de El Salvador fija](#paso-1-elegir-día-hora-y-duración), desde cualquier país | Abierto | Desarrollador | Primera tanda |
-| 33 | [Bloquear salas y fechas desde el panel](#no-se-puede-cerrar-una-sala-ni-una-fecha), en admin y en host: por horas, por día o por varios días | En diseño | Diseño | Primera tanda |
-| 13 | [Flujo de cuatro pasos](#de-nueve-pasos-a-cuatro), con personas, día y hora al inicio | En diseño | Diseño | Segunda tanda |
-| 14 | [Salas con foto y precio en la primera pantalla](#la-primera-pantalla). El tablero de vuelos se queda, con nombres completos y sin interrumpir la venta | En diseño | Diseño | Segunda tanda |
-| 15 | [Textos claros](#las-palabras), de «vos» y sin jerga técnica | En diseño | Diseño | Segunda tanda |
-| 16 | [Contraste de 4.5 o más](#pasos-8-y-9-revisar-todo-de-nuevo-aceptar-las-normas-y-confirmar), letra desde 12 píxeles y fotos que se amplían | En diseño | Diseño | Segunda tanda |
-| 17 | [Montaje, café y datos de factura](#paso-4-escribir-los-datos), opcionales en el último paso | En diseño | Diseño | Segunda tanda |
-| 18 | [Normas a la vista antes de confirmar](#pasos-8-y-9-revisar-todo-de-nuevo-aceptar-las-normas-y-confirmar): cancelar no cuesta nada y se paga en persona antes de entrar | En diseño | Diseño | Segunda tanda |
-| 19 | [Enlace propio de la reserva](#la-confirmación) para cambiar o cancelar, en lugar de la casilla de cuenta que no funciona | Abierto | Desarrollador | Segunda tanda |
-| 20 | Que [recargar la página](#paso-7-hallar-confirmar-en-la-barra-de-arriba) no haga perder la reserva a medias | Abierto | Desarrollador | Segunda tanda |
-| 21 | [Una sola regla de contraseña](#paso-3-esquivar-el-inicio-de-sesión) y un enlace para recuperarla | Abierto | Desarrollador | Segunda tanda |
-| 22 | [Correo de confirmación](#la-confirmación) y evento de calendario con dirección y mapa | Abierto | Desarrollador | Segunda tanda |
-| 23 | Portada, orden de fotos y orden de salas desde el panel. Orden pedido: Eagle, Voyager, Atlantis, Artemis, Founders Room, Garage, Hangar | Abierto | Desarrollador | Segunda tanda |
-| 24 | [La misma carta del local](#la-carta-y-los-nombres) en la sección de la barra | Abierto | Desarrollador | Segunda tanda |
-| 25 | [Recordatorio por WhatsApp](#la-confirmación) un día antes | Abierto | Desarrollador | Segunda tanda |
-| 34 | [Panel que abra con el día de hoy](#el-panel-no-ayuda-a-operar-el-día), marque quién llegó y quién pagó, pida confirmar antes de liberar y no muestre cifras fijas | En diseño | Diseño | Segunda tanda |
-| 26 | Responder las tres [decisiones pendientes](#decisiones-de-ángel) y escoger dos o tres ideas de [«Dónde podría ser distinta»](#dónde-podría-ser-distinta) | Espera a Ángel | Ángel | Después |
-| 27 | Fotos con portada en seis salas, con las versiones editadas | Resuelto | Hecho | 22 de diciembre |
-| 28 | Ficha de Eagle con los datos de WhatsApp, mientras no haya fotos | Resuelto | Hecho | 22 de diciembre |
-| 29 | Discovery fuera del catálogo y del tablero, archivada en el panel | Resuelto | Hecho | 22 de diciembre |
-| 30 | Capacidad, equipo y descripción con el mismo formato en las siete salas | Resuelto | Hecho | 22 de diciembre |
-| 31 | «Sala Fundadores» ahora se llama «Founders Room» | Resuelto | Hecho | 22 de diciembre |
-| 32 | Atlantis se reserva desde 1 hora, y las cinco salas pequeñas tienen día completo | Resuelto | Hecho | 22 de diciembre |
+Van en orden de prioridad. No aparece lo que ya está hecho: las fotos editadas con portada, la ficha provisional de Eagle, los datos iguales en las siete salas, el retiro de Discovery del catálogo y las duraciones de 1 hora a día completo en las salas pequeñas.
 
-Para saber si funciona, bastan dos números por semana: de cada 100 personas que abren una sala, cuántas confirman; y de cada 10 reservas, cuántas llegan.
+| N.º | Cambio | Pantalla | Prioridad | Responsable |
+| --- | --- | --- | --- | --- |
+| 1 | Cerrar el 24, 25 y 31 de diciembre y el 1 de enero en todas las salas | [7. Día y hora](#7-elige-el-día-y-la-hora) | Esta semana | Desarrollador |
+| 2 | No usar «Guardar cambios» hasta que esté arreglado | [17. Editar espacio](#17-el-equipo-quiere-cerrar-el-viernes-25) | Esta semana | Equipo NAVE |
+| 3 | Tomar fotos de Eagle y cambiar la ficha provisional | Página de Eagle | Esta semana | Equipo NAVE |
+| 4 | Mostrar las reservas reales en tablero, tarjetas y calendario | [4. Tablero y tarjetas](#4-compara-el-tablero-con-las-tarjetas) | Primera tanda | Desarrollador |
+| 5 | Abrir el mes completo, cada media hora desde las 7:00, sin horas pasadas ni días cerrados | [7. Día y hora](#7-elige-el-día-y-la-hora) | Primera tanda | Desarrollador |
+| 6 | Arreglar el encabezado y dejar el botón de reservar siempre a la vista | [2. Celular](#2-entra-desde-el-celular) | Primera tanda | Desarrollador |
+| 7 | Preguntar cuántos son y mostrar todas las salas donde caben | [5. Salas](#5-busca-una-sala-para-seis) | Primera tanda | Desarrollador |
+| 8 | Poner WhatsApp, dirección, mapa, horario y parqueo | [6. Pie de página](#6-busca-a-quién-preguntarle), y en todas | Primera tanda | Desarrollador |
+| 9 | Cambiar título, descripción e imagen del enlace compartido | [1. Enlace](#1-abre-el-enlace-que-le-mandaron) | Primera tanda | Desarrollador |
+| 10 | Hacer que «Guardar cambios» guarde solo lo que se tocó | [17. Editar espacio](#17-el-equipo-quiere-cerrar-el-viernes-25) | Primera tanda | Desarrollador |
+| 11 | Quitar los restos de Discovery (enlace directo, «Podcast» y CAB) y las cifras «8 espacios · 3 a 46 personas», que hoy son 7 y 70 | [5. Salas](#5-busca-una-sala-para-seis) | Primera tanda | Desarrollador |
+| 12 | Fijar la hora de El Salvador, desde cualquier país | [7. Día y hora](#7-elige-el-día-y-la-hora) | Primera tanda | Desarrollador |
+| 13 | Bloquear salas, horas y fechas desde admin y host | [17. Editar espacio](#17-el-equipo-quiere-cerrar-el-viernes-25), y panel nuevo | Primera tanda | Desarrollador |
+| 14 | Reservar en una sola pantalla, sin inicio de sesión, encuesta ni segundo «Bloquear Franja» | [9 a 13. La reserva](#9-le-piden-iniciar-sesión) | Segunda tanda | Desarrollador |
+| 15 | Mostrar salas con foto y precio al entrar, y nombres completos en el tablero | [3. Inicio](#3-abre-la-página-en-la-computadora) | Segunda tanda | Desarrollador |
+| 16 | Escribir botones y avisos claros, de «vos» y sin jerga técnica | [8. Botón](#8-presiona-bloquear-franja-y-continuar) y [14. Aviso](#14-o-le-dicen-que-la-hora-ya-no-está) | Segunda tanda | Desarrollador |
+| 17 | Subir el contraste a 4.5 y la letra a 12 píxeles o más | [15. Confirmar](#15-revisa-todo-otra-vez-y-confirma), y en todas | Segunda tanda | Desarrollador |
+| 18 | Pedir montaje, café y datos de factura, sin obligar | [10. Datos](#10-escribe-sus-datos) | Segunda tanda | Desarrollador |
+| 19 | Poner las normas a la vista: cancelar no cuesta y se paga antes de entrar | [15. Confirmar](#15-revisa-todo-otra-vez-y-confirma) | Segunda tanda | Desarrollador |
+| 20 | Dar un enlace propio para cambiar o cancelar, y quitar la casilla de cuenta | [10. Datos](#10-escribe-sus-datos) y [16. Confirmación](#16-recibe-la-confirmación) | Segunda tanda | Desarrollador |
+| 21 | Conservar la reserva a medias al recargar la página | [13. Barra de arriba](#13-busca-dónde-confirmar) | Segunda tanda | Desarrollador |
+| 22 | Usar una sola regla de contraseña y dar cómo recuperarla | [9. Inicio de sesión](#9-le-piden-iniciar-sesión) | Segunda tanda | Desarrollador |
+| 23 | Enviar correo y evento de calendario con dirección y mapa | [16. Confirmación](#16-recibe-la-confirmación) | Segunda tanda | Desarrollador |
+| 24 | Poder escoger la portada, el orden de las fotos y el de las salas: Eagle, Voyager, Atlantis, Artemis, Founders Room, Garage, Hangar | [17. Editar espacio](#17-el-equipo-quiere-cerrar-el-viernes-25) | Segunda tanda | Desarrollador |
+| 25 | Publicar la carta del local: sin Órbita, Houston ni Pan con pollo, y la quesadilla a $2.75, no a $2.50 | [6. Carta](#6-busca-a-quién-preguntarle) | Segunda tanda | Desarrollador |
+| 26 | Mandar un recordatorio por WhatsApp un día antes | [16. Confirmación](#16-recibe-la-confirmación) | Segunda tanda | Desarrollador |
+| 27 | Abrir el panel con el día de hoy, marcar llegada y pago, y confirmar antes de liberar | [18. Panel de host](#18-el-equipo-recibe-a-quien-reservó) | Segunda tanda | Desarrollador |
+| 28 | Decidir qué puede hacer host. Propuesta: todo lo del día y los bloqueos; precios, fotos y usuarios, solo admin | [18. Panel de host](#18-el-equipo-recibe-a-quien-reservó) | Segunda tanda | Ángel |
+| 29 | Decir si hay cerraduras con PIN instaladas; si no, se quita el PIN | [16. Confirmación](#16-recibe-la-confirmación) | Segunda tanda | Ángel |
+| 30 | Confirmar cuántos caben en el Hangar tipo colegio (dice 22) y en mesa de trabajo (dice 12) | Página del Hangar | Segunda tanda | Ángel |
+| 31 | Quitar «Piedra» del nombre y dejar solo «Eagle» | Página de Eagle | Segunda tanda | Ángel |
+| 32 | Idea: responder por WhatsApp con un enlace que ya trae sala, día y hora | [1. Enlace](#1-abre-el-enlace-que-le-mandaron) | Después | Ángel |
+| 33 | Idea: página con el 10% para estudiantes de ESI y el carné que se presenta | Página nueva | Después | Ángel |
+| 34 | Idea: vender sala y barra juntas, como «Mañana de trabajo para seis» | [5. Salas](#5-busca-una-sala-para-seis) | Después | Ángel |
+| 35 | Idea: extender la hora desde el celular si la siguiente está libre | [16. Confirmación](#16-recibe-la-confirmación) | Después | Ángel |
+| 36 | Idea: cuenta para empresas, con horas prepagadas y una factura al mes | Página nueva | Después | Ángel |
