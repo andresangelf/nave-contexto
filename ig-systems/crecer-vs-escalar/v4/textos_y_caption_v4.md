@@ -2,7 +2,7 @@
 
 NAVE Systems · 6 láminas 4:5 (1080 × 1350). Editable en Figma: https://www.figma.com/design/Ol6gNUSuwNLbNZyemQISgG/?node-id=1185-1410
 
-Punto medio entre la v2 (muy cargada) y la v3 (muy plana): cada titular lleva una o dos frases que explican la idea, y los fondos ganan profundidad con degradados de la paleta NAVE.
+Punto medio entre la v2 (muy cargada) y la v3 (muy plana): cada titular lleva una o dos frases que explican la idea, y los fondos son de color sólido con una trama de puntos en otro color sólido de la paleta NAVE. Sin degradados.
 
 Las cifras son un ejemplo, no datos de un cliente. Base: vende $100 y gasta $80. Al duplicar ventas a $200, si crece gasta $160 (le queda 20 %) y si escala gasta $110 (le queda 45 %).
 
