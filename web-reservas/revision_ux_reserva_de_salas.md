@@ -230,9 +230,9 @@ Andrea confirma y busca adónde tiene que ir. Lee «Nave Café Corporativo · Pl
 
 **Debe cambiar:** la pantalla dice «Listo, Andrea. Artemis es tuya» y trae la dirección, «Cómo llegar», «Agregar al calendario» y «Cambiar o cancelar» desde un enlace propio (cambios 20 y 23). Un día antes le llega un recordatorio por WhatsApp, para contestar «confirmo» o «no puedo ir» (cambio 26). Hace falta porque cancelar es gratis y se paga al llegar: sin ese mensaje, NAVE no sabe quién viene.
 
-![Propuesta: Listo, Andrea. Artemis es tuya, con pase, dirección, cómo llegar, calendario y cambiar o cancelar](capturas/nueva_09_reserva_lista.jpg)
+![Propuesta: Listo, Andrea. Artemis es tuya, con un pase como boleto de avión, dirección, cómo llegar, calendario y cambiar o cancelar](capturas/nueva_09_reserva_lista.jpg)
 
-Propuesta: la reserva lista, en forma de pase.
+Propuesta: la reserva lista, con un pase que parece boleto de avión.
 
 ## Del otro lado: el equipo de NAVE
 
