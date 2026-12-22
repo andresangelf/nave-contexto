@@ -4,7 +4,7 @@ Diciembre 2026. Qué será LIFTOFF y cómo se va a vivir.
 
 ## 1. Un día para poner el año en ruta
 
-Llega enero, lo urgente ocupa la semana y el año se va armando con lo que aparece. LIFTOFF 2027 es el día para parar, ver el negocio completo y escoger hacia dónde va.
+Llega enero, lo urgente ocupa la semana y el año se va armando con lo que aparece. LIFTOFF 2027 es el día para hacer una pausa, ver el negocio completo y escoger hacia dónde va.
 
 Lo hacemos para líderes, emprendedores, fundadores y dueños que quieren escalar con una estrategia a la altura de sus ideas. Cada persona trae su misión. NAVE pone la casa, gente que ya recorrió ese camino y un equipo en tierra que sigue ahí cuando el evento termina.
 
@@ -21,17 +21,17 @@ Habremos cumplido si, al final del día:
 | Lugar | NAVE Café, #242, Pasaje Los Pinos, Colonia Escalón |
 | Formato | Cuatro charlas, cuatro talleres y una charla final |
 | Cupo | 70 personas en cuatro tripulaciones |
-| Entrada | $79.99 por persona |
+| Inversión | $80 por persona |
 
 Queremos que en diciembre alguien mire lo que logró en 2027 y se acuerde de que empezó aquí.
 
-## 2. Llegan con ideas, salen con rumbo
+## 2. Planifica tu año para escalar tu negocio
 
 Buscamos a quien ya tiene algo en marcha y puede tomar decisiones sobre ello.
 
-- **Dueños y fundadores.** Ya venden y quieren crecer con orden.
+- **Dueños y fundadores.** Ya venden y quieren escalar con orden.
 - **Líderes de área.** Deciden sobre presupuesto, equipo o procesos dentro de una empresa.
-- **Emprendedores.** Tienen un proyecto caminando y quieren volverlo empresa.
+- **Pymes y emprendedores.** Tienen un negocio en marcha y quieren darle estructura.
 
 | Llega con | Sale con |
 | --- | --- |
@@ -72,7 +72,7 @@ Cada área es un sistema de la nave. Por la mañana, la charla habla de visión 
 - **Taller.** Un proceso mapeado, un uso de IA que mejore la operación o la vida diaria, las horas por recuperar y la decisión de construir, comprar o delegar.
 - **Quién la da.** Alguien que recuperó tiempo o costos en una operación real y puede contar cómo cambió su forma de dirigir.
 
-### Mando · Gobierno (liderazgo, equipo y ejecución)
+### Mando · Liderazgo (equipo y ejecución)
 
 **¿Qué líder necesita tu empresa este año?**
 
@@ -113,7 +113,7 @@ Quien asiste es astronauta y comanda su misión. Nosotros somos el equipo en tie
 | 9:45 | Capital | Charla. Llega el primer tanque. |
 | 10:30 | Pausa | Café y media hora para conversar. |
 | 11:00 | Escala | Charla. Llega la primera ala. |
-| 11:45 | Gobierno | Charla. Llega la cabina. |
+| 11:45 | Liderazgo | Charla. Llega la cabina. |
 | 12:30 | Almuerzo de tripulación | Cada quien cuenta algo que necesita y algo que puede aportar. |
 | 2:00 | Módulos | Cuatro talleres de 40 minutos. Las tripulaciones rotan por todos y cada taller suma otra pieza. |
 | 5:00 | Revisión prevuelo | Vuelve a calificar sus cuatro áreas y ve su antes y su después. |
@@ -175,6 +175,27 @@ Las cuatro tripulaciones: Artemis (Ámbar), Voyager (Señal), Atlantis (Ignició
 - **Foto.** Ponentes en blanco y negro sobre panel azul. La casa y la gente, a color.
 - **Voz.** Hablamos como el equipo en tierra: con calma, con datos y con cariño por quien vuela. Basta una metáfora espacial por pieza.
 - **Muestra.** El arte de la charla de Alejandro McCormack, de Ábaco, junta todos los recursos: titular con una palabra en azul, flecha con el nombre y puntos al pie.
+
+## 9. Salva a tu nave
+
+Cada negocio es una nave, y muchas se apagan en sus primeros años. Antes de hablar de escalar, LIFTOFF pone sobre la mesa lo que hoy las detiene.
+
+- **8.6 %** de los adultos en El Salvador dejó un negocio en el último año. El 83 % de ellos lo cerró del todo.
+- **42.3 %** de quienes lo dejaron dice que no era rentable. Es la razón más común.
+- **1 de cada 3** empresas creadas en Colombia llega a los cinco años. De El Salvador no hallamos ese dato.
+
+Fuentes: [GEM El Salvador 2025-2026, ESEN](https://oei.int/wp-content/uploads/2026/05/reporte-nacional-gem-2025-2026-1.pdf) (páginas 28 a 30; adultos de 18 a 64 años) y [Confecámaras, en La República, 4 de junio de 2026](https://www.larepublica.co/empresas/solo-una-de-cada-tres-empresas-creadas-sobrevive-en-los-primeros-cinco-anos-4406378).
+
+**Situaciones reales para atacar**
+
+- **«Un mes vendo, el otro no».** Crecimiento. No está claro de dónde vendrá el ingreso que sigue.
+- **«Vendo y no me queda».** Capital. Entra dinero y no hay ganancia, la primera razón de cierre.
+- **«Si yo no estoy, se detiene».** Escala. El negocio depende de las horas de una sola persona.
+- **«El plan se olvida en febrero».** Liderazgo. El equipo arranca con ánimo y nadie da seguimiento.
+
+**Entrevistas.** Hablar con dueños de pymes sobre el momento en que casi cierran y qué decidieron. Con sus respuestas afinamos las charlas y contamos LIFTOFF antes del evento.
+
+**Vinculaciones por proponer.** CONAMYPE, que ya suma aliados en su [Programa de Beneficios para las Mype](https://diario.elmundo.sv/economia/conamype-celebra-35-anos-con-nuevas-alianzas-para-fortalecer-mipymes), y ESI, escuela de negocios. Son propuestas: falta conversarlas con cada una.
 
 ## Únete al programa espacial
 

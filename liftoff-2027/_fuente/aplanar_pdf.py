@@ -99,5 +99,5 @@ def main(srcs,out,titulos):
     w.docinfo['/Title']='LIFTOFF 2027 · Brief interno';w.docinfo['/Author']='NAVE';w.Root.Lang=pikepdf.String('es-SV')
     w.save(out,compress_streams=True,object_stream_mode=pikepdf.ObjectStreamMode.generate,recompress_flate=True)
 if __name__=='__main__':
-    T=['Portada','Propósito','Personas','Crecimiento y Capital','Escala y Gobierno','Charla final','El día','La bitácora','La nave y los niveles','La casa','Línea gráfica','Cierre']
+    T=['Portada','Propósito','Personas','Crecimiento y Capital','Escala y Liderazgo','Charla final','El día','La bitácora','La nave y los niveles','La casa','Línea gráfica','Salva a tu nave','Cierre']
     main(sorted(sys.argv[2:]),sys.argv[1],T)

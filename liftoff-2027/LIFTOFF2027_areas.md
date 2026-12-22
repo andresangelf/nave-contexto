@@ -1,6 +1,6 @@
 # LIFTOFF 2027 · Charlas y experiencia del día (21 dic 2026)
 
-Jueves 21 de enero de 2027, NAVE Café. 70 personas en cuatro tripulaciones, entrada de $79.99. Horario según el brief interno: Crecimiento 9:00, Capital 9:45, pausa 10:30, Escala 11:00, Gobierno 11:45, talleres de 2:00 a 5:00, charla final 5:30 p. m.
+Jueves 21 de enero de 2027, NAVE Café. 70 personas en cuatro tripulaciones, inversión de $80 por persona. Horario según el brief interno: Crecimiento 9:00, Capital 9:45, pausa 10:30, Escala 11:00, Liderazgo 11:45, talleres de 2:00 a 5:00, charla final 5:30 p. m.
 
 ## Las cinco charlas
 Las charlas hablan de visión, mentalidad y objetivos estratégicos. Lo técnico se trabaja en los talleres de la tarde.
@@ -10,7 +10,7 @@ Las charlas hablan de visión, mentalidad y objetivos estratégicos. Lo técnico
 | Crecimiento (mercado, marketing y ventas) | ¿Hacia dónde quieres crecer y qué marca quieres construir? | ¿De dónde vendrá el ingreso de 2027 y cuánto se repetirá? | Ha convertido ventas irregulares o escalado marcas con un proceso medible |
 | Capital (finanzas e inversión) | ¿A qué le vas a apostar este año y qué puede esperar? | ¿Qué proyectos merecen dinero y de dónde saldrá? | Ha financiado crecimiento y ha dicho que no a proyectos |
 | Escala (procesos, tecnología e IA) | ¿Cómo sería tu empresa si no dependiera de tus horas? | ¿Cómo crecemos sin sumar horas al mismo ritmo? | Ha recuperado horas o costos medibles |
-| Gobierno (liderazgo, equipo y ejecución) | ¿Qué líder necesita tu empresa este año? | ¿Quién decide, quién ejecuta y cómo sabemos que vamos bien? | Ha sostenido un plan con su equipo un año completo |
+| Liderazgo (equipo y ejecución) | ¿Qué líder necesita tu empresa este año? | ¿Quién decide, quién ejecuta y cómo sabemos que vamos bien? | Ha sostenido un plan con su equipo un año completo |
 | Final 5:30 p. m.: tu plan de vuelo 2027 | ¿Cómo dejas de tomar decisiones al azar y le das rumbo a tu año? | Sin taller | La dan Mirian Alas y David Morales |
 
 La charla final es una guía práctica y aspiracional. Nadie llena metas, hitos ni objetivos en la sala; cada quien guarda una sola decisión en su bitácora.
