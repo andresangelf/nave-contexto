@@ -87,11 +87,11 @@ La capacidad cambia dentro de la misma página, y con las fotos reales ya public
 | Garage | 15 arriba; 8 en los datos | TV rodante de 55" | TV fija en la pared |
 | Hangar | 12 a 46 | Muro LED gigante, paneles móviles | TV en la pared y rótulo «Houston, tenemos una idea» |
 
-**Propuesta:** una visita de 20 minutos con la lista en la mano y corregir las ocho fichas en una sola pasada.
+**Propuesta:** una visita de 20 minutos con la lista en la mano y corregir las siete fichas en una sola pasada.
 
 ### 5. El panel borra datos al guardar
 
-En «Editar espacio», el botón «Guardar cambios» manda vacías las características, los servicios y las duraciones de la sala. Todo indica que así quedaron Atlantis, que solo se puede reservar por 2 horas, y Discovery, solo por 1 hora; ninguna de las dos muestra ficha técnica.
+En «Editar espacio», el botón «Guardar cambios» manda vacías las características, los servicios y las duraciones de la sala. Todo indica que así quedó Atlantis, que solo se puede reservar por 2 horas y no muestra ficha técnica.
 
 **Mientras no se arregle, no usen «Guardar cambios» en ninguna sala.** Agregar fotos no causa el problema, pero la foto nueva entra al final, no cambia la portada y no aparece en la galería de la sala.
 
@@ -121,7 +121,7 @@ Estos puntos no impiden reservar, pero le restan confianza o le agregan trabajo 
 | Descubrir | Reloj, clima y tablero ocupan las primeras pantallas; en el tablero los nombres salen cortados («SALA…», «PIED…») | Arriba, «¿Cuántos son? ¿Cuándo?»; enseguida, las salas con foto |
 | Descubrir | «Fundadores» en la web y «Founders» en redes; «Piedra – Eagle» usa dos nombres a la vez | Un solo nombre por sala, igual en la web, en redes y en la puerta |
 | Elegir | «5 a 8 Pax» esconde las tres salas de 6; «12 a 46» esconde Garage, que es para 15; «Hasta 4» muestra hasta el Hangar | Preguntar el número exacto y ordenar de la sala más justa a la más grande |
-| Elegir | El buscador sugiere «Control 2» y «Podcast», y ninguno de los dos da resultados | Que busque por nombre, código, uso y equipo, o quitarlo: son ocho salas |
+| Elegir | El buscador sugiere «Control 2» y «Podcast», y ninguno de los dos da resultados | Que busque por nombre, código, uso y equipo, o quitarlo: son siete salas |
 | Elegir | Las fotos no se pueden ampliar y los puntos para pasarlas miden 8 píxeles | Tocar la foto para verla completa |
 | Reservar | Nunca pregunta cuántas personas van; siempre registra una | Pedirlo al inicio y avisar si la sala queda chica |
 | Reservar | No se elige el montaje (Escuela, Auditorio o Reunión), ni café, ni datos de factura | Tres opciones en el último paso, sin obligar |
@@ -158,7 +158,7 @@ Corregir lo anterior la deja al nivel de cualquier buen sitio de reservas. Estas
 1. **Un enlace que ya viene lleno.** Las piezas de NAVE mandan a reservar por WhatsApp, y la web debería continuar ese chat. El equipo responde con un enlace que ya trae sala, día y hora; el cliente solo confirma.
 2. **Precio ESI a la vista.** La alianza da 10% a estudiantes y el sitio no tiene dónde aplicarlo. Bastaría una página propia que muestre los precios con descuento y qué carné presentar.
 3. **Un tablero que diga la verdad.** Es lo más memorable del sitio y hoy es decoración. Con datos reales, el mismo tablero podría estar en la web y en la pantalla del café.
-4. **Reservar por lo que vas a hacer.** «Una entrevista», «un taller para 12», «grabar un podcast», «un lanzamiento». Cada opción propone sala, montaje, duración y total.
+4. **Reservar por lo que vas a hacer.** «Una entrevista», «un taller para 12», «un lanzamiento». Cada opción propone sala, montaje, duración y total.
 5. **Paquetes con la barra.** «Mañana de trabajo para seis: Atlantis cuatro horas, jarra de café, agua y quesadillas». Vende dos negocios de NAVE en una sola decisión.
 6. **Todo el día en una mirada.** Una cuadrícula de salas por horas donde se toca el espacio libre. Sirve al cliente con prisa y también a quien atiende el teléfono.
 7. **El día de la visita.** Un mensaje una hora antes con mapa, parqueo y foto de la puerta. Si la siguiente hora está libre, un botón para extender.
@@ -179,7 +179,7 @@ Corregir lo anterior la deja al nivel de cualquier buen sitio de reservas. Estas
 
 - [ ] Avisar al equipo que no use «Guardar cambios» en el panel de salas
 - [ ] Revisar sala por sala capacidad, pantalla y pizarra, y pasarle la lista al desarrollador
-- [ ] Tomar fotos de Eagle y Discovery
+- [ ] Tomar fotos de Eagle
 - [ ] Responder las decisiones de la siguiente sección
 
 ### Primera tanda del desarrollador, antes de promocionar la web
@@ -187,7 +187,8 @@ Corregir lo anterior la deja al nivel de cualquier buen sitio de reservas. Estas
 - [ ] Disponibilidad real en calendario, tablero y tarjetas
 - [ ] Calendario completo, horario real y días cerrados
 - [ ] Encabezado y barra de reserva en celular
-- [ ] «Guardar cambios» sin borrar datos, y las ocho fichas corregidas y completas
+- [ ] «Guardar cambios» sin borrar datos, y las siete fichas corregidas y completas
+- [ ] Quitar los restos de Discovery: el enlace directo, el filtro «Podcast», el código CAB del plano y el contador «8 espacios»
 - [ ] WhatsApp, dirección, mapa y horario en todas las páginas
 - [ ] Título, descripción e imagen al compartir
 - [ ] Hora de El Salvador fija
@@ -214,7 +215,6 @@ En cada una va lo que yo haría si no hay otra indicación.
 | --- | --- | --- |
 | Capacidades | La lista del 14 de diciembre dice Eagle 8, Voyager 10 y Garage 15; las fichas también dicen 4, 8 y 8 | Dejar las de la lista, si caben cómodas y sentadas |
 | Hangar | La lista dice «por evento» y la web lo alquila directo a $60 la hora | Cambiar «Reservar» por «Pedir cotización» |
-| Discovery | La lista dice «por definir» y la web cobra $25 la hora | Confirmar el precio o pausar la reserva |
 | Nombre | Fundadores o Founders | El que tenga el rótulo de la puerta |
 | Días cerrados | El 25 de diciembre se puede reservar | Bloquear los días que NAVE no abre |
 | Cancelación | No existe una regla | Gratis hasta 24 horas antes; Hangar con anticipo |
@@ -222,7 +222,7 @@ En cada una va lo que yo haría si no hay otra indicación.
 
 ## Fotos publicadas
 
-Seis salas ya tienen portada y galería con fotos reales, tres por sala. Van en 5:4 horizontal, el formato que mejor aguanta los tres recortes del sitio: tarjeta, foto principal y miniatura cuadrada.
+Seis salas tienen portada y galería con las fotos editadas por Ángel, tres por sala, solo recortadas. Van en 5:4 horizontal, el formato que mejor aguanta los tres recortes del sitio: tarjeta, foto principal y miniatura cuadrada.
 
 ![Catálogo antes y después de subir las fotos](capturas/catalogo_antes_ahora.jpg)
 
@@ -235,7 +235,9 @@ Seis salas ya tienen portada y galería con fotos reales, tres por sala. Van en 
 | Garage | Lounge con pared de ladrillo | Sillón, TV y pizarra | Mesa de centro |
 | Hangar | Salón con «Houston, tenemos una idea» | Mesas, desde el otro lado del salón | Rótulo y mesas |
 
-**Faltan Eagle y Discovery.** La tarjeta de Eagle muestra una imagen genérica de otra sala y ahora quedó de primera, porque el catálogo se reordena solo al guardar cambios en las demás. Discovery conserva las imágenes que ya tenía.
+**Eagle lleva la ficha de WhatsApp mientras no haya fotos.** Tiene los mismos datos, acomodados en 5:4 para que ningún recorte del sitio le quite texto.
+
+**Discovery está fuera del catálogo desde el 22 de diciembre.** No tenía ninguna reserva. Quedó archivada en el panel, con su historial, y marcada como no reservable. Su enlace directo todavía abre la página de la sala; cerrarlo le toca al desarrollador.
 
 Para la próxima sesión: pizarras limpias, pantallas encendidas con algo de NAVE, cámara en horizontal y al menos una foto con gente trabajando.
 
