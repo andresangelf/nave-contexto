@@ -6,3 +6,4 @@
 - Las fotos nuevas están en `ig-systems/salas-5x4/web/`.
 - `respaldo/salas_antes_de_estandarizar.json`: datos de las siete salas antes de unificar capacidad, equipo y descripción (22 dic).
 - `salas_datos_actuales.json`: datos publicados de las siete salas, ya estandarizados (22 dic).
+- `ui-alternativa/`: versión alternativa de la reserva en Figma (22 dic), con las pantallas de cada paso en computadora y celular. Empezar por su `LEEME.md`.
