@@ -48,6 +48,29 @@ Todo lo de esta sección sale de los comentarios de Ángel del 22 de diciembre.
 - Va debajo del buscador, a 12 columnas en computadora y a todo el ancho en celular.
 - Necesita la disponibilidad real del sistema (punto 4 de la lista de cambios).
 
+## Pantalla de Café
+
+Se abre desde «Café» en la navegación. Archivos: Cafe_menu_computadora.png y Cafe_menu_celular.png, con su versión en `oscuro/`.
+
+- Contenido: el menú de NAVE Café ya diseñado, con sus precios (`menu-figma/precios_referencia.md`). Bebidas en el tablero; snacks, panadería y postres debajo.
+- Las categorías quedan fijas arriba al bajar. En celular se deslizan hacia el lado.
+- «+» agrega un producto al pedido. Si tiene dos tamaños o acepta extras, primero hay que elegirlos: ese paso no está diseñado.
+- La barra del pedido queda fija abajo y aparece con el primer producto. El pedido del ejemplo (latte de 12 oz y cheesecake, $8.50) es inventado.
+- «Para llevar» o «A mi sala» se elige arriba, como en el sitio actual.
+
+Diferencias entre el sitio publicado y el menú (la pantalla usa el menú):
+
+| Producto | Sitio | Menú |
+| --- | --- | --- |
+| Espresso | $2.25 | $2.00 sencillo, $3.00 doble |
+| Chemex | $7.50 (para dos, 600 ml) | $4.75 |
+| Quesadilla | $2.50 | $2.75 |
+| Leche vegetal | +$0.50 | +$0.75 |
+
+Solo están en el sitio: Órbita $3.75, Houston $4.00, Pan con pollo $5.50, Pupusa revuelta $1.50 y Semita de piña $2.00.
+
+Por confirmar: el menú dice «Pie de manzana» y las stories de postres dicen «Pie de higo», los dos a $4.25.
+
 ## Paneles de admin y host
 
 Están en `paneles/`, con su propio LEEME.md.
