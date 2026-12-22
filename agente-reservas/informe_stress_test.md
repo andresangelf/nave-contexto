@@ -287,7 +287,7 @@ Preparé aparte [155 ejemplos de respuestas de Houston](voz_houston_ejemplos.md)
 
 ## Lista de cambios
 
-«Desarrollador» es quien conecta el agente con las reservas. «Instrucciones» es el texto que le dice al agente cómo comportarse. Los primeros ocho van antes de abrirlo al público.
+«Desarrollador» es quien conecta el agente con las reservas. «Instrucciones» es el texto que le dice al agente cómo comportarse. Los primeros siete y el 25 van antes de abrirlo al público.
 
 | N.º | Cambio | Dónde se vio | Le toca a | Cuándo |
 | --- | --- | --- | --- | --- |
