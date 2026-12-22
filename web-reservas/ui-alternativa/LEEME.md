@@ -30,7 +30,8 @@ Cada pantalla tiene su versión en modo oscuro en `oscuro/`, con el mismo nombre
 Todo lo de esta sección sale de los comentarios de Ángel del 22 de diciembre.
 
 - El tablero lleva texto suelto en filas amplias, con líneas finas. Ya no hay una casilla por letra.
-- Modo claro: degradado ligero de fondo. Modo oscuro: fondo sólido, sin degradado, también en los paneles.
+- Fondo sólido en los dos modos (así quedó Figma el 22 de diciembre a las 16:20). El inicio en celular, modo claro, todavía tiene degradado. En los paneles, el modo oscuro también va sólido.
+- Pie de página en azul #0067DE en los dos modos. La franja del buscador del paso 2 va sólida: #A7BCC2 en computadora y #798E91 en celular.
 - El degradado del titular en modo oscuro es naranja (Ignición, #E55C41), no amarillo.
 - Los cortes de esquina son mínimos: de 4 a 6 px.
 - La trama de puntos es fina y nunca queda detrás de un texto. En la web lleva una animación discreta al pasar el cursor (Nota_animacion_trama.png); en celular va quieta.

@@ -1,6 +1,7 @@
 # Web de reservas · cafe.nave.company
 
 - `revision_ux_reserva_de_salas.md`: revisión de la experiencia de reservar una sala (22 dic 2026). Sigue a Andrea, una persona inventada, por 18 pantallas: qué busca, qué se encuentra y qué debe cambiar, con la captura de hoy y la propuesta. Cierra con una sola lista de 36 cambios, con pantalla, prioridad y responsable.
+- `Revision_UX_reserva_de_salas_NAVE.pdf`: el mismo informe en PDF, carta, 34 páginas, con las pantallas de Figma al 22 de diciembre, 16:20.
 - `datos_vigentes_salas.md`: capacidad, precio, duraciones, reglas de reserva, contacto, textos propuestos y fotos publicadas. Es la referencia para cualquier diseño o pieza nueva.
 - `capturas/`: imágenes que usan los dos documentos. `hoy_*` son del sitio actual (22 dic) y `nueva_*` son del diseño en Figma, incluidos los paneles de admin y host.
 - `paneles-hoy/`: cómo se ven hoy los paneles de admin y host, con datos de ejemplo. Empezar por su `LEEME.md`.
