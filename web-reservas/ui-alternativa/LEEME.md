@@ -27,10 +27,19 @@ Cada pantalla tiene su versión en modo oscuro en `oscuro/`, con el mismo nombre
 
 ## Dirección visual
 
-- El tablero lleva texto suelto en filas amplias, con líneas finas. Ya no hay una casilla por letra (Ángel, 22 dic).
-- Degradados ligeros y trama de puntos tomados de la línea gráfica de LIFTOFF (Ángel, 22 dic). La trama nunca queda detrás de un texto.
-- Esquinas cortadas en el tablero, el pase de la reserva lista y las fotos grandes de los pasos 1 y 4 en computadora, como en LIFTOFF.
+Todo lo de esta sección sale de los comentarios de Ángel del 22 de diciembre.
+
+- El tablero lleva texto suelto en filas amplias, con líneas finas. Ya no hay una casilla por letra.
+- Modo claro: degradado ligero de fondo. Modo oscuro: fondo sólido, sin degradado, también en los paneles.
+- El degradado del titular en modo oscuro es naranja (Ignición, #E55C41), no amarillo.
+- Los cortes de esquina son mínimos: de 4 a 6 px.
+- La trama de puntos es fina y nunca queda detrás de un texto. En la web lleva una animación discreta al pasar el cursor (Nota_animacion_trama.png); en celular va quieta.
 - En la elección de hora, las horas libres van sin caja, la elegida se resalta y las ocupadas salen tachadas.
+
+## Pase de reserva
+
+- Tiene forma de boleto de avión: horas de entrada y salida unidas por un avión, línea de corte, talón y código de barras.
+- El código de barras contiene la referencia de la reserva (NV4821 es un ejemplo).
 
 ## Tablero de horas libres
 
@@ -54,4 +63,5 @@ Están en `paneles/`, con su propio LEEME.md.
 
 ## Por confirmar
 
+- Código de barras del pase: si el equipo lo va a leer al llegar o queda solo como referencia visual.
 - «Quiero pedir algo de la barra»: falta definir cómo lo atiende el equipo.
