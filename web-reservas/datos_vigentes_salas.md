@@ -22,6 +22,9 @@ Los precios y las horas son los que están publicados hoy en la web, en el orden
 - **Horario:** lunes a sábado de 7:00 a. m. a 7:00 p. m.; domingo de 7:00 a. m. a 6:00 p. m.
 - **Días cerrados:** 24, 25 y 31 de diciembre y 1 de enero.
 - **Pago y cancelación:** se paga en persona, antes de entrar. Cancelar no tiene costo.
+- **Montajes del Hangar:** auditorio (70), escuela y cóctel. El sitio dice «Tipo colegio» con 22 y todavía muestra «Mesa de trabajo» con 12, que ya no va. Falta confirmar cuántos caben en escuela y en cóctel.
+- **Cerraduras:** NAVE no tiene cerraduras electrónicas. No se promete PIN ni apertura remota.
+- **Permisos:** host ve el día, marca llegada y pago, y puede bloquear salas. Precios, fotos y usuarios quedan solo para admin.
 - **No usar las calificaciones guardadas en el sitio** (4.9 con 14 a 45 reseñas por sala). La web no las muestra y no encontré de qué clientes salen.
 
 ## Textos propuestos para la web

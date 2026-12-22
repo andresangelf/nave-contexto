@@ -146,7 +146,7 @@ Si lo intenta, se traba: el texto pide una contraseña de 8 caracteres y el sist
 
 Hoy: el formulario de invitado, después de enviarlo incompleto.
 
-Andrea encuentra el enlace de invitado y llega al formulario. Se le pasa un campo y sale un solo mensaje, arriba de todo, que no dice cuál falta (1). Los datos se los piden «para enviarte el código de acceso IoT y el recibo formal» (2). Busca dónde pedir el café y la factura, y no hay.
+Andrea encuentra el enlace de invitado y llega al formulario. Se le pasa un campo y sale un solo mensaje, arriba de todo, que no dice cuál falta (1). Los datos se los piden «para enviarte el código de acceso IoT y el recibo formal» (2), aunque en NAVE las puertas no se abren con código. Busca dónde pedir el café y la factura, y no hay.
 
 La casilla «Crear una cuenta con estos datos (recomendado)» ya viene marcada (3), pero no crea ninguna cuenta. Andrea va a creer que puede entrar después a ver su reserva, y no podrá.
 
@@ -224,11 +224,11 @@ Propuesta: los datos, los extras y la confirmación, en una sola pantalla.
 
 Hoy: la confirmación, simulada. Los datos y el PIN son de ejemplo; no se confirmó ninguna reserva.
 
-Andrea confirma y busca adónde tiene que ir. Lee «Nave Café Corporativo · Planta baja, pasillo de salas», sin dirección, mapa ni parqueo (1), rodeado de etiquetas de sistema: «94%», «HMAC-SHA256», «RFC 5545 Sync OK» (2). Su correo sale «Encolado» (3). Le dan un PIN para la puerta, que no abre nada si las cerraduras no están instaladas. Puede descargar la cita o volver al catálogo (4), pero no cambiar ni cancelar.
+Andrea confirma y busca adónde tiene que ir. Lee «Nave Café Corporativo · Planta baja, pasillo de salas», sin dirección, mapa ni parqueo (1), rodeado de etiquetas de sistema: «94%», «HMAC-SHA256», «RFC 5545 Sync OK» (2). Su correo sale «Encolado» (3). Le dan un PIN para la puerta, pero NAVE no tiene cerraduras electrónicas: ese número no abre nada. Puede descargar la cita o volver al catálogo (4), pero no cambiar ni cancelar.
 
 «Mis Reservas» se guarda solo en ese navegador, así que en el celular no ve nada, y la dirección tiene que buscarla por su cuenta. El viernes 25 llega con su equipo y el café está cerrado.
 
-**Debe cambiar:** la pantalla dice «Listo, Andrea. Artemis es tuya» y trae la dirección, «Cómo llegar», «Agregar al calendario» y «Cambiar o cancelar» desde un enlace propio (cambios 20 y 23). Un día antes le llega un recordatorio por WhatsApp, para contestar «confirmo» o «no puedo ir» (cambio 26). Hace falta porque cancelar es gratis y se paga al llegar: sin ese mensaje, NAVE no sabe quién viene.
+**Debe cambiar:** la pantalla dice «Listo, Andrea. Artemis es tuya» y trae la dirección, «Cómo llegar», «Agregar al calendario» y «Cambiar o cancelar» desde un enlace propio (cambios 20 y 23). El PIN se quita (cambio 29). Un día antes le llega un recordatorio por WhatsApp, para contestar «confirmo» o «no puedo ir» (cambio 26). Hace falta porque cancelar es gratis y se paga al llegar: sin ese mensaje, NAVE no sabe quién viene.
 
 ![Propuesta: Listo, Andrea. Artemis es tuya, con un pase como boleto de avión, dirección, cómo llegar, calendario y cambiar o cancelar](capturas/nueva_09_reserva_lista.jpg)
 
@@ -268,7 +268,7 @@ Quien atiende abre el panel de host para ver quién viene hoy, a qué sala y si 
 
 En las reservas que no han empezado aparece «Liberar Sala Ahora», que actúa al primer toque (3), así que un toque de más puede dejar a un cliente sin sala. Ese botón no lo presioné; lo que hace lo leí en el código de la página.
 
-**Debe cambiar:** el panel abre con el día de hoy y deja marcar llegada y pago. «Liberar» sale solo durante la reserva y pide confirmación. Se quitan las cifras fijas y la fianza, y también las cerraduras mientras no haya unas conectadas (cambio 27). Falta decidir qué puede hacer host y qué queda solo para admin (cambio 28).
+**Debe cambiar:** el panel abre con el día de hoy y deja marcar llegada y pago. «Liberar» sale solo durante la reserva y pide confirmación. Se quitan las cifras fijas, la fianza y las cerraduras, que NAVE no tiene (cambios 27 y 29). Host también puede bloquear salas; los precios, las fotos y los usuarios quedan solo para admin (cambio 28).
 
 ![Propuesta: panel de host con las reservas de hoy, el botón Llegó y pagó en cada una y las salas libres u ocupadas en este momento](capturas/nueva_13_host_hoy.jpg)
 
@@ -319,10 +319,10 @@ Van en orden de prioridad. No aparece lo que ya está hecho: las fotos editadas 
 | 25 | Publicar la carta del local: sin Órbita, Houston ni Pan con pollo, y la quesadilla a $2.75, no a $2.50 | [6. Carta](#6-busca-a-quién-preguntarle) | Segunda tanda | Desarrollador |
 | 26 | Mandar un recordatorio por WhatsApp un día antes | [16. Confirmación](#16-recibe-la-confirmación) | Segunda tanda | Desarrollador |
 | 27 | Abrir el panel con el día de hoy, marcar llegada y pago, y confirmar antes de liberar | [18. Panel de host](#18-el-equipo-recibe-a-quien-reservó) | Segunda tanda | Desarrollador |
-| 28 | Decidir qué puede hacer host. Propuesta: todo lo del día y los bloqueos; precios, fotos y usuarios, solo admin | [18. Panel de host](#18-el-equipo-recibe-a-quien-reservó) | Segunda tanda | Ángel |
-| 29 | Decir si hay cerraduras con PIN instaladas; si no, se quita el PIN | [16. Confirmación](#16-recibe-la-confirmación) | Segunda tanda | Ángel |
-| 30 | Confirmar cuántos caben en el Hangar tipo colegio (dice 22) y en mesa de trabajo (dice 12) | Página del Hangar | Segunda tanda | Ángel |
-| 31 | Quitar «Piedra» del nombre y dejar solo «Eagle» | Página de Eagle | Segunda tanda | Ángel |
+| 28 | Permisos de host: lo del día y bloquear salas. Precios, fotos y usuarios, solo admin | [18. Panel de host](#18-el-equipo-recibe-a-quien-reservó) | Segunda tanda | Desarrollador |
+| 29 | Quitar el PIN y las cerraduras de todo el sitio: NAVE no las tiene | [16. Confirmación](#16-recibe-la-confirmación) | Segunda tanda | Desarrollador |
+| 30 | Montajes del Hangar: auditorio, escuela y cóctel. Falta el cupo de escuela (hoy dice 22) y de cóctel | Página del Hangar | Segunda tanda | Desarrollador |
+| 31 | Quitar «Piedra» del nombre y dejar solo «Eagle» | Página de Eagle | Segunda tanda | Desarrollador |
 | 32 | Idea: responder por WhatsApp con un enlace que ya trae sala, día y hora | [1. Enlace](#1-abre-el-enlace-que-le-mandaron) | Después | Ángel |
 | 33 | Idea: página con el 10% para estudiantes de ESI y el carné que se presenta | Página nueva | Después | Ángel |
 | 34 | Idea: vender sala y barra juntas, como «Mañana de trabajo para seis» | [5. Salas](#5-busca-una-sala-para-seis) | Después | Ángel |

@@ -32,6 +32,6 @@ Todas tienen su versión en modo oscuro en `oscuro/`, con el mismo nombre termin
 
 ## Por confirmar
 
-- Reparto de permisos. Propuesta: host ve el calendario, marca llegada y pago, crea, mueve y cancela reservas, y bloquea salas. Solo admin cambia precios, fotos y datos de las salas, y agrega personas.
+- Reparto de permisos. Confirmado el 22 de diciembre: host puede bloquear salas. El resto sigue como se propuso: host ve el calendario, marca llegada y pago, crea, mueve y cancela reservas, y bloquea salas. Solo admin cambia precios, fotos y datos de las salas, y agrega personas.
 - Calendario y Bloqueos de host son las mismas pantallas de admin; no se dibujaron aparte.
 - «Más» reúne el catálogo de café y el registro de cambios. No se rediseñaron.
