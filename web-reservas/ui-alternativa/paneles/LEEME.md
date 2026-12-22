@@ -22,7 +22,7 @@ El sitio publicado no se tocó. Los nombres, teléfonos, reservas y montos son i
 | Host 2 | Reserva en curso | Host2_reserva_en_curso_computadora.png | Host2_reserva_en_curso_celular.png |
 | Host 3 | Confirmar antes de liberar una sala | Host3_liberar_sala_computadora.png | |
 
-En Figma todas tienen su versión en modo oscuro. En `oscuro/` están las principales.
+Todas tienen su versión en modo oscuro en `oscuro/`, con el mismo nombre terminado en `_oscuro.png`.
 
 ## Reglas del bloqueo
 

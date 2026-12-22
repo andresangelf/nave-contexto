@@ -10,3 +10,4 @@
 - `respaldo/salas_antes_de_estandarizar.json`: datos de las siete salas antes de unificar capacidad, equipo y descripción (22 dic).
 - `salas_datos_actuales.json`: datos publicados de las siete salas, ya estandarizados y con las duraciones nuevas: las cinco salas pequeñas se reservan 1, 2 o 3 horas, medio día (4 h) o día completo (8 h) (22 dic).
 - `ui-alternativa/`: versión alternativa de la reserva en Figma (22 dic), con las pantallas de cada paso en computadora y celular, y los paneles de admin y host en `paneles/`. Empezar por su `LEEME.md`.
+- `NAVE_Cafe_reservas_y_paneles_UI.zip`: todas las pantallas de `ui-alternativa/` en un solo archivo para descargar, separadas en reservas y paneles, claro y oscuro, computadora y celular (22 dic).

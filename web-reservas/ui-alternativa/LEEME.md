@@ -18,7 +18,7 @@ El sitio publicado no se tocó.
 | 3 | Datos y confirmar | Paso3_datos_y_confirmar_computadora.png | Paso3_datos_y_confirmar_celular.png |
 | 4 | Reserva lista | Paso4_reserva_lista_computadora.png | Paso4_reserva_lista_celular.png |
 
-Cada pantalla tiene su versión en modo oscuro en `oscuro/`, con el mismo nombre terminado en `_oscuro.png`. La foto ampliada es igual en los dos modos.
+Cada pantalla tiene su versión en modo oscuro en `oscuro/`, con el mismo nombre terminado en `_oscuro.png`. La foto ampliada es igual en los dos modos. Las imágenes de computadora miden 1440 px de ancho y las de celular 780 px (el doble de los 390 px de la pantalla).
 
 ## Retícula
 
