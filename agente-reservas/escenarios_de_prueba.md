@@ -1,8 +1,8 @@
 # Agente de reservas de Nave Café: escenarios de prueba
 
-22 de diciembre de 2026 · Preparado antes de probar; todavía no contiene resultados.
+22 de diciembre de 2026 · Preparado antes de probar. Los resultados están en `informe_stress_test.md`.
 
-**Reglas de la prueba.** Clientes inventados, un solo chat, un mensaje a la vez. No se confirma ninguna reserva hasta saber si cae en el calendario real. Toda reserva de prueba que se cree se anota y se cancela.
+**Reglas de la prueba.** Clientes inventados, un solo chat. Ángel autorizó confirmar reservas de prueba, aunque caen en el calendario real. Toda reserva de prueba lleva «PRUEBA» en el nombre y se cancela al final.
 
 **Datos de referencia.** Salen de `web-reservas/salas_datos_actuales.json` (22 dic). Si el agente dice otra cosa, se anota como diferencia y Ángel decide cuál es la correcta.
 
