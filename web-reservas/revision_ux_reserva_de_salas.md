@@ -11,7 +11,7 @@ Andrea coordina un equipo de seis. Quiere una sala el martes de la próxima sema
 1. **Abre el enlace desde WhatsApp.** Llega sin foto ni descripción, y la pestaña dice «BookEstefi — Reserva de Espacios y Eventos Masivos». Duda de estar en el lugar correcto.
 2. **La página no cabe en su celular.** El menú se monta sobre el logo, «Registrarse» queda fuera de la pantalla y todo se mueve hacia los lados.
 3. **Busca una sala y encuentra un tablero.** Ve la hora, la temperatura y códigos (CTL 4, HNG, CAB). La primera sala con foto aparece unas tres pantallas más abajo.
-4. **Filtra «5 a 8 Pax».** Desaparecen Atlantis, Fundadores y Artemis, que son para seis personas y cuestan $15. Le quedan las de $20 a $60.
+4. **Filtra «5 a 8 Pax».** Desaparecen Atlantis, Founders Room y Artemis, que son para seis personas y cuestan $15. Le quedan las de $20 a $60.
 5. **Entra a una sala y elige el día.** El martes 29 no existe. Hay hoy, los cuatro días siguientes, el sábado 2 y el lunes 4.
 6. **Elige la hora.** Las 8:00 tampoco existe: se empieza a las 9, aunque el café abre a las 7.
 7. **Busca a quién preguntarle.** No hay teléfono, WhatsApp, dirección ni horario en ninguna página.
@@ -45,7 +45,7 @@ El paso 6 es el que más gente pierde, a mi juicio: la persona ya dejó sus dato
 
 ## Lo crítico: arreglar antes de mandar tráfico
 
-Son siete problemas. Los tres primeros hacen perder reservas hoy; los otros cuatro crean promesas que después hay que explicar en recepción.
+Son siete problemas; el cuarto ya está resuelto. Los tres primeros hacen perder reservas hoy; los otros cuatro crean promesas que después hay que explicar en recepción.
 
 ### 1. La disponibilidad que se ve no es la real
 
@@ -73,25 +73,25 @@ El encabezado obliga a la página a medir 511 píxeles de ancho en pantallas de 
 
 **Propuesta:** en celular, dejar solo el logo y un menú plegable. Es un arreglo pequeño y destraba todo lo demás. Lo vi en un celular simulado, así que conviene confirmarlo en un iPhone y un Android reales.
 
-### 4. Las fichas prometen cosas que no coinciden
+### 4. Las fichas decían cosas distintas (resuelto el 22 de diciembre)
 
-La capacidad cambia dentro de la misma página, y con las fotos reales ya publicadas el equipamiento también queda en duda. Las fotos no muestran la sala completa, así que la última palabra la tenés vos.
+La capacidad cambiaba dentro de la misma página y el equipo prometido no coincidía con las fotos. Ángel definió los datos y las siete fichas ya usan la misma estructura.
 
-| Sala | Capacidad que dice la ficha | Equipo que promete | Lo que se ve en la foto |
-| --- | --- | --- | --- |
-| Piedra – Eagle | 8 arriba; 4 en los datos y en el texto | Pizarra de tiza, TV 43" | Sin fotos todavía |
-| Atlantis | 6 arriba; 8 en el texto | Dos pantallas de 55" | Una pantalla |
-| Fundadores | 6 | Pizarra de pared completa | Pizarra móvil |
-| Artemis | 6 | Pizarra de pared larga, paneles de madera | Pizarra móvil, pared de ladrillo, cielo de madera |
-| Voyager | 10 arriba; 8 en los datos | Muro LED de 65", pizarra de pared completa | TV en la pared y pizarra móvil |
-| Garage | 15 arriba; 8 en los datos | TV rodante de 55" | TV fija en la pared |
-| Hangar | 12 a 46 | Muro LED gigante, paneles móviles | TV en la pared y rótulo «Houston, tenemos una idea» |
+| Sala | Capacidad |
+| --- | --- |
+| Eagle | 10 personas |
+| Voyager | 10 personas |
+| Atlantis | 6 personas |
+| Artemis | 6 personas |
+| Founders Room | 6 personas |
+| Garage | 10 personas |
+| Hangar | 70 personas |
 
-**Propuesta:** una visita de 20 minutos con la lista en la mano y corregir las siete fichas en una sola pasada.
+Todas dicen lo mismo en equipo: televisión, aire acondicionado, pizarra, plumones, y mesas y sillas modificables. Salieron del texto las pulgadas, el muro LED, la doble pantalla de Atlantis, la pizarra de tiza y los micrófonos del Hangar. El texto anterior está guardado en el respaldo.
 
 ### 5. El panel borra datos al guardar
 
-En «Editar espacio», el botón «Guardar cambios» manda vacías las características, los servicios y las duraciones de la sala. Todo indica que así quedó Atlantis, que solo se puede reservar por 2 horas y no muestra ficha técnica.
+En «Editar espacio», el botón «Guardar cambios» manda vacías las características, los servicios y las duraciones de la sala. Todo indica que así quedó Atlantis, que solo se puede reservar por 2 horas.
 
 **Mientras no se arregle, no usen «Guardar cambios» en ninguna sala.** Agregar fotos no causa el problema, pero la foto nueva entra al final, no cambia la portada y no aparece en la galería de la sala.
 
@@ -119,8 +119,8 @@ Estos puntos no impiden reservar, pero le restan confianza o le agregan trabajo 
 | --- | --- | --- |
 | Descubrir | El título dice «BookEstefi», la descripción habla de un marketplace y no hay imagen al compartir el enlace | «Salas de reuniones en la Escalón · NAVE Café», con foto del Hangar y «desde $15 la hora» |
 | Descubrir | Reloj, clima y tablero ocupan las primeras pantallas; en el tablero los nombres salen cortados («SALA…», «PIED…») | Arriba, «¿Cuántos son? ¿Cuándo?»; enseguida, las salas con foto |
-| Descubrir | «Fundadores» en la web y «Founders» en redes; «Piedra – Eagle» usa dos nombres a la vez | Un solo nombre por sala, igual en la web, en redes y en la puerta |
-| Elegir | «5 a 8 Pax» esconde las tres salas de 6; «12 a 46» esconde Garage, que es para 15; «Hasta 4» muestra hasta el Hangar | Preguntar el número exacto y ordenar de la sala más justa a la más grande |
+| Descubrir | «Piedra – Eagle» en la web y «Eagle» en las piezas | Un solo nombre por sala, igual en la web, en redes y en la puerta |
+| Elegir | «5 a 8 Pax» esconde las tres salas de 6; el último filtro dice «12 a 46» y el Hangar es para 70; «Hasta 4» muestra hasta el Hangar | Preguntar el número exacto y ordenar de la sala más justa a la más grande |
 | Elegir | El buscador sugiere «Control 2» y «Podcast», y ninguno de los dos da resultados | Que busque por nombre, código, uso y equipo, o quitarlo: son siete salas |
 | Elegir | Las fotos no se pueden ampliar y los puntos para pasarlas miden 8 píxeles | Tocar la foto para verla completa |
 | Reservar | Nunca pregunta cuántas personas van; siempre registra una | Pedirlo al inicio y avisar si la sala queda chica |
@@ -178,7 +178,7 @@ Corregir lo anterior la deja al nivel de cualquier buen sitio de reservas. Estas
 ### Esta semana, sin programar
 
 - [ ] Avisar al equipo que no use «Guardar cambios» en el panel de salas
-- [ ] Revisar sala por sala capacidad, pantalla y pizarra, y pasarle la lista al desarrollador
+- [x] Revisar sala por sala capacidad, pantalla y pizarra, y pasarle la lista al desarrollador
 - [ ] Tomar fotos de Eagle
 - [ ] Responder las decisiones de la siguiente sección
 
@@ -187,8 +187,8 @@ Corregir lo anterior la deja al nivel de cualquier buen sitio de reservas. Estas
 - [ ] Disponibilidad real en calendario, tablero y tarjetas
 - [ ] Calendario completo, horario real y días cerrados
 - [ ] Encabezado y barra de reserva en celular
-- [ ] «Guardar cambios» sin borrar datos, y las siete fichas corregidas y completas
-- [ ] Quitar los restos de Discovery: el enlace directo, el filtro «Podcast», el código CAB del plano y el contador «8 espacios»
+- [ ] «Guardar cambios» sin borrar datos
+- [ ] Quitar los restos de Discovery: el enlace directo, el filtro «Podcast», el código CAB del plano y el texto «8 espacios · 3 a 46 personas», que hoy son 7 y 70
 - [ ] WhatsApp, dirección, mapa y horario en todas las páginas
 - [ ] Título, descripción e imagen al compartir
 - [ ] Hora de El Salvador fija
@@ -198,7 +198,7 @@ Corregir lo anterior la deja al nivel de cualquier buen sitio de reservas. Estas
 - [ ] Flujo de cuatro pasos, con el número de personas al inicio
 - [ ] Enlace de la reserva para cambiar o cancelar
 - [ ] Textos nuevos, contraste y tamaños de letra
-- [ ] Portada, orden de fotos y orden de salas desde el panel
+- [ ] Portada, orden de fotos y orden de salas desde el panel. Orden pedido: Eagle, Voyager, Atlantis, Artemis, Founders Room, Garage, Hangar
 - [ ] Recordatorio un día antes
 
 ### Después
@@ -213,9 +213,9 @@ En cada una va lo que yo haría si no hay otra indicación.
 
 | Tema | Por qué hay que decidir | Propuesta |
 | --- | --- | --- |
-| Capacidades | La lista del 14 de diciembre dice Eagle 8, Voyager 10 y Garage 15; las fichas también dicen 4, 8 y 8 | Dejar las de la lista, si caben cómodas y sentadas |
+| Horas de Atlantis | Solo se puede reservar por 2 horas; las demás salas van de 1 hora a medio día | Darle las mismas opciones que a las demás |
 | Hangar | La lista dice «por evento» y la web lo alquila directo a $60 la hora | Cambiar «Reservar» por «Pedir cotización» |
-| Nombre | Fundadores o Founders | El que tenga el rótulo de la puerta |
+| Montajes del Hangar | Auditorio quedó en 70; tipo colegio dice 22 y mesa de trabajo, 12 | Confirmar esas dos cifras |
 | Días cerrados | El 25 de diciembre se puede reservar | Bloquear los días que NAVE no abre |
 | Cancelación | No existe una regla | Gratis hasta 24 horas antes; Hangar con anticipo |
 | Cerraduras | La web promete un PIN digital de 6 dígitos en las salas | Si no están instaladas, quitar la promesa |
@@ -231,11 +231,11 @@ Seis salas tienen portada y galería con las fotos editadas por Ángel, tres por
 | Artemis | Pared naranja, TV y rótulo de la sala | Mesas y ventana | TV y pizarra |
 | Voyager | Mesa larga con TV y pizarra | Mesa y ventana | TV y pizarra |
 | Atlantis | Mesa, TV y pizarra | Mesa y cortinas | TV y pizarra |
-| Fundadores | Mesa, TV y pizarra | Mesa y ventana | TV y pizarra |
+| Founders Room | Mesa, TV y pizarra | Mesa y ventana | TV y pizarra |
 | Garage | Lounge con pared de ladrillo | Sillón, TV y pizarra | Mesa de centro |
 | Hangar | Salón con «Houston, tenemos una idea» | Mesas, desde el otro lado del salón | Rótulo y mesas |
 
-**Eagle lleva la ficha de WhatsApp mientras no haya fotos.** Tiene los mismos datos, acomodados en 5:4 para que ningún recorte del sitio le quite texto.
+**Eagle lleva la ficha de WhatsApp mientras no haya fotos.** Tiene los mismos datos, con la capacidad actual de 10 personas, acomodados en 5:4 para que ningún recorte del sitio le quite texto.
 
 **Discovery está fuera del catálogo desde el 22 de diciembre.** No tenía ninguna reserva. Quedó archivada en el panel, con su historial, y marcada como no reservable. Su enlace directo todavía abre la página de la sala; cerrarlo le toca al desarrollador.
 
