@@ -12,13 +12,13 @@ Esta sección compara tres cosas: lo que hacen hoy el sitio publicado y el agent
 | Buscar salas libres por personas, día y hora | No. Filtro por «5 a 8 Pax» y tarjetas sin horas reales | Sí, con errores | Sí | Sí, con datos de demostración |
 | Reservar en cuatro pasos, sin cuenta | No (nueve pasos, con inicio de sesión) | No (nueve pasos) | Sí | Sí |
 | Pase de reserva (boleto) | PIN falso | Mensaje con código | Sí | Sí |
-| Cambiar o cancelar | No existe para el cliente | Existe, con errores graves | Solo el botón «Cambiar o cancelar» del pase. No hay pantalla | No |
+| Cambiar o cancelar | No existe para el cliente | Existe, con errores graves | Sí (Mi reserva) | No |
 | Recordatorio y confirmación del día antes | No | No | No | No |
 | Cerrar días y bloquear salas | Solo apagar una sala entera | No aplica | Sí (admin 3 a 6) | Sí, sin el aviso de quitar (admin 6) |
-| Panel del día para el host | Tabla sin vista del día | No aplica | Sí (host 1 a 3) | Solo host 1 |
+| Panel del día para el host | Tabla sin vista del día | No aplica | Sí (host 1 a 6) | Solo host 1 |
 | Reportes | Cifras fijas inventadas | No | Lista de reservas, sin reportes | Igual que Figma |
-| Casos que Houston pasa a una persona | No aplica | Número de caso que nadie ve | No | No |
-| Reserva creada por el equipo | No | No | No | No |
+| Casos que Houston pasa a una persona | No aplica | Número de caso que nadie ve | Sí (admin 11 y 12) | No |
+| Reserva creada por el equipo | No | No | Sí (host 4) | No |
 
 ### 11.2 Las funciones que faltan
 
@@ -53,6 +53,8 @@ La prioridad usa la misma escala de la sección 7: «Antes de abrir», «Primera
 | H3 | Mover una reserva a otra sala y avisar al cliente: el aire se daña, hay un evento, una sala no sirve | La reserva de una sala dañada solo se resuelve cancelando y pidiéndole a la persona que vuelva a empezar | Acción «Mover» en la reserva y en el calendario del día, con lista de salas libres a esa hora y mensaje de aviso | Operación Cambiar sin soltar la hora hasta que la nueva quede guardada. WhatsApp o correo para avisar | Segunda tanda | Demo (el aviso es una vista previa) |
 | H4 | Preparar la sala: lista por reserva con el montaje pedido, lo que se pidió de la barra y una casilla «lista» (pizarra limpia, televisión encendida, café y agua) | Antes de cada llegada alguien tiene que acordarse de todo. Ángel ya pidió pizarras limpias y pantallas encendidas para las fotos de las salas | Tarjeta de la reserva en «Hoy» y una fila «Por preparar» arriba | Los extras del paso 3. Falta definir cómo se atiende la barra (sección 8) | Segunda tanda | Demo |
 | H5 | Pantalla del café: el mismo tablero de «Libres hoy» en un televisor, para que quien entra sin reservar vea qué hay | Es lo que más se siente NAVE y hoy es decoración. Con datos reales sirve a quien llega sin reserva | Ruta nueva a pantalla completa (`/pantalla`), sin botones | Disponibilidad real | Segunda tanda | Demo |
+
+Ya están diseñadas en Figma las siete primeras: C1, C3, C4, H1, H2, A1 y A2, en claro y oscuro. Las imágenes están en `web-reservas/ui-alternativa/`.
 
 ### 11.3 Lo que se descartó por ahora
 

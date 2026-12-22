@@ -21,6 +21,12 @@ El sitio publicado no se tocó. Los nombres, teléfonos, reservas y montos son i
 | Host 1 | Reservas de hoy y salas libres ahora | Host1_hoy_computadora.png | Host1_hoy_celular.png |
 | Host 2 | Reserva en curso | Host2_reserva_en_curso_computadora.png | Host2_reserva_en_curso_celular.png |
 | Host 3 | Confirmar antes de liberar una sala | Host3_liberar_sala_computadora.png | |
+| Host 4 | Crear una reserva de alguien que llamó, escribió o llegó en persona | Host4_nueva_reserva_computadora.png | Host4_nueva_reserva_celular.png |
+| Host 5 | Recibir a quien llega: cobrar, ver el carné de ESI, mover o marcar que no vino | Host5_por_llegar_computadora.png | Host5_por_llegar_celular.png |
+| Host 6 | Extender una reserva en curso y cobrar la diferencia | Host6_extender_computadora.png | Host6_extender_celular.png |
+| Admin 10 | Datos del café en un solo lugar: horario, días cerrados, contacto y reglas | Admin10_cafe_computadora.png | Admin10_cafe_celular.png |
+| Admin 11 | Casos que el agente le pasó al equipo | Admin11_casos_computadora.png | Admin11_casos_celular.png |
+| Admin 12 | Un caso abierto, con lo que pasó y la reserva | Admin12_caso_abierto_computadora.png | Admin12_caso_abierto_celular.png |
 
 Todas tienen su versión en modo oscuro en `oscuro/`, con el mismo nombre terminado en `_oscuro.png`.
 
@@ -30,8 +36,25 @@ Todas tienen su versión en modo oscuro en `oscuro/`, con el mismo nombre termin
 - Si ya hay una reserva a esa hora, el panel la muestra antes de guardar. Bloquear nunca cancela una reserva.
 - Cada bloqueo dice quién lo puso y se puede quitar.
 
+## Funciones agregadas el 22 de diciembre
+
+Son la primera tanda de `correcciones-flujos/compilado/funciones_que_faltan.md`: H1, H2, A1 y A2.
+
+- Nueva reserva: solo muestra salas libres a esa hora y guarda por dónde llegó la persona. También la usa admin.
+- Extender: solo se ofrece si la hora siguiente está libre. Si no lo está, el panel dice quién entra. En el ejemplo, Voyager no se puede extender y Garage sí.
+- ESI: el host marca que vio el carné antes de cobrar con descuento. Sin carné se cobra el precio completo.
+- Café: el sitio y el agente leen de ahí el horario, los días cerrados, el contacto y las reglas.
+- Casos: el que más lleva esperando va primero. Los ve admin y también host.
+- El encabezado de admin suma «Casos» y «Café»; el de host suma «Casos». En celular, un punto en el menú avisa que hay casos sin atender.
+- Los tableros oscuros de los paneles quedaron en color sólido, igual que en la web de reservas.
+
+Casos depende de que el agente guarde el resumen y el estado de cada conversación. Café depende de que el sitio y el agente consulten los mismos datos.
+
 ## Por confirmar
+
+- Que el carné de ESI se muestre al llegar.
+- Que el 24, 25 y 31 de diciembre y el 1 de enero se cierren todos los años.
 
 - Reparto de permisos. Confirmado el 22 de diciembre: host puede bloquear salas. El resto sigue como se propuso: host ve el calendario, marca llegada y pago, crea, mueve y cancela reservas, y bloquea salas. Solo admin cambia precios, fotos y datos de las salas, y agrega personas.
 - Calendario y Bloqueos de host son las mismas pantallas de admin; no se dibujaron aparte.
-- «Más» reúne el catálogo de café y el registro de cambios. No se rediseñaron.
+- «Más» reúne el catálogo de productos y el registro de cambios. No se rediseñaron.

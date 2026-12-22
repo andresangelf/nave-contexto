@@ -86,7 +86,7 @@ Pedidas por Ángel el 22 de diciembre («lo que faltaría a nivel de funcionalid
 - Antes de cancelar se ofrece mover la reserva. Cancelar no tiene costo.
 - El paso 3 ahora tiene la casilla «Soy estudiante de ESI, 10% de descuento». Al marcarla, el total pasa de $30 a $27.
 - Por confirmar: que el carné de ESI se muestre al llegar.
-- La dirección del enlace, qué abre en cada caso y el mensaje de WhatsApp están en Figma, en la nota «Enlace del chat» (nodo 1243:8509).
+- La dirección del enlace, qué abre en cada caso y el mensaje de WhatsApp están en Figma, en la nota «Enlace del chat» (nodo 1243:8509), y en Nota_enlace_del_chat.png.
 
 ## Paneles de admin y host
 
