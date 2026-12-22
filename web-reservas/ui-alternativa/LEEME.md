@@ -71,6 +71,23 @@ Solo están en el sitio: Órbita $3.75, Houston $4.00, Pan con pollo $5.50, Pupu
 
 Por confirmar: el menú dice «Pie de manzana» y las stories de postres dicen «Pie de higo», los dos a $4.25.
 
+## Mi reserva, descuento de ESI y enlace del chat
+
+Pedidas por Ángel el 22 de diciembre («lo que faltaría a nivel de funcionalidad»). La lista completa está en `correcciones-flujos/compilado/funciones_que_faltan.md`.
+
+| Pantalla | Archivos |
+| --- | --- |
+| Mi reserva | MiReserva_ver_*, MiReserva_cambiar_dia_u_hora_*, MiReserva_cancelar_*, MiReserva_cancelada_* |
+| Paso 3 con descuento de ESI | Paso3_descuento_ESI_* |
+| Llegar desde el chat | Chat_mensaje_con_enlace_celular.png, Paso3_desde_el_chat_* |
+
+- Mi reserva se abre desde el pase, el correo o WhatsApp con un enlace propio, sin cuenta ni contraseña.
+- Al cambiar de hora, la actual no se suelta hasta guardar. Si la hora nueva se ocupa mientras tanto, se usa la pantalla «Hora ocupada».
+- Antes de cancelar se ofrece mover la reserva. Cancelar no tiene costo.
+- El paso 3 ahora tiene la casilla «Soy estudiante de ESI, 10% de descuento». Al marcarla, el total pasa de $30 a $27.
+- Por confirmar: que el carné de ESI se muestre al llegar.
+- La dirección del enlace, qué abre en cada caso y el mensaje de WhatsApp están en Figma, en la nota «Enlace del chat» (nodo 1243:8509).
+
 ## Paneles de admin y host
 
 Están en `paneles/`, con su propio LEEME.md.
