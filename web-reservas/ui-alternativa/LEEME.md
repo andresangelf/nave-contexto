@@ -54,8 +54,8 @@ Se abre desde «Café» en la navegación. Archivos: Cafe_menu_computadora.png y
 
 - Contenido: el menú de NAVE Café ya diseñado, con sus precios (`menu-figma/precios_referencia.md`). Bebidas en el tablero; snacks, panadería y postres debajo.
 - Las categorías quedan fijas arriba al bajar. En celular se deslizan hacia el lado.
-- «+» agrega un producto al pedido. Si tiene dos tamaños o acepta extras, primero hay que elegirlos: ese paso no está diseñado.
-- La barra del pedido queda fija abajo y aparece con el primer producto. El pedido del ejemplo (latte de 12 oz y cheesecake, $8.50) es inventado.
+- «+» agrega un producto al pedido. Si tiene dos tamaños o acepta extras, se abre «Elegir tamaño y extras».
+- La barra del pedido queda fija abajo y aparece con el primer producto. El pedido del ejemplo (1 latte de 12 oz con leche de avena y 2 cheesecakes, $13.75) es inventado.
 - «Para llevar» o «A mi sala» se elige arriba, como en el sitio actual.
 
 Diferencias entre el sitio publicado y el menú (la pantalla usa el menú):
@@ -70,6 +70,30 @@ Diferencias entre el sitio publicado y el menú (la pantalla usa el menú):
 Solo están en el sitio: Órbita $3.75, Houston $4.00, Pan con pollo $5.50, Pupusa revuelta $1.50 y Semita de piña $2.00.
 
 Por confirmar: el menú dice «Pie de manzana» y las stories de postres dicen «Pie de higo», los dos a $4.25.
+
+## Pedido de Café
+
+Pedido por Ángel el 22 de diciembre: «Todo ese flujo de carrito café». Vista rápida en Vista_previa_pedido_cafe.jpg.
+
+| Pantalla | Archivos |
+| --- | --- |
+| Menú, con sumar y quitar en cada fila | Cafe_menu_* |
+| Elegir tamaño, leche, jarabe y shot extra | Cafe_elegir_tamano_y_extras_* |
+| Ver y cambiar el pedido | Cafe_tu_pedido_*, Cafe_pedido_vacio_* |
+| Confirmar | Cafe_confirmar_para_llevar_*, Cafe_confirmar_a_mi_sala_* |
+| Pedido recibido | Cafe_pedido_recibido_* |
+
+- Cada producto agregado muestra «−», la cantidad y «+». El «+» no cambia de lugar, así que se puede tocar varias veces seguidas.
+- Las reglas de cada caso están en Nota_pedido_de_cafe.png (Figma, nodo 1256:14735).
+
+Supuestos por confirmar:
+
+- Para llevar se paga en la barra, al recoger. A la sala se paga junto con la reserva.
+- El aviso de «listo» llega por WhatsApp.
+- Se puede cancelar sin costo mientras la barra no lo prepare.
+- Qué bebidas aceptan leche vegetal, jarabe y shot extra. El menú da los precios, pero no dice en cuáles.
+
+Falta la pantalla donde el equipo recibe los pedidos y los marca como listos.
 
 ## Mi reserva, descuento de ESI y enlace del chat
 
@@ -105,4 +129,4 @@ Están en `paneles/`, con su propio LEEME.md.
 ## Por confirmar
 
 - Código de barras del pase: si el equipo lo va a leer al llegar o queda solo como referencia visual.
-- «Quiero pedir algo de la barra»: falta definir cómo lo atiende el equipo.
+- «Quiero pedir algo de la barra»: la propuesta es que abra el menú de Café al confirmar la reserva, con la sala puesta. Falta definir cómo lo atiende el equipo.
