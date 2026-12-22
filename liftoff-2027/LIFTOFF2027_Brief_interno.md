@@ -6,7 +6,7 @@ Diciembre 2026. Qué será LIFTOFF y cómo se va a vivir.
 
 Llega enero, lo urgente ocupa la semana y el año se va armando con lo que aparece. LIFTOFF 2027 es el día para parar, ver el negocio completo y escoger hacia dónde va.
 
-Lo hacemos para líderes, empresarios, emprendedores, fundadores y dueños que quieren escalar con una estrategia a la altura de sus ideas. Cada persona trae su misión. NAVE pone la casa, gente que ya recorrió ese camino y un equipo en tierra que sigue ahí cuando el evento termina.
+Lo hacemos para líderes, emprendedores, fundadores y dueños que quieren escalar con una estrategia a la altura de sus ideas. Cada persona trae su misión. NAVE pone la casa, gente que ya recorrió ese camino y un equipo en tierra que sigue ahí cuando el evento termina.
 
 Habremos cumplido si, al final del día:
 
