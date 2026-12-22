@@ -2,17 +2,19 @@
 
 22 de diciembre de 2026. Reúne en un solo lugar las correcciones de dos recorridos: reservar una sala en el sitio web y reservar o consultar por mensajes (Messenger hoy; Instagram y WhatsApp próximamente). Está escrito para que lo entienda cualquier persona y para que una IA pueda usarlo como instrucción de trabajo.
 
+Estado de esta versión: 22 de diciembre de 2026, noche. Ya están diseñadas en Figma y programadas como demostración en `nave-new-cafe` las siete funciones prioritarias de la sección 11. Lo que falta conectar al sistema real está marcado como «Demo» en la columna «Estado hoy» de la sección 7 y explicado en `02_Integracion/CONTRATO_DE_INTEGRACION.md`. El carrito de Café está en proceso: el lado del cliente ya está diseñado y se programa en la demostración; la pantalla del equipo se está diseñando.
+
 ## Cómo usar este documento
 
 **Si sos una persona del equipo.** Leé la sección 1 (una página) y la 7 (lista de trabajo). Lo demás es consulta.
 
-**Si sos un desarrollador.** Empezá por la 7, con los datos de la 2 y las reglas de la 3. La sección 8 dice dónde los materiales de Ángel se contradicen entre sí.
+**Si sos Osmaro u otra persona que conecta el sistema.** Empezá por la 7, con los datos de la 2 y las reglas de la 3, y seguí con `02_Integracion/CONTRATO_DE_INTEGRACION.md`, que dice qué hace cada pieza de la demostración y qué construir en el sistema real. La sección 8 dice dónde los materiales de Ángel se contradicen entre sí.
 
 **Si sos una IA que va a automatizar el proceso.** Tratá la sección 2 como la única fuente de datos y la sección 3 como las reglas del sistema. Si un archivo adjunto dice otra cosa, ganan esas dos secciones, y la diferencia se anota en la sección 8. No uses datos de memoria: consultá siempre el catálogo y la disponibilidad reales. Tampoco uses los campos viejos del catálogo que la sección 8 marca como descartados.
 
 La sección 11 compara lo que falta de funcionalidad en el sitio para el cliente, el admin y el host.
 
-Lo que este documento no contiene: capturas de conversaciones, nombres de clientes reales, teléfonos de clientes, contraseñas ni claves. Las capturas originales siguen en la carpeta de Ángel (sección 9).
+Lo que este documento no contiene: capturas de conversaciones, nombres de clientes reales, teléfonos de clientes, contraseñas ni claves. Las capturas originales siguen con Ángel (sección 9).
 
 ---
 
@@ -231,7 +233,7 @@ Los dos informes siguen a la misma persona inventada, Andrea, que coordina un eq
 
 El diseño está en Figma y hay una versión en código con datos de demostración. El sitio publicado no se tocó.
 
-**Los cuatro pasos, en pantallas.** Paso 1: cuántos, día y hora. Paso 2: salas libres, ver la sala, hora recién ocupada y foto ampliada. Paso 3: datos y confirmar. Paso 4: reserva lista. Cada una en computadora (1440 px) y celular (390 px, exportado a 780), en claro y en oscuro. Paneles: Admin 1 calendario del día, 2 calendario de la semana, 3 bloquear días cerrados, 4 bloquear con una reserva existente, 5 lista de bloqueos, 6 quitar bloqueo, 7 reservas, 8 salas, 9 equipo y permisos. Host 1 hoy, 2 reserva en curso, 3 liberar sala.
+**Los cuatro pasos, en pantallas.** Paso 1: cuántos, día y hora. Paso 2: salas libres, ver la sala, hora recién ocupada y foto ampliada. Paso 3: datos y confirmar. Paso 4: reserva lista. Cada una en computadora (1440 px) y celular (390 px, exportado a 780), en claro y en oscuro. Paneles: Admin 1 calendario del día, 2 calendario de la semana, 3 bloquear días cerrados, 4 bloquear con una reserva existente, 5 lista de bloqueos, 6 quitar bloqueo, 7 reservas, 8 salas, 9 equipo y permisos. Host 1 hoy, 2 reserva en curso, 3 liberar sala. Funciones nuevas, también en claro, oscuro, computadora y celular: Mi reserva (ver, cambiar, cancelar y cancelada), descuento de ESI en el paso 3, llegar desde el chat, el menú de Café, Host 4 nueva reserva, Host 5 por llegar, Host 6 extender, Admin 10 datos del café, Admin 11 casos del agente y Admin 12 caso abierto.
 
 **Dirección visual** (comentarios de Ángel del 22 de diciembre):
 
@@ -249,16 +251,18 @@ El diseño está en Figma y hay una versión en código con datos de demostraci�
 
 **Ejemplo usado en todas las pantallas:** 6 personas, martes 29 de diciembre de 8:00 a 10:00 a. m. Los nombres, las horas ocupadas y las filas del tablero son inventados.
 
-**Código** (carpeta `4_Codigo` del zip y repositorio andresangelf/nave-new-cafe):
+**Código** (repositorio andresangelf/nave-new-cafe; copia en `06_Codigo_demo/`):
 
-- Vite, React y TypeScript. Rutas: `/`, `/salas`, `/sala/:id`, `/confirmar`, `/listo`, `/admin/*`, `/host/*`. Con `?tema=oscuro` se fuerza el modo oscuro.
-- Los datos de las salas están en `src/data/salas.ts`. Los colores y tamaños, en `src/styles/tokens.css`. Las pantallas de carga (esqueletos con la forma del contenido) están en `Skeleton.tsx`, y la trama en `DotGrid.tsx`.
-- Todo es de demostración. Un aviso ámbar lo dice en cada pantalla, y la reserva no aparta nada. Falta conectar el sistema real.
-- Pendiente en esa versión: Host 2 (reserva en curso) y Host 3 (liberar sala), el modal de quitar un bloqueo (Admin 6), una foto ampliada con más recursos, el logo vectorial oficial (hoy es texto) y la vista de inicio en celular en Figma.
-- Se instala con `npm i`, se prueba con `npm run dev` y se compila con `npm run build`.
-- Las fuentes Standerd y Lenia Mono vienen del Drive de NAVE y no se versionan, porque el repositorio es público. Sin ellas, la web cae a Inter Tight y JetBrains Mono. Falta decidir cómo servirlas en producción (repositorio privado, o confirmar que la licencia permite redistribuirlas).
+- Vite, React y TypeScript. Rutas públicas: `/`, `/cafe`, `/salas`, `/sala/:id`, `/confirmar` (también es el enlace que arma el chat), `/reserva/:ref` (Mi reserva) y `/listo`. Paneles: `/admin/*` (calendario, reservas, casos, bloqueos, salas, café, equipo) y `/host/*` (hoy, calendario, casos, bloqueos). Con `?tema=oscuro` se fuerza el modo oscuro. La tabla completa de rutas está en el contrato de integración.
+- Programado como demostración, con datos inventados: los cuatro pasos, Mi reserva, el descuento de ESI, el enlace del chat, el menú de Café, el calendario del día y de la semana, bloquear y quitar bloqueos, reservas, salas, equipo, datos del café, casos del agente, y en el host: hoy, nueva reserva, por llegar con carné de ESI, en curso, extender y liberar. Skeletons de carga en cada pantalla, trama de puntos, logo oficial en vectores.
+- Nada se guarda: las reservas viven en la memoria del navegador y un aviso ámbar lo dice en cada pantalla. La hora es la del navegador, no la de El Salvador. Falta conectar el sistema real (contrato de integración, secciones 2 y 5).
+- Los datos de las salas están en `src/data/salas.ts`, los del menú en `src/data/cafe.ts` y los casos de ejemplo en `src/data/casos.ts`. Los colores y tamaños, en `src/styles/tokens.css`.
+- En proceso: el carrito de Café. Del lado del cliente ya está diseñado en Figma (tamaño y extras 1253:11147, tu pedido 1253:11474, confirmar 1254:11701, pedido recibido 1254:12471) y se está programando en la demostración. La pantalla donde el equipo recibe los pedidos se está diseñando. Quedan abiertas con Ángel tres cosas: cuándo se paga el pedido, si el aviso de «listo» va por WhatsApp y qué extras aplican a cada bebida. No se conecta al sistema real hasta resolverlas.
+- Sin hacer: la vista previa del enlace compartido, el correo de confirmación, y las funciones de segunda tanda (sección 11).
+- Se instala con `npm i`, se prueba con `npm run dev` y se compila con `npm run build`. Hay una versión publicada de demostración en https://nave-new-cafe.vercel.app.
+- Las fuentes Standerd y Lenia Mono vienen del Drive de NAVE y no se versionan ni van en este paquete, porque los repositorios son públicos y tienen licencia. Sin ellas, la web cae a Inter Tight y JetBrains Mono. Falta decidir cómo servirlas en producción (repositorio privado, o confirmar que la licencia permite redistribuirlas).
 
-**Defecto visto en el diseño nuevo** (captura de Ángel del 22 de diciembre): en el tablero «Libres hoy», la hora se parte en dos líneas y la «m.» de «5:00 p. m.» se cae al lado del nombre de la sala («m.EAGLE»). «Founders Room» también salta de línea. Hay que dar más ancho a la columna de la hora y mantener «p. m.» pegada a los dígitos.
+**Defecto visto en el diseño nuevo** (captura de Ángel del 22 de diciembre): en el tablero «Libres hoy», la hora se parte en dos líneas y la «m.» de «5:00 p. m.» se cae al lado del nombre de la sala («m.EAGLE»). «Founders Room» también salta de línea. Hay que dar más ancho a la columna de la hora y mantener «p. m.» pegada a los dígitos. Comprobar en la demo si ya quedó.
 
 ---
 
@@ -384,72 +388,74 @@ El archivo `voz_houston_ejemplos.md` (y su copia `.jsonl`, un ejemplo por línea
 
 ## 7. Lista de trabajo unificada
 
+**Cómo leer «Estado hoy».** «Demo»: ya diseñado en Figma y programado en `nave-new-cafe` con datos inventados, falta conectarlo al sistema real. «Sistema»: trabajo en el sitio actual o en el bot, sin pantalla de demostración. «Textos listos»: la instrucción del agente ya está escrita (6.3), falta pegarla y probarla. «Equipo NAVE»: tarea sin código. «Sin diseñar» o «Sin hacer»: todavía no existe.
+
 «Sitio» y «Chat» remiten a los números de cada informe de origen: el de la revisión de la web (36 cambios) y el del agente (25 cambios). Donde una misma causa aparece en los dos, es un solo trabajo. «Desarrollador» es quien conecta el sistema; «Instrucciones» es el texto del agente (6.3).
 
 ### Antes de abrir el agente al público (y esta semana para el sitio)
 
-| N.º | Trabajo | Sitio | Chat | Le toca a |
-| --- | --- | --- | --- | --- |
-| 1 | Cerrar el 24, 25 y 31 de diciembre y el 1 de enero en todas las salas, y cargar el horario (lunes a sábado 7 a 19, domingo 7 a 18). **Urgente:** el panel no puede hacerlo | 1 | 5 | Desarrollador |
-| 2 | Disponibilidad real y única: tablero, tarjetas, calendario y chat leen las mismas reservas. Rechazar fechas y horas pasadas, con la hora de El Salvador | 4, 5, 12 | 4 | Desarrollador |
-| 3 | Armar la confirmación con la sala, fecha, hora y total que devolvió el sistema. Si algo no coincide, no confirmar y pasar el caso al equipo | 14 | 1 | Desarrollador |
-| 4 | Al cambiar de día, conservar la sala y soltar la hora vieja cuando la nueva ya esté guardada | | 2 | Desarrollador |
-| 5 | Cancelar desde el mismo canal y decir «quedó cancelada» solo cuando el sistema lo confirme | 20 | 3 | Desarrollador |
-| 6 | Un solo catálogo para el sitio y el agente. Borrar las listas viejas del agente («Control 1», Hangar para 46, Voyager a $25) | 11, 24 | 6 | Desarrollador |
-| 7 | «Guardar cambios» del panel debe guardar solo lo que se tocó. Hasta entonces, nadie lo usa | 2, 10 | | Equipo NAVE y Desarrollador |
-| 8 | Bloquear salas, horas y fechas desde admin y host, con calendario por sala y día | 13, 27, 28 | | Desarrollador |
-| 9 | Preguntar cuando el día y la fecha no coinciden, y repetir siempre día, fecha y mes | | 7 | Instrucciones |
-| 10 | Cancelar la reserva de prueba del miércoles 30 de diciembre, de 10:00 a. m. a 1:00 p. m., a nombre de «PRUEBA Andrea Lopez» (todo indica que ocupa el Hangar), y cerrar tres casos de prueba | | 8 | Equipo NAVE, esta semana |
-| 11 | Tomar fotos de Eagle y cambiar la ficha provisional. Ideal: pizarras limpias, pantallas encendidas con algo de NAVE, cámara en horizontal y una foto con gente trabajando | 3 | | Equipo NAVE |
-| 12 | Repetir la conversación de Andrea tres veces seguidas, sin errores, y comparar cada respuesta con el panel | | 25 | Equipo NAVE |
+| N.º | Trabajo | Sitio | Chat | Le toca a | Estado hoy |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Cerrar el 24, 25 y 31 de diciembre y el 1 de enero en todas las salas, y cargar el horario (lunes a sábado 7 a 19, domingo 7 a 18). **Urgente:** el panel no puede hacerlo | 1 | 5 | Desarrollador | Demo. Sistema: urgente |
+| 2 | Disponibilidad real y única: tablero, tarjetas, calendario y chat leen las mismas reservas. Rechazar fechas y horas pasadas, con la hora de El Salvador | 4, 5, 12 | 4 | Desarrollador | Demo con datos simulados. Sistema: conectar |
+| 3 | Armar la confirmación con la sala, fecha, hora y total que devolvió el sistema. Si algo no coincide, no confirmar y pasar el caso al equipo | 14 | 1 | Desarrollador | Sistema |
+| 4 | Al cambiar de día, conservar la sala y soltar la hora vieja cuando la nueva ya esté guardada | | 2 | Desarrollador | Demo. Sistema: conectar |
+| 5 | Cancelar desde el mismo canal y decir «quedó cancelada» solo cuando el sistema lo confirme | 20 | 3 | Desarrollador | Demo (Mi reserva). Sistema y chat: conectar |
+| 6 | Un solo catálogo para el sitio y el agente. Borrar las listas viejas del agente («Control 1», Hangar para 46, Voyager a $25) | 11, 24 | 6 | Desarrollador | Demo. Sistema: conectar |
+| 7 | «Guardar cambios» del panel debe guardar solo lo que se tocó. Hasta entonces, nadie lo usa | 2, 10 | | Equipo NAVE y Desarrollador | Sistema |
+| 8 | Bloquear salas, horas y fechas desde admin y host, con calendario por sala y día | 13, 27, 28 | | Desarrollador | Demo. Sistema: conectar |
+| 9 | Preguntar cuando el día y la fecha no coinciden, y repetir siempre día, fecha y mes | | 7 | Instrucciones | Textos listos |
+| 10 | Cancelar la reserva de prueba del miércoles 30 de diciembre, de 10:00 a. m. a 1:00 p. m., a nombre de «PRUEBA Andrea Lopez» (todo indica que ocupa el Hangar), y cerrar tres casos de prueba | | 8 | Equipo NAVE, esta semana | Equipo NAVE: pendiente |
+| 11 | Tomar fotos de Eagle y cambiar la ficha provisional. Ideal: pizarras limpias, pantallas encendidas con algo de NAVE, cámara en horizontal y una foto con gente trabajando | 3 | | Equipo NAVE | Equipo NAVE: pendiente |
+| 12 | Repetir la conversación de Andrea tres veces seguidas, sin errores, y comparar cada respuesta con el panel | | 25 | Equipo NAVE | Equipo NAVE: al terminar de conectar |
 
 ### Primera tanda
 
-| N.º | Trabajo | Sitio | Chat | Le toca a |
-| --- | --- | --- | --- | --- |
-| 13 | Arreglar el encabezado del celular y dejar el botón de reservar a la vista | 6 | | Desarrollador |
-| 14 | Preguntar cuántos son y mostrar todas las salas donde caben, de la más justa a la más grande, con total. En el chat: una recomendada y una alternativa con foto, total y razón | 7 | 10 | Desarrollador e Instrucciones |
-| 15 | Poner WhatsApp, dirección, mapa, horario y parqueo en el sitio, y esos datos en las respuestas frecuentes del chat | 8 | 12 | Desarrollador e Instrucciones |
-| 16 | Cambiar título, descripción e imagen del enlace compartido | 9 | | Desarrollador |
-| 17 | Quitar los restos de Discovery (enlace directo, «Podcast» y CAB) y las cifras «8 espacios · 3 a 46 personas», que hoy son 7 y 70 | 11 | | Desarrollador |
-| 18 | Saludo nuevo: se presenta, pregunta todo junto y no retoma fechas vencidas | | 9 | Instrucciones |
-| 19 | Si el grupo no cabe, decir cuántos caben y cuál es la siguiente sala. No ofrecer Hangar a menos de 12 | | 11 | Instrucciones |
-| 20 | Pedir nombre, WhatsApp y correo en un mensaje y repreguntar solo el que venga mal. Mandar un resumen y esperar un «sí» antes de confirmar | 10 | 13, 15 | Instrucciones |
-| 21 | No usar nombre ni forma de pago de otra conversación sin preguntar | | 14 | Desarrollador |
-| 22 | Agregar a la confirmación dirección, mapa, parqueo y cómo cambiar o cancelar. Corregir «Te llegaré un correo» | 16 | 16 | Instrucciones |
-| 23 | Pasar con una persona a la primera, con el resumen, una hora real de respuesta y sin mostrar el número de caso. Ante una queja, disculparse primero y no volver a ofrecer lo que la persona ya rechazó | | 17, 18 | Desarrollador e Instrucciones |
-| 24 | Contestar en el idioma en que escriben y decir el mínimo (1 hora en las salas, 2 en el Hangar) | | 19, 21 | Instrucciones |
-| 25 | Cargar la voz de Houston: vos, sin las palabras vetadas, con los 155 ejemplos | | 20 | Instrucciones |
-| 26 | Revisar por qué fallaron los dos saludos del 14 de diciembre | | 22 | Desarrollador |
+| N.º | Trabajo | Sitio | Chat | Le toca a | Estado hoy |
+| --- | --- | --- | --- | --- | --- |
+| 13 | Arreglar el encabezado del celular y dejar el botón de reservar a la vista | 6 | | Desarrollador | Demo |
+| 14 | Preguntar cuántos son y mostrar todas las salas donde caben, de la más justa a la más grande, con total. En el chat: una recomendada y una alternativa con foto, total y razón | 7 | 10 | Desarrollador e Instrucciones | Demo. Chat: textos listos |
+| 15 | Poner WhatsApp, dirección, mapa, horario y parqueo en el sitio, y esos datos en las respuestas frecuentes del chat | 8 | 12 | Desarrollador e Instrucciones | Demo. Chat: textos listos |
+| 16 | Cambiar título, descripción e imagen del enlace compartido | 9 | | Desarrollador | Sin hacer |
+| 17 | Quitar los restos de Discovery (enlace directo, «Podcast» y CAB) y las cifras «8 espacios · 3 a 46 personas», que hoy son 7 y 70 | 11 | | Desarrollador | Sistema |
+| 18 | Saludo nuevo: se presenta, pregunta todo junto y no retoma fechas vencidas | | 9 | Instrucciones | Textos listos |
+| 19 | Si el grupo no cabe, decir cuántos caben y cuál es la siguiente sala. No ofrecer Hangar a menos de 12 | | 11 | Instrucciones | Textos listos |
+| 20 | Pedir nombre, WhatsApp y correo en un mensaje y repreguntar solo el que venga mal. Mandar un resumen y esperar un «sí» antes de confirmar | 10 | 13, 15 | Instrucciones | Demo. Chat: textos listos |
+| 21 | No usar nombre ni forma de pago de otra conversación sin preguntar | | 14 | Desarrollador | Sistema |
+| 22 | Agregar a la confirmación dirección, mapa, parqueo y cómo cambiar o cancelar. Corregir «Te llegaré un correo» | 16 | 16 | Instrucciones | Demo. Chat: textos listos |
+| 23 | Pasar con una persona a la primera, con el resumen, una hora real de respuesta y sin mostrar el número de caso. Ante una queja, disculparse primero y no volver a ofrecer lo que la persona ya rechazó | | 17, 18 | Desarrollador e Instrucciones | Demo (Casos). Sistema y bot: conectar |
+| 24 | Contestar en el idioma en que escriben y decir el mínimo (1 hora en las salas, 2 en el Hangar) | | 19, 21 | Instrucciones | Textos listos |
+| 25 | Cargar la voz de Houston: vos, sin las palabras vetadas, con los 155 ejemplos | | 20 | Instrucciones | Textos listos |
+| 26 | Revisar por qué fallaron los dos saludos del 14 de diciembre | | 22 | Desarrollador | Sistema |
 
 ### Segunda tanda
 
-| N.º | Trabajo | Sitio | Chat | Le toca a |
-| --- | --- | --- | --- | --- |
-| 27 | Reservar en una sola pantalla, sin inicio de sesión, sin encuesta y sin segundo «Bloquear Franja». Conservar la reserva a medias al recargar | 14, 21 | | Desarrollador |
-| 28 | Mostrar salas con foto y precio al entrar, y nombres completos en el tablero | 15 | | Desarrollador |
-| 29 | Botones y avisos claros, de «vos» y sin jerga técnica. Contraste de 4.5 y letra de 12 px o más | 16, 17 | | Desarrollador |
-| 30 | Pedir montaje, café y datos de factura sin obligar. Poner las normas a la vista | 18, 19 | | Desarrollador |
-| 31 | Un enlace propio para cambiar o cancelar, y quitar la casilla de cuenta. Una sola regla de contraseña con forma de recuperarla | 20, 22 | | Desarrollador |
-| 32 | Enviar correo y evento de calendario con dirección y mapa. Recordatorio por WhatsApp un día antes, con «confirmo» y «no puedo ir» | 23, 26 | 24 | Desarrollador |
-| 33 | Botones para apartar, ver otra sala, confirmar, cómo llegar y cancelar en el chat | | 23 | Desarrollador |
-| 34 | Escoger portada, orden de fotos y orden de las salas desde el panel: Eagle, Voyager, Atlantis, Artemis, Founders Room, Garage, Hangar | 24 | | Desarrollador |
-| 35 | Publicar la carta del local: sin Órbita, Houston ni Pan con pollo, y la quesadilla a $2.75, no a $2.50 | 25 | | Desarrollador |
-| 36 | Panel de host: abrir con el día de hoy, marcar llegada y pago, confirmar antes de liberar, quitar cifras fijas | 27 | | Desarrollador |
-| 37 | Quitar el PIN y las cerraduras de todo el sitio | 29 | | Desarrollador |
-| 38 | Montajes del Hangar: auditorio, escuela y cóctel. Falta el cupo de escuela (hoy dice 22) y de cóctel | 30 | | Desarrollador y Ángel |
-| 39 | Dejar solo «Eagle» en el nombre (hoy: «Piedra - Eagle») | 31 | | Desarrollador |
-| 40 | Alinear el tablero nuevo: que «p. m.» no se parta de la hora y que «Founders Room» no salte de línea | | | Diseño |
+| N.º | Trabajo | Sitio | Chat | Le toca a | Estado hoy |
+| --- | --- | --- | --- | --- | --- |
+| 27 | Reservar en una sola pantalla, sin inicio de sesión, sin encuesta y sin segundo «Bloquear Franja». Conservar la reserva a medias al recargar | 14, 21 | | Desarrollador | Demo |
+| 28 | Mostrar salas con foto y precio al entrar, y nombres completos en el tablero | 15 | | Desarrollador | Demo |
+| 29 | Botones y avisos claros, de «vos» y sin jerga técnica. Contraste de 4.5 y letra de 12 px o más | 16, 17 | | Desarrollador | Demo, en parte |
+| 30 | Pedir montaje, café y datos de factura sin obligar. Poner las normas a la vista | 18, 19 | | Desarrollador | Demo. Falta definir la barra |
+| 31 | Un enlace propio para cambiar o cancelar, y quitar la casilla de cuenta. Una sola regla de contraseña con forma de recuperarla | 20, 22 | | Desarrollador | Demo (Mi reserva). Sistema: conectar |
+| 32 | Enviar correo y evento de calendario con dirección y mapa. Recordatorio por WhatsApp un día antes, con «confirmo» y «no puedo ir» | 23, 26 | 24 | Desarrollador | Demo solo el calendario. Correo y recordatorio: sin diseñar |
+| 33 | Botones para apartar, ver otra sala, confirmar, cómo llegar y cancelar en el chat | | 23 | Desarrollador | Sistema y bot |
+| 34 | Escoger portada, orden de fotos y orden de las salas desde el panel: Eagle, Voyager, Atlantis, Artemis, Founders Room, Garage, Hangar | 24 | | Desarrollador | Sistema |
+| 35 | Publicar la carta del local: sin Órbita, Houston ni Pan con pollo, y la quesadilla a $2.75, no a $2.50 | 25 | | Desarrollador | En proceso: lado cliente diseñado y en la demo; pantalla del equipo en diseño |
+| 36 | Panel de host: abrir con el día de hoy, marcar llegada y pago, confirmar antes de liberar, quitar cifras fijas | 27 | | Desarrollador | Demo (hoy, por llegar, en curso, extender, liberar). Sistema: conectar |
+| 37 | Quitar el PIN y las cerraduras de todo el sitio | 29 | | Desarrollador | Demo (no hay PIN). Sistema: quitarlo del sitio actual |
+| 38 | Montajes del Hangar: auditorio, escuela y cóctel. Falta el cupo de escuela (hoy dice 22) y de cóctel | 30 | | Desarrollador y Ángel | Demo con tres montajes, sin cupos. Faltan los cupos |
+| 39 | Dejar solo «Eagle» en el nombre (hoy: «Piedra - Eagle») | 31 | | Desarrollador | Demo. Sistema: renombrar |
+| 40 | Alinear el tablero nuevo: que «p. m.» no se parta de la hora y que «Founders Room» no salte de línea | | | Diseño | Por revisar en la demo |
 
 ### Después
 
-| N.º | Idea | Sitio |
-| --- | --- | --- |
-| 41 | Responder por WhatsApp con un enlace que ya trae sala, día y hora | 32 |
-| 42 | Página con el 10% para estudiantes de ESI y el carné que se presenta | 33 |
-| 43 | Vender sala y barra juntas, por ejemplo «Mañana de trabajo para seis» | 34 |
-| 44 | Extender la hora desde el celular si la siguiente está libre | 35 |
-| 45 | Cuenta para empresas, con horas prepagadas y una factura al mes | 36 |
+| N.º | Idea | Sitio | Estado hoy |
+| --- | --- | --- | --- |
+| 41 | Responder por WhatsApp con un enlace que ya trae sala, día y hora | 32 | Demo |
+| 42 | Página con el 10% para estudiantes de ESI y el carné que se presenta | 33 | Demo en el paso 3. Falta la página de ESI |
+| 43 | Vender sala y barra juntas, por ejemplo «Mañana de trabajo para seis» | 34 | Sin diseñar |
+| 44 | Extender la hora desde el celular si la siguiente está libre | 35 | Demo (extender) |
+| 45 | Cuenta para empresas, con horas prepagadas y una factura al mes | 36 | Sin diseñar |
 
 ---
 
@@ -475,23 +481,31 @@ Cosas que los materiales de Ángel dicen distinto, o que nadie ha decidido. Mien
 | Datos de factura | Sin definir qué pide NAVE | Pedirlos en el paso 3, solo a quien los necesite |
 | «Quiero pedir algo de la barra» | Falta definir cómo lo atiende el equipo | Se recibe como nota opcional de la reserva |
 | Fuentes tipográficas | Standerd y Lenia Mono en un repositorio público | Se sirven con Inter Tight y JetBrains Mono hasta decidir |
+| Carrito de Café | El menú y los precios del Figma de Café no son los del sitio actual. El pedido del cliente está diseñado; la pantalla donde el equipo recibe pedidos, no todavía | Lado cliente en la demostración, no se conecta. Abiertas con Ángel: cuándo se paga el pedido, si el aviso de «listo» va por WhatsApp y qué extras aplican a cada bebida |
+| Productos que solo están en el sitio actual | Órbita, Houston, Pan con pollo, Pupusa revuelta y Semita de piña no están en el menú de Café. Tampoco se sabe si es «Pie de manzana» (menú) o «Pie de higo» (stories) | Se usa el menú de Café. Ángel confirma |
+| Días cerrados cada año | La demo tiene la lista fija 24, 25 y 31 de diciembre de 2026 y 1 de enero de 2027. No se sabe si se repiten | Se cargan esas cuatro fechas. Ángel confirma |
+| Montajes de las salas pequeñas | La demo ofrece Reunión, Escuela y Auditorio. Ángel solo definió los del Hangar | Solo el Hangar tiene montajes confirmados |
+| Hora de la demostración | La web nueva usa la hora del navegador, no la de El Salvador | El sistema real usa America/El_Salvador |
+| Estados de una reserva | La demo tiene dos listas distintas (el tipo `Reserva` y el mapa de los paneles) | Los seis estados de la sección 4.1 del contrato de integración |
 
 ---
 
 ## 9. Recursos
 
-### Archivos de Ángel (carpeta `CORRECCIONES`, en su computadora)
+### Qué trae el paquete
 
-| Archivo | Qué trae |
+| Carpeta | Contenido |
 | --- | --- |
-| `NAVE_Cafe_web_de_reservas_completo.zip` | `1_Informe` (la revisión en PDF, 34 páginas), `2_Pantallas` (Reservas y Paneles, claro y oscuro, computadora y celular, con notas de diseño), `3_Datos_y_fotos` (datos vigentes y 19 fotos de salas) y `4_Codigo` (la web nueva) |
-| `NAVE_agente_reservas_2026-12-22.zip` | `informe.pdf` e `informe.html`, `informe_stress_test.md`, `instrucciones_para_pegar.md`, `voz_houston_ejemplos.md` y `.jsonl`, `escenarios_de_prueba.md` y la carpeta `capturas/` (14 capturas del chat de hoy `hoy_*`, y las de la propuesta `nueva_*`) |
+| `00_EMPEZAR_AQUI.md` | Guía, estado, decisiones abiertas e instrucción para la IA |
+| `01_Compilado/` | Este documento |
+| `02_Integracion/` | `CONTRATO_DE_INTEGRACION.md`: de la demostración al sistema real |
+| `03_Datos/` | `datos_vigentes_salas.md`, `salas_datos_actuales.json` y `fotos_salas/` (19 fotos 5:4 de las siete salas, editadas por Ángel) |
+| `04_Agente/` | `instrucciones_para_pegar.md`, `voz_houston_ejemplos.md` y `.jsonl`, `escenarios_de_prueba.md` e `informe_stress_test.md` |
+| `05_Diseno_Figma/` | 126 pantallas exportadas: Reservas, Café y Paneles, claro y oscuro, computadora y celular, más notas de diseño (retícula, trama de puntos, enlace del chat) |
+| `06_Codigo_demo/` | La web nueva, sin dependencias instaladas |
+| `07_Revision_sitio_actual/` | `revision_ux_reserva_de_salas.md`: las 18 pantallas del sitio publicado y los 36 cambios, sin capturas |
 
-Las capturas del chat tienen tapados los nombres de cuentas y los códigos. Aun así, no están en este compilado ni en el repositorio público.
-
-### Archivos del proyecto (carpeta `web-reservas/`)
-
-`revision_ux_reserva_de_salas.md` (la revisión completa con su lista de 36 cambios), `datos_vigentes_salas.md`, `salas_datos_actuales.json` (datos publicados de las siete salas), `respaldo/` (datos y fotos anteriores), `paneles-hoy/` (cómo se ven hoy los paneles, con datos de ejemplo), `ui-alternativa/` y `NAVE_Cafe_reservas_y_paneles_UI.zip` (las pantallas de la propuesta). Las fotos de salas están en `ig-systems/salas-5x4/web/`.
+Los informes de origen hacen referencia a una carpeta `capturas/`. Esas imágenes no vienen en el paquete (algunas son de conversaciones de clientes, con nombres tapados), y todo lo que muestran está descrito en el texto.
 
 ### Enlaces
 
@@ -509,9 +523,9 @@ Las capturas del chat tienen tapados los nombres de cuentas y los códigos. Aun 
 
 ### Qué no tocar
 
-- En el panel del sitio actual no se presiona «Guardar cambios» (borra ficha técnica, servicios y duraciones), ni «Liberar Sala Ahora» ni «Apertura Remota».
-- El sitio actual lo desarrolla otra persona y no está en las cuentas de Vercel ni de Supabase de Ángel.
-- Ángel inicia sesión él mismo. A nadie se le pide la contraseña.
+- En el panel del sitio actual no se presiona «Guardar cambios» (borra ficha técnica, servicios y duraciones), ni «Liberar Sala Ahora» ni «Apertura Remota», hasta que estén arreglados.
+- El sitio actual lo desarrolla Osmaro y no está en las cuentas de Vercel ni de Supabase de Ángel. La demostración (`nave-new-cafe`) es un proyecto aparte y no toca nada del sitio publicado.
+- El acceso al panel lo da Ángel. Nadie pide contraseñas por mensaje.
 
 ---
 
@@ -550,13 +564,14 @@ Esta sección compara tres cosas: lo que hacen hoy el sitio publicado y el agent
 | Buscar salas libres por personas, día y hora | No. Filtro por «5 a 8 Pax» y tarjetas sin horas reales | Sí, con errores | Sí | Sí, con datos de demostración |
 | Reservar en cuatro pasos, sin cuenta | No (nueve pasos, con inicio de sesión) | No (nueve pasos) | Sí | Sí |
 | Pase de reserva (boleto) | PIN falso | Mensaje con código | Sí | Sí |
-| Cambiar o cancelar | No existe para el cliente | Existe, con errores graves | Sí (Mi reserva) | No |
+| Cambiar o cancelar | No existe para el cliente | Existe, con errores graves | Sí (Mi reserva) | Sí, demostración |
 | Recordatorio y confirmación del día antes | No | No | No | No |
-| Cerrar días y bloquear salas | Solo apagar una sala entera | No aplica | Sí (admin 3 a 6) | Sí, sin el aviso de quitar (admin 6) |
-| Panel del día para el host | Tabla sin vista del día | No aplica | Sí (host 1 a 6) | Solo host 1 |
+| Cerrar días y bloquear salas | Solo apagar una sala entera | No aplica | Sí (admin 3 a 6) | Sí, demostración, con aviso al quitar |
+| Panel del día para el host | Tabla sin vista del día | No aplica | Sí (host 1 a 6) | Sí, demostración: hoy, nueva reserva, por llegar, en curso, extender y liberar |
 | Reportes | Cifras fijas inventadas | No | Lista de reservas, sin reportes | Igual que Figma |
-| Casos que Houston pasa a una persona | No aplica | Número de caso que nadie ve | Sí (admin 11 y 12) | No |
-| Reserva creada por el equipo | No | No | Sí (host 4) | No |
+| Casos que Houston pasa a una persona | No aplica | Número de caso que nadie ve | Sí (admin 11 y 12) | Sí, demostración |
+| Reserva creada por el equipo | No | No | Sí (host 4) | Sí, demostración |
+| Pantalla de Café (menú y pedido) | La carta muestra platillos que no están en el local | No | Menú y pedido del cliente (tamaño y extras, tu pedido, confirmar, pedido recibido). Pantalla del equipo: en diseño | Menú con cantidades en `/cafe`. El pedido completo se está programando |
 
 ### 11.2 Las funciones que faltan
 
@@ -592,7 +607,7 @@ La prioridad usa la misma escala de la sección 7: «Antes de abrir», «Primera
 | H4 | Preparar la sala: lista por reserva con el montaje pedido, lo que se pidió de la barra y una casilla «lista» (pizarra limpia, televisión encendida, café y agua) | Antes de cada llegada alguien tiene que acordarse de todo. Ángel ya pidió pizarras limpias y pantallas encendidas para las fotos de las salas | Tarjeta de la reserva en «Hoy» y una fila «Por preparar» arriba | Los extras del paso 3. Falta definir cómo se atiende la barra (sección 8) | Segunda tanda | Demo |
 | H5 | Pantalla del café: el mismo tablero de «Libres hoy» en un televisor, para que quien entra sin reservar vea qué hay | Es lo que más se siente NAVE y hoy es decoración. Con datos reales sirve a quien llega sin reserva | Ruta nueva a pantalla completa (`/pantalla`), sin botones | Disponibilidad real | Segunda tanda | Demo |
 
-Ya están diseñadas en Figma las siete primeras: C1, C3, C4, H1, H2, A1 y A2, en claro y oscuro. Las imágenes están en `web-reservas/ui-alternativa/`.
+Ya están diseñadas en Figma y programadas como demostración las siete primeras: C1, C3, C4, H1, H2, A1 y A2, en claro y oscuro. Las imágenes están en `05_Diseno_Figma/` y el código en `06_Codigo_demo/`. Las otras ocho (C2, C5, A3, A4, A5, H3, H4 y H5) no están diseñadas.
 
 ### 11.3 Lo que se descartó por ahora
 
@@ -612,3 +627,17 @@ Ya están diseñadas en Figma las siete primeras: C1, C3, C4, H1, H2, A1 y A2, e
 | El bot (Messenger, Instagram, WhatsApp) y la aprobación de Meta | A2, C2, C4 (que el agente arme el enlace), C5, A4 |
 
 El orden de trabajo sugerido: primero las pantallas que ya tienen todo lo que necesitan (C1, C3, C4, H1, H2, A1, A2 en demo), porque son las que permiten probar el recorrido completo; después las que necesitan envíos de mensajes (C2, C5, A4); al final los reportes (A3), que valen cuando haya reservas reales.
+
+### 11.5 Estado de las primeras siete a 22 de diciembre, noche
+
+| N.º | Figma | Código (demostración) | Falta conectar |
+| --- | --- | --- | --- |
+| C1 Mi reserva | Sí: ver, cambiar, cancelar, cancelada | Sí: `/reserva/:ref`, con calendario `.ics` | Enlace con token largo por reserva, operaciones Cambiar y Cancelar reales, correo con el enlace. La demo solo funciona en la misma sesión |
+| C3 Descuento de ESI | Sí | Sí: `src/lib/precios.ts`, interruptor en el paso 3 | Calcular el precio en el servidor. Confirmar el carné al llegar |
+| C4 Entrar desde el chat | Sí, con nota del enlace | Sí: `/confirmar?sala=...` (`EnlaceChat.tsx`) | Que el agente arme el enlace y el servidor lo valide |
+| A1 Datos del café | Sí | Sí: `/admin/cafe`, solo de lectura | Tablas de horario y cierres que lean el sitio y el agente. Los botones de editar no hacen nada |
+| A2 Bandeja de casos | Sí | Sí: `/admin/casos` y `/host/casos`, con cinco casos inventados | El bot guarda el resumen, el estado y el responsable. «Tomar» y «Resolver» tienen que actualizar el caso real |
+| H1 Reserva manual | Sí | Sí: «Nueva reserva» en `/host` | Operaciones Buscar, Apartar y Confirmar con canal «Equipo» |
+| H2 Reserva en curso | Sí: por llegar, en curso, extender y liberar | Sí, incluido el carné de ESI y «No vino» | Estados guardados, cobro de la extensión y disponibilidad real |
+
+Las segundas ocho no tienen Figma ni código. Del carrito de Café, el lado del cliente está diseñado y se programa en la demostración, y la pantalla del equipo se diseña ahora.
