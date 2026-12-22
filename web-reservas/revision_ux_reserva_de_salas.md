@@ -32,7 +32,7 @@ La página se abre más ancha que el teléfono. El menú tapa el logo, «Iniciar
 
 La causa es el encabezado: mide entre 511 y 531 píxeles en pantallas de 360 a 430, y desacomoda todo lo demás. Para leer hay que mover la página hacia los lados. Andrea deja el celular y abre el sitio en la computadora.
 
-**Debe cambiar:** el encabezado lleva solo el logo, WhatsApp y un menú plegable. Lo primero que se ve es para buscar sala, y el botón de reservar siempre está a la vista (cambios 6 y 15).
+**Debe cambiar:** el encabezado lleva solo el logo, WhatsApp y un menú plegable. Lo primero que aparece es el buscador, y el botón de reservar siempre está a la vista (cambios 6 y 15).
 
 ![Propuesta en celular: inicio, salas libres, una sala con el botón Reservar fijo abajo y el calendario](capturas/nueva_02_celular.jpg)
 
