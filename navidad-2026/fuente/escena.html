@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Fondo navideño NAVE Café. Todo depende de p (0..1), así el cuadro final empalma con el primero.
+const W=1920,H=1080,TAU=Math.PI*2,c=document.getElementById('c'),g=c.getContext('2d');
+let seed=242;const R=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const CREMA='255,245,238',AMBAR='239,164,65',IGN='229,92,65';
+const CX=1400,TOP=262,BASE=880,RMAX=290,TILT=.2;
+function sprite(rgb,core){const s=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d');
+  const r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,`rgba(${rgb},1)`);r.addColorStop(core,`rgba(${rgb},.95)`);
+  r.addColorStop(core+.08,`rgba(${rgb},.3)`);r.addColorStop(.6,`rgba(${rgb},.07)`);r.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=r;x.fillRect(0,0,64,64);return s}
+const S={c:sprite(CREMA,.22),a:sprite(AMBAR,.22),i:sprite(IGN,.3)};
+const dot=(k,x,y,r,a)=>{if(a<=.004)return;g.globalAlpha=Math.min(1,a);const d=r/.22;g.drawImage(S[k],x-d,y-d,2*d,2*d)};
+let bg,fg,logo;
+function layers(T,L){
+  bg=new OffscreenCanvas(W,H);let x=bg.getContext('2d');
+  let v=x.createLinearGradient(0,0,0,H);v.addColorStop(0,'#04131C');v.addColorStop(.6,'#012436');v.addColorStop(1,'#02202f');x.fillStyle=v;x.fillRect(0,0,W,H);
+  for(const [a,b,r,col,o] of [[CX,620,720,'0,90,136',.34],[CX,780,520,IGN,.17],[CX,830,260,AMBAR,.13]]){
+    const q=x.createRadialGradient(a,b,0,a,b,r);for(let i=0;i<=8;i++){const t=i/8;q.addColorStop(t,`rgba(${col},${o*(1-t)**2*(1+2*t)})`)}x.fillStyle=q;x.fillRect(0,0,W,H)}
+  const d=x.getImageData(0,0,W,H),D=d.data;for(let i=0;i<D.length;i+=4){const n=(R()+R()-1)*3.2;D[i]+=n;D[i+1]+=n;D[i+2]+=n}x.putImageData(d,0,0);
+  fg=new OffscreenCanvas(W,H);x=fg.getContext('2d');x.fillStyle='#FFF5EE';
+  const put=(p,X,Y,s)=>{x.save();x.translate(X,Y);x.scale(s,s);for(const[q,dx]of p){x.save();x.translate(dx,0);x.fill(new Path2D(q));x.restore()}x.restore()};
+  put(T.feliz,150,238,1.26);put(T.navidad,150,474,1.26);put(T.departe,152,748,1);
+  x.drawImage(L,150,802,500,500*151.7/1100);
+}
+const N=1018, hel=[...Array(N)].map((_,i)=>({s:i/(N-1),j:(R()-.5),k:R(),q:R()}));
+const orn=[...Array(34)].map((_,i)=>({s:.05+.87*Math.pow((i+.5)/34,.9),a:i*2.39996,f:1+Math.floor(R()*3),o:R(),k:i%3==0?'a':'i',r:R()}));
+const snow=[...Array(230)].map(()=>{const z=R();return{x:R()*W,y:R()*H,z,d:120+z*420,o:R(),n:1+Math.floor(R()*2),w:8+R()*26,ph:R()}});
+const stars=[...Array(170)].map(()=>({x:R()*W,y:R()*H*.92,r:.6+R()*.9,o:R(),f:1+Math.floor(R()*4)}));
+// s: 0 en la base, 1 en la punta.
+function shape(s){return[BASE-(BASE-TOP)*s,RMAX*Math.pow(1-s,.94)]}
+function pt(s,a){const[y,r]=shape(s);return[CX+r*Math.cos(a),y+r*TILT*Math.sin(a),Math.sin(a),r]}
+function tree(p,front){for(const h of hel){const s=h.s*.12+.88*(1-Math.sqrt(1-h.s));const a=s*TAU*9+p*TAU+h.j*.05;const[x,y,z]=pt(s,a);if((z>=0)!==front)continue;
+    const w=Math.pow(.5+.5*Math.cos(TAU*(s*2-p*4)),6),tw=.8+.2*Math.sin(TAU*(p*(2+Math.floor(h.q*4))+h.k));
+    const dep=.5+.5*z;dot(h.k<.34?'a':'c',x,y+h.j*7,1.35+dep*1.15+w*.9,tw*(.2+.55*dep+w*.4))}
+  g.globalCompositeOperation='source-over';for(const o of orn){const[x,y,z]=pt(o.s,o.a+p*TAU);if((z>=0)!==front)continue;const d=.5+.5*z;dot(o.k,x,y+4,4.4+d*4.6+o.r*1.5,(.35+.65*d)*(.82+.18*Math.sin(TAU*(p*o.f+o.o))))}g.globalCompositeOperation='lighter'}
+const ORB=[[335,.5,2,.1,'i',7],[405,.26,1,.62,'c',4.5]];
+const ell=(y,rx,ry,a0=0,a1=TAU)=>{g.beginPath();g.ellipse(CX,y,rx,ry,0,a0,a1)};
+function draw(p){
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(bg,0,0);g.globalCompositeOperation='lighter';
+  for(const s of stars)dot('c',s.x,s.y,s.r,.32+.26*Math.sin(TAU*(p*s.f+s.o)));
+  const fl=(near)=>{for(const f of snow){if((f.z>.72)!==near)continue;const t=(p*f.n+f.o)%1,x=f.x+f.w*Math.sin(TAU*(t+f.ph)),y=f.y+f.d*(t-.5);
+    const l=x<1040&&y>190&&y<930?.3:1;dot('c',x,y,1+f.z*2.3,Math.sin(Math.PI*t)**1.5*(.22+f.z*.5)*l)}};
+  fl(false);
+  // órbitas al pie del árbol: mitad trasera, árbol, mitad delantera
+  const orb=(front)=>{for(const[rx,al,n,o,k,r]of ORB){const ry=rx*TILT;g.globalCompositeOperation='source-over';g.lineWidth=2;g.strokeStyle='#FFF5EE';g.globalAlpha=al*(front?1:.55);
+    ell(BASE+14,rx,ry,front?0:Math.PI,front?Math.PI:TAU);g.stroke();const a=-TAU*(p*n+o);if((Math.sin(a)>=0)!==front)continue;
+    g.globalCompositeOperation='lighter';dot(k,CX+rx*Math.cos(a),BASE+14+ry*Math.sin(a),r*(1+.25*Math.sin(a)),1)}g.globalCompositeOperation='lighter'};
+  orb(false);tree(p,false);tree(p,true);orb(true);
+  // símbolo NAVE en la punta: fijo, solo respira el halo
+  const sy0=TOP-62,h=.5+.5*Math.sin(TAU*p*3);g.globalCompositeOperation='lighter';g.globalAlpha=.34+.16*h;const G=230;g.drawImage(S.halo,CX-G,sy0-G,2*G,2*G);
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(S.sym,CX-50,sy0-50,100,100);
+  g.globalCompositeOperation='lighter';fl(true);
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;g.drawImage(fg,0,0);
+}
+window.init=async(T,svg)=>{
+  const img=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(u)))});
+  const L=await img(svg);
+  // el símbolo ocupa los primeros 116 de 870 unidades del logo
+  S.sym=await img(svg.replace(/width="1100" height="151.7" viewBox="0 0 870 120"/,'width="400" height="400" viewBox="-1 -1 118 118"'));
+  const s=document.createElement('canvas');s.width=s.height=256;const x=s.getContext('2d'),r=x.createRadialGradient(128,128,0,128,128,128);
+  for(let i=0;i<=10;i++){const t=i/10;r.addColorStop(t,`rgba(239,130,65,${(1-t)**2.6})`)}x.fillStyle=r;x.fillRect(0,0,256,256);S.halo=s;
+  layers(T,L)};
+window.frame=(p,q=.95)=>{draw(p);return c.toDataURL('image/jpeg',q)};
+</script>
