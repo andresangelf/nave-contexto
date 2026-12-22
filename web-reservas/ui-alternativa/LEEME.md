@@ -25,12 +25,22 @@ Cada pantalla tiene su versión en modo oscuro en `oscuro/`, con el mismo nombre
 - Computadora: 1440 px, 12 columnas de 86, separación 24, margen 72 (Reticula_12_columnas.png).
 - Celular: 390 px, 4 columnas, separación 16, margen 20.
 
+## Dirección visual
+
+- El tablero lleva texto suelto en filas amplias, con líneas finas. Ya no hay una casilla por letra (Ángel, 22 dic).
+- Degradados ligeros y trama de puntos tomados de la línea gráfica de LIFTOFF (Ángel, 22 dic). La trama nunca queda detrás de un texto.
+- Esquinas cortadas en el tablero, el pase de la reserva lista y las fotos grandes de los pasos 1 y 4 en computadora, como en LIFTOFF.
+- En la elección de hora, las horas libres van sin caja, la elegida se resalta y las ocupadas salen tachadas.
+
 ## Tablero de horas libres
 
-- Es el tablero de salidas de la web actual, puesto a vender: hora, sala, personas y precio. Cada fila se reserva con un toque y lleva al paso 3.
-- En computadora va al lado del buscador (4 columnas). En celular va debajo del botón «Ver salas libres».
-- Las mismas paletas aparecen en el número de salas libres, en el resumen antes de confirmar y en el pase de la reserva lista.
+- Es el tablero de salidas de la web actual, puesto a vender: hora, sala, personas, precio y botón Reservar, que lleva al paso 3.
+- Va debajo del buscador, a 12 columnas en computadora y a todo el ancho en celular.
 - Necesita la disponibilidad real del sistema (punto 4 de la lista de cambios).
+
+## Paneles de admin y host
+
+Están en `paneles/`, con su propio LEEME.md.
 
 ## Decisiones
 
