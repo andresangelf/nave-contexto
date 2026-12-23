@@ -39,14 +39,13 @@ Ya decididas, úsalas como regla:
 4. Los días cerrados (24, 25 y 31 de diciembre y 1 de enero) se repiten cada año.
 5. Hangar: 70 personas en auditorio, escuela y cóctel, por ahora (provisional).
 6. Menú: no siguen Órbita, Houston, Pan con pollo, Pupusa revuelta ni Semita de piña. Es «Pie de higo». Valen los precios del menú, no los del sitio actual.
-7. Factura: se piden NRC, correo, teléfono, nombre y número. Falta confirmar qué número es (NIT, DUI u otro).
+7. Factura: se piden cuatro datos: NRC, nombre, correo y número telefónico.
 8. Código de reserva: formato NV4821 (NV y cuatro dígitos).
 9. El repositorio `nave-new-cafe` queda público y se suben las fuentes tipográficas ahí. Este paquete no las incluye.
 
 Siguen abiertas, no las resuelvas por tu cuenta: déjalas abiertas o pregúntale a Ángel. Mientras tanto usa lo que dice la columna «Se usa mientras tanto» de la sección 8 del compilado.
 
 - Quién atiende los casos y en cuánto tiempo.
-- Qué número va en la factura junto al NRC.
 - Cómo se atiende «Quiero pedir algo de la barra».
 - Si el código de barras del pase lo lee el equipo al llegar.
 - Del carrito de Café: cuándo se paga el pedido, si el aviso de «listo» va por WhatsApp y qué extras aplican a cada bebida.

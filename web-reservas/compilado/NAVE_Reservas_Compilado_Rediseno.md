@@ -478,7 +478,7 @@ Cosas que los materiales de Ángel dicen distinto, o que nadie ha decidido. Mien
 | Cuándo se paga | El texto actual dice «al finalizar tu visita». Ángel decidió «antes de entrar» | Antes de entrar |
 | Condición del descuento ESI | Se pensó presentar el carné al llegar | Decidido: carné al llegar; sin carné se paga completo |
 | Quién atiende los casos | Ángel dijo que una persona. No dijo quién | Una persona por turno, respuesta en menos de una hora con el café abierto (propuesta del plazo). Falta el nombre |
-| Datos de factura | Ángel dijo: NRC, correo, teléfono, nombre y número | Pedirlos en el paso 3, solo a quien los necesite. Falta saber qué número es (NIT, DUI u otro) |
+| Datos de factura | Decidido: NRC, nombre, correo y número telefónico | Pedirlos en el paso 3, solo a quien los necesite |
 | «Quiero pedir algo de la barra» | Falta definir cómo lo atiende el equipo | Se recibe como nota opcional de la reserva |
 | Fuentes tipográficas | Standerd y Lenia Mono en un repositorio público | Se sirven con Inter Tight y JetBrains Mono hasta decidir |
 | Carrito de Café | El menú y los precios del Figma de Café no son los del sitio actual. El pedido del cliente está diseñado; la pantalla donde el equipo recibe pedidos, no todavía | Lado cliente en la demostración, no se conecta. Abiertas con Ángel: cuándo se paga el pedido, si el aviso de «listo» va por WhatsApp y qué extras aplican a cada bebida |

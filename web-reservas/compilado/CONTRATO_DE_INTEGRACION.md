@@ -80,7 +80,7 @@ El teléfono que muestran los paneles (`tel()` en `src/admin/Operacion.tsx`) se 
 - Montajes de las salas pequeñas: `Reunión`, `Escuela`, `Auditorio`. Ángel solo definió los del Hangar (Auditorio, Escuela, Cóctel). Los de las otras salas son una suposición.
 - Decidido por Ángel: el descuento de ESI se confirma con el carné al llegar; sin carné se paga completo. Los días cerrados (24, 25 y 31 de diciembre y 1 de enero) se repiten todos los años. El formato de la referencia es NV y cuatro dígitos.
 - Decidido por Ángel: Hangar en 70 personas en auditorio, escuela y cóctel, por ahora.
-- Factura: se piden NRC, correo, teléfono, nombre y número. Falta saber qué número es.
+- Factura: se piden cuatro datos: NRC, nombre, correo y número telefónico.
 - Textos de la demo: todavía están en voseo y se están pasando a «tú». Los textos finales van de «tú».
 - Cómo se atiende «Quiero pedir algo de la barra».
 

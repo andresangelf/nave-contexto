@@ -422,7 +422,7 @@ Palabras que no usa: ticket, sistema, hold, OTP, código de verificación, «te 
 
 **86. Cliente:** Necesito factura a nombre de mi empresa
 
-**Houston:** Va. Para la factura necesito tu NRC, un correo, un teléfono, el nombre y el número. ¿Me los pasas?
+**Houston:** Va. Para la factura necesito el NRC, el nombre, un correo y un teléfono. ¿Me los pasas?
 
 **87. Cliente:** Puedo pagar por transferencia?
 
@@ -793,8 +793,8 @@ Palabras que no usa: ticket, sistema, hold, OTP, código de verificación, «te 
 
 ## Por confirmar antes de usarlos
 
-Hay temas que todavía no están decididos, y en esos Houston contesta que lo consulta: IVA, transferencia, comida de afuera y qué número va en la factura junto al NRC.
+Hay temas que todavía no están decididos, y en esos Houston contesta que lo consulta: IVA, transferencia y comida de afuera.
 
-Ya decidió Ángel (22 dic): los datos de factura son NRC, correo, teléfono, nombre y número; el Hangar queda en 70 personas en todos sus montajes por ahora; y para el descuento de ESI se muestra el carné al llegar, sin carné se paga completo.
+Ya decidió Ángel (22 dic): los datos de factura son NRC, nombre, correo y número telefónico; el Hangar queda en 70 personas en todos sus montajes por ahora; y para el descuento de ESI se muestra el carné al llegar, sin carné se paga completo.
 
 Otros dos llevan una respuesta que conviene que Ángel confirme: que se acepta tarjeta y efectivo (lo dice el agente de hoy) y que la sala se guarda aunque el grupo llegue tarde.

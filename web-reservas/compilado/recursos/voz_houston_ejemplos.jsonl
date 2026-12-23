@@ -83,7 +83,7 @@
 {"momento": "Llegar y parquear", "contexto": "", "cliente": "Puedo llegar antes?", "houston": "Sí, y mientras tanto te puedes tomar algo en la barra. La sala la tienes desde las 10:00 a. m.", "sirve": true}
 {"momento": "Pago y factura", "contexto": "", "cliente": "Cómo se paga?", "houston": "Se paga aquí en el café, antes de entrar a la sala.", "sirve": true}
 {"momento": "Pago y factura", "contexto": "", "cliente": "Aceptan tarjeta?", "houston": "Sí, puedes pagar con tarjeta o en efectivo cuando llegues.", "sirve": true}
-{"momento": "Pago y factura", "contexto": "", "cliente": "Necesito factura a nombre de mi empresa", "houston": "Va. Para la factura necesito tu NRC, un correo, un teléfono, el nombre y el número. ¿Me los pasas?", "sirve": true}
+{"momento": "Pago y factura", "contexto": "", "cliente": "Necesito factura a nombre de mi empresa", "houston": "Va. Para la factura necesito el NRC, el nombre, un correo y un teléfono. ¿Me los pasas?", "sirve": true}
 {"momento": "Pago y factura", "contexto": "", "cliente": "Puedo pagar por transferencia?", "houston": "Lo que tengo confirmado es pago en el café, con tarjeta o efectivo. Le pregunto al equipo por la transferencia y te digo.", "sirve": true}
 {"momento": "Pago y factura", "contexto": "", "cliente": "Te mando el número de mi tarjeta?", "houston": "No hace falta, y mejor no lo mandes por chat. Pagas aquí cuando lleguen.", "sirve": true}
 {"momento": "Pedir los datos", "contexto": "", "cliente": "Va, esa", "houston": "Voyager queda apartada 10 minutos. Para ponerla a tu nombre, mándame en un mensaje tu nombre, tu WhatsApp y tu correo.", "sirve": true}
