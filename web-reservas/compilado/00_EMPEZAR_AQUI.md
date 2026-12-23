@@ -33,7 +33,7 @@ Empieza por este archivo. Tarda 5 minutos.
 
 Ya decididas, úsalas como regla:
 
-1. Houston es el nombre del agente y todo habla de «tú». La demo todavía tiene textos en voseo y se están pasando a «tú».
+1. Houston es el nombre del agente y todo habla de «tú». Los textos de la demo ya están en «tú».
 2. Los casos del agente los atiende una persona del equipo de marketing. Falta el plazo de respuesta (propuesta: menos de una hora con el café abierto).
 3. ESI: el carné se muestra al llegar. Sin carné se paga completo.
 4. Los días cerrados (24, 25 y 31 de diciembre y 1 de enero) se repiten cada año.

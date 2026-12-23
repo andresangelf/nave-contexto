@@ -2,7 +2,7 @@
 
 22 de diciembre de 2026. Reúne en un solo lugar las correcciones de dos recorridos: reservar una sala en el sitio web y reservar o consultar por mensajes (Messenger hoy; Instagram y WhatsApp próximamente). Está escrito para que lo entienda cualquier persona y para que una IA pueda usarlo como instrucción de trabajo.
 
-Estado de esta versión: 22 de diciembre de 2026, noche. Ya están diseñadas en Figma y programadas como demostración en `nave-new-cafe` las siete funciones prioritarias de la sección 11. Lo que falta conectar al sistema real está marcado como «Demo» en la columna «Estado hoy» de la sección 7 y explicado en `02_Integracion/CONTRATO_DE_INTEGRACION.md`. El carrito de Café también está diseñado y programado como demostración, con la pantalla de Pedidos del equipo, y se conecta después de las reservas.
+Estado de esta versión: 23 de diciembre de 2026, versión final para Osmaro (código de la demo en el commit 1042cfa de nave-new-cafe). Ya están diseñadas en Figma y programadas como demostración en `nave-new-cafe` las siete funciones prioritarias de la sección 11. Lo que falta conectar al sistema real está marcado como «Demo» en la columna «Estado hoy» de la sección 7 y explicado en `02_Integracion/CONTRATO_DE_INTEGRACION.md`. El carrito de Café también está diseñado y programado como demostración, con la pantalla de Pedidos del equipo, y se conecta después de las reservas.
 
 ## Cómo usar este documento
 
@@ -93,7 +93,7 @@ Discovery (sala de podcast) ya no existe en el catálogo. Está archivada y no s
 
 ### 2.5 Textos oficiales de la interfaz
 
-Decidido por Ángel (22 dic): Houston y todo el sitio hablan de «tú». La demo todavía tiene textos en voseo y se están pasando a «tú» (sección 8).
+Decidido por Ángel (22 dic): Houston y todo el sitio hablan de «tú». Los textos de la demo ya están en «tú».
 
 | Hoy dice | Debe decir |
 | --- | --- |
