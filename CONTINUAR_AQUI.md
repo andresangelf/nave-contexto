@@ -32,7 +32,6 @@
 
 ## Pendientes que solo Ángel puede resolver
 
-- Del carrito de Café: **cuándo se paga**, **aviso de «listo» por WhatsApp** y **extras por bebida**.
 - Plazo de respuesta de marketing para los casos (propuesta: menos de una hora con el café abierto).
 - Cómo se atiende la barra y si el código de barras del pase se lee al llegar.
 
