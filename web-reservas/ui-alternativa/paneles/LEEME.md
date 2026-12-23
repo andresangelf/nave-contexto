@@ -24,6 +24,9 @@ El sitio publicado no se tocó. Los nombres, teléfonos, reservas y montos son i
 | Host 4 | Crear una reserva de alguien que llamó, escribió o llegó en persona | Host4_nueva_reserva_computadora.png | Host4_nueva_reserva_celular.png |
 | Host 5 | Recibir a quien llega: cobrar, ver el carné de ESI, mover o marcar que no vino | Host5_por_llegar_computadora.png | Host5_por_llegar_celular.png |
 | Host 6 | Extender una reserva en curso y cobrar la diferencia | Host6_extender_computadora.png | Host6_extender_celular.png |
+| Host 7 | Pedidos de Café: recibidos, en preparación y listos | Host7_pedidos_computadora.png | Host7_pedidos_celular.png |
+| Host 8 | Un pedido abierto: productos, nota, total y cancelar | Host8_pedido_abierto_computadora.png | Host8_pedido_abierto_celular.png |
+| Host 9 | Marcar un producto como agotado | Host9_marcar_agotado_computadora.png | Host9_marcar_agotado_celular.png |
 | Admin 10 | Datos del café en un solo lugar: horario, días cerrados, contacto y reglas | Admin10_cafe_computadora.png | Admin10_cafe_celular.png |
 | Admin 11 | Casos que el agente le pasó al equipo | Admin11_casos_computadora.png | Admin11_casos_celular.png |
 | Admin 12 | Un caso abierto, con lo que pasó y la reserva | Admin12_caso_abierto_computadora.png | Admin12_caso_abierto_celular.png |
@@ -50,10 +53,25 @@ Son la primera tanda de `correcciones-flujos/compilado/funciones_que_faltan.md`:
 
 Casos depende de que el agente guarde el resumen y el estado de cada conversación. Café depende de que el sitio y el agente consulten los mismos datos.
 
-## Por confirmar
+## Pedidos de Café
 
-- Que el carné de ESI se muestre al llegar.
-- Que el 24, 25 y 31 de diciembre y el 1 de enero se cierren todos los años.
+Pedida por Ángel el 22 de diciembre («Todo ese flujo de carrito café»). Se abre desde «Pedidos», en el encabezado de host y de admin.
+
+- El pedido pasa por tres estados: Recibido, En preparación y Listo. Cada uno tiene un solo botón para avanzar: «Empezar», «Está listo» y «Entregado y pagó».
+- Se ordenan por la hora de entrega. Solo el más urgente lleva el botón naranja.
+- «Está listo» le avisa al cliente. El aviso por WhatsApp está por confirmar.
+- Los pedidos a una sala se cobran con la reserva; los de para llevar, al recoger. También está por confirmar.
+- «Cancelar el pedido» sirve si el cliente lo pide o si no pasa a recogerlo.
+- Lo que se marca como agotado sale en gris en el menú, sin «+», hasta que se desmarca.
+- El número junto a «Pedidos» cuenta los que nadie empezó. En celular, el punto del menú avisa de pedidos o casos.
+
+## Decidido por Ángel el 22 de diciembre
+
+- El carné de ESI se muestra al llegar. Sin carné se cobra completo.
+- El 24, 25 y 31 de diciembre y el 1 de enero se cierra todos los años.
+- Marketing atiende los casos que el agente no resuelve.
+
+## Por confirmar
 
 - Reparto de permisos. Confirmado el 22 de diciembre: host puede bloquear salas. El resto sigue como se propuso: host ve el calendario, marca llegada y pago, crea, mueve y cancela reservas, y bloquea salas. Solo admin cambia precios, fotos y datos de las salas, y agrega personas.
 - Calendario y Bloqueos de host son las mismas pantallas de admin; no se dibujaron aparte.

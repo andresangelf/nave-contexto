@@ -16,6 +16,7 @@ El sitio publicado no se tocó.
 | 2 | Hora recién ocupada | Paso2_hora_ocupada_computadora.png | Paso2_hora_ocupada_celular.png |
 | 2 | Foto ampliada | Paso2_foto_ampliada_computadora.png | |
 | 3 | Datos y confirmar | Paso3_datos_y_confirmar_computadora.png | Paso3_datos_y_confirmar_celular.png |
+| 3 | Pedir factura | Paso3_con_factura_computadora.png | Paso3_con_factura_celular.png |
 | 4 | Reserva lista | Paso4_reserva_lista_computadora.png | Paso4_reserva_lista_celular.png |
 
 Cada pantalla tiene su versión en modo oscuro en `oscuro/`, con el mismo nombre terminado en `_oscuro.png`. La foto ampliada es igual en los dos modos. Las imágenes de computadora miden 1440 px de ancho y las de celular 780 px (el doble de los 390 px de la pantalla).
@@ -67,9 +68,7 @@ Diferencias entre el sitio publicado y el menú (la pantalla usa el menú):
 | Quesadilla | $2.50 | $2.75 |
 | Leche vegetal | +$0.50 | +$0.75 |
 
-Solo están en el sitio: Órbita $3.75, Houston $4.00, Pan con pollo $5.50, Pupusa revuelta $1.50 y Semita de piña $2.00.
-
-Por confirmar: el menú dice «Pie de manzana» y las stories de postres dicen «Pie de higo», los dos a $4.25.
+Decidido por Ángel el 22 de diciembre: valen los precios del menú, el pie es de higo ($4.25) y ya no se venden Órbita, Houston, pan con pollo, pupusa revuelta ni semita de piña, que solo estaban en el sitio.
 
 ## Pedido de Café
 
@@ -93,7 +92,7 @@ Supuestos por confirmar:
 - Se puede cancelar sin costo mientras la barra no lo prepare.
 - Qué bebidas aceptan leche vegetal, jarabe y shot extra. El menú da los precios, pero no dice en cuáles.
 
-Falta la pantalla donde el equipo recibe los pedidos y los marca como listos.
+El equipo recibe los pedidos en Host 7, 8 y 9, en `paneles/`. Vista rápida en Vista_previa_pedidos_equipo.jpg.
 
 ## Mi reserva, descuento de ESI y enlace del chat
 
@@ -109,7 +108,7 @@ Pedidas por Ángel el 22 de diciembre («lo que faltaría a nivel de funcionalid
 - Al cambiar de hora, la actual no se suelta hasta guardar. Si la hora nueva se ocupa mientras tanto, se usa la pantalla «Hora ocupada».
 - Antes de cancelar se ofrece mover la reserva. Cancelar no tiene costo.
 - El paso 3 ahora tiene la casilla «Soy estudiante de ESI, 10% de descuento». Al marcarla, el total pasa de $30 a $27.
-- Por confirmar: que el carné de ESI se muestre al llegar.
+- El carné de ESI se muestra al llegar. Sin carné se paga completo (Ángel, 22 dic).
 - La dirección del enlace, qué abre en cada caso y el mensaje de WhatsApp están en Figma, en la nota «Enlace del chat» (nodo 1243:8509), y en Nota_enlace_del_chat.png.
 
 ## Paneles de admin y host
@@ -119,6 +118,10 @@ Están en `paneles/`, con su propio LEEME.md.
 ## Decisiones
 
 - Hangar: se reserva a $60 la hora (Ángel, 22 dic). Aparece en resultados desde 12 personas, que es el mínimo publicado en el sitio.
+- Todos los textos van de tú (Ángel, 22 dic).
+- Hangar: 70 personas también en escuela y en cóctel, por ahora (Ángel, 22 dic).
+- Factura: al marcar la casilla se piden nombre de la empresa, NRC, correo y teléfono (Ángel, 22 dic). Correo y teléfono llegan ya puestos.
+- El código de reserva se queda con el formato NV4821 (Ángel, 22 dic).
 - Cancelar no tiene costo y se paga en persona, antes de entrar (Ángel, 22 dic).
 - NAVE cierra el 24, 25 y 31 de diciembre y el 1 de enero (Ángel, 22 dic).
 - Duraciones: 1, 2 y 3 horas, medio día (4 h) y día completo (8 h) en las salas pequeñas (Ángel, 22 dic).
@@ -129,4 +132,4 @@ Están en `paneles/`, con su propio LEEME.md.
 ## Por confirmar
 
 - Código de barras del pase: si el equipo lo va a leer al llegar o queda solo como referencia visual.
-- «Quiero pedir algo de la barra»: la propuesta es que abra el menú de Café al confirmar la reserva, con la sala puesta. Falta definir cómo lo atiende el equipo.
+- «Quiero pedir algo de la barra»: la propuesta es que abra el menú de Café al confirmar la reserva, con la sala puesta. El equipo lo recibe en «Pedidos».

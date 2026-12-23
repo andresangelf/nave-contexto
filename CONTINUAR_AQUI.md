@@ -41,10 +41,11 @@ No inventes esas respuestas: pregúntaselas.
 ## Estado por hilo (cada hilo actualiza su sección al cerrar un avance)
 
 ### 1. Rediseñar la web de reservas en Figma
-- Hecho: UI alternativa de 12 columnas y 4 pasos, paneles admin/host, pantalla de Café, primera tanda de funciones nuevas.
-- En curso (23 dic): pantalla de pedidos de Café en el panel del equipo (recibidos, en preparación, listos; pedido abierto; marcar agotado; celular y oscuro), y pasar textos a tú.
-- Falta: segunda tanda de funciones; exportar, ZIP y pasar a programación.
-- Dónde seguir: `web-reservas/ui-alternativa/` y los nodos de Figma anotados en la memoria del proyecto.
+- Archivo de Figma: `Ol6gNUSuwNLbNZyemQISgG`. Páginas: reservas y Café (nodo 1199:1019) y paneles de admin y host (nodo 1213:865). Claro arriba, oscuro abajo (+6600 en reservas, +4400 en paneles).
+- Hecho (22 dic, noche): los cuatro pasos, Mi reserva, descuento de ESI, llegada desde el chat, factura con cuatro datos (1259:15944), Café con todo el pedido, y paneles. Lo último: pedidos de Café para el equipo (lista 1261:3774, pedido abierto 1262:3990, marcar agotado 1262:4155), en computadora, celular y oscuro. Todos los textos están de tú.
+- Entregado: 162 pantallas en `web-reservas/NAVE_Cafe_reservas_y_paneles_UI.zip`, y sueltas en `web-reservas/ui-alternativa/` y `ui-alternativa/paneles/`, cada una con su LEEME.md.
+- Falta: el visto bueno de Ángel, y sus respuestas sobre pago del pedido, aviso de «listo» por WhatsApp y extras por bebida. La segunda tanda de funciones (C2, C5, A3, A4, A5, H3, H4 y H5 de `web-reservas/compilado/funciones_que_faltan.md`) no se empieza hasta que él la pida.
+- Al seguir: Ángel edita la página de reservas a mano, así que lee cada pantalla antes de cambiarla. Le gustan el texto suelto en filas amplias, los fondos sólidos, los cortes de esquina de 4 a 6 px y los puntos pequeños. No le gustan los cuadros pequeños ni el amarillo en degradados. El naranja solo marca el botón para avanzar. Si cambias algo, vuelve a exportar y a armar el ZIP.
 
 ### 2. Construir la nueva web de reservas (código)
 - Hecho (23 dic): flujo completo de reserva, paneles admin y host, /reserva/:ref, ESI, casos, Café con sumar/quitar, tamaño y extras, Tu pedido, confirmar (para llevar o a sala, factura con NRC, nombre, correo y teléfono) y pedido recibido con cancelar. Carrito comparado con `Cafe_*.png` en computadora y celular. **Todos los textos de la web ya están en tú** (commit 1e81885). Pie de higo, fuentes servidas en producción. Todo es **demostración** con datos inventados, y lo dice en pantalla.
