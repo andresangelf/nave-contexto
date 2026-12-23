@@ -49,7 +49,8 @@ No inventes esas respuestas: pregúntaselas.
 
 ### 2. Construir la nueva web de reservas (código)
 - Hecho (23 dic): flujo completo de reserva, paneles admin y host, /reserva/:ref, ESI, casos, Café con sumar/quitar, tamaño y extras, Tu pedido, confirmar (para llevar o a sala, factura con NRC, nombre, correo y teléfono) y pedido recibido con cancelar. Carrito comparado con `Cafe_*.png` en computadora y celular. **Todos los textos de la web ya están en tú** (commit 1e81885). Pie de higo, fuentes servidas en producción. Todo es **demostración** con datos inventados, y lo dice en pantalla.
-- Falta: estados «En preparación» y «Listo» cuando llegue la pantalla de pedidos de Figma; «Agotado» (existe `agotado` en `src/data/cafe.ts`, ningún producto marcado); «Quiero pedir algo de la barra» desde el paso 3; conexión a datos reales cuando haya acceso al sistema de cafe.nave.company.
+- También hecho: pantalla Pedidos del equipo (`/admin/pedidos`, `/host/pedidos`: Recibido, En preparación, Listo, detalle, marcar agotado), factura con campos en el paso 3, «Quiero pedir algo de la barra» (abre `/cafe?sala=CÓDIGO`). Pedidos y agotados viven en el navegador (demo).
+- Falta: comparar Pedidos con Figma en detalle (oscuro y celular); conexión a datos reales cuando haya acceso al sistema de cafe.nave.company.
 - Dónde seguir: `NOTAS_PARA_CONTINUAR.md` en nave-new-cafe.
 
 ### 3. Compilar correcciones de web y mensajes (paquete para Osmaro)
