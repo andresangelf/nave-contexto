@@ -47,14 +47,14 @@ No inventes esas respuestas: pregúntaselas.
 - Dónde seguir: `web-reservas/ui-alternativa/` y los nodos de Figma anotados en la memoria del proyecto.
 
 ### 2. Construir la nueva web de reservas (código)
-- Hecho: flujo completo de reserva, paneles admin y host, /reserva/:ref, ESI, casos, Café con sumar/quitar, tamaño y extras, Tu pedido, confirmar (para llevar o a sala) y pedido recibido. Textos en tú, pie de higo, fuentes servidas en producción (commit 201b9a4). Todo es **demostración** con datos inventados, y lo dice en pantalla.
-- Falta: comparar el carrito con `Cafe_*.png` de `ui-alternativa/` (y `oscuro/`); estados «En preparación» y «Listo» cuando llegue la pantalla de pedidos de Figma; conexión a datos reales cuando haya acceso al sistema de cafe.nave.company.
+- Hecho (23 dic): flujo completo de reserva, paneles admin y host, /reserva/:ref, ESI, casos, Café con sumar/quitar, tamaño y extras, Tu pedido, confirmar (para llevar o a sala, factura con NRC, nombre, correo y teléfono) y pedido recibido con cancelar. Carrito comparado con `Cafe_*.png` en computadora y celular. **Todos los textos de la web ya están en tú** (commit 1e81885). Pie de higo, fuentes servidas en producción. Todo es **demostración** con datos inventados, y lo dice en pantalla.
+- Falta: estados «En preparación» y «Listo» cuando llegue la pantalla de pedidos de Figma; «Agotado» (existe `agotado` en `src/data/cafe.ts`, ningún producto marcado); «Quiero pedir algo de la barra» desde el paso 3; conexión a datos reales cuando haya acceso al sistema de cafe.nave.company.
 - Dónde seguir: `NOTAS_PARA_CONTINUAR.md` en nave-new-cafe.
 
 ### 3. Compilar correcciones de web y mensajes (paquete para Osmaro)
 - Hecho: paquete único (ZIP con `00_EMPEZAR_AQUI.md`, contrato de integración, compilado, recursos) entregado y actualizado con las dos aclaraciones de hoy. Osmaro es quien desarrolla el sistema real.
 - Lo urgente en el sitio actual: cerrar 24, 25 y 31 dic y 1 ene, y que «Guardar cambios» guarde solo lo tocado.
-- Falta: el plazo de respuesta de marketing (atiende los casos), cómo se atiende la barra, si se lee el código de barras del pase, y del carrito: cuándo se paga, aviso de «listo» por WhatsApp y extras por bebida. El carrito aún no se le pasa a Osmaro. Los textos de la demo siguen en voseo, falta pasarlos a «tú».
+- Falta: el plazo de respuesta de marketing (atiende los casos), cómo se atiende la barra, si se lee el código de barras del pase, y del carrito: cuándo se paga, aviso de «listo» por WhatsApp y extras por bebida. El carrito aún no se le pasa a Osmaro. Los textos de la demo ya están en «tú» (hilo 2, 23 dic).
 - Dónde seguir: `web-reservas/compilado/` (`00_EMPEZAR_AQUI.md`, `CONTRATO_DE_INTEGRACION.md`, `funciones_que_faltan.md`).
 
 ## Cómo seguir sin contexto
