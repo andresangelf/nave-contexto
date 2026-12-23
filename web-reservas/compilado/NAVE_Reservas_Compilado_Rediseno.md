@@ -2,7 +2,7 @@
 
 22 de diciembre de 2026. Reúne en un solo lugar las correcciones de dos recorridos: reservar una sala en el sitio web y reservar o consultar por mensajes (Messenger hoy; Instagram y WhatsApp próximamente). Está escrito para que lo entienda cualquier persona y para que una IA pueda usarlo como instrucción de trabajo.
 
-Estado de esta versión: 22 de diciembre de 2026, noche. Ya están diseñadas en Figma y programadas como demostración en `nave-new-cafe` las siete funciones prioritarias de la sección 11. Lo que falta conectar al sistema real está marcado como «Demo» en la columna «Estado hoy» de la sección 7 y explicado en `02_Integracion/CONTRATO_DE_INTEGRACION.md`. El carrito de Café está en proceso: el lado del cliente ya está diseñado y se programa en la demostración; la pantalla del equipo se está diseñando.
+Estado de esta versión: 22 de diciembre de 2026, noche. Ya están diseñadas en Figma y programadas como demostración en `nave-new-cafe` las siete funciones prioritarias de la sección 11. Lo que falta conectar al sistema real está marcado como «Demo» en la columna «Estado hoy» de la sección 7 y explicado en `02_Integracion/CONTRATO_DE_INTEGRACION.md`. El carrito de Café también está diseñado y programado como demostración, con la pantalla de Pedidos del equipo, y se conecta después de las reservas.
 
 ## Cómo usar este documento
 
@@ -257,7 +257,7 @@ El diseño está en Figma y hay una versión en código con datos de demostraci�
 - Programado como demostración, con datos inventados: los cuatro pasos, Mi reserva, el descuento de ESI, el enlace del chat, el menú de Café, el calendario del día y de la semana, bloquear y quitar bloqueos, reservas, salas, equipo, datos del café, casos del agente, y en el host: hoy, nueva reserva, por llegar con carné de ESI, en curso, extender y liberar. Skeletons de carga en cada pantalla, trama de puntos, logo oficial en vectores.
 - Nada se guarda: las reservas viven en la memoria del navegador y un aviso ámbar lo dice en cada pantalla. La hora es la del navegador, no la de El Salvador. Falta conectar el sistema real (contrato de integración, secciones 2 y 5).
 - Los datos de las salas están en `src/data/salas.ts`, los del menú en `src/data/cafe.ts` y los casos de ejemplo en `src/data/casos.ts`. Los colores y tamaños, en `src/styles/tokens.css`.
-- En proceso: el carrito de Café. Del lado del cliente ya está diseñado en Figma (tamaño y extras 1253:11147, tu pedido 1253:11474, confirmar 1254:11701, pedido recibido 1254:12471) y se está programando en la demostración. La pantalla donde el equipo recibe los pedidos también está diseñada (lista 1261:3774, pedido abierto 1262:3990, marcar agotado 1262:4155). Quedan abiertas con Ángel tres cosas: cuándo se paga el pedido, si el aviso de «listo» va por WhatsApp y qué extras aplican a cada bebida. No se conecta al sistema real hasta resolverlas.
+- Carrito de Café, diseñado y programado como demostración. Cliente: tamaño y extras 1253:11147, tu pedido 1253:11474, confirmar 1254:11701, pedido recibido 1254:12471. Equipo: pantalla Pedidos (Figma 1261:3774, en la demo `/host/pedidos`). Decidido por Ángel (23 dic): lo que es para llevar se paga al recoger y lo que va a la sala se paga junto con la reserva; el aviso de «listo» por WhatsApp lo hace el equipo a mano y no entra en el sistema; los extras son leche vegetal en bebidas con leche, jarabe en todas y shot extra en las que llevan café. Se conecta después de las reservas.
 - Sin hacer: la vista previa del enlace compartido, el correo de confirmación, y las funciones de segunda tanda (sección 11).
 - Se instala con `npm i`, se prueba con `npm run dev` y se compila con `npm run build`. Hay una versión publicada de demostración en https://nave-new-cafe.vercel.app.
 - Las fuentes Standerd y Lenia Mono vienen del Drive de NAVE y no se versionan ni van en este paquete, porque los repositorios son públicos y tienen licencia. Sin ellas, la web cae a Inter Tight y JetBrains Mono. Falta decidir cómo servirlas en producción (repositorio privado, o confirmar que la licencia permite redistribuirlas).
@@ -440,7 +440,7 @@ El archivo `voz_houston_ejemplos.md` (y su copia `.jsonl`, un ejemplo por línea
 | 32 | Enviar correo y evento de calendario con dirección y mapa. Recordatorio por WhatsApp un día antes, con «confirmo» y «no puedo ir» | 23, 26 | 24 | Desarrollador | Demo solo el calendario. Correo y recordatorio: sin diseñar |
 | 33 | Botones para apartar, ver otra sala, confirmar, cómo llegar y cancelar en el chat | | 23 | Desarrollador | Sistema y bot |
 | 34 | Escoger portada, orden de fotos y orden de las salas desde el panel: Eagle, Voyager, Atlantis, Artemis, Founders Room, Garage, Hangar | 24 | | Desarrollador | Sistema |
-| 35 | Publicar la carta del local: sin Órbita, Houston ni Pan con pollo, y la quesadilla a $2.75, no a $2.50 | 25 | | Desarrollador | En proceso: lado cliente diseñado y en la demo; pantalla del equipo en diseño |
+| 35 | Publicar la carta del local: sin Órbita, Houston ni Pan con pollo, y la quesadilla a $2.75, no a $2.50 | 25 | | Desarrollador | Demo con pedido del cliente y pantalla del equipo. Conectar después de las reservas |
 | 36 | Panel de host: abrir con el día de hoy, marcar llegada y pago, confirmar antes de liberar, quitar cifras fijas | 27 | | Desarrollador | Demo (hoy, por llegar, en curso, extender, liberar). Sistema: conectar |
 | 37 | Quitar el PIN y las cerraduras de todo el sitio | 29 | | Desarrollador | Demo (no hay PIN). Sistema: quitarlo del sitio actual |
 | 38 | Montajes del Hangar: auditorio, escuela y cóctel. Falta el cupo de escuela (hoy dice 22) y de cóctel | 30 | | Desarrollador y Ángel | Demo con tres montajes, sin cupos. Faltan los cupos |
@@ -481,7 +481,7 @@ Cosas que los materiales de Ángel dicen distinto, o que nadie ha decidido. Mien
 | Datos de factura | Decidido: NRC, nombre, correo y número telefónico | Pedirlos en el paso 3, solo a quien los necesite |
 | «Quiero pedir algo de la barra» | Falta definir cómo lo atiende el equipo | Se recibe como nota opcional de la reserva |
 | Fuentes tipográficas | Standerd y Lenia Mono en un repositorio público | Se sirven con Inter Tight y JetBrains Mono hasta decidir |
-| Carrito de Café | El menú y los precios del Figma de Café no son los del sitio actual. El pedido del cliente y la pantalla donde el equipo lo recibe están diseñados | Lado cliente en la demostración, no se conecta. Abiertas con Ángel: cuándo se paga el pedido, si el aviso de «listo» va por WhatsApp y qué extras aplican a cada bebida |
+| Carrito de Café | El menú y los precios del Figma de Café no son los del sitio actual. El pedido del cliente y la pantalla de Pedidos del equipo están diseñados y en la demo | Se conecta después de las reservas. Decidido: para llevar se paga al recoger, a la sala junto con la reserva; el aviso de «listo» es manual; extras como se propusieron |
 | Productos que solo están en el sitio actual | Órbita, Houston, Pan con pollo, Pupusa revuelta y Semita de piña no están en el menú de Café. El menú decía «Pie de manzana» y las stories «Pie de higo» | Decidido: no se venden esos cinco productos, es «Pie de higo» y valen los precios del menú de Café |
 | Días cerrados cada año | La demo tiene la lista fija 24, 25 y 31 de diciembre de 2026 y 1 de enero de 2027 | Decidido: se repiten cada año. Se cargan esas cuatro fechas todos los años |
 | Montajes de las salas pequeñas | La demo ofrece Reunión, Escuela y Auditorio. Ángel solo definió los del Hangar | Solo el Hangar tiene montajes confirmados |
@@ -640,4 +640,4 @@ El orden de trabajo sugerido: primero las pantallas que ya tienen todo lo que ne
 | H1 Reserva manual | Sí | Sí: «Nueva reserva» en `/host` | Operaciones Buscar, Apartar y Confirmar con canal «Equipo» |
 | H2 Reserva en curso | Sí: por llegar, en curso, extender y liberar | Sí, incluido el carné de ESI y «No vino» | Estados guardados, cobro de la extensión y disponibilidad real |
 
-Las segundas ocho no tienen Figma ni código. Del carrito de Café, el lado del cliente está diseñado y se programa en la demostración, y la pantalla del equipo se diseña ahora.
+Las segundas ocho no tienen Figma ni código. El carrito de Café, en cambio, ya está diseñado y programado en la demostración, con la pantalla del equipo.

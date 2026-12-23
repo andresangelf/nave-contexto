@@ -26,7 +26,7 @@ Empieza por este archivo. Tarda 5 minutos.
 | **Le toca a Osmaro conectarlo al sistema real:** disponibilidad única, apartar, confirmar, cambiar, cancelar, bloquear, horario y días cerrados, estados, casos, y el enlace de cada reserva | `02_Integracion/CONTRATO_DE_INTEGRACION.md` |
 | **Le toca al bot (con Osmaro):** confirmar solo con lo que devolvió el sistema, cancelar y cambiar desde el chat, pasar casos al equipo, armar el enlace al sitio | Compilado, secciones 3, 6 y 7 |
 | **Urgente en el sitio actual:** cerrar el 24, 25 y 31 de diciembre y el 1 de enero | Compilado, trabajo 1 |
-| **En proceso:** el carrito de Café. El lado del cliente está diseñado y se programa en la demostración. La pantalla del equipo para recibir pedidos se está diseñando. No conectar todavía | Contrato, sección 8 |
+| **Diseñado y programado como demostración, para conectar después de las reservas:** el carrito de Café (el cliente elige tamaño y extras y confirma; el equipo recibe, prepara y entrega en Pedidos) | Contrato, sección 8 |
 | Sin diseñar todavía: recordatorios, avisarme si se libera, reportes, avisos al equipo, convenios, mover reserva, preparar la sala, pantalla del café | Compilado, sección 11 |
 
 ## Decisiones de Ángel (22 dic) y lo que sigue abierto
@@ -41,14 +41,14 @@ Ya decididas, úsalas como regla:
 6. Menú: no siguen Órbita, Houston, Pan con pollo, Pupusa revuelta ni Semita de piña. Es «Pie de higo». Valen los precios del menú, no los del sitio actual.
 7. Factura: se piden cuatro datos: NRC, nombre, correo y número telefónico.
 8. Código de reserva: formato NV4821 (NV y cuatro dígitos).
-9. El repositorio `nave-new-cafe` queda público y se suben las fuentes tipográficas ahí. Este paquete no las incluye.
+9. Carrito de Café: para llevar se paga al recoger y a la sala, junto con la reserva. El aviso de «listo» por WhatsApp es manual y no se incluye. Extras: leche vegetal en bebidas con leche, jarabe en todas y shot extra en las que llevan café.
+10. El repositorio `nave-new-cafe` queda público y se suben las fuentes tipográficas ahí. Este paquete no las incluye.
 
 Siguen abiertas, no las resuelvas por tu cuenta: déjalas abiertas o pregúntale a Ángel. Mientras tanto usa lo que dice la columna «Se usa mientras tanto» de la sección 8 del compilado.
 
 - En cuánto tiempo responde marketing a un caso.
 - Cómo se atiende «Quiero pedir algo de la barra».
 - Si el código de barras del pase lo lee el equipo al llegar.
-- Del carrito de Café: cuándo se paga el pedido, si el aviso de «listo» va por WhatsApp y qué extras aplican a cada bebida.
 
 ## Instrucción para la IA
 
@@ -79,7 +79,7 @@ REGLAS
   cuando el sistema respondió que sí.
 - NAVE no tiene cerraduras electrónicas: ni PIN, ni apertura remota. Se paga en
   persona, antes de entrar. Cancelar no cuesta.
-- El carrito de Café está en proceso (cliente diseñado, pantalla del equipo en diseño, tres decisiones abiertas): no lo conectes al sistema real todavía.
+- El carrito de Café ya está diseñado y programado en la demo, con la pantalla de Pedidos del equipo. Conéctalo después de las reservas. El aviso de «listo» por WhatsApp lo hace el equipo a mano: no lo automatices.
 - Nunca pidas, escribas ni subas claves, tokens ni datos de clientes. Los
   repositorios de NAVE son públicos.
 - Los textos de cara al cliente van en español, de tú, sin jerga técnica y sin
