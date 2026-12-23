@@ -48,7 +48,7 @@ El lugar más grande de la pantalla lo ocupan la hora, la fecha, la temperatura 
 
 **Debe cambiar:** arriba van una foto de sala, el precio de entrada y la pregunta: cuántos son, qué día y a qué hora. El tablero se queda, porque es lo que más se siente NAVE, pero debajo del buscador, con los nombres completos, horas reales y un botón para reservar cada sala. Después vienen todas las salas con foto y precio (cambios 4 y 15).
 
-![Inicio propuesto: Reservá tu sala desde 15 dólares la hora, buscador con cuatro preguntas y, debajo, el tablero Libres hoy a todo el ancho](capturas/nueva_01_inicio.jpg)
+![Inicio propuesto: Reserva tu sala desde 15 dólares la hora, buscador con cuatro preguntas y, debajo, el tablero Libres hoy a todo el ancho](capturas/nueva_01_inicio.jpg)
 
 Propuesta: el buscador arriba y, debajo, el tablero con las salas libres de hoy.
 
@@ -72,7 +72,7 @@ Encima de las salas hay una explicación escrita para programadores: «candado a
 
 Las que más le convenían acaban de desaparecer. Atlantis, Artemis y Founders Room son justo para seis y cuestan $15, pero el filtro las esconde. Le queda pagar más por una sala medio vacía o irse.
 
-**Debe cambiar:** preguntar cuántos son y ordenar las salas de la más justa a la más grande, con el total de cada una (cambio 7). En lugar del texto técnico puede decir «Reservá en un minuto y pagá en el local» (cambio 16). También hay que quitar «Podcast» y las cifras viejas, «8 espacios · 3 a 46 personas» (cambio 11).
+**Debe cambiar:** preguntar cuántos son y ordenar las salas de la más justa a la más grande, con el total de cada una (cambio 7). En lugar del texto técnico puede decir «Reserva en un minuto y paga en el local» (cambio 16). También hay que quitar «Podcast» y las cifras viejas, «8 espacios · 3 a 46 personas» (cambio 11).
 
 ![Propuesta: cinco salas libres para seis personas, de la más justa a la más grande, con el total de cada una](capturas/nueva_03_salas_libres.jpg)
 
@@ -122,7 +122,7 @@ Hoy: la duración, el total y el botón.
 
 Andrea baja a revisar cuánto va a pagar. La duración se llama «Duración del Vuelo» (1). El total está claro, $15, y eso hay que conservarlo, pero debajo dice «Garantía fianza: $0.00», que suena a otro cobro (2). El botón dice «Bloquear Franja y Continuar ($15.00)» (3). «Bloquear» le suena a que algo se traba. Duda un momento y lo presiona, pensando que la sala va a quedar a su nombre. Todavía no ha reservado nada, y nadie le ha dicho que se paga en el local.
 
-**Debe cambiar:** el botón puede decir «Reservar por $15» y, debajo, «Sin crear cuenta. Pagás en el local». La duración se pregunta con «¿Cuánto tiempo?» y la línea de la fianza se quita (cambio 16). El lenguaje de vuelo puede quedarse en la ambientación; un botón tiene que decir lo que hace.
+**Debe cambiar:** el botón puede decir «Reservar por $15» y, debajo, «Sin crear cuenta. Pagas en el local». La duración se pregunta con «¿Cuánto tiempo?» y la línea de la fianza se quita (cambio 16). El lenguaje de vuelo puede quedarse en la ambientación; un botón tiene que decir lo que hace.
 
 ![Propuesta: página de Artemis con fotos, día, hora, duración, personas, total y el botón Reservar por 30 dólares](capturas/nueva_06_sala.jpg)
 
@@ -182,7 +182,7 @@ Hoy: la hora ya apartada. La respuesta del servidor es simulada.
 
 Andrea presiona el botón otra vez. Ahora aparece una barra encima de las fotos, con «Confirmar» en la esquina (1) y un reloj que ya empezó a correr: quedan menos de 10 minutos (2). El botón de siempre cambió a «Franja Protegida (Continuar al Pago)» (3). Son dos botones naranjas para lo mismo, con palabras distintas, y uno habla de un pago que no va a pasar ahí. Si recarga la página, la barra desaparece y la hora sigue bloqueada hasta que vence el tiempo.
 
-**Debe cambiar:** una sola pantalla con un solo botón (cambio 14). El tiempo se puede decir con palabras, «Apartada para vos por 9:42», y recargar no borra nada (cambio 21).
+**Debe cambiar:** una sola pantalla con un solo botón (cambio 14). El tiempo se puede decir con palabras, «Apartada para ti por 9:42», y recargar no borra nada (cambio 21).
 
 ### 14. O le dicen que la hora ya no está
 
@@ -307,7 +307,7 @@ Van en orden de prioridad. No aparece lo que ya está hecho: las fotos editadas 
 | 13 | Bloquear salas, horas y fechas desde admin y host | [17. Editar espacio](#17-el-equipo-quiere-cerrar-el-viernes-25), y panel nuevo | Primera tanda | Desarrollador |
 | 14 | Reservar en una sola pantalla, sin inicio de sesión, encuesta ni segundo «Bloquear Franja» | [9 a 13. La reserva](#9-le-piden-iniciar-sesión) | Segunda tanda | Desarrollador |
 | 15 | Mostrar salas con foto y precio al entrar, y nombres completos en el tablero | [3. Inicio](#3-abre-la-página-en-la-computadora) | Segunda tanda | Desarrollador |
-| 16 | Escribir botones y avisos claros, de «vos» y sin jerga técnica | [8. Botón](#8-presiona-bloquear-franja-y-continuar) y [14. Aviso](#14-o-le-dicen-que-la-hora-ya-no-está) | Segunda tanda | Desarrollador |
+| 16 | Escribir botones y avisos claros, de «tú» y sin jerga técnica | [8. Botón](#8-presiona-bloquear-franja-y-continuar) y [14. Aviso](#14-o-le-dicen-que-la-hora-ya-no-está) | Segunda tanda | Desarrollador |
 | 17 | Subir el contraste a 4.5 y la letra a 12 píxeles o más | [15. Confirmar](#15-revisa-todo-otra-vez-y-confirma), y en todas | Segunda tanda | Desarrollador |
 | 18 | Pedir montaje, café y datos de factura, sin obligar | [10. Datos](#10-escribe-sus-datos) | Segunda tanda | Desarrollador |
 | 19 | Poner las normas a la vista: cancelar no cuesta y se paga antes de entrar | [15. Confirmar](#15-revisa-todo-otra-vez-y-confirma) | Segunda tanda | Desarrollador |

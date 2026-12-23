@@ -75,13 +75,14 @@ Cambiar no es un estado: es una operación que deja la reserva Confirmada con ot
 
 El teléfono que muestran los paneles (`tel()` en `src/admin/Operacion.tsx`) se calcula a partir del identificador. Las marcas de ESI de las reservas de ejemplo salen de un cálculo (`esEsi()`: una de cada tres). Nada de eso existe en el sistema real. Lo real: WhatsApp y correo que dio la persona, y la marca de ESI que eligió en el paso 3 (más la verificación del carné que hace el host).
 
-### 4.3 Supuestos de la demo que Ángel no ha confirmado
+### 4.3 Supuestos de la demo y decisiones de Ángel
 
 - Montajes de las salas pequeñas: `Reunión`, `Escuela`, `Auditorio`. Ángel solo definió los del Hangar (Auditorio, Escuela, Cóctel). Los de las otras salas son una suposición.
-- Condición del descuento de ESI: presentar el carné al llegar.
-- Si los días cerrados se repiten todos los años.
+- Decidido por Ángel: el descuento de ESI se confirma con el carné al llegar; sin carné se paga completo. Los días cerrados (24, 25 y 31 de diciembre y 1 de enero) se repiten todos los años. El formato de la referencia es NV y cuatro dígitos.
+- Decidido por Ángel: Hangar en 70 personas en auditorio, escuela y cóctel, por ahora.
+- Factura: se piden NRC, correo, teléfono, nombre y número. Falta saber qué número es.
+- Textos de la demo: todavía están en voseo y se están pasando a «tú». Los textos finales van de «tú».
 - Cómo se atiende «Quiero pedir algo de la barra».
-- Los cupos del Hangar por montaje no existen: no se muestran ni se inventan.
 
 ## 5. Operaciones que necesita el sistema
 
@@ -146,7 +147,7 @@ Qué hace la pantalla: si todo está libre, abre el paso 3 con todo puesto («Se
 - El enlace de cada reserva lleva un token largo. La referencia corta se puede mostrar al cliente, pero no abre nada por sí sola.
 - Permisos: el host ve el día, marca llegada y pago, extiende horas y bloquea salas. Precios, fotos y usuarios son solo de admin.
 - Registrar quién hace cada cambio. El panel actual tiene registro de cambios: mantenerlo y que cubra reservas, bloqueos, precios y usuarios.
-- Las fuentes tipográficas (Standerd y Lenia Mono) tienen licencia y no están en el paquete ni en el repositorio. La demo cae a Inter Tight y JetBrains Mono.
+- Las fuentes tipográficas (Standerd y Lenia Mono) tienen licencia. Ángel decidió que el repositorio `nave-new-cafe` quede público y que las fuentes se suban ahí. No vienen en este paquete. Mientras tanto la demo cae a Inter Tight y JetBrains Mono.
 
 ## 10. Orden de trabajo sugerido
 

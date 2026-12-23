@@ -22,24 +22,24 @@ Los precios y las horas son los que están publicados hoy en la web, en el orden
 - **Horario:** lunes a sábado de 7:00 a. m. a 7:00 p. m.; domingo de 7:00 a. m. a 6:00 p. m.
 - **Días cerrados:** 24, 25 y 31 de diciembre y 1 de enero.
 - **Pago y cancelación:** se paga en persona, antes de entrar. Cancelar no tiene costo.
-- **Montajes del Hangar:** auditorio (70), escuela y cóctel. El sitio dice «Tipo colegio» con 22 y todavía muestra «Mesa de trabajo» con 12, que ya no va. Falta confirmar cuántos caben en escuela y en cóctel.
+- **Montajes del Hangar:** auditorio (70), escuela y cóctel. El sitio dice «Tipo colegio» con 22 y todavía muestra «Mesa de trabajo» con 12, que ya no va. Ángel decidió dejar escuela y cóctel también en 70 por ahora (provisional).
 - **Cerraduras:** NAVE no tiene cerraduras electrónicas. No se promete PIN ni apertura remota.
 - **Permisos:** host ve el día, marca llegada y pago, y puede bloquear salas. Precios, fotos y usuarios quedan solo para admin.
 - **No usar las calificaciones guardadas en el sitio** (4.9 con 14 a 45 reseñas por sala). La web no las muestra y no encontré de qué clientes salen.
 
 ## Textos propuestos para la web
 
-El sitio habla de «tú» y las redes de NAVE, de «vos». La propuesta usa «vos».
+Decidido por Ángel (22 dic): el sitio y Houston hablan de «tú».
 
 | Hoy dice | Diría |
 | --- | --- |
 | Bloquear Franja y Continuar ($30.00) | Reservar por $30 |
 | Duración del Vuelo | ¿Cuánto tiempo? |
 | Aforo: 5 a 8 Pax | ¿Cuántos son? |
-| ¡Casi! Franja en curso · Código HTTP 409 · Colisión de reserva | Esa hora se acaba de ocupar. Tenés libre a las 16:00, o a la misma hora en Atlantis |
-| Reserva instantánea con candado atómico en memoria y validación GiST en base de datos | Reservá en un minuto y pagá en el local |
+| ¡Casi! Franja en curso · Código HTTP 409 · Colisión de reserva | Esa hora se acaba de ocupar. Tienes libre a las 16:00, o a la misma hora en Atlantis |
+| Reserva instantánea con candado atómico en memoria y validación GiST en base de datos | Reserva en un minuto y paga en el local |
 | Garantía fianza: $0.00 | Quitarlo: hace pensar en un cobro que no existe |
-| Se paga en el local al finalizar tu visita | Pagás en persona, antes de entrar. Cancelar no cuesta nada |
+| Se paga en el local al finalizar tu visita | Pagas en persona, antes de entrar. Cancelar no cuesta nada |
 | Huésped | Solo el nombre de la persona |
 | Reservar el Sala Hangar | Reservar el Hangar |
 | MQTT\_TLS, HMAC-SHA256, RFC 5545 Sync OK, Sistemas Operativos 100% | Quitarlos |

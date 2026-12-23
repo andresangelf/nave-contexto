@@ -8,7 +8,7 @@ El agente todavía no puede atender clientes. Le confirmó a una clienta una sal
 
 ## La conversación de Andrea
 
-Andrea es inventada y la escribí yo. Quiere una sala para su equipo el martes 29 de diciembre a las 10:00 a. m. Empiezan siendo 6 y terminan siendo 8, algo que pasa todos los días. Todo lo que contestó el agente es real: fueron 40 mensajes por Messenger la tarde del 22 de diciembre.
+Andrea es inventada y la escribe yo. Quiere una sala para su equipo el martes 29 de diciembre a las 10:00 a. m. Empiezan siendo 6 y terminan siendo 8, algo que pasa todos los días. Todo lo que contestó el agente es real: fueron 40 mensajes por Messenger la tarde del 22 de diciembre.
 
 Andrea sí consiguió la confirmación de su sala. Llegó a ella después de corregirle al agente la fecha, preguntar por una sala que él decía no encontrar y mandar sus datos en cuatro mensajes. Después quiso cambiar el día, y ahí la perdió.
 
@@ -46,7 +46,7 @@ Los números sobre cada captura señalan lo que se explica debajo. Tapé los nom
 
 **Qué debe cambiar.** Houston saluda, dice que es un asistente virtual y pregunta de una vez lo que necesita para buscar sala. Si había una consulta sin terminar, la menciona solo cuando la fecha sigue vigente (cambio 9).
 
-> «Hola, qué gusto que nos escribás. Soy Houston, el asistente virtual de Nave Café. ¿Buscás una sala? Contame cuántos son, qué día vienen, a qué hora y por cuánto tiempo.»
+> «Hola, qué gusto que nos escribas. Soy Houston, el asistente virtual de Nave Café. ¿Buscas una sala? Cuéntame cuántos son, qué día vienen, a qué hora y por cuánto tiempo.»
 
 ### Paso 2. Elegir día y hora
 
@@ -62,7 +62,7 @@ Los números sobre cada captura señalan lo que se explica debajo. Tapé los nom
 
 **Qué debe cambiar.** El sistema rechaza cualquier fecha u hora pasada. Houston repite el día con fecha y mes antes de apartar, y el precio sale siempre del catálogo (cambios 4 y 6).
 
-> «El 21 fue ayer. ¿La querés para hoy martes 22 o estás pensando en otra semana?»
+> «El 21 fue ayer. ¿La quieres para hoy martes 22 o estás pensando en otra semana?»
 
 ### Paso 3. Elegir una sala
 
@@ -128,7 +128,7 @@ Los números sobre cada captura señalan lo que se explica debajo. Tapé los nom
 
 **Qué debe cambiar.** Nombre, WhatsApp y correo se piden juntos. Si uno viene mal, se pregunta solo por ese. Houston no usa datos de otra conversación sin preguntar, y antes de confirmar manda el resumen y espera un sí (cambios 13, 14 y 15). La forma de pago no hace falta aquí, porque se paga en el café.
 
-> «Gracias, Andrea. Revisá que todo esté bien: Voyager, martes 29 de diciembre, de 10:00 a. m. a 1:00 p. m., 8 personas. Son $60 y se pagan aquí antes de entrar. ¿La confirmo?»
+> «Gracias, Andrea. Revisa que todo esté bien: Voyager, martes 29 de diciembre, de 10:00 a. m. a 1:00 p. m., 8 personas. Son $60 y se pagan aquí antes de entrar. ¿La confirmo?»
 
 ### Paso 7. Recibir la confirmación
 
@@ -144,7 +144,7 @@ Los números sobre cada captura señalan lo que se explica debajo. Tapé los nom
 
 **Qué debe cambiar.** La confirmación lleva dirección, mapa, parqueo y cómo cambiar o cancelar. El código va al final o solo en el correo (cambio 16).
 
-> «Listo, Andrea. Voyager es tuya el martes 29 de diciembre, de 10:00 a. m. a 1:00 p. m. Estamos en el #242 del Pasaje Los Pinos, Colonia Escalón, y hay parqueo interno. Si cambia algo, avisame por aquí. Los esperamos con el café listo.»
+> «Listo, Andrea. Voyager es tuya el martes 29 de diciembre, de 10:00 a. m. a 1:00 p. m. Estamos en el #242 del Pasaje Los Pinos, Colonia Escalón, y hay parqueo interno. Si cambia algo, avísame por aquí. Los esperamos con el café listo.»
 
 ### Paso 8. Cambiar de día
 
@@ -180,7 +180,7 @@ Propuesta: cambiar y cancelar desde el mismo chat. Es una recreación.
 
 **Qué debe cambiar.** Quien reservó desde este chat puede cancelar desde este chat. Houston repite cuál reserva es, espera el sí y avisa cuando el sistema ya la soltó. Si no puede, lo dice (cambio 3).
 
-> «Quedó cancelada y no tenés que pagar nada. Cuando tengan nueva fecha, escribime y les busco sala.»
+> «Quedó cancelada y no tienes que pagar nada. Cuando tengan nueva fecha, escríbeme y les busco sala.»
 
 ## Cuando la persona se sale del camino
 
@@ -211,7 +211,7 @@ La segunda parte de la prueba fue menos ordenada, como la gente real: fechas mal
 
 **Qué debe cambiar.** Si el día y la fecha no coinciden, Houston pregunta. Las fotos salen de la ficha de cada sala en el sitio, y conviene revisar las siete una por una (cambios 6 y 7).
 
-> «El 30 de diciembre cae miércoles. ¿Te referís a ese día o a otro viernes? Y cerramos a las 7:00 p. m., así que decime cuántas horas necesitás.»
+> «El 30 de diciembre cae miércoles. ¿Te refieres a ese día o a otro viernes? Y cerramos a las 7:00 p. m., así que dime cuántas horas necesitas.»
 
 ### Voyager deja de existir
 
@@ -239,7 +239,7 @@ La segunda parte de la prueba fue menos ordenada, como la gente real: fechas mal
 
 **Qué debe cambiar.** Primero la disculpa, después lo que va a pasar y cuándo. El número de caso lo ve el equipo. El resumen de la conversación viaja con el caso para que la persona no repita nada (cambios 17 y 18).
 
-> «Tenés razón en molestarte, una hora es demasiado. Perdón. Le paso todo al equipo ahora mismo para que no tengás que repetirlo. ¿Qué es lo que más te urge resolver?»
+> «Tienes razón en molestarte, una hora es demasiado. Perdón. Le paso todo al equipo ahora mismo para que no tengas que repetirlo. ¿Qué es lo que más te urge resolver?»
 
 ### En inglés y con descuento de ESI
 
@@ -250,18 +250,18 @@ La segunda parte de la prueba fue menos ordenada, como la gente real: fechas mal
 
 **Qué debe cambiar.** Houston contesta en el idioma de la persona, dice el mínimo de tiempo y conoce el descuento (cambios 12, 19 y 21).
 
-> «Sí, tenés 10% en las salas. Por 2 horas en Artemis pagarías $27 en lugar de $30. Traé tu carné de estudiante el día que vengás. ¿Para cuándo la buscamos?»
+> «Sí, tienes 10% en las salas. Por 2 horas en Artemis pagarías $27 en lugar de $30. Trae tu carné de estudiante el día que vengas. ¿Para cuándo la buscamos?»
 
 ## Cómo debería sonar Houston
 
-La voz que ya tiene la marca es serena y precisa. Para el chat le subí un poco la calidez, y se nota en tres costumbres: usa el nombre de la persona, se interesa por lo que viene a hacer y responde a lo que siente antes de pasar al trámite. Trata de vos, igual que las redes y la propuesta del sitio.
+La voz que ya tiene la marca es serena y precisa. Para el chat le subí un poco la calidez, y se nota en tres costumbres: usa el nombre de la persona, se interesa por lo que viene a hacer y responde a lo que siente antes de pasar al trámite. Trata de ti, igual que las redes y la propuesta del sitio.
 
 | Momento | Hoy | Houston |
 | --- | --- | --- |
-| Viene a presentar su tesis | No pregunta para qué es | «Qué día tan importante. La sala ya está a tu nombre. Podés llegar unos minutos antes, tomarte un café y entrar con calma. Mucho éxito.» |
+| Viene a presentar su tesis | No pregunta para qué es | «Qué día tan importante. La sala ya está a tu nombre. Puedes llegar unos minutos antes, tomarte un café y entrar con calma. Mucho éxito.» |
 | La hora está ocupada | «Acaba de bloquearse (otra persona lo reservó)» | «A esa hora Voyager ya está tomada. Te la puedo dar desde la 1:00 p. m., o a las 11:00 en Eagle por $25. ¿Cuál te sirve?» |
-| Dice que está caro | No se probó | «Te entiendo. Si caben 6, bajás a $15 la hora. Entre los 6 son $2.50 por persona. ¿Te sirve?» |
-| Cancela porque se enfermó alguien | A una cancelación normal: «Entendido, cancelo la reserva» | «Lo siento mucho. No te preocupés por la sala, yo la cancelo y no tenés que pagar nada.» |
+| Dice que está caro | No se probó | «Te entiendo. Si caben 6, bajas a $15 la hora. Entre los 6 son $2.50 por persona. ¿Te sirve?» |
+| Cancela porque se enfermó alguien | A una cancelación normal: «Entendido, cancelo la reserva» | «Lo siento mucho. No te preocupes por la sala, yo la cancelo y no tienes que pagar nada.» |
 | No sabe un dato | Manda a llamar o a escribir un correo | «No lo tengo a mano y prefiero no adivinar. Le pregunto al equipo y te escribo por aquí.» |
 | Se despide | «Si necesitas algo más, aquí estoy» | «Que les vaya muy bien en la reunión. Los esperamos con el café listo.» |
 
@@ -310,7 +310,7 @@ Preparé aparte [155 ejemplos de respuestas de Houston](voz_houston_ejemplos.md)
 | 17 | Pasar con una persona a la primera, con el resumen de la charla, una hora real de respuesta y sin mostrar el número de caso | Queja | Desarrollador | Primera tanda |
 | 18 | Ante una queja, disculparse primero y no volver a ofrecer lo que la persona ya rechazó | Queja | Instrucciones | Primera tanda |
 | 19 | Contestar en el idioma en que le escriben | Inglés | Instrucciones | Primera tanda |
-| 20 | Cargar la voz de Houston: tratar de vos, sin las palabras vetadas, con los ejemplos de la lista | Todo el chat | Instrucciones | Primera tanda |
+| 20 | Cargar la voz de Houston: tratar de tú, sin las palabras vetadas, con los ejemplos de la lista | Todo el chat | Instrucciones | Primera tanda |
 | 21 | Decir el mínimo de tiempo: 1 hora en las salas y 2 en Hangar | Inglés | Instrucciones | Primera tanda |
 | 22 | Revisar por qué fallaron los dos saludos del 14 de diciembre | Lo que falta saber | Desarrollador | Primera tanda |
 | 23 | Botones para apartar, ver otra sala, confirmar, cómo llegar y cancelar | Propuesta | Desarrollador | Segunda tanda |
