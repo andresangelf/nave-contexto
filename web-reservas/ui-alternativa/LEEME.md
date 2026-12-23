@@ -85,12 +85,13 @@ Pedido por Ángel el 22 de diciembre: «Todo ese flujo de carrito café». Vista
 - Cada producto agregado muestra «−», la cantidad y «+». El «+» no cambia de lugar, así que se puede tocar varias veces seguidas.
 - Las reglas de cada caso están en Nota_pedido_de_cafe.png (Figma, nodo 1256:14735).
 
-Supuestos por confirmar:
+Decidido por Ángel el 22 de diciembre:
 
 - Para llevar se paga en la barra, al recoger. A la sala se paga junto con la reserva.
-- El aviso de «listo» llega por WhatsApp.
-- Se puede cancelar sin costo mientras la barra no lo prepare.
-- Qué bebidas aceptan leche vegetal, jarabe y shot extra. El menú da los precios, pero no dice en cuáles.
+- El sistema no envía avisos. Cuando el pedido está listo, el equipo escribe por WhatsApp a mano. El cliente también ve el estado en su pedido.
+- Leche vegetal en las bebidas con leche, jarabe en todas y shot extra en las que llevan café.
+
+Por confirmar: que se pueda cancelar sin costo mientras la barra no lo prepare.
 
 El equipo recibe los pedidos en Host 7, 8 y 9, en `paneles/`. Vista rápida en Vista_previa_pedidos_equipo.jpg.
 

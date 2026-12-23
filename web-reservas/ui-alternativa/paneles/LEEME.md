@@ -59,8 +59,8 @@ Pedida por Ángel el 22 de diciembre («Todo ese flujo de carrito café»). Se a
 
 - El pedido pasa por tres estados: Recibido, En preparación y Listo. Cada uno tiene un solo botón para avanzar: «Empezar», «Está listo» y «Entregado y pagó».
 - Se ordenan por la hora de entrega. Solo el más urgente lleva el botón naranja.
-- «Está listo» le avisa al cliente. El aviso por WhatsApp está por confirmar.
-- Los pedidos a una sala se cobran con la reserva; los de para llevar, al recoger. También está por confirmar.
+- «Está listo» cambia el estado que ve el cliente. No envía ningún mensaje: el equipo escribe por WhatsApp a mano, desde el pedido abierto (Ángel, 22 dic).
+- Los pedidos a una sala se cobran con la reserva; los de para llevar, al recoger. Confirmado por Ángel el 22 de diciembre.
 - «Cancelar el pedido» sirve si el cliente lo pide o si no pasa a recogerlo.
 - Lo que se marca como agotado sale en gris en el menú, sin «+», hasta que se desmarca.
 - El número junto a «Pedidos» cuenta los que nadie empezó. En celular, el punto del menú avisa de pedidos o casos.

@@ -44,7 +44,8 @@ No inventes esas respuestas: pregúntaselas.
 - Archivo de Figma: `Ol6gNUSuwNLbNZyemQISgG`. Páginas: reservas y Café (nodo 1199:1019) y paneles de admin y host (nodo 1213:865). Claro arriba, oscuro abajo (+6600 en reservas, +4400 en paneles).
 - Hecho (22 dic, noche): los cuatro pasos, Mi reserva, descuento de ESI, llegada desde el chat, factura con cuatro datos (1259:15944), Café con todo el pedido, y paneles. Lo último: pedidos de Café para el equipo (lista 1261:3774, pedido abierto 1262:3990, marcar agotado 1262:4155), en computadora, celular y oscuro. Todos los textos están de tú.
 - Entregado: 162 pantallas en `web-reservas/NAVE_Cafe_reservas_y_paneles_UI.zip`, y sueltas en `web-reservas/ui-alternativa/` y `ui-alternativa/paneles/`, cada una con su LEEME.md.
-- Falta: el visto bueno de Ángel, y sus respuestas sobre pago del pedido, aviso de «listo» por WhatsApp y extras por bebida. La segunda tanda de funciones (C2, C5, A3, A4, A5, H3, H4 y H5 de `web-reservas/compilado/funciones_que_faltan.md`) no se empieza hasta que él la pida.
+- Decidido el 22 dic: para llevar se paga al recoger y lo de la sala, junto con la reserva; el aviso de «listo» lo escribe el equipo a mano, el sistema no lo envía; leche vegetal en bebidas con leche, jarabe en todas y shot en las que llevan café.
+- Falta: el visto bueno de Ángel. La segunda tanda de funciones (C2, C5, A3, A4, A5, H3, H4 y H5 de `web-reservas/compilado/funciones_que_faltan.md`) no se empieza hasta que él la pida.
 - Al seguir: Ángel edita la página de reservas a mano, así que lee cada pantalla antes de cambiarla. Le gustan el texto suelto en filas amplias, los fondos sólidos, los cortes de esquina de 4 a 6 px y los puntos pequeños. No le gustan los cuadros pequeños ni el amarillo en degradados. El naranja solo marca el botón para avanzar. Si cambias algo, vuelve a exportar y a armar el ZIP.
 
 ### 2. Construir la nueva web de reservas (código)
