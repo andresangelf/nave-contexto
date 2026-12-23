@@ -1,0 +1,62 @@
+# CONTINUAR AQUÍ · nota para otro Claude de Ángel
+
+Última actualización: 23 dic 2026, 00:10 UTC. Este es el único punto de entrada para retomar el trabajo si el agente anterior se quedó sin créditos. El repo es público: no pongas claves, tokens ni datos de clientes.
+
+## Cómo retomar
+
+1. Lee `README.md` y `NAVE_Documento_Maestro.md` (referencia de marca).
+2. Lee esta nota completa y, de las secciones de abajo, la del trabajo que vayas a seguir.
+3. Habla en español. Ángel es quien decide. Los textos de la web y del agente Houston van **de tú**, no de vos.
+4. Todo contexto o archivo nuevo se sube a este repo (`andresangelf/nave-contexto`). Videos de más de 100 MB quedan fuera.
+5. Los colores de cualquier arte salen de la paleta NAVE. Nada de degradados suaves en fondos (solo colores sólidos con tramas).
+6. Lo irreversible (producción, mensajes a terceros, borrados) se confirma con Ángel antes.
+
+## Dónde está cada cosa
+
+- Reservas y Café (rediseño): carpeta `web-reservas/` (compilado en `web-reservas/compilado/`, UI en `ui-alternativa/`, datos de salas en `datos_vigentes_salas.md` y `salas_datos_actuales.json`, revisión UX en `revision_ux_reserva_de_salas.md`).
+- Código de la web nueva: repo https://github.com/andresangelf/nave-new-cafe (público, rama main). Vercel despliega solo con cada push: https://nave-new-cafe.vercel.app. Su nota propia es `NOTAS_PARA_CONTINUAR.md` en ese repo.
+- Otras carpetas: `ig-systems/`, `contenido-systems/`, `liftoff-2027/`, `menu-figma/`, `marca/`, `lanzamiento/`, `mujeres-recap/`, `video-lanzamiento/`, `cafe-bienvenida/`, `cafe-stories/`.
+
+## Decisiones vigentes de Ángel (ganan sobre notas viejas)
+
+- Agente Houston y todo el sitio hablan de **tú**.
+- Los casos que el agente no resuelve los atiende **marketing**.
+- ESI: muestran el carné al llegar; sin carné pagan completo (10% estudiantes).
+- Días cerrados 24, 25, 31 dic y 1 ene, cada año.
+- Hangar: 70 personas también en escuela y cóctel, por ahora (provisional).
+- Menú: ya no van Órbita, Houston (bebida), pan con pollo, pupusa revuelta ni semita de piña. Pie de **higo**. Valen los precios del menú, no los del sitio.
+- Factura: cuatro datos: NRC, nombre, correo y teléfono.
+- Código de reserva con formato como NV4821.
+- Host también bloquea salas. No hay cerraduras electrónicas (no prometer PIN ni apertura). Montajes del Hangar: auditorio, escuela y cóctel, sin capacidad por montaje inventada.
+- Fuentes Standerd y Lenia Mono: Ángel dice que tienen licencia y pidió subirlas al repo público; ya se sirven en producción.
+
+## Pendientes que solo Ángel puede resolver
+
+- Del carrito de Café: **cuándo se paga**, **aviso de «listo» por WhatsApp** y **extras por bebida**.
+- Plazo de respuesta de marketing para los casos (propuesta: menos de una hora con el café abierto).
+- Cómo se atiende la barra y si el código de barras del pase se lee al llegar.
+
+No inventes esas respuestas: pregúntaselas.
+
+## Estado por hilo (cada hilo actualiza su sección al cerrar un avance)
+
+### 1. Rediseñar la web de reservas en Figma
+- Hecho: UI alternativa de 12 columnas y 4 pasos, paneles admin/host, pantalla de Café, primera tanda de funciones nuevas.
+- En curso (23 dic): pantalla de pedidos de Café en el panel del equipo (recibidos, en preparación, listos; pedido abierto; marcar agotado; celular y oscuro), y pasar textos a tú.
+- Falta: segunda tanda de funciones; exportar, ZIP y pasar a programación.
+- Dónde seguir: `web-reservas/ui-alternativa/` y los nodos de Figma anotados en la memoria del proyecto.
+
+### 2. Construir la nueva web de reservas (código)
+- Hecho: flujo completo de reserva, paneles admin y host, /reserva/:ref, ESI, casos, Café con sumar/quitar, tamaño y extras, Tu pedido, confirmar (para llevar o a sala) y pedido recibido. Textos en tú, pie de higo, fuentes servidas en producción (commit 201b9a4). Todo es **demostración** con datos inventados, y lo dice en pantalla.
+- Falta: comparar el carrito con `Cafe_*.png` de `ui-alternativa/` (y `oscuro/`); estados «En preparación» y «Listo» cuando llegue la pantalla de pedidos de Figma; conexión a datos reales cuando haya acceso al sistema de cafe.nave.company.
+- Dónde seguir: `NOTAS_PARA_CONTINUAR.md` en nave-new-cafe.
+
+### 3. Compilar correcciones de web y mensajes (paquete para Osmaro)
+- Hecho: paquete único (ZIP con `00_EMPEZAR_AQUI.md`, contrato de integración, compilado, recursos) entregado y actualizado con las dos aclaraciones de hoy. Osmaro es quien desarrolla el sistema real.
+- Lo urgente en el sitio actual: cerrar 24, 25 y 31 dic y 1 ene, y que «Guardar cambios» guarde solo lo tocado.
+- Falta: respuestas de Ángel a los pendientes de arriba; el carrito de Café aún no se le pasa a Osmaro.
+- Dónde seguir: `web-reservas/compilado/` (`00_EMPEZAR_AQUI.md`, `CONTRATO_DE_INTEGRACION.md`, `funciones_que_faltan.md`).
+
+## Cómo seguir sin contexto
+
+Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_AQUI.md en andresangelf/nave-contexto y sigue con [el trabajo]», y adjunta el repo. Trabaja con Sonnet 5.6 u Opus 5.6 según el uso, como pidió Ángel.
