@@ -34,7 +34,7 @@ Empieza por este archivo. Tarda 5 minutos.
 Ya decididas, úsalas como regla:
 
 1. Houston es el nombre del agente y todo habla de «tú». La demo todavía tiene textos en voseo y se están pasando a «tú».
-2. Los casos del agente los atiende una persona. No se ha dicho quién ni en cuánto tiempo.
+2. Los casos del agente los atiende una persona del equipo de marketing. Falta el plazo de respuesta (propuesta: menos de una hora con el café abierto).
 3. ESI: el carné se muestra al llegar. Sin carné se paga completo.
 4. Los días cerrados (24, 25 y 31 de diciembre y 1 de enero) se repiten cada año.
 5. Hangar: 70 personas en auditorio, escuela y cóctel, por ahora (provisional).
@@ -45,7 +45,7 @@ Ya decididas, úsalas como regla:
 
 Siguen abiertas, no las resuelvas por tu cuenta: déjalas abiertas o pregúntale a Ángel. Mientras tanto usa lo que dice la columna «Se usa mientras tanto» de la sección 8 del compilado.
 
-- Quién atiende los casos y en cuánto tiempo.
+- En cuánto tiempo responde marketing a un caso.
 - Cómo se atiende «Quiero pedir algo de la barra».
 - Si el código de barras del pase lo lee el equipo al llegar.
 - Del carrito de Café: cuándo se paga el pedido, si el aviso de «listo» va por WhatsApp y qué extras aplican a cada bebida.
@@ -69,8 +69,8 @@ REGLAS
 - La sección 2 del compilado es la única fuente de datos (salas, precios,
   horarios, reglas, textos). La sección 3 son las reglas del sistema. Si otro
   archivo las contradice, ganan esas dos, y anotas la diferencia: no la ocultes.
-- No inventes datos. Si falta uno (quién atiende los casos, qué número va en la
-  factura), di que falta y pregunta. Las decisiones
+- No inventes datos. Si falta uno (el plazo de respuesta de los casos, cómo se atiende
+  la barra), di que falta y pregunta. Las decisiones
   abiertas están en la sección 8 del compilado y en este archivo.
 - Consulta siempre el catálogo y la disponibilidad reales. No guardes listas de
   salas ni precios dentro del agente ni del código.

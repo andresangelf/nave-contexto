@@ -477,7 +477,7 @@ Cosas que los materiales de Ángel dicen distinto, o que nadie ha decidido. Mien
 | README del código | Dice «Claro: degradado ligero». Ángel pidió fondos sólidos y la memoria del proyecto lo confirma | Sólido en los dos modos. Falta corregir el README |
 | Cuándo se paga | El texto actual dice «al finalizar tu visita». Ángel decidió «antes de entrar» | Antes de entrar |
 | Condición del descuento ESI | Se pensó presentar el carné al llegar | Decidido: carné al llegar; sin carné se paga completo |
-| Quién atiende los casos | Ángel dijo que una persona. No dijo quién | Una persona por turno, respuesta en menos de una hora con el café abierto (propuesta del plazo). Falta el nombre |
+| Quién atiende los casos | Decidido por Ángel: marketing atiende los casos, una persona a la vez | Respuesta en menos de una hora con el café abierto (propuesta del plazo, Ángel confirma) |
 | Datos de factura | Decidido: NRC, nombre, correo y número telefónico | Pedirlos en el paso 3, solo a quien los necesite |
 | «Quiero pedir algo de la barra» | Falta definir cómo lo atiende el equipo | Se recibe como nota opcional de la reserva |
 | Fuentes tipográficas | Standerd y Lenia Mono en un repositorio público | Se sirven con Inter Tight y JetBrains Mono hasta decidir |

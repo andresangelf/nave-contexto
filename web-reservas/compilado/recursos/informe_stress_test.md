@@ -322,6 +322,6 @@ Preparé aparte [155 ejemplos de respuestas de Houston](voz_houston_ejemplos.md)
 | Tema | Propuesta |
 | --- | --- |
 | Nombre del agente. El 10 de diciembre se presentó como «Barista» | Houston, igual que la voz de la marca |
-| Quién atiende los casos y en cuánto tiempo | Una persona por turno y respuesta en menos de una hora mientras el café esté abierto |
+| Quién atiende los casos y en cuánto tiempo | Decidido por Ángel: marketing, una persona a la vez. Plazo propuesto: menos de una hora mientras el café esté abierto |
 | Qué datos pide NAVE para la factura | Pedirlos en el paso 3 solo a quien la necesite |
 | Requisito del descuento de ESI | Presentar el carné al llegar, como dice el arte |
