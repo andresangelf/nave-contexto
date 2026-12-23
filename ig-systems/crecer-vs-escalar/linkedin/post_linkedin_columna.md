@@ -2,7 +2,7 @@
 
 NAVE Systems · 23 dic 2026 · Arte 4:5 (1080 × 1350). Editable en Figma: https://www.figma.com/design/Ol6gNUSuwNLbNZyemQISgG/?node-id=1271-1458
 
-## Post
+## Post (propuesta inicial; la versión final es post_linkedin_columna_FINAL_Angel.md)
 
 Para llegar más lejos, un cohete necesita más combustible. Pero el combustible pesa, y para levantar ese peso hace falta todavía más combustible.
 
