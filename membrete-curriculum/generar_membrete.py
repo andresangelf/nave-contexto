@@ -85,5 +85,24 @@ for n,a in (("Standerd","Calibri"),("Standerd Medium","Calibri"),("Lenia Mono","
     al=etree.SubElement(e,"{%s}altName"%W); al.set("{%s}val"%W,a)
     etree.SubElement(e,"{%s}charset"%W).set("{%s}val"%W,"00")
     etree.SubElement(e,"{%s}family"%W).set("{%s}val"%W,"modern" if n=="Lenia Mono" else "swiss")
+import uuid
+def odttf(path):
+    g=uuid.uuid4(); key=bytes.fromhex(g.hex)[::-1]
+    b=bytearray(open(path,"rb").read())
+    for i in range(32): b[i]^=key[i%16]
+    return bytes(b),"{%s}"%str(g).upper()
+RNS="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+EMB=[("Standerd Medium","embedRegular","/tmp/mk/emb_StanderdMedium_Regular.ttf"),("Standerd","embedBold","/tmp/mk/emb_Standerd_Bold.ttf"),("Lenia Mono","embedRegular","/tmp/mk/emb_LeniaMono_Regular.ttf"),("Lenia Mono","embedBold","/tmp/mk/emb_LeniaMono_Bold.ttf")]
+fonts={f.get("{%s}name"%W):f for f in root}
+for i,(n,tag,path) in enumerate(EMB,1):
+    blob,key=odttf(path)
+    part=Part(PackURI("/word/fonts/font%d.odttf"%i),"application/vnd.openxmlformats-officedocument.obfuscatedFont",blob,d.part.package)
+    rid=ft.relate_to(part,"http://schemas.openxmlformats.org/officeDocument/2006/relationships/font")
+    e=etree.SubElement(fonts[n],"{%s}%s"%(W,tag)); e.set("{%s}id"%RNS,rid); e.set("{%s}fontKey"%W,key)
+se=d.settings.element
+etree.SubElement(se,"{%s}embedTrueTypeFonts"%W)
+# schema order: embedTrueTypeFonts must come early in settings
+se.remove(se[-1]); e2=etree.Element("{%s}embedTrueTypeFonts"%W)
+z=se.find("{%s}zoom"%W); (z.addnext(e2) if z is not None else se.insert(0,e2))
 ft._blob=etree.tostring(root,xml_declaration=True,encoding="UTF-8",standalone=True)
 d.save("/mnt/project-files/membrete-curriculum/NAVE_Membrete_Curriculum.docx")
