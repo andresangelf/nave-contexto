@@ -62,3 +62,5 @@ No inventes esas respuestas: pregúntaselas.
 ## Cómo seguir sin contexto
 
 Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_AQUI.md en andresangelf/nave-contexto y sigue con [el trabajo]», y adjunta el repo. Trabaja con Sonnet 5.6 u Opus 5.6 según el uso, como pidió Ángel.
+
+- (hilo 2, 23 dic) Cerrado por Ángel: para llevar se paga al recoger y a la sala con la reserva; el aviso «listo» por WhatsApp es manual (el sistema no envía nada); extras como en `src/lib/pedido.tsx`.
