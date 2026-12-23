@@ -54,7 +54,7 @@ No inventes esas respuestas: pregúntaselas.
 ### 3. Compilar correcciones de web y mensajes (paquete para Osmaro)
 - Hecho: paquete único (ZIP con `00_EMPEZAR_AQUI.md`, contrato de integración, compilado, recursos) entregado y actualizado con las dos aclaraciones de hoy. Osmaro es quien desarrolla el sistema real.
 - Lo urgente en el sitio actual: cerrar 24, 25 y 31 dic y 1 ene, y que «Guardar cambios» guarde solo lo tocado.
-- Falta: respuestas de Ángel a los pendientes de arriba; el carrito de Café aún no se le pasa a Osmaro.
+- Falta: el plazo de respuesta de marketing (atiende los casos), cómo se atiende la barra, si se lee el código de barras del pase, y del carrito: cuándo se paga, aviso de «listo» por WhatsApp y extras por bebida. El carrito aún no se le pasa a Osmaro. Los textos de la demo siguen en voseo, falta pasarlos a «tú».
 - Dónde seguir: `web-reservas/compilado/` (`00_EMPEZAR_AQUI.md`, `CONTRATO_DE_INTEGRACION.md`, `funciones_que_faltan.md`).
 
 ## Cómo seguir sin contexto
