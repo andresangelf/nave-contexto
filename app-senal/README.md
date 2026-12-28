@@ -1,0 +1,61 @@
+# NAVE Señal
+
+App de macOS para planear, programar y publicar en Facebook e Instagram, para NAVE Café y NAVE Systems. LinkedIn y TikTok están preparadas en el editor y, mientras no estén aprobadas, funcionan como recordatorio con el texto copiado y los archivos listos.
+
+## Qué hace
+
+- Publica post, carrusel, reel, historia y texto, con recorte por foto, corte de video, portada, descripción accesible, etiquetas, colaboradores, ubicación y primer comentario.
+- Revisa cada publicación contra los límites de cada red antes de programarla y ofrece el arreglo cuando puede.
+- Calendario por mes, semana, lista y cuadrícula. Arrastrar mueve una publicación. Respeta horarios y días cerrados.
+- Biblioteca de archivos, textos guardados, grupos de hashtags y plantillas.
+- Actividad con enlaces, errores, números y exportación a CSV.
+
+## Quién publica a la hora
+
+| Red y tipo | Quién la publica | Con la Mac apagada |
+|---|---|---|
+| Facebook: post, carrusel, reel y texto | Meta, con su programación propia (de 10 minutos a 30 días) | Sale |
+| Facebook: historias o con primer comentario | Servicio en la nube | Sale |
+| Instagram: todo | Servicio en la nube | Sale |
+| LinkedIn y TikTok | Recordatorio en la Mac | No sale sola |
+
+Instagram no tiene programación propia en su API, por eso existe el servicio. Vive en Supabase, plan gratuito, con archivos de hasta 50 MB. El permiso de Meta se guarda cifrado en Vault y los archivos se borran al publicarse.
+
+## Carpetas
+
+- `Sources/NaveCore`: modelos, reglas de cada red, horarios, preparación de fotos y videos, envío a Meta y conexión con la nube.
+- `Sources/NaveSenal`: la app, en SwiftUI, con la línea gráfica de NAVE.
+- `Sources/Comprobar`: pruebas del motor.
+- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto.
+- `recursos/Guia de conexion.md`: pasos para conectar las cuentas de Meta. Va dentro de la app.
+- `pruebas`: Meta simulado y ensayos de la nube. Nada de esto publica en cuentas reales.
+
+## Armar la app
+
+Necesita macOS 15 o posterior, las herramientas de línea de comandos de Xcode, Node y las tipografías Standerd y Lenia Mono instaladas en la Mac.
+
+```bash
+./construir.sh
+```
+
+Deja `NAVE Señal.app` en la carpeta de arriba. Como la firma es local, cada versión nueva puede pedir permiso para leer el Llavero la primera vez que se abre.
+
+## Probar
+
+```bash
+node pruebas/meta-simulado.mjs 8099 & swift run Comprobar /tmp/nave-muestras
+```
+
+La carpeta de muestras lleva `foto.jpg` (1600 × 1200), `foto45.png` (1080 × 1350), `h169.mov` (1920 × 1080, 8 s) y `v916.mp4` (1080 × 1920, 5 s).
+
+Para recorrer la ventana real con datos de muestra:
+
+```bash
+"NAVE Señal.app/Contents/MacOS/NaveSenal" --recorrido /tmp/recorrido --medios carpeta-con-fotos
+```
+
+## Estado al 28 de diciembre de 2026
+
+- Motor: 47 de 47 pruebas contra un Meta simulado. Servicio: 16 de 16 simuladas y ensayo real completo en Supabase.
+- Ventana real: 39 de 39 pasos con clics y escritura.
+- Falta conectar las cuentas de Meta de NAVE. Hasta entonces no se ha publicado nada real desde la app.

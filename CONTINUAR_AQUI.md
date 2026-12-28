@@ -1,6 +1,6 @@
 # CONTINUAR AQUÍ · nota para otro Claude de Ángel
 
-Última actualización: 23 dic 2026, 00:10 UTC. Este es el único punto de entrada para retomar el trabajo si el agente anterior se quedó sin créditos. El repo es público: no pongas claves, tokens ni datos de clientes.
+Última actualización: 28 dic 2026. Este es el único punto de entrada para retomar el trabajo si el agente anterior se quedó sin créditos. El repo es público: no pongas claves, tokens ni datos de clientes.
 
 ## Cómo retomar
 
@@ -15,6 +15,7 @@
 
 - Reservas y Café (rediseño): carpeta `web-reservas/` (compilado en `web-reservas/compilado/`, UI en `ui-alternativa/`, datos de salas en `datos_vigentes_salas.md` y `salas_datos_actuales.json`, revisión UX en `revision_ux_reserva_de_salas.md`).
 - Código de la web nueva: repo https://github.com/andresangelf/nave-new-cafe (público, rama main). Vercel despliega solo con cada push: https://nave-new-cafe.vercel.app. Su nota propia es `NOTAS_PARA_CONTINUAR.md` en ese repo.
+- App de macOS para publicar en redes: carpeta `app-senal/` (código, servicio en la nube, guía de conexión y capturas).
 - Otras carpetas: `ig-systems/`, `contenido-systems/`, `liftoff-2027/`, `menu-figma/`, `marca/`, `lanzamiento/`, `mujeres-recap/`, `video-lanzamiento/`, `cafe-bienvenida/`, `cafe-stories/`.
 
 ## Decisiones vigentes de Ángel (ganan sobre notas viejas)
@@ -58,6 +59,12 @@ No inventes esas respuestas: pregúntaselas.
 - Lo urgente en el sitio actual: cerrar 24, 25 y 31 dic y 1 ene, y que «Guardar cambios» guarde solo lo tocado.
 - Versión final del ZIP entregada (23 dic, código en commit 1042cfa, 166 pantallas). Cerrado: marketing atiende los casos, factura con cuatro datos, carrito (pago, aviso manual, extras). Falta: plazo de respuesta de marketing, cómo se atiende la barra y si se lee el código de barras del pase. El carrito se conecta después de las reservas.
 - Dónde seguir: `web-reservas/compilado/` (`00_EMPEZAR_AQUI.md`, `CONTRATO_DE_INTEGRACION.md`, `funciones_que_faltan.md`).
+
+### 4. App para publicar en redes (NAVE Señal)
+- Decidido por Ángel (28 dic): Facebook e Instagram ahora, LinkedIn y TikTok pendientes pero previstas; se publica **con la nube** para que salga con la Mac apagada.
+- Hecho: app de macOS armada en su Mac, servicio en Supabase (proyecto `nave-senal`, plan gratuito) vinculado y ensayado, guía para conectar Meta. Pruebas: 47 del motor, 16 de la nube y 39 de la ventana.
+- Falta: que Ángel cree la app en Meta y conecte las páginas. Necesita una página de Facebook por marca vinculada a su Instagram profesional, y publicar una política de privacidad (hay texto en la guía). Hasta entonces no se ha publicado nada real.
+- Dónde seguir: `app-senal/README.md` y `app-senal/recursos/Guia de conexion.md`.
 
 ## Cómo seguir sin contexto
 

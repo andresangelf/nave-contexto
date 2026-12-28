@@ -1,0 +1,13 @@
+import SwiftUI
+import NaveCore
+
+Letra.registrar()
+let argumentos = CommandLine.arguments
+func valor(_ n: String) -> String? { argumentos.firstIndex(of: n).flatMap { argumentos.indices.contains($0 + 1) ? argumentos[$0 + 1] : nil } }
+
+MainActor.assumeIsolated {
+    if let d = valor("--instantanea") { Instantaneas.correr(a: URL(fileURLWithPath: d), medios: valor("--medios").map { URL(fileURLWithPath: $0) }, solo: valor("--solo")) }
+    else if let d = valor("--icono") { Instantaneas.icono(a: URL(fileURLWithPath: d)) }
+    else if let u = valor("--vincular") { LineaDeComandos.vincular(u) }
+    else { NaveSenalApp.main() }
+}
