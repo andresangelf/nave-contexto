@@ -20,3 +20,10 @@ Ajuste 3: se corrigió el tirón en la reproducción. El render leía mal las to
 Ajuste 4 (21 dic 2026): saltos durante el paneo. El Ajuste 3 no señaló la causa principal. Las stories cortaban dentro de una misma toma en movimiento: la imagen daba un golpe de zoom y, en la barra, además se corría de lugar. En Barra pasaba en los segundos 2, 6 y 7. Ahora cada toma corre continua y solo se corta al pasar a otra distinta. Mismo arreglo en Llegada, Salas y Espacio; en Espacio, el último plano pasó a ser el de los métodos de filtrado. El integrado no tenía cortes internos y no cambió.
 
 Ajuste 5 (21 dic 2026): Barra cambia de canción a «I Feel Good, Uh (Instrumental Version)» de Gloria Tells, para no repetir «Rust and Stone», que usa el Reel de usos de sala.
+
+Ajuste 6 (28 dic 2026): Llegada con croquis. `NAVE_Cafe_llegada_croquis.mp4` (20.8 s) suma, entre la barra y el cierre, un croquis animado de cómo llegar. `NAVE_Cafe_croquis_llegada.png` es el mismo croquis fijo.
+- Texto: «A una cuadra del Paseo Escalón.»
+- Ruta: desde Galerías, Paseo Escalón hacia el poniente, pasar Fuentes Beethoven, derecha en 77 Av. Norte, izquierda en Pasaje Los Pinos. Coincide con la ruta en carro de Google Maps (700 m desde Galerías).
+- Referencias: Fuentes Beethoven, C.C. El Paseo, Galaxy Bowling y Típicos Margoth, cotejadas en OpenStreetMap y Google Maps. Calles a escala, con datos © colaboradores de OpenStreetMap (ODbL); el crédito va en el croquis.
+- Música: el mismo tema, extendido cuatro compases.
+- `croquis-fuente/` tiene el código. No incluye tipografías ni música.
