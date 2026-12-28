@@ -25,7 +25,7 @@ Solo para operar los canales de NAVE: publicar a la hora programada, responder a
 
 ## Dónde se guardan y por cuánto tiempo
 
-**En la Mac del equipo.** Los mensajes de WhatsApp, Facebook e Instagram que se ven en la bandeja, el calendario, la biblioteca y las cifras de campañas. Una conversación de Facebook o Instagram sin actividad durante 180 días se elimina de la Mac. Las exportaciones (CSV) las crea el equipo y quedan donde las guarde.
+**En la Mac del equipo.** Los mensajes de WhatsApp, Facebook e Instagram que se ven en la bandeja, el calendario, la biblioteca y las cifras de campañas. Los mensajes de más de 180 días se eliminan de la Mac, aunque la conversación siga activa, y una conversación sin actividad durante 180 días se elimina completa. Las exportaciones (CSV) las crea el equipo y quedan donde las guarde.
 
 **En un servicio en la nube (Supabase).**
 - *Mensajes de WhatsApp:* los datos descritos arriba se guardan en la nube y se borran a los 180 días. Los mensajes de Facebook e Instagram no pasan por la nube.
