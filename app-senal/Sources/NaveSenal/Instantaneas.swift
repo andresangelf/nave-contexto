@@ -28,6 +28,19 @@ import NaveCore
         }
     }
 
+    /// Versión cuadrada, a sangre y sin transparencia, para el panel de Meta y otros sitios que recortan las esquinas por su cuenta.
+    static func iconoLleno(a u: URL) {
+        let s: CGFloat = 1024, v = ZStack {
+            Tono.espacio
+            Logo.simbolo(Tono.crema).frame(width: s * 0.58)
+            Circle().fill(Tono.ignicion).frame(width: s * 0.125).offset(x: s * 0.305, y: -s * 0.305)
+        }.frame(width: s, height: s)
+        let r = ImageRenderer(content: v); r.scale = 1
+        guard let i = r.cgImage, let k = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return }
+        k.draw(i, in: CGRect(x: 0, y: 0, width: s, height: s))
+        if let o = k.makeImage() { try? NSBitmapImageRep(cgImage: o).representation(using: .png, properties: [:])?.write(to: u) }
+    }
+
     static func correr(a d: URL, medios: URL?, solo: String?) {
         let app = NSApplication.shared; app.setActivationPolicy(.prohibited)
         Task { @MainActor in
@@ -39,7 +52,7 @@ import NaveCore
                 for (n, prep) in Muestra.pantallas where solo == nil || solo!.split(separator: ",").contains(Substring(n)) {
                     for oscuro in [false, true] {
                         c.preferir { $0.apariencia = oscuro ? .oscuro : .claro }
-                        m.editor = nil; m.original = nil; m.elegida = nil; m.confirmar = nil; c.toast = nil; m.vista = .mes; m.largo = n.hasPrefix("largo"); m.seccion = .calendario; m.ancla = c.ahora()
+                        m.editor = nil; m.original = nil; m.elegida = nil; m.confirmar = nil; c.toast = nil; m.conversacion = nil; m.queMedir = .campanas; m.periodo = .dias30; m.vista = .mes; m.largo = n.hasPrefix("largo"); m.seccion = .calendario; m.ancla = c.ahora()
                         m.marca = .cafe; prep(m)
                         await foto(m, n == "menu", d.appendingPathComponent("\(n)-\(oscuro ? "oscuro" : "claro").png"), oscuro)
                     }
@@ -80,6 +93,14 @@ import NaveCore
         ("editor-vacio", { m in m.crear(fecha: m.central.siguienteFranja(m.marca)) }),
         ("biblioteca", { $0.seccion = .biblioteca }),
         ("actividad", { $0.seccion = .actividad }),
+        ("mensajes", { m in m.seccion = .mensajes; m.conversacion = "whatsapp:SV.1" }),
+        ("mensajes-instagram", { m in m.seccion = .mensajes; m.conversacion = "instagram:t1" }),
+        ("mensajes-cerrada", { m in m.seccion = .mensajes; m.conversacion = "facebook:t3" }),
+        ("resultados", { $0.seccion = .resultados }),
+        ("largo-resultados", { $0.seccion = .resultados }),
+        ("largo-redes", { m in m.seccion = .resultados; m.queMedir = .redes }),
+        ("largo-ajustes-mensajes", { $0.seccion = .ajustes; $0.ajustes = .mensajes }),
+        ("ajustes-mensajes", { $0.seccion = .ajustes; $0.ajustes = .mensajes }),
         ("cuentas", { $0.seccion = .ajustes; $0.ajustes = .cuentas }),
         ("nube", { $0.seccion = .ajustes; $0.ajustes = .nube }),
         ("horarios", { $0.seccion = .ajustes; $0.ajustes = .horarios }),
@@ -118,7 +139,7 @@ import NaveCore
         salas.instagram.primerComentario = "¿Con quién te reunirías aquí?"; salas.instagram.ubicacionNombre = "NAVE Café"; salas.instagram.ubicacionID = "1"
         try? c.caja.guardar("nube.llave", "muestra"); c.preferir { $0.nubeActiva = true; $0.nubeURL = "https://ejemplo.supabase.co" }
         c.cambiar { d in
-            d.cuentas[Marca.cafe.rawValue] = CuentaMeta(paginaID: "1", paginaNombre: "NAVE Café", instagramID: "2", instagramUsuario: "nave.cafesv", enNube: true)
+            d.cuentas[Marca.cafe.rawValue] = CuentaMeta(paginaID: "PAG1", paginaNombre: "NAVE Café", instagramID: "2", instagramUsuario: "nave.cafesv", enNube: true)
             d.publicaciones = [
                 pub(.post, "Apertura del lunes", "La semana empieza a las 7:00.", f(1), dia(-3, 8), .publicada),
                 pub(.reel, "Cómo sale un espresso", "Veinticinco segundos.", videos.isEmpty ? f(2) : [Pieza(medio: videos[0].id, portada: 1)], dia(-2, 18), .publicada),
@@ -132,6 +153,47 @@ import NaveCore
                 pub(.texto, "Horario de fin de año", "Cerramos el 31 de diciembre y el 1 de enero. Nos vemos el sábado 2.", [], dia(2, 10), .programada, [.facebook]),
                 pub(.post, "Menú de temporada", "", f(7), dia(8, 12), .borrador),
             ]
+            d.whatsapp["cafe"] = CuentaWhatsApp(id: "1", cuenta: "1", numero: "+503 2501 5032", nombre: "NAVE Café")
+            d.anuncios["cafe"] = CuentaAnuncios(id: "act_1", nombre: "NAVE Café", moneda: "USD")
+            d.textos.append(.init(nombre: "Reserva de sala", contenido: "Con gusto. ¿Para cuántas personas y a qué hora?", clase: .respuesta, marca: .cafe))
         }
+        try? c.caja.guardar("meta.usuario", "muestra"); try? c.caja.guardar("meta.secreto", "muestra")
+        c.buzon.cargar(conversaciones(c.ahora())); c.medidor.cargar(campanas(c.ahora()), redes(c.ahora()))
+    }
+
+    /// Personas y textos inventados.
+    static func conversaciones(_ h: Date) -> [Conversacion] {
+        func hace(_ min: Double) -> Date { h.addingTimeInterval(-min * 60) }
+        func conv(_ k: Canal, _ id: String, _ n: String, _ u: String?, _ ms: [(Mensaje.Autor, String, Double)], leida: Double, _ ad: [Int: Adjunto] = [:], falla: Bool = false) -> Conversacion {
+            let l = ms.enumerated().map { i, m in Mensaje(id: "\(id)-\(i)", autor: m.0, texto: m.1, fecha: hace(m.2), adjuntos: ad[i].map { [$0] } ?? [], estado: m.0 == .app ? (falla && i == ms.count - 1 ? .fallido : .leido) : nil, error: falla && i == ms.count - 1 ? "WhatsApp pidió bajar el ritmo. Espera un momento." : nil) }
+            return Conversacion(canal: k, marca: .cafe, remoto: id, persona: id == "t1" ? "I1" : id, nombre: n, usuario: u, mensajes: l, actualizada: l.last!.fecha, leidaHasta: hace(leida))
+        }
+        return [
+            conv(.whatsapp, "SV.1", "Carla Menjívar", "+503 7000 0001", [(.cliente, "Hola, buenas tardes", 1500), (.cliente, "¿Tienen salas para reuniones?", 1499), (.telefono, "Hola, Carla. Sí, hay salas para 4, 6 y 10 personas.", 1480), (.cliente, "Perfecto. Necesito una para seis, el martes a las 3.", 42), (.app, "Con gusto. La Sala 2 está libre el martes de 3:00 a 5:00 p. m. ¿La apartamos a tu nombre?", 30), (.cliente, "Sí, por favor. ¿Tienen pantalla para conectar una laptop?", 3)], leida: 20),
+            conv(.instagram, "t1", "sofi.cafe", "@sofi.cafe", [(.cliente, "", 95), (.cliente, "Qué bonito quedó el rincón de la ventana. ¿A qué hora cierran hoy?", 94)], leida: 100, [0: .init(clase: .historia, url: "https://ejemplo.test")]),
+            conv(.facebook, "t2", "Mario Cea", nil, [(.cliente, "¿Tienen parqueo?", 9), (.otro, "Sí, hay parqueo interno en Pasaje Los Pinos.", 8)], leida: 1),
+            conv(.whatsapp, "SV.2", "Diego Alas", "+503 7000 0002", [(.cliente, "Les mando el comprobante", 200), (.cliente, "", 199), (.app, "Gracias, Diego. Lo revisamos y te confirmamos.", 180)], leida: 1, [1: .init(clase: .archivo, nombre: "comprobante.pdf", referencia: "1")], falla: true),
+            conv(.instagram, "t4", "taller.norte", "@taller.norte", [(.cliente, "Hola, ¿hacen eventos privados los domingos?", 1700), (.app, "Hola. Los domingos abrimos de 7:00 a 6:00. Cuéntanos la fecha y cuántas personas serían.", 1650)], leida: 1),
+            conv(.facebook, "t3", "Ana Ruiz", nil, [(.cliente, "Gracias por la atención de hoy", 60 * 24 * 9), (.otro, "Gracias a ti, Ana. Aquí te esperamos.", 60 * 24 * 9 - 4)], leida: 1),
+        ]
+    }
+    static func campanas(_ h: Date) -> InformeCampanas {
+        let r = Rango(.dias30, hoy: h), cs: [(String, String, String, Double, Double, String)] = [("a", "Salas de reunión, diciembre", "ACTIVE", 1.0, 0.9, "conversaciones iniciadas"), ("b", "Café de temporada", "ACTIVE", 0.62, 6.5, "clics en el enlace"), ("c", "Apertura temprano", "PAUSED", 0.28, 3.1, "clics en el enlace")]
+        var dias: [DiaCampana] = []
+        for (i, d) in r.lista().enumerated() { for (j, c) in cs.enumerated() where !(c.0 == "c" && i > 12) {
+            let o = c.3 * (3.4 + 1.5 * sin(Double(i) * 0.9 + Double(j)) + ([1, 7].contains(Calendar.nave.component(.weekday, from: d)) ? 1.4 : 0))
+            dias.append(.init(dia: d, campana: c.0, nombre: c.1, cifras: .init(gasto: o, impresiones: (o * 410).rounded(), alcance: (o * 265).rounded(), clics: (o * 7.2).rounded(), conversaciones: (o * (c.0 == "a" ? 0.9 : 0.2)).rounded())))
+        } }
+        func suma(_ x: [DiaCampana], _ k: Double = 1) -> Cifras { x.reduce(into: Cifras()) { $0.gasto += $1.cifras.gasto * k; $0.impresiones += $1.cifras.impresiones * k; $0.alcance += $1.cifras.alcance * k * 0.61; $0.clics += $1.cifras.clics * k; $0.conversaciones += $1.cifras.conversaciones * k } }
+        let t = suma(dias); var p = suma(dias, 0.86); p.clics *= 0.78; p.conversaciones *= 0.7
+        return .init(rango: r, anterior: r.anterior(.dias30), moneda: "USD", total: t, previo: p, campanas: cs.map { c in let f = suma(dias.filter { $0.campana == c.0 }), n = c.5.hasPrefix("conv") ? f.conversaciones : f.clics; return Campana(id: c.0, nombre: c.1, estado: c.2, objetivo: "", cifras: f, resultados: n, costoPorResultado: n > 0 ? f.gasto / n : nil, tipoDeResultado: c.5) }, dias: dias, leido: h)
+    }
+    static func redes(_ h: Date) -> InformeRedes {
+        let r = Rango(.dias30, hoy: h)
+        func s(_ b: Double, _ f: Double) -> [(Date, Double)] { r.lista().enumerated().map { ($1, (b * (1 + 0.45 * sin(Double($0) * f) + 0.2 * cos(Double($0) * 2.3))).rounded()) } }
+        return .init(rango: r, anterior: r.anterior(.dias30), redes: [
+            .init(red: .instagram, medidas: [.init(clase: .visualizaciones, valor: 41280, previo: 35110), .init(clase: .alcance, valor: 12940, previo: 13820), .init(clase: .interacciones, valor: 1874, previo: 1502), .init(clase: .visitas, valor: 962, previo: 961), .init(clase: .seguidores, valor: 5310)], serie: s(620, 0.7), nombreSerie: "Personas alcanzadas por día"),
+            .init(red: .facebook, medidas: [.init(clase: .visualizaciones, valor: 9860, previo: 11200), .init(clase: .interacciones, valor: 312, previo: 288), .init(clase: .visitas, valor: 540, previo: nil), .init(clase: .seguidoresNuevos, valor: 24, previo: 0), .init(clase: .seguidores, valor: 1986)], serie: s(330, 0.5), nombreSerie: "Visualizaciones por día"),
+        ], mejores: [.init(id: "1", red: .instagram, texto: "Hay conversaciones que piden una puerta cerrada y un buen café.", fecha: h.mas(-5), enlace: "https://www.instagram.com/", meGusta: 212, comentarios: 18), .init(id: "2", red: .instagram, texto: "Veinticinco segundos.", fecha: h.mas(-9), enlace: "https://www.instagram.com/", meGusta: 164, comentarios: 9), .init(id: "3", red: .facebook, texto: "Cerramos el 24 y el 25 de diciembre.", fecha: h.mas(-7), enlace: "https://www.facebook.com/", meGusta: 61, comentarios: 12)], leido: h)
     }
 }

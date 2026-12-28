@@ -46,9 +46,45 @@ import NaveCore
     static func emergente() -> NSWindow? { let v = ventana; for w in NSApp.windows where w.isVisible && w !== v && w.parent === v && w.frame.height > 90 { return w }; return nil }
     static func ver(_ t: String, _ si: Bool) { if si { bien += 1 } else { mal += 1 }; print("\(si ? "✓" : "✗") \(t)") }
 
+    static func mensajes(_ m: Mesa) async {
+        let b = m.central.buzon, ig = "instagram:t1", wa = "whatsapp:SV.2"
+        await clic("Mensajes"); ver("Abre Mensajes", m.seccion == .mensajes && m.conversacion == nil); foto("11-mensajes")
+        await clic("Instagram"); ver("Filtra por canal", m.canal == .instagram); await clic("Todos"); ver("Vuelve a todos los canales", m.canal == nil)
+        await clic("sofi.cafe"); ver("Abre una conversación", m.conversacion == ig)
+        // Con la ventana detrás de otra app, macOS usa el primer clic solo para activarla: aquí el foco se da directo al campo.
+        if let t = elementos(ventana).first(where: { papel($0) == .textArea }), let w = ventana { let f = t.accessibilityFrame(); w.makeFirstResponder(w.contentView?.superview?.hitTest(w.convertPoint(fromScreen: NSPoint(x: f.midX, y: f.midY)))); await pausa() }
+        await escribir("A las 7, te esperamos."); ver("Escribe la respuesta", b.borradores[ig] == "A las 7, te esperamos.")
+        await clic("taller.norte"); await clic("sofi.cafe"); ver("El borrador se conserva al cambiar de conversación", b.borradores[ig] == "A las 7, te esperamos."); foto("12-respuesta")
+        if valor("--meta") != nil {
+            await clic("Enviar"); await pausa(900); let u = b.conversacion(ig)?.ultimo
+            ver("Envía la respuesta y vacía el campo", u?.autor == .app && u?.estado == .enviado && u?.texto == "A las 7, te esperamos." && b.conversacion(ig)?.sinLeer == 0 && (b.borradores[ig] ?? "").isEmpty); foto("13-enviada")
+        }
+        await clic("Diego Alas"); await clic("Volver a escribir"); ver("Un mensaje que no salió vuelve al campo", b.borradores[wa]?.hasPrefix("Gracias, Diego") == true && b.conversacion(wa)?.ultimo?.estado != .fallido)
+        await clic("Archivar"); ver("Archiva y cierra la conversación", b.conversacion(wa)?.archivada == true && m.conversacion == nil)
+        m.confirmarBorrar(b.conversacion("facebook:t2")!); await pausa(500); foto("14-borrar"); await clic("Borrar"); await pausa(500); ver("Borra solo después de confirmar", b.conversacion("facebook:t2") == nil)
+        await clic("Systems"); ver("Cada marca ve solo lo suyo", b.de(.systems).isEmpty && m.conversacion == nil); foto("15-systems"); await clic("Café")
+        m.seccion = .calendario; m.abrir(ig); await pausa(500); ver("Un aviso abre su conversación", m.seccion == .mensajes && m.conversacion == ig)
+    }
+    static func vincular(_ m: Mesa) async {
+        guard valor("--meta") != nil else { return }
+        let c = m.central; await clic("Cuentas"); let sys = c.cuenta(.systems), n = c.publicaciones.filter { $0.estado == .programada }.count
+        await clic("Volver a vincular NAVE Café"); await pausa(900); let h = ventana?.attachedSheet; ver("Abre la hoja para volver a vincular Café", m.vinculando == .cafe && h != nil && buscar("Renovar", en: h) != nil); foto("19-vincular", h)
+        await clic("Cambiar a esta", en: h); await pausa(400); ver("Cambiar de página pide confirmar", buscar("Cambiar de página", en: h) != nil && c.cuenta(.cafe)?.paginaID == "PAG1"); foto("20-cambiar", h); await clic("Volver", en: h)
+        await clic("Renovar", en: h); await pausa(1200); ver("Renueva Café, sin tocar Systems ni lo programado", m.vinculando == nil && c.caja.leer("meta.cafe") == "tok-pagina" && c.cuenta(.systems) == sys && c.publicaciones.filter { $0.estado == .programada }.count == n)
+        foto("21-cuentas")
+    }
+    static func resultados(_ m: Mesa) async {
+        await clic("Resultados"); ver("Abre Resultados", m.seccion == .resultados); foto("16-resultados")
+        await clic("Clics"); ver("Cambia la medida de la gráfica", m.serie == .clics)
+        await clic("Redes"); ver("Pasa a Redes", m.queMedir == .redes); foto("17-redes"); await clic("Campañas")
+        await clic("7 días"); ver("Cambia el período", m.periodo == .dias7); await clic("Elegir fechas"); ver("Permite elegir fechas", m.periodo == .propio); foto("18-fechas"); await clic("Volver"); ver("Vuelve a los períodos", m.periodo == .dias30)
+    }
+
     static func correr(_ m: Mesa) {
         Task { @MainActor in
             let c = m.central; c.preferir { $0.apariencia = .claro }
+            // Con el Meta simulado, los envíos de esta prueba van a un servidor de la propia Mac.
+            if let base = valor("--meta") { c.hacerGraph = { t, v in Graph(token: t, version: v, base: base, baseVideo: base, baseSubida: base) }; try? c.caja.guardar("meta.cafe", "muestra") }
             await Muestra.llenar(m, valor("--medios").map { URL(fileURLWithPath: $0) }); c.preferir { $0.nubeActiva = false }
             await pausa(1200)
             setbuf(stdout, nil)
@@ -77,8 +113,10 @@ import NaveCore
                 await clic("Volver"); ver("Pregunta antes de descartar", m.confirmar != nil); foto("04c-pregunta"); await clic("Descartar"); ver("Descarta y conserva la original", m.editor == nil && c.publicaciones.first { $0.id == x.id }?.piezas.count == k)
                 m.elegida = x.id; await pausa(500); foto("04d-detalle"); await clic("Mover"); ver("Abre el detalle y mover", buscar("Mover") != nil); m.elegida = nil; await pausa()
             }
+            await mensajes(m); await resultados(m)
             for (t, s) in [("Biblioteca", Seccion.biblioteca), ("Actividad", .actividad), ("Ajustes", .ajustes)] { await clic(t); ver("Abre \(t)", m.seccion == s); foto("05-\(t)") }
-            for t in ["Nube", "Horarios", "Fechas clave", "Avisos y apariencia", "Datos y respaldo", "Cuentas"] { let h = await clic(t); ver("Ajustes, \(t)", h); foto("06-\(t)") }
+            await vincular(m)
+            for t in ["Mensajes y resultados", "Nube", "Horarios", "Fechas clave", "Avisos y apariencia", "Datos y respaldo", "Cuentas"] { let h = await clic(t); ver("Ajustes, \(t)", h); foto("06-\(t)") }
             await clic("Fechas clave"); await clic(Formato.con("d 'de' MMMM 'de' yyyy", Date())); await pausa(600)
             ver("Abre el calendario de fecha", emergente() != nil); foto("08-fecha", emergente()); if emergente() == nil { print("  · ventanas:", NSApp.windows.map { "\(type(of: $0)) \($0.isVisible) \($0.frame.size)" }) }
             let otro = Calendar.nave.date(byAdding: .day, value: 1, to: Date())!; await clic(Formato.con("d 'de' MMMM", otro), en: emergente()); ver("Elige otro día", buscar(Formato.con("d 'de' MMMM 'de' yyyy", otro)) != nil)

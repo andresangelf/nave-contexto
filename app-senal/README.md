@@ -8,6 +8,9 @@ App de macOS para planear, programar y publicar en Facebook e Instagram, para NA
 - Revisa cada publicación contra los límites de cada red antes de programarla y ofrece el arreglo cuando puede.
 - Calendario por mes, semana, lista y cuadrícula. Arrastrar mueve una publicación. Respeta horarios y días cerrados.
 - Biblioteca de archivos, textos guardados, grupos de hashtags y plantillas.
+- Mensajes de WhatsApp, Facebook e Instagram en una sola bandeja, con respuesta, respuestas guardadas, archivo y avisos.
+- Resultados de campañas y redes por período, contra el período anterior, con exportación a CSV. Solo lee.
+- Cada marca se vuelve a vincular por separado, sin perder lo programado.
 - Actividad con enlaces, errores, números y exportación a CSV.
 
 ## Quién publica a la hora
@@ -26,7 +29,7 @@ Instagram no tiene programación propia en su API, por eso existe el servicio. V
 - `Sources/NaveCore`: modelos, reglas de cada red, horarios, preparación de fotos y videos, envío a Meta y conexión con la nube.
 - `Sources/NaveSenal`: la app, en SwiftUI, con la línea gráfica de NAVE.
 - `Sources/Comprobar`: pruebas del motor.
-- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto.
+- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-mensajes` recibe y envía WhatsApp.
 - `recursos/Guia de conexion.md`: pasos para conectar las cuentas de Meta. Va dentro de la app.
 - `pruebas`: Meta simulado y ensayos de la nube. Nada de esto publica en cuentas reales.
 
@@ -51,11 +54,11 @@ La carpeta de muestras lleva `foto.jpg` (1600 × 1200), `foto45.png` (1080 × 13
 Para recorrer la ventana real con datos de muestra:
 
 ```bash
-"NAVE Señal.app/Contents/MacOS/NaveSenal" --recorrido /tmp/recorrido --medios carpeta-con-fotos
+"NAVE Señal.app/Contents/MacOS/NaveSenal" --recorrido /tmp/recorrido --medios carpeta-con-fotos --meta http://127.0.0.1:8099
 ```
 
-## Estado al 28 de diciembre de 2026
+Con `--meta`, los envíos del recorrido van al Meta simulado. Para la recepción de WhatsApp: `deno run --allow-all pruebas/probar-avisos.ts`.
 
-- Motor: 47 de 47 pruebas contra un Meta simulado. Servicio: 16 de 16 simuladas y ensayo real completo en Supabase.
-- Ventana real: 39 de 39 pasos con clics y escritura.
-- Falta conectar las cuentas de Meta de NAVE. Hasta entonces no se ha publicado nada real desde la app.
+## Estado
+
+En [ESTADO.md](ESTADO.md): qué funciona con las cuentas reales, qué está probado solo con datos simulados y qué falta.

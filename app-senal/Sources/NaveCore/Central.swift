@@ -32,6 +32,8 @@ public final class Central {
     @ObservationIgnored public var pausa: Double = 3
     @ObservationIgnored public var ahora: () -> Date = { Date() }
     @ObservationIgnored private var avisadas: Set<UUID> = []
+    @ObservationIgnored public private(set) lazy var buzon = Buzon(self)
+    @ObservationIgnored public private(set) lazy var medidor = Medidor(self)
     @ObservationIgnored private var revisandoNube = false
     @ObservationIgnored private var revisandoMeta = false
 
@@ -357,7 +359,7 @@ public final class Central {
         return PublicadorMeta(graph: g, cuenta: c, aloja: aloja, pausa: pausa)
     }
 
-    private func nube() throws -> Nube {
+    func nube() throws -> Nube {
         guard let l = caja.leer("nube.llave"), !preferencias.nubeURL.isEmpty else { throw ErrorNave("La nube no está vinculada.") }
         return hacerNube(preferencias.nubeURL, l)
     }
@@ -389,6 +391,14 @@ public final class Central {
         }
         await sincronizarNube()
         await sincronizarMeta()
+        await buzon.latido()
+    }
+
+    /// Anuncios y WhatsApp usan el permiso de quien entró, o uno permanente de la empresa si se guardó.
+    public var tokenPersona: String? { [caja.leer("meta.sistema"), caja.leer("meta.usuario")].compactMap { $0 }.first { !$0.isEmpty } }
+    public var faltanPocosDias: Int? {
+        guard caja.leer("meta.sistema") == nil, let v = datos.permisoVence, !datos.anuncios.isEmpty || !datos.whatsapp.isEmpty else { return nil }
+        let d = Int(v.timeIntervalSince(ahora()) / 86400); return d <= 7 ? max(d, 0) : nil
     }
 
     /// ¿Hay algo que esta Mac deba publicar pronto? Sirve para no dejarla dormir.
@@ -473,21 +483,72 @@ public final class Central {
         guard !limpio.isEmpty else { return }
         conexion = .buscando
         do {
-            var t = limpio
-            if let s = caja.leer("meta.secreto"), !s.isEmpty, !preferencias.appID.isEmpty {
-                t = (try? await ConexionMeta.alargar(hacerGraph(limpio, preferencias.versionAPI), appID: preferencias.appID, secreto: s)) ?? limpio
+            var t = limpio, vence: Date? = ahora().addingTimeInterval(3600)
+            if let s = caja.leer("meta.secreto"), !s.isEmpty, !preferencias.appID.isEmpty,
+               let largo = try? await ConexionMeta.alargar(hacerGraph(limpio, preferencias.versionAPI), appID: preferencias.appID, secreto: s) {
+                t = largo; vence = ahora().addingTimeInterval(60 * 86400)
             }
-            let p = try await ConexionMeta.paginas(hacerGraph(t, preferencias.versionAPI))
+            let g = hacerGraph(t, preferencias.versionAPI)
+            let dados = (try? await ConexionMeta.concedidos(g)) ?? []
+            // Anuncios y WhatsApp usan el permiso de la persona, no el de la página. Va al Llavero como los demás.
+            try caja.guardar("meta.usuario", t)
+            cambiar { $0.permisos = dados.sorted(); $0.permisoVence = vence }
+            await buzon.renovarWhatsApp()
+            let p = try await ConexionMeta.paginas(g)
             conexion = p.isEmpty ? .error("Ese permiso no da acceso a ninguna página. Al conectar, marca las páginas de NAVE.") : .paginas(p)
         } catch { conexion = .error(ErrorNave.de(error).mensaje) }
     }
 
-    public func asignar(_ pg: PaginaDisponible, a m: Marca) async {
-        guard pg.puedePublicar else { decir("Tu usuario no puede publicar en \(pg.nombre).", error: true); return }
-        do { try caja.guardar("meta.\(m.rawValue)", pg.token) } catch { decir(ErrorNave.de(error).mensaje, error: true); return }
-        cambiar { $0.cuentas[m.rawValue] = CuentaMeta(paginaID: pg.id, paginaNombre: pg.nombre, instagramID: pg.instagramID, instagramUsuario: pg.instagramUsuario) }
+    @discardableResult
+    public func asignar(_ pg: PaginaDisponible, a m: Marca) async -> Bool {
+        guard pg.puedePublicar else { decir("Tu usuario no puede publicar en \(pg.nombre).", error: true); return false }
+        do { try caja.guardar("meta.\(m.rawValue)", pg.token) } catch { decir(ErrorNave.de(error).mensaje, error: true); return false }
+        // Si es la misma página, la nube ya la conoce: mientras recibe el permiso nuevo sigue siendo suya.
+        let antes = cuenta(m), enNube = antes?.paginaID == pg.id && antes?.enNube == true
+        cambiar { $0.cuentas[m.rawValue] = CuentaMeta(paginaID: pg.id, paginaNombre: pg.nombre, instagramID: pg.instagramID, instagramUsuario: pg.instagramUsuario, enNube: enNube) }
+        buzon.revisarPronto()
         decir("\(m.nombre) quedó conectada con \(pg.nombre).")
         if nubeActiva { await llevarCuentaANube(m) }
+        return true
+    }
+
+    /// Las páginas a las que da acceso la última entrada con Facebook, sin pedir la contraseña otra vez.
+    public func paginasDisponibles() async throws -> [PaginaDisponible] {
+        guard let t = tokenPersona else { throw ErrorNave("Entra con Facebook para ver tus páginas.", reconectar: true) }
+        return try await ConexionMeta.paginas(hacerGraph(t, preferencias.versionAPI))
+    }
+
+    /// Lo que Facebook guarda programado en la página de una marca. Al cambiar de página hay que pasarlo.
+    public func programadasEnFacebook(_ m: Marca) -> [Publicacion] {
+        datos.publicaciones.filter { $0.marca == m && $0.estado == .programada && $0.envios.contains { $0.motor == .meta && $0.estado == .programado } }
+    }
+
+    /// Vuelve a vincular una sola marca. La otra no se toca. Con la misma página renueva el permiso;
+    /// con otra, retira lo que estaba programado en la anterior y lo programa en la nueva a la misma hora.
+    @discardableResult
+    public func vincular(_ pg: PaginaDisponible, a m: Marca) async -> Bool {
+        guard let antes = cuenta(m), antes.paginaID != pg.id else {
+            let bien = await asignar(pg, a: m)
+            if bien, toast?.esError != true { decir("\(m.nombre) se vinculó otra vez con \(pg.nombre).") }
+            return bien
+        }
+        guard pg.puedePublicar else { decir("Tu usuario no puede publicar en \(pg.nombre).", error: true); return false }
+        var pasar: [Publicacion] = []
+        for p in programadasEnFacebook(m) {
+            if await soltarEnvios(p) { pasar.append(p); editar(p.id) { $0.envios = []; $0.estado = .planificada } }
+            else {
+                for x in pasar { await programar(x) }
+                decir("\(m.nombre) sigue en \(antes.paginaNombre): no se pudo retirar «\(p.nombreVisible.prefix(40))», que está programada ahí. Renueva primero la página actual y vuelve a intentar.", error: true)
+                return false
+            }
+        }
+        let bien = await asignar(pg, a: m)
+        if bien { buzon.olvidarRedes(m) }
+        for x in pasar { await programar(x) }
+        let sin = pasar.filter { x in publicacion(x.id)?.envios.contains { $0.estado == .fallido } != false }.count
+        if sin > 0 { decir("\(m.nombre) cambió de página, pero \(sin == 1 ? "una publicación no se pudo" : "\(sin) publicaciones no se pudieron") programar otra vez. Revisa Actividad.", error: true) }
+        else if bien, toast?.esError != true { decir("\(m.nombre) ahora usa \(pg.nombre).\(pasar.isEmpty ? "" : " Lo programado pasó a la página nueva.")") }
+        return bien
     }
 
     public func llevarCuentaANube(_ m: Marca) async {

@@ -29,8 +29,8 @@ public struct ErrorNave: Error, LocalizedError, Equatable, Sendable {
     public var reconectar: Bool
     public var detalle: String?
     public var dudoso = false            // el servidor falló sin decir si llegó a publicar
-    public init(_ mensaje: String, reintentable: Bool = false, reconectar: Bool = false, detalle: String? = nil) {
-        self.mensaje = mensaje; self.reintentable = reintentable; self.reconectar = reconectar; self.detalle = detalle
+    public init(_ mensaje: String, reintentable: Bool = false, reconectar: Bool = false, detalle: String? = nil, dudoso: Bool = false) {
+        self.mensaje = mensaje; self.reintentable = reintentable; self.reconectar = reconectar; self.detalle = detalle; self.dudoso = dudoso
     }
     public var errorDescription: String? { mensaje }
 
@@ -57,6 +57,8 @@ public struct ErrorNave: Error, LocalizedError, Equatable, Sendable {
         case 2207028: return r("El carrusel necesita entre 2 y 20 archivos.")
         case 2207040: return r("Hay más de 20 personas etiquetadas.")
         case 1363041, 1363026: return r("Facebook no pudo procesar el video.", true)
+        case 2018278: return r("Pasó el tiempo que Meta da para responder. La conversación se abre otra vez cuando la persona escriba.")
+        case 2018276, 2018300: return r("Meta todavía no habilita responder después de 24 horas en esta app. La conversación se abre otra vez cuando la persona escriba.")
         default: break
         }
         switch codigo {
@@ -65,6 +67,7 @@ public struct ErrorNave: Error, LocalizedError, Equatable, Sendable {
         case 4, 17, 32, 613: return r("Meta pidió bajar el ritmo. Se reintenta en unos minutos.", true)
         case 1, 2: return r("Meta tuvo un problema momentáneo.", true)
         case 368: return r("Meta bloqueó esta acción por un tiempo. Revisa la cuenta en Facebook.")
+        case 551: return r("Esta persona ya no recibe mensajes de la página.")
         case 506: return r("Facebook detectó que este texto ya se publicó. Cambia algo antes de repetirlo.")
         case 100: return r("Meta rechazó un dato: \(crudo)")
         default: return r(http >= 500 ? "Meta no responde en este momento." : "Meta respondió: \(crudo)", http >= 500)

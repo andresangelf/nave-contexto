@@ -16,8 +16,13 @@ public struct Nube: Sendable {
     }
 
     @discardableResult
-    private func llamar(_ accion: String, _ cuerpo: [String: Any] = [:]) async throws -> [String: Any] {
-        guard let u = URL(string: "\(url)/functions/v1/senal") else { throw ErrorNave("La dirección de la nube no es válida.") }
+    func llamar(_ accion: String, _ cuerpo: [String: Any] = [:]) async throws -> [String: Any] {
+        let d = try await llamarBytes(accion, cuerpo)
+        return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:]
+    }
+    func llamarBytes(_ accion: String, _ cuerpo: [String: Any] = [:]) async throws -> Data {
+        let puerta = accion.hasPrefix("whatsapp_") ? "senal-mensajes" : "senal"
+        guard let u = URL(string: "\(url)/functions/v1/\(puerta)") else { throw ErrorNave("La dirección de la nube no es válida.") }
         var r = URLRequest(url: u)
         r.httpMethod = "POST"
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -25,16 +30,18 @@ public struct Nube: Sendable {
         var c = cuerpo; c["accion"] = accion
         r.httpBody = try JSONSerialization.data(withJSONObject: c)
         let (d, http) = try await transporte.enviar(r, archivo: nil)
-        let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:]
-        if (200..<300).contains(http) { return j }
-        let m = j["error"] as? String
+        if (200..<300).contains(http) { return d }
+        let m = ((try? JSONSerialization.jsonObject(with: d)) as? [String: Any])?["error"] as? String
         if http == 401 { throw ErrorNave(m ?? "La nube no reconoce esta Mac. Vuelve a vincularla en Ajustes.") }
         throw ErrorNave(m ?? "La nube no respondió (\(http)).", reintentable: http >= 500 || http == 429)
     }
 
     private static let iso: ISO8601DateFormatter = { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f }()
+    static func texto(_ d: Date) -> String { iso.string(from: d) }
     public static func fecha(_ s: Any?) -> Date? {
-        guard let s = s as? String else { return nil }
+        guard var s = s as? String else { return nil }
+        // Postgres escribe microsegundos y Foundation espera milésimas.
+        if let r = s.range(of: #"\.\d+"#, options: .regularExpression) { s.replaceSubrange(r, with: "." + (s[r].dropFirst() + "000").prefix(3)) }
         return iso.date(from: s) ?? ISO8601DateFormatter().date(from: s)
     }
 

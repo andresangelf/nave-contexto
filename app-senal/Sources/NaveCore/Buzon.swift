@@ -1,0 +1,282 @@
+import Foundation
+import Observation
+
+/// Reúne los mensajes de los tres canales. Las conversaciones viven en un archivo propio de esta Mac y no entran en los respaldos.
+@MainActor @Observable
+public final class Buzon {
+    /// Días que se guarda un mensaje. La política de privacidad de NAVE promete este plazo; la nube usa el mismo.
+    public static let conservar = 180
+    struct Archivo: Codable { var conversaciones: [Conversacion] = []; var cursor: Date?; var vistos: [String] = []; var borradas: [String: Date]? }
+
+    public private(set) var conversaciones: [Conversacion] = []
+    public private(set) var problemas: [Canal: String] = [:]          // por qué un canal no se está leyendo
+    public private(set) var revisado: [Canal: Date] = [:]
+    public private(set) var trayendo = false
+    public private(set) var situacion: SituacionWhatsApp?
+    public var borradores: [String: String] = [:]
+
+    /// La pantalla de mensajes está a la vista: se revisa más seguido.
+    @ObservationIgnored public var atento = false
+    @ObservationIgnored public var abierta: String?
+    @ObservationIgnored public var avisar: (String, String, String) -> Void = { _, _, _ in }
+    @ObservationIgnored private unowned let central: Central
+    @ObservationIgnored private var cursor: Date?
+    @ObservationIgnored private var vistos: Set<String> = []          // canal y marca que ya hicieron su primera lectura
+    @ObservationIgnored private var proximo: [Canal: Date] = [:]
+    @ObservationIgnored private var borradas: [String: Date] = [:]    // no se vuelven a descargar salvo que la persona escriba otra vez
+    @ObservationIgnored private let archivo: URL
+    @ObservationIgnored private let cola = DispatchQueue(label: "nave.buzon")
+
+    init(_ c: Central) {
+        central = c; archivo = c.almacen.raiz.appendingPathComponent("mensajes.json")
+        if let d = try? Data(contentsOf: archivo), let a = try? Almacen.decodificador().decode(Archivo.self, from: d) {
+            conversaciones = a.conversaciones; cursor = a.cursor; vistos = Set(a.vistos); borradas = a.borradas ?? [:]; olvidarViejos()
+            // Un envío que quedó a medias al cerrar la app no se da por hecho.
+            for i in conversaciones.indices { for j in conversaciones[i].mensajes.indices where conversaciones[i].mensajes[j].estado == .enviando {
+                conversaciones[i].mensajes[j].estado = .fallido; conversaciones[i].mensajes[j].error = "La app se cerró antes de confirmar. Revisa si llegó antes de repetirlo."
+            } }
+        }
+    }
+
+    /// Nada se conserva más de 180 días, igual que en la nube.
+    private func olvidarViejos() {
+        let limite = central.ahora().addingTimeInterval(-Double(Self.conservar) * 86400)
+        guard conversaciones.contains(where: { ($0.mensajes.first?.fecha ?? $0.actualizada) < limite }) else { return }
+        for i in conversaciones.indices { conversaciones[i].mensajes.removeAll { $0.fecha < limite } }
+        conversaciones.removeAll { $0.mensajes.isEmpty }
+    }
+    private func guardar() {
+        olvidarViejos()
+        let a = Archivo(conversaciones: conversaciones, cursor: cursor, vistos: vistos.sorted(), borradas: borradas), u = archivo
+        cola.async {
+            guard let d = try? Almacen.codificador().encode(a) else { return }
+            try? d.write(to: u, options: .atomic)
+            try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: u.path)
+        }
+    }
+    public func esperarEscritura() { cola.sync {} }
+
+    // MARK: Lectura
+
+    public func de(_ m: Marca) -> [Conversacion] { conversaciones.filter { $0.marca == m && !$0.mensajes.isEmpty }.sorted { $0.actualizada > $1.actualizada } }
+    public func conversacion(_ id: String?) -> Conversacion? { id.flatMap { i in conversaciones.first { $0.id == i } } }
+    public func sinLeer(_ m: Marca) -> Int { conversaciones.filter { $0.marca == m && !$0.archivada && $0.sinLeer > 0 }.count }
+
+    private func editar(_ id: String, _ f: (inout Conversacion) -> Void) {
+        guard let i = conversaciones.firstIndex(where: { $0.id == id }) else { return }
+        f(&conversaciones[i]); guardar()
+    }
+    public func marcarLeida(_ id: String) { editar(id) { $0.leidaHasta = max($0.ultimoDelCliente ?? .distantPast, $0.leidaHasta) } }
+    public func marcarSinLeer(_ id: String) { editar(id) { c in if let u = c.ultimoDelCliente { c.leidaHasta = u.addingTimeInterval(-0.001) } } }
+    public func archivar(_ id: String, _ si: Bool) { editar(id) { $0.archivada = si }; if si { marcarLeida(id) } }
+
+    /// Qué canales tiene conectados una marca.
+    public func canales(_ m: Marca) -> [Canal] {
+        var r: [Canal] = []
+        if central.datos.whatsapp[m.rawValue] != nil, central.nubeActiva { r.append(.whatsapp) }
+        if let c = central.cuenta(m) { r.append(.facebook); if c.instagramID != nil { r.append(.instagram) } }
+        return r
+    }
+
+    /// Borra a una persona de esta Mac y, si escribió por WhatsApp, también de la nube. En Meta y en el celular no cambia nada.
+    @discardableResult
+    public func borrar(_ id: String) async -> Bool {
+        guard let c = conversacion(id) else { return false }
+        if c.canal == .whatsapp, central.datos.whatsapp[c.marca.rawValue] != nil {
+            do { try await central.nube().borrarWhatsApp(c.marca, contacto: c.remoto) } catch { central.decir("No se borró de la nube: \(ErrorNave.de(error).mensaje)", error: true); return false }
+        } else if c.canal != .whatsapp { borradas[id] = max(c.actualizada, c.revisada ?? .distantPast) }
+        conversaciones.removeAll { $0.id == id }; borradores[id] = nil; guardar()
+        central.decir(c.canal == .whatsapp ? "La conversación se borró de esta Mac y de la nube." : "La conversación se borró de esta Mac."); return true
+    }
+
+    /// Después de renovar un permiso se lee enseguida, sin esperar el próximo turno.
+    func revisarPronto() { for k in [Canal.facebook, .instagram] { proximo[k] = nil; problemas[k] = nil } }
+    /// La marca cambió de página: las conversaciones de la anterior ya no se pueden responder desde aquí.
+    func olvidarRedes(_ m: Marca) {
+        for c in conversaciones where c.marca == m && c.canal != .whatsapp { borradores[c.id] = nil }
+        conversaciones.removeAll { $0.marca == m && $0.canal != .whatsapp }
+        for k in [Canal.facebook, .instagram] { vistos.remove("\(k.rawValue).\(m.rawValue)") }
+        revisarPronto(); guardar()
+    }
+
+    // MARK: Traer
+
+    /// Lo llama el reloj de la app. Cada canal lleva su propio ritmo y un error en uno no detiene a los demás.
+    public func latido(forzar: Bool = false) async {
+        guard !trayendo else { return }
+        trayendo = true; defer { trayendo = false }
+        let t = central.ahora()
+        for canal in Canal.allCases {
+            if !forzar, let p = proximo[canal], p > t { continue }
+            let marcas = Marca.allCases.filter { canales($0).contains(canal) }
+            guard !marcas.isEmpty else { problemas[canal] = nil; continue }
+            do {
+                if canal == .whatsapp { try await traerWhatsApp() } else { for m in marcas { try await traer(canal, m) } }
+                problemas[canal] = nil; revisado[canal] = central.ahora()
+                proximo[canal] = t.addingTimeInterval(canal == .whatsapp ? (atento ? 10 : 60) : (atento ? 30 : 120))
+            } catch {
+                let e = ErrorNave.de(error); problemas[canal] = e.mensaje
+                proximo[canal] = t.addingTimeInterval(e.reconectar ? 900 : (e.reintentable ? 300 : 600))
+            }
+        }
+    }
+
+    private func mensajero(_ m: Marca) throws -> MensajeroMeta {
+        guard let c = central.cuenta(m), let t = central.caja.leer("meta.\(m.rawValue)") else { throw ErrorNave("\(m.nombre) no tiene cuenta conectada.", reconectar: true) }
+        return MensajeroMeta(graph: central.hacerGraph(t, central.preferencias.versionAPI), cuenta: c)
+    }
+
+    private func traer(_ canal: Canal, _ m: Marca) async throws {
+        let x = try mensajero(m), clave = "\(canal.rawValue).\(m.rawValue)", primera = !vistos.contains(clave)
+        let fichas = try await x.recientes(canal)
+        var quedan = false, n = 0
+        for f in fichas {
+            let id = "\(canal.rawValue):\(f.id)", ya = conversacion(id)
+            if let r = ya?.revisada ?? borradas[id], r >= f.actualizada { continue }
+            // La primera vez se descargan de a pocas para no pasar del ritmo que permite Meta.
+            if n == 12 { quedan = true; break }
+            n += 1
+            var ms = try await x.mensajes(f.id)
+            if let b = borradas[id] { ms.removeAll { $0.fecha <= b } }
+            var c = ya ?? Conversacion(canal: canal, marca: m, remoto: f.id, persona: f.persona, nombre: f.nombre, usuario: f.usuario, actualizada: f.actualizada)
+            c.nombre = f.nombre; c.usuario = f.usuario ?? c.usuario; c.persona = f.persona
+            incorporar(&c, ms, primera: primera && ya == nil, pendientes: f.pendientes)
+            c.revisada = f.actualizada
+            guardarConversacion(c)
+        }
+        if !quedan { vistos.insert(clave) }
+        guardar()
+    }
+
+    private func traerWhatsApp() async throws {
+        let n = try central.nube(); var vueltas = 0
+        while true {
+            let primera = cursor == nil, r = try await n.avisosWhatsApp(desde: cursor)
+            for (_, g) in Dictionary(grouping: r.avisos, by: { "\($0.marca.rawValue)/\($0.contacto)" }) {
+                let a = g[0], id = "whatsapp:\(a.contacto)", ya = conversacion(id)
+                let tel = g.lazy.compactMap(\.telefono).last, nom = g.lazy.compactMap(\.nombre).last
+                var c = ya ?? Conversacion(canal: .whatsapp, marca: a.marca, remoto: a.contacto, persona: a.contacto, nombre: nom ?? tel.map { "+\($0)" } ?? "Sin nombre", usuario: nil, actualizada: a.mensaje.fecha)
+                if let nom { c.nombre = nom }; if let tel { c.usuario = "+\(tel)" }
+                // El mensaje local se reemplaza por el que ya tiene identificador de WhatsApp.
+                for x in g { if let e = x.envio { c.mensajes.removeAll { $0.id == "local:\(e.uuidString)" || ($0.id == "local:\(e.uuidString.lowercased())" && $0.id != x.mensaje.id) } } }
+                incorporar(&c, g.map(\.mensaje), primera: primera && ya == nil, pendientes: nil)
+                guardarConversacion(c)
+            }
+            if let h = r.hasta { cursor = h }
+            vueltas += 1
+            if !r.mas || vueltas > 20 { break }
+        }
+        guardar()
+    }
+
+    private func guardarConversacion(_ c: Conversacion) {
+        if let i = conversaciones.firstIndex(where: { $0.id == c.id }) { conversaciones[i] = c } else { conversaciones.append(c) }
+    }
+
+    /// Une los mensajes nuevos, decide si quedan sin leer y avisa.
+    private func incorporar(_ c: inout Conversacion, _ ms: [Mensaje], primera: Bool, pendientes: Int?) {
+        let conocidos = Set(c.mensajes.map(\.id)), t = central.ahora()
+        c.unir(ms)
+        let nuevos = c.mensajes.filter { !$0.mio && !conocidos.contains($0.id) }
+        if primera {
+            // Al conectar, solo queda pendiente lo de las últimas 24 horas que nadie respondió.
+            let pend = c.sinResponder && (pendientes ?? 1) > 0 && t.timeIntervalSince(c.ultimoDelCliente ?? .distantPast) < 86400
+            if !pend { c.leidaHasta = c.ultimoDelCliente ?? .distantPast } else if let u = c.mensajes.last(where: \.mio)?.fecha { c.leidaHasta = u }
+            return
+        }
+        guard let u = nuevos.last else { return }
+        c.archivada = false
+        // Si NAVE ya respondió después, no queda pendiente.
+        if let r = c.mensajes.last(where: \.mio)?.fecha, r > u.fecha { c.leidaHasta = max(c.leidaHasta, u.fecha); return }
+        if atento, abierta == c.id { c.leidaHasta = max(c.leidaHasta, u.fecha); return }
+        if central.preferencias.avisarMensajes, t.timeIntervalSince(u.fecha) < 3600 { avisar("\(c.nombre), por \(c.canal.nombre)", u.resumen, c.id) }
+    }
+
+    // MARK: Responder
+
+    /// Alguien más respondió hace poco: Houston, el celular o Meta Business Suite.
+    public func respondieronHacePoco(_ c: Conversacion) -> Mensaje? {
+        guard let u = c.ultimo, u.autor == .otro || u.autor == .telefono, central.ahora().timeIntervalSince(u.fecha) < 600 else { return nil }
+        return u
+    }
+
+    @discardableResult
+    public func responder(_ id: String, _ texto: String) async -> Bool {
+        let t = texto.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, let c = conversacion(id) else { return false }
+        guard c.canal.largo(t) <= c.canal.maximo else { central.decir("El mensaje pasa del máximo de \(c.canal.nombre).", error: true); return false }
+        let porPersona: Bool
+        switch c.ventana(central.ahora()) {
+        case .abierta: porPersona = false
+        case .persona: porPersona = true
+        case .cerrada, .sinMensajes: central.decir("Ya no se puede responder por \(c.canal.nombre) hasta que la persona escriba otra vez.", error: true); return false
+        }
+        let envio = UUID(), local = "local:\(envio.uuidString)"
+        editar(id) { $0.unir([Mensaje(id: local, autor: .app, texto: t, fecha: central.ahora(), estado: .enviando)]); if let u = $0.ultimoDelCliente { $0.leidaHasta = max($0.leidaHasta, u) } }
+        do {
+            let final = c.canal == .whatsapp ? try await central.nube().responderWhatsApp(c.marca, contacto: c.persona, texto: t, envio: envio)
+                                             : try await mensajero(c.marca).responder(c.persona, t, porPersona: porPersona)
+            editar(id) { x in
+                guard let i = x.mensajes.firstIndex(where: { $0.id == local }) else { return }
+                var m = x.mensajes.remove(at: i); m.id = final; m.estado = .enviado
+                // Si la lectura llegó antes que la confirmación, el mensaje ya está: solo se corrige quién lo escribió.
+                if let j = x.mensajes.firstIndex(where: { $0.id == final }) { x.mensajes[j].autor = .app } else { x.mensajes.append(m); x.mensajes.sort { $0.fecha < $1.fecha } }
+            }
+            return true
+        } catch {
+            let e = ErrorNave.de(error)
+            editar(id) { x in if let i = x.mensajes.firstIndex(where: { $0.id == local }) { x.mensajes[i].estado = .fallido; x.mensajes[i].error = e.mensaje } }
+            return false
+        }
+    }
+    /// Quita un mensaje que no salió. Los enviados no se pueden borrar desde aquí.
+    public func descartar(_ mensaje: String, de id: String) { editar(id) { $0.mensajes.removeAll { $0.id == mensaje && $0.estado == .fallido } } }
+
+    /// Abre un archivo recibido. Los de WhatsApp pasan por la nube; los de Meta traen una dirección temporal.
+    public func adjunto(_ a: Adjunto, marca: Marca) async throws -> Data {
+        if let r = a.referencia { return try await central.nube().medioWhatsApp(marca, r) }
+        guard let u = a.url.flatMap(URL.init), u.scheme == "https" else { throw ErrorNave("El archivo no trae dirección.") }
+        let (d, r) = try await URLSession.shared.data(from: u)
+        guard (r as? HTTPURLResponse)?.statusCode == 200 else { throw ErrorNave("El enlace del archivo caducó. Ábrelo en la app original.") }
+        return d
+    }
+
+    // MARK: Activar WhatsApp
+
+    public func revisarWhatsApp() async { situacion = try? await central.nube().situacionWhatsApp() }
+
+    public func activarWhatsApp(_ w: CuentaWhatsApp, _ m: Marca) async -> Bool {
+        do {
+            guard let t = central.tokenPersona else { throw ErrorNave("Entra con Facebook en Ajustes, Cuentas.", reconectar: true) }
+            guard central.nubeActiva else { throw ErrorNave("WhatsApp necesita la nube. Actívala en Ajustes, Nube.") }
+            guard let s = central.caja.leer("meta.secreto"), !s.isEmpty else { throw ErrorNave("Falta la clave secreta de la app de Meta. Con ella la nube comprueba que cada aviso viene de Meta.") }
+            situacion = try await central.nube().guardarWhatsApp(m, w, token: t, secreto: s)
+            central.cambiar { $0.whatsapp[m.rawValue] = w }
+            proximo[.whatsapp] = nil
+            return true
+        } catch { central.decir(ErrorNave.de(error).mensaje, error: true); return false }
+    }
+    /// Último paso: cuando el panel de Meta ya tiene la dirección, la cuenta empieza a mandar avisos también a esta app.
+    public func recibirWhatsApp(_ m: Marca) async -> Bool {
+        do {
+            guard let w = central.datos.whatsapp[m.rawValue], let t = central.tokenPersona else { throw ErrorNave("Elige primero el número.") }
+            try await ConexionMeta.recibirAvisos(central.hacerGraph(t, central.preferencias.versionAPI), cuenta: w.cuenta)
+            central.cambiar { $0.whatsapp[m.rawValue]?.recibe = true }
+            central.decir("WhatsApp quedó activo. Los mensajes nuevos llegan aquí desde ahora."); return true
+        } catch { central.decir(ErrorNave.de(error).mensaje, error: true); return false }
+    }
+    public func quitarWhatsApp(_ m: Marca) async {
+        do { try await central.nube().quitarWhatsApp(m) } catch { central.decir(ErrorNave.de(error).mensaje, error: true); return }
+        central.cambiar { $0.whatsapp[m.rawValue] = nil }; await revisarWhatsApp()
+        central.decir("La app dejó de leer WhatsApp de \(m.nombre). El celular sigue igual.")
+    }
+    /// Después de entrar otra vez con Facebook, la nube necesita el permiso nuevo.
+    func renovarWhatsApp() async {
+        guard central.nubeActiva, let t = central.tokenPersona else { return }
+        for m in Marca.allCases { if let w = central.datos.whatsapp[m.rawValue] { _ = try? await central.nube().guardarWhatsApp(m, w, token: t, secreto: central.caja.leer("meta.secreto")) } }
+    }
+
+    /// Solo para datos de muestra y pruebas.
+    public func cargar(_ c: [Conversacion]) { conversaciones = c; guardar() }
+    public func borrarTodo() { conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; guardar() }
+}

@@ -1,0 +1,90 @@
+// NAVE Señal · mensajes de WhatsApp. Atiende dos puertas: los avisos de Meta, que llegan firmados, y la app de NAVE, que trae su llave.
+import { createClient } from "npm:@supabase/supabase-js@2.121.0";
+import { firmaValida, leer } from "./leer.ts";
+import { enviar, medio, type Numero } from "./whatsapp.ts";
+
+const URL_BASE = Deno.env.get("SUPABASE_URL")!;
+const db = createClient(URL_BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const GRAPH = "https://graph.facebook.com", VERSION = Deno.env.get("META_VERSION") ?? "v27.0", AVISO = `${URL_BASE}/functions/v1/senal-mensajes`;
+
+const responder = (c: unknown, status = 200) => new Response(JSON.stringify(c), { status, headers: { "Content-Type": "application/json" } });
+async function operar(accion: string, datos: unknown = {}, puerta = "senal_mensajes"): Promise<any> {
+  const { data, error } = await db.rpc(puerta, { accion, datos });
+  if (error) throw new Error(error.message);
+  return data;
+}
+async function huella(t: string) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+const esUUID = (x: unknown) => typeof x === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x);
+
+async function verificar(req: Request) {
+  const q = new URL(req.url).searchParams, { verificacion } = await operar("claves");
+  const si = q.get("hub.mode") === "subscribe" && !!verificacion && q.get("hub.verify_token") === verificacion;
+  return si ? new Response(q.get("hub.challenge") ?? "", { headers: { "Content-Type": "text/plain" } }) : new Response("Sin permiso", { status: 403 });
+}
+
+async function recibir(req: Request) {
+  if (Number(req.headers.get("content-length") ?? 0) > 3_000_000) return new Response("Demasiado grande", { status: 413 });
+  const b = new Uint8Array(await req.arrayBuffer()), { secreto } = await operar("claves");
+  if (!(await firmaValida(b, req.headers.get("x-hub-signature-256"), secreto ?? ""))) return new Response("Sin permiso", { status: 401 });
+  const { mensajes, cambios, estados } = leer(JSON.parse(new TextDecoder().decode(b)));
+  if (mensajes.length || cambios.length) await operar("recibir", { mensajes, cambios });
+  if (estados.length) {
+    // El primer estado puede llegar antes de que la respuesta de la app quede anotada.
+    const { faltan } = await operar("estados", { estados });
+    if (faltan.length) { await new Promise((r) => setTimeout(r, 1500)); await operar("estados", { estados: faltan }); }
+  }
+  return new Response("ok");
+}
+
+async function atender(req: Request, llave: string) {
+  const { valido } = await operar("dispositivo_valido", { huella: await huella(llave) }, "senal_operar");
+  if (!valido) return responder({ error: "La nube no reconoce esta Mac." }, 401);
+  let c: any;
+  try { c = await req.json(); } catch { return responder({ error: "Cuerpo no válido" }, 400); }
+  const numero = async () => await operar("numero", { marca: c.marca }) as Numero | null;
+  const APAGADO = () => responder({ error: "WhatsApp no está activado para esta marca." }, 409);
+  switch (c.accion) {
+    case "whatsapp_situacion": return responder({ ...(await operar("situacion")), aviso: AVISO });
+    case "whatsapp_guardar": {
+      if (!["cafe", "systems"].includes(c.marca) || !/^\d+$/.test(c.numero_id ?? "") || !/^\d+$/.test(c.cuenta_id ?? "") || !c.token) return responder({ error: "Faltan datos del número." }, 400);
+      return responder({ ...(await operar("guardar_numero", { marca: c.marca, numero_id: c.numero_id, cuenta_id: c.cuenta_id, numero: c.numero, nombre: c.nombre, token: c.token, secreto: c.secreto })), aviso: AVISO });
+    }
+    case "whatsapp_quitar": return responder(await operar("quitar_numero", { marca: c.marca }));
+    case "whatsapp_leer": return responder(await operar("leer", { desde: c.desde ?? null }));
+    case "whatsapp_borrar": return c.contacto ? responder(await operar("borrar", { marca: c.marca, contacto: String(c.contacto) })) : responder({ error: "Falta la persona." }, 400);
+    case "whatsapp_responder": {
+      const texto = String(c.texto ?? "").trim();
+      if (!esUUID(c.envio) || !texto || texto.length > 4096 || !c.contacto) return responder({ error: "El mensaje llegó incompleto." }, 400);
+      const n = await numero(); if (!n) return APAGADO();
+      const p = await operar("preparar_envio", { marca: c.marca, contacto: String(c.contacto), texto, envio: c.envio });
+      // Un reintento de la app con el mismo envío no vuelve a salir.
+      if (!p?.nuevo) return p?.estado === "fallido" ? responder({ error: p.error }, 409) : responder({ id: p?.id, estado: p?.estado });
+      const r = await enviar(n, GRAPH, VERSION, p.contacto, p.telefono, texto);
+      await operar("cerrar_envio", { envio: c.envio, id: r.id, estado: r.id ? "enviado" : "fallido", error: r.error ?? null });
+      return r.id ? responder({ id: r.id, estado: "enviado" }) : responder({ error: r.error }, 409);
+    }
+    case "whatsapp_medio": {
+      if (!/^[\w-]{1,120}$/.test(c.referencia ?? "")) return responder({ error: "Archivo no válido" }, 400);
+      const n = await numero(); if (!n) return APAGADO();
+      const m = await medio(n, GRAPH, VERSION, c.referencia);
+      return m.bytes ? new Response(m.bytes, { headers: { "Content-Type": m.mime! } }) : responder({ error: m.error }, 409);
+    }
+    default: return responder({ error: "Acción desconocida" }, 400);
+  }
+}
+
+Deno.serve(async (req) => {
+  try {
+    if (req.method === "GET") return await verificar(req);
+    if (req.method !== "POST") return new Response("Solo GET y POST", { status: 405 });
+    const llave = req.headers.get("x-nave-llave");
+    return llave && llave.length >= 32 ? await atender(req, llave) : await recibir(req);
+  } catch (x) {
+    // Con un 500 Meta lo vuelve a intentar. El registro nunca lleva el contenido.
+    console.error("mensajes", (x as Error).message.slice(0, 200));
+    return responder({ error: "El servicio tuvo un problema. Intenta de nuevo." }, 500);
+  }
+});

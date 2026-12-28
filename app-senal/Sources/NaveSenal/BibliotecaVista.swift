@@ -158,6 +158,7 @@ struct TextosVista: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 34) {
+                grupo("Respuestas guardadas", "Se insertan desde Mensajes y las revisas antes de enviar.", .respuesta)
                 grupo("Textos que se repiten", "Horario, dirección, contacto. Se insertan desde el editor.", .texto)
                 grupo("Grupos de hashtags", "Instagram admite hasta 30 por publicación.", .hashtags)
             }.frame(maxWidth: 820, alignment: .leading).padding(.bottom, 24)

@@ -25,10 +25,54 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/_registro") return res.end(JSON.stringify(registro));
   if (u.pathname === "/_limpiar") { registro = []; fallas = []; return res.end("{}"); }
   if (u.pathname === "/_fallar") { fallas.push(JSON.parse(b.toString())); return res.end("{}"); }
+  if (u.pathname === "/_llega") { llega(JSON.parse(b.toString())); return res.end("{}"); }
+  if (u.pathname.startsWith("/functions/v1/senal")) { const r = nube(req, JSON.parse(b.toString())); res.writeHead(r.status, { "Content-Type": "application/json" }); return res.end(JSON.stringify(r.cuerpo)); }
   if (u.pathname.startsWith("/_foto/")) { res.setHeader("Content-Type", "image/jpeg"); return res.end(F.get(u.pathname.split("/")[2])?.bytes); }
   const r = await atender(req, u, b);
   res.writeHead(r.status, { "Content-Type": "application/json" }); res.end(JSON.stringify(r.cuerpo));
 }).listen(PUERTO, () => console.log("listo", PUERTO));
+
+// Conversaciones de Facebook e Instagram
+const T = new Map(), hace = (min) => new Date(Date.now() - min * 60000).toISOString().replace(/\.\d+Z$/, "+0000");
+function hilo(id, red, persona, ms) { T.set(id, { id, red, persona, ms: ms.map(([de, texto, min, extra], i) => ({ id: `${id}_m${i}`, de, texto, cuando: hace(min), extra })) }); }
+hilo("t_fb1", "messenger", { id: "P1", name: "Lucía Prado" }, [["P1", "¿Tienen sala para seis?", 30]]);
+hilo("t_fb2", "messenger", { id: "P2", name: "Mario Cea" }, [["P2", "¿A qué hora cierran?", 300], ["PAG1", "Cerramos a las 7:00 p. m.", 299]]);
+hilo("t_fb3", "messenger", { id: "P3", name: "Ana Ruiz" }, [["P3", "Gracias", 60 * 24 * 9]]);
+hilo("t_ig1", "instagram", { id: "I1", username: "sofi.cafe" }, [["I1", "", 90, { attachments: { data: [{ image_data: { url: "https://ejemplo.test/a.jpg" } }] } }], ["I1", "Qué bonito lugar", 89]]);
+function llega(x) { const t = T.get(x.hilo); t.ms.push({ id: `${t.id}_m${t.ms.length}`, de: x.de ?? t.persona.id, texto: x.texto, cuando: hace(0) }); }
+const ultima = (t) => t.ms[t.ms.length - 1].cuando;
+// Nube de mentira para WhatsApp
+const W = { numeros: {}, ms: [{ id: "wamid.1", marca: "cafe", contacto: "SV.1", telefono: "50370000001", nombre: "Carla", autor: "cliente", texto: "Hola, ¿reservan mesas?", adjuntos: [], fecha: new Date(Date.now() - 600000).toISOString(), estado: null }, { id: "wamid.2", marca: "cafe", contacto: "SV.2", telefono: "50370000002", nombre: "Diego", autor: "telefono", texto: "Listo, te esperamos", adjuntos: [], fecha: new Date(Date.now() - 500000).toISOString(), estado: "enviado" }] };
+function nube(req, c) {
+  registro.push({ metodo: "POST", ruta: "nube/" + c.accion, o: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)])), archivos: {}, bytes: 0 });
+  if (!req.headers["x-nave-llave"]) return { status: 401, cuerpo: { error: "Falta la llave" } };
+  const f = fallas.findIndex((x) => x.ruta === c.accion); if (f >= 0) { const x = fallas.splice(f, 1)[0]; return { status: x.status ?? 409, cuerpo: { error: x.mensaje } }; }
+  const sit = () => ({ aviso: "https://ejemplo.test/avisos", verificacion: "palabra", con_clave: true, numeros: Object.keys(W.numeros).map((marca) => ({ marca })) });
+  if (c.accion === "whatsapp_guardar") { W.numeros[c.marca] = c.numero_id; return ok(sit()); }
+  if (c.accion === "whatsapp_situacion") return ok(sit());
+  if (c.accion === "whatsapp_leer") return ok({ mensajes: W.ms, hasta: new Date(Date.now() - 120000).toISOString().replace("Z", "123+00:00"), mas: false });
+  if (c.accion === "whatsapp_responder") { const id = "wamid." + nuevo(); W.ms.push({ id, marca: c.marca, contacto: c.contacto, telefono: null, nombre: null, autor: "app", texto: c.texto, adjuntos: [], fecha: new Date().toISOString(), estado: "entregado", envio: c.envio }); return ok({ id, estado: "enviado" }); }
+  if (c.accion === "whatsapp_borrar") { W.ms = W.ms.filter((m) => m.contacto !== c.contacto); return ok({ borrados: 1 }); }
+  return ok({ ok: true, hora: new Date().toISOString(), en_cola: 0, cuentas: [], trabajos: [] });
+}
+// Campañas y medidas
+const dia = (s) => new Date(s + "T00:00:00Z"), dias = (a, b) => { const r = []; for (let d = dia(a); d <= dia(b); d = new Date(+d + 864e5)) r.push(d.toISOString().slice(0, 10)); return r; };
+function campanas(o) {
+  const { since, until } = JSON.parse(o.time_range), ds = dias(since, until), f = (n, x) => ({ spend: (n * x).toFixed(2), impressions: String(n * 1000 * x), reach: String(n * 400 * x), inline_link_clicks: String(n * 20 * x), actions: [{ action_type: "link_click", value: String(n * 20 * x) }, { action_type: "onsite_conversion.messaging_conversation_started_7d", value: String(n * 2 * x) }] });
+  if (o.level === "account") return [f(ds.length, 3)];
+  const cs = [["C1", "Salas de reunión", 2], ["C2", "Café de temporada", 1]];
+  if (o.time_increment === "1") return ds.flatMap((d) => cs.map(([campaign_id, campaign_name, x]) => ({ campaign_id, campaign_name, date_start: d, date_stop: d, ...f(1, x) })));
+  return cs.map(([campaign_id, campaign_name, x]) => ({ campaign_id, campaign_name, objective: "OUTCOME_ENGAGEMENT", ...f(ds.length, x), ...(/results/.test(o.fields) ? { results: [{ indicator: "actions:onsite_conversion.messaging_conversation_started_7d", values: [{ value: String(ds.length * 2 * x) }] }], cost_per_result: [{ indicator: "x", values: [{ value: "0.5" }] }] } : {}) }));
+}
+function medidas(o) {
+  const a = Number(o.since), b = Number(o.until), n = Math.round((b - a) / 86400);
+  if (o.metric_type && n > 30) return err(100, 0, "There cannot be more than 30 days between since and until");
+  if (n > 90) return err(100, 0, "mas de 90 dias"); if (b > Date.now() / 1000 + 86400) return err(100, 0, "until en el futuro");
+  if (o.metric_type === "total_value") return ok({ data: [{ name: o.metric, total_value: { value: n * 10 } }] });
+  // Cada valor lleva la hora en que cierra el día en California.
+  const v = []; for (let t = Math.ceil((a - 8 * 3600) / 86400) * 86400 + 8 * 3600; t <= b; t += 86400) v.push({ value: new Date((t - 43200) * 1000).getUTCDate(), end_time: new Date(t * 1000).toISOString().replace(/\.\d+Z$/, "+0000") });
+  return ok({ data: [{ name: o.metric, period: "day", values: v }] });
+}
 
 async function atender(req, u, b) {
   const token = (req.headers.authorization ?? "").replace(/^(Bearer|OAuth) /, "");
@@ -54,8 +98,24 @@ async function proceso(req, ruta, o, arch, b, u) {
     if (b.subarray(4, 8).toString() !== "ftyp") return { status: 400, cuerpo: { debug_info: { retriable: false, message: "no es mp4" } } };
     x.subido = b.length; return ok({ success: true, message: "Upload successful." });
   }
+  // Una segunda página, sin Instagram ni conversaciones, para probar el cambio de página.
+  if (ruta === "PAG3/conversations") return ok({ data: [] });
+  if (p[0] === "PAG3") return proceso(req, ruta.replace("PAG3", "PAG1"), o, arch, b, u);
   if (req.method === "GET") {
-    if (ruta === "me/accounts") return ok({ data: [{ id: "PAG1", name: "NAVE Café", access_token: "tok-pagina", tasks: ["CREATE_CONTENT", "MANAGE"], instagram_business_account: { id: "IG1", username: "nave.cafesv" } }, { id: "PAG2", name: "Solo lectura", access_token: "tok2", tasks: ["ANALYZE"] }] });
+    if (ruta === "me/accounts") return ok({ data: [{ id: "PAG1", name: "NAVE Café", access_token: "tok-pagina", tasks: ["CREATE_CONTENT", "MANAGE"], instagram_business_account: { id: "IG1", username: "nave.cafesv" } }, { id: "PAG2", name: "Solo lectura", access_token: "tok2", tasks: ["ANALYZE"] }, { id: "PAG3", name: "NAVE Systems", access_token: "tok3", tasks: ["CREATE_CONTENT"] }] });
+    if (ruta === "me/permissions") return ok({ data: ["pages_show_list", "pages_manage_posts", "pages_messaging", "ads_read"].map(permission => ({ permission, status: "granted" })).concat([{ permission: "read_insights", status: "declined" }]) });
+    if (ruta === "PAG1/conversations") { const l = [...T.values()].filter((t) => t.red === o.platform).sort((a, z) => (ultima(a) < ultima(z) ? 1 : -1)); return ok({ data: l.map((t) => ({ id: t.id, updated_time: ultima(t), participants: { data: [t.persona, t.red === "messenger" ? { id: "PAG1", name: "NAVE Café" } : { id: "IG1", username: "nave.cafesv" }] }, ...(/unread/.test(o.fields) ? { unread_count: t.ms[t.ms.length - 1].de === t.persona.id ? 1 : 0 } : {}) })) }); }
+    if (T.has(ruta)) { const t = T.get(ruta); return ok({ id: ruta, messages: { data: [...t.ms].reverse().slice(0, 20).map((m) => ({ id: m.id, created_time: m.cuando, message: m.texto, from: m.de === t.persona.id ? t.persona : t.red === "messenger" ? { id: "PAG1" } : { id: "IG1", username: "nave.cafesv" }, ...(m.extra ?? {}) })) } }); }
+    if (ruta === "me/businesses") return ok({ data: [{ id: "E1", name: "Nave Company" }] });
+    if (ruta === "E1/owned_whatsapp_business_accounts") return ok({ data: [{ id: "WABA1", name: "NAVE Café", phone_numbers: { data: [{ id: "111", display_phone_number: "+503 2501 5032", verified_name: "NAVE Café" }] } }] });
+    if (ruta === "E1/client_whatsapp_business_accounts") return ok({ data: [] });
+    if (ruta === "me/adaccounts") return ok({ data: [{ id: "act_1", name: "NAVE Café", currency: "USD" }] });
+    if (ruta === "act_1/campaigns") return ok({ data: [{ id: "C1", effective_status: "ACTIVE" }, { id: "C2", effective_status: "PAUSED" }] });
+    if (ruta === "act_1/insights") { const t = campanas(o), i = Number(o.after ?? 0), l = Math.min(Number(o.limit ?? 25), 25); return ok({ data: t.slice(i, i + l), paging: i + l < t.length ? { cursors: { after: String(i + l) }, next: "x" } : { cursors: { after: "fin" } } }); }
+    if (ruta === "PAG1/insights" || ruta === "IG1/insights") return medidas(o);
+    if ((ruta === "PAG1" || ruta === "IG1") && o.fields === "followers_count") return ok({ followers_count: 1234 });
+    if (ruta === "PAG1/published_posts") return ok({ data: [{ id: "PAG1_9", message: "Salas", created_time: hace(60 * 30), permalink_url: "https://fb.test/9", likes: { summary: { total_count: 9 } }, comments: { summary: { total_count: 2 } } }] });
+    if (ruta === "IG1/media" && /caption/.test(o.fields)) return ok({ data: [{ id: "7", caption: "Café", timestamp: hace(60 * 50), permalink: "https://ig.test/7", like_count: 40, comments_count: 5 }, { id: "8", caption: "Vieja", timestamp: hace(60 * 24 * 60), like_count: 900, comments_count: 5 }] });
     if (ruta === "oauth/access_token") return ok({ access_token: "largo", token_type: "bearer" });
     if (ruta === "IG1/media" || ruta === "IG1/stories") return ok({ data: [...P.values()].reverse().slice(0, 1).map((x) => ({ id: x.id, permalink: x.permalink })) });
     if (C.has(ruta)) { const c = C.get(ruta); if (c.falta-- > 0) return ok({ status_code: "IN_PROGRESS" }); if (!c.listo) c.listo = true; return ok({ status_code: c.publicado ? "PUBLISHED" : c.fuerza ?? "FINISHED", id: ruta }); }
@@ -66,6 +126,13 @@ async function proceso(req, ruta, o, arch, b, u) {
   }
   if (req.method === "DELETE") { P.delete(ruta); V.delete(ruta); return ok({ success: true }); }
 
+  if (p[0] === "PAG1" && p[1] === "messages") {
+    const a = JSON.parse(o.recipient).id, m = JSON.parse(o.message).text, t = [...T.values()].find((x) => x.persona.id === a); if (!t) return err(100, 2018001, "No matching user found");
+    const ult = [...t.ms].reverse().find((x) => x.de === a), h = (Date.now() - Date.parse(ult.cuando.replace("+0000", "Z"))) / 36e5;
+    if (h > 24 && o.tag !== "HUMAN_AGENT") return err(10, 2018278, "fuera de la ventana"); if (o.tag === "HUMAN_AGENT" && h > 168) return err(10, 2018278, "fuera de la ventana");
+    const id = `${t.id}_m${t.ms.length}`; t.ms.push({ id, de: "PAG1", texto: m, cuando: hace(0) }); return ok({ recipient_id: a, message_id: id });
+  }
+  if (p[0] === "WABA1" && p[1] === "subscribed_apps") return ok({ success: true });
   if (ig && p[1] === "media") {
     const id = nuevo(), hijos = o.children?.split(",");
     if (hijos) {

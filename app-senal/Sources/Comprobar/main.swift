@@ -99,9 +99,15 @@ let central = Central(almacen: almacen, caja: caja, hacerGraph: { t, v in Graph(
 central.pausa = 0.05; central.cambiar { $0.medios = [foto, foto45, v916, h169] }
 await central.buscarPaginas(token: " token ")
 if case .paginas(let ps) = central.conexion {
-    ver("Conectar: lista páginas y detecta la que solo se puede leer", ps.count == 2 && ps[0].instagramUsuario == "nave.cafesv" && !ps[1].puedePublicar)
+    ver("Conectar: lista páginas y detecta la que solo se puede leer", ps.count == 3 && ps[0].instagramUsuario == "nave.cafesv" && !ps[1].puedePublicar)
     await central.asignar(ps[0], a: .cafe)
 } else { ver("Conectar", false, central.conexion) }
+ver("Conectar: anota los permisos aceptados y guarda el de la persona en el Llavero", central.datos.permisos == ["ads_read", "pages_manage_posts", "pages_messaging", "pages_show_list"] && caja.leer("meta.usuario") != nil && central.datos.permisoVence != nil)
+do {
+    let viejo = #"{"version":1,"publicaciones":[],"medios":[],"textos":[],"plantillas":[],"fechas":[],"franjas":[],"cuentas":{},"preferencias":{"marcaActiva":"systems"}}"#
+    let d = try? Almacen.decodificador().decode(Datos.self, from: Data(viejo.utf8))
+    ver("Un archivo de la versión anterior se abre igual", d?.preferencias.marcaActiva == .systems && d?.permisos == [])
+}
 let enDisco = (try? String(contentsOf: raiz.appendingPathComponent("datos.json"), encoding: .utf8)) ?? ""
 almacen.esperarEscritura()
 ver("El permiso no toca el disco", !((try? String(contentsOf: raiz.appendingPathComponent("datos.json"), encoding: .utf8)) ?? enDisco).contains("tok-pagina") && caja.leer("meta.cafe") == "tok-pagina")
@@ -160,6 +166,111 @@ central.ahora = { Date().addingTimeInterval(3 * 3600) }
 await central.latido(); q = central.publicacion(p.id)!
 ver("Si la Mac durmió, pregunta antes de publicar tarde", q.estado == .conError && q.envios[0].error?.contains("apagada") == true, q.envios)
 central.ahora = { Date() }
+
+// MARK: Mensajes
+func llega(_ x: [String: Any]) async { var r = URLRequest(url: URL(string: "\(M)/_llega")!); r.httpMethod = "POST"; r.httpBody = try! JSONSerialization.data(withJSONObject: x); _ = try? await URLSession.shared.data(for: r) }
+do {
+    let b = central.buzon; var avisos: [(String, String, String)] = []; b.avisar = { avisos.append(($0, $1, $2)) }
+    b.borrarTodo(); await b.latido(forzar: true)
+    let cs = b.de(.cafe), l = cs.first { $0.nombre == "Lucía Prado" }, i = cs.first { $0.canal == .instagram }
+    ver("Mensajes: junta Facebook e Instagram, lo más nuevo primero", cs.count == 4 && cs[0].nombre == "Lucía Prado" && i?.usuario == "@sofi.cafe", cs.map(\.nombre))
+    ver("Mensajes: al conectar solo queda pendiente lo reciente sin responder", b.sinLeer(.cafe) == 2 && l?.sinLeer == 1 && avisos.isEmpty, b.sinLeer(.cafe))
+    ver("Mensajes: reconoce una foto y quién respondió", i?.mensajes.first?.adjuntos.first?.clase == .imagen && cs.first { $0.nombre == "Mario Cea" }?.ultimo?.autor == .otro)
+    await limpiar(); await b.latido(forzar: true); var g = await registro()
+    ver("Mensajes: sin novedades no vuelve a descargar", !g.contains { ($0["ruta"] as? String)?.hasPrefix("t_") == true }, g.map { $0["ruta"] ?? "" })
+    await limpiar(); let salio = await b.responder(l!.id, "Sí, la Sala 2 es para seis."); g = await registro()
+    var c = b.conversacion(l!.id)!
+    ver("Mensajes: responde por Facebook dentro de las 24 horas", salio && opcion(g, "PAG1/messages", "messaging_type") == "RESPONSE" && c.ultimo?.estado == .enviado && c.ultimo?.autor == .app && c.sinLeer == 0, c.ultimo as Any)
+    try await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "Perfecto, gracias"]); await b.latido(forzar: true); c = b.conversacion(l!.id)!
+    ver("Mensajes: lo nuevo avisa una vez y no repite lo enviado", c.mensajes.count == 3 && c.mensajes[1].autor == .app && c.sinLeer == 1 && avisos.count == 1 && avisos[0].2 == c.id, c.mensajes)
+    b.marcarLeida(c.id); ver("Mensajes: marcar como leída", b.conversacion(c.id)!.sinLeer == 0)
+    try await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "A las 7", "de": "PAG1"]); await b.latido(forzar: true)
+    ver("Mensajes: avisa si alguien más acaba de responder", b.respondieronHacePoco(b.conversacion(c.id)!)?.texto == "A las 7")
+    let vieja = cs.first { $0.nombre == "Ana Ruiz" }!, no = await b.responder(vieja.id, "Hola")
+    ver("Mensajes: pasados 7 días no intenta responder", !no && vieja.ventana(Date()) == .cerrada)
+    central.ahora = { Date().addingTimeInterval(2 * 86400) }; await limpiar(); await b.responder(i!.id, "Gracias por venir"); g = await registro(); central.ahora = { Date() }
+    ver("Mensajes: entre 1 y 7 días usa la etiqueta de atención personal", opcion(g, "PAG1/messages", "tag") == "HUMAN_AGENT")
+    await fallar(["ruta": "messages", "code": 10, "sub": 2018278, "mensaje": "x"]); let f = await b.responder(c.id, "Otro"); c = b.conversacion(c.id)!
+    ver("Mensajes: si Meta lo rechaza, se ve por qué", !f && c.ultimo?.estado == .fallido && c.ultimo?.error?.contains("Pasó el tiempo") == true, c.ultimo as Any)
+    b.descartar(c.ultimo!.id, de: c.id); ver("Mensajes: descartar uno que no salió", b.conversacion(c.id)!.ultimo?.estado != .fallido)
+    ver("Mensajes: Instagram mide el largo en bytes", Canal.instagram.largo("ñandú") == 7 && Canal.facebook.largo("ñandú") == 5)
+    await b.borrar(c.id); await b.latido(forzar: true)
+    ver("Mensajes: una conversación borrada no vuelve sola", b.conversacion(c.id) == nil)
+    try await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "Una consulta más"]); await b.latido(forzar: true)
+    ver("Mensajes: si la persona escribe otra vez, llega solo lo nuevo", b.conversacion(c.id)?.mensajes.map(\.texto) == ["Una consulta más"], b.conversacion(c.id)?.mensajes as Any)
+}
+
+// MARK: WhatsApp
+do {
+    let b = central.buzon, g = Graph(token: "t", base: M)
+    let ns = try await ConexionMeta.numerosWhatsApp(g)
+    ver("WhatsApp: encuentra el número", ns == [CuentaWhatsApp(id: "111", cuenta: "WABA1", numero: "+503 2501 5032", nombre: "NAVE Café")], ns)
+    let sinNube = await b.activarWhatsApp(ns[0], .cafe); ver("WhatsApp: pide la nube antes de activarse", !sinNube && central.datos.whatsapp.isEmpty)
+    try caja.guardar("nube.llave", String(repeating: "k", count: 40)); central.preferir { $0.nubeURL = M; $0.nubeActiva = true }
+    let sinClave = await b.activarWhatsApp(ns[0], .cafe); ver("WhatsApp: pide la clave secreta", !sinClave && central.toast?.texto.contains("clave secreta") == true)
+    try caja.guardar("meta.secreto", "clave"); await limpiar(); let si = await b.activarWhatsApp(ns[0], .cafe); var r = await registro()
+    ver("WhatsApp: se activa y entrega la dirección para Meta", si && b.situacion?.aviso.isEmpty == false && b.situacion?.verificacion == "palabra" && opcion(r, "nube/whatsapp_guardar", "numero_id") == "111")
+    ver("WhatsApp: activar no toca la cuenta en Meta", !r.contains { ($0["ruta"] as? String)?.contains("subscribed_apps") == true })
+    await limpiar(); _ = await b.recibirWhatsApp(.cafe); r = await registro(); ver("WhatsApp: pide los avisos solo para esta app", cuenta(r, "WABA1/subscribed_apps") == 1)
+    await b.latido(forzar: true); let carla = b.de(.cafe).first { $0.nombre == "Carla" }
+    ver("WhatsApp: llegan los mensajes con teléfono y nombre", carla?.usuario == "+50370000001" && carla?.sinLeer == 1 && b.de(.cafe).first { $0.nombre == "Diego" }?.sinLeer == 0)
+    let ok = await b.responder(carla!.id, "Sí, hasta las 5"); await b.latido(forzar: true); let c = b.conversacion(carla!.id)!
+    ver("WhatsApp: responde por la nube y no se duplica al leer", ok && c.mensajes.count == 2 && c.ultimo?.autor == .app && c.ultimo?.estado == .entregado, c.mensajes)
+    await limpiar(); await b.borrar(c.id); r = await registro()
+    ver("WhatsApp: borrar también borra de la nube", opcion(r, "nube/whatsapp_borrar", "contacto") == "SV.1" && b.conversacion(c.id) == nil)
+    b.esperarEscritura(); let u = raiz.appendingPathComponent("mensajes.json"), perm = (try? FileManager.default.attributesOfItem(atPath: u.path)[.posixPermissions]) as? Int
+    ver("Los mensajes quedan en su archivo, solo para este usuario, y fuera de los respaldos", perm == 0o600 && !((try? String(contentsOf: raiz.appendingPathComponent("datos.json"), encoding: .utf8)) ?? "").contains("Diego"), perm as Any)
+    central.preferir { $0.nubeActiva = false }; central.cambiar { $0.whatsapp = [:] }
+}
+
+// MARK: Resultados
+do {
+    var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "America/El_Salvador")!
+    func d(_ s: String) -> Date { ISO8601DateFormatter().date(from: s + "T00:00:00-06:00")! }
+    let hoy = d("2026-12-28").addingTimeInterval(43200)
+    func par(_ r: Rango) -> [Date] { [r.desde, r.hasta] }
+    ver("Períodos: 7 días termina ayer", par(Rango(.dias7, hoy: hoy, cal)) == [d("2026-12-21"), d("2026-12-27")] && par(Rango(.dias7, hoy: hoy, cal).anterior(.dias7, cal)) == [d("2026-12-14"), d("2026-12-20")])
+    ver("Períodos: este mes contra los mismos días del anterior", par(Rango(.esteMes, hoy: hoy, cal).anterior(.esteMes, cal)) == [d("2026-11-01"), d("2026-11-28")])
+    ver("Períodos: mes pasado contra el mes previo completo", par(Rango(.mesPasado, hoy: hoy, cal)) == [d("2026-11-01"), d("2026-11-30")] && par(Rango(.mesPasado, hoy: hoy, cal).anterior(.mesPasado, cal)) == [d("2026-10-01"), d("2026-10-31")])
+    let g = Graph(token: "t", base: M), cs = try await ConexionMeta.cuentasAnuncios(g); ver("Campañas: encuentra la cuenta publicitaria", cs == [CuentaAnuncios(id: "act_1", nombre: "NAVE Café", moneda: "USD")])
+    central.cambiar { $0.anuncios["cafe"] = cs[0] }; central.medidor.cal = cal
+    let r = Rango(.dias30, hoy: hoy, cal); await central.medidor.leerCampanas(.cafe, r, .dias30)
+    let i = central.medidor.campanas.valor
+    ver("Campañas: totales, comparación y cada campaña", i?.total.gasto == 90 && i?.previo.gasto == 90 && i?.campanas.map(\.nombre) == ["Salas de reunión", "Café de temporada"] && i?.campanas[0].estadoVisible == "Activa" && i?.campanas[0].resultados == 120 && i?.campanas[0].tipoDeResultado == "conversaciones iniciadas", central.medidor.campanas)
+    ver("Campañas: trae todas las páginas del día por día", i?.dias.count == 60 && i?.porDia({ $0.gasto }, cal).allSatisfy { $0.1 == 3 } == true && i?.porDia({ $0.gasto }, cal).count == 30, i?.dias.count as Any)
+    ver("Campañas: exporta resumen y día por día", Exportar.campanas(i!, cal).contains("\"Salas de reunión\",\"Activa\",\"USD\",\"60.00\",\"120\"") && Exportar.campanasPorDia(i!, cal).split(separator: "\r\n").count == 61)
+    await limpiar(); await central.medidor.leerCampanas(.cafe, r, .dias30); var reg = await registro(); ver("Campañas: volver al mismo período no repite la consulta", reg.isEmpty)
+    await fallar(["ruta": "act_1/insights", "metodo": "GET", "code": 100, "mensaje": "results"]); await central.medidor.leerCampanas(.cafe, Rango(.dias7, hoy: hoy, cal), .dias7)
+    ver("Campañas: sin el dato de resultados, muestra lo demás", central.medidor.campanas.valor?.campanas.count == 2 && central.medidor.campanas.valor?.campanas[0].resultados == nil)
+
+    central.ahora = { hoy }; await central.medidor.leerRedes(.cafe, Rango(.dias7, hoy: hoy, cal), .dias7); let x = central.medidor.redes.valor
+    let ig = x?.redes.first { $0.red == .instagram }, fb = x?.redes.first { $0.red == .facebook }
+    ver("Redes: medidas de Instagram y Facebook", ig?.medidas.first { $0.clase == .alcance }?.valor == 70 && fb?.medidas.first { $0.clase == .seguidores }?.valor == 1234, central.medidor.redes)
+    ver("Redes: cada valor cae en su día", fb?.serie.map { Int($0.1) } == [21, 22, 23, 24, 25, 26, 27] && ig?.serie.map { Int($0.1) } == [21, 22, 23, 24, 25, 26, 27], [fb?.serie.map(\.1) as Any, ig?.serie.map(\.1) as Any])
+    await limpiar(); await central.medidor.leerRedes(.cafe, Rango(.dias90, hoy: hoy, cal), .dias90); let y = central.medidor.redes.valor?.redes.first { $0.red == .instagram }
+    ver("Redes: 90 días suma por tramos y no suma personas", y?.medidas.first { $0.clase == .visualizaciones }?.valor == 900 && y?.medidas.first { $0.clase == .alcance }?.valor == nil && y?.serie.count == 90, y?.medidas as Any)
+    reg = await registro(); ver("Resultados: solo lee, nunca escribe", !reg.contains { $0["metodo"] as? String != "GET" }); central.ahora = { Date() }
+}
+
+// MARK: Volver a vincular
+do {
+    let ps = try await central.paginasDisponibles(), cafe = ps.first { $0.id == "PAG1" }!, nueva = ps.first { $0.id == "PAG3" }!, lectura = ps.first { $0.id == "PAG2" }!
+    ver("Vincular: Systems se conecta sin tocar Café", await central.vincular(nueva, a: .systems) && central.cuenta(.systems)?.paginaID == "PAG3" && central.cuenta(.cafe)?.paginaID == "PAG1" && caja.leer("meta.cafe") == "tok-pagina" && caja.leer("meta.systems") == "tok3")
+    var x = Publicacion(marca: .cafe, texto: "Programada", redes: [.facebook], piezas: [Pieza(medio: foto45.id)], fecha: Date().addingTimeInterval(86400)); await central.programar(x)
+    var otraMarca = Publicacion(marca: .systems, texto: "De Systems", redes: [.facebook], piezas: [Pieza(medio: foto45.id)], fecha: Date().addingTimeInterval(86400)); await central.programar(otraMarca)
+    let antes = central.publicacion(x.id)!.envios[0].idsRemotos
+    try caja.guardar("meta.cafe", "vencido"); central.cambiar { $0.cuentas["cafe"]?.enNube = true }; await limpiar(); let ok = await central.vincular(cafe, a: .cafe); var g = await registro(); x = central.publicacion(x.id)!
+    ver("Vincular: renovar la misma página conserva lo programado", ok && caja.leer("meta.cafe") == "tok-pagina" && x.estado == .programada && x.envios[0].idsRemotos == antes && central.cuenta(.cafe)?.enNube == true && !g.contains { $0["metodo"] as? String == "DELETE" }, x.envios)
+    central.cambiar { $0.cuentas["cafe"]?.enNube = false }
+    ver("Vincular: rechaza una página donde no puedes publicar", !(await central.vincular(lectura, a: .cafe)) && central.cuenta(.cafe)?.paginaID == "PAG1")
+    await fallar(["ruta": antes[0], "metodo": "DELETE", "code": 2, "mensaje": "corte", "status": 500]); let no = await central.vincular(nueva, a: .cafe)
+    ver("Vincular: si no puede retirar lo programado, no cambia de página", !no && central.cuenta(.cafe)?.paginaID == "PAG1" && central.publicacion(x.id)?.estado == .programada && central.toast?.esError == true, central.toast as Any)
+    await central.buzon.latido(forzar: true); let habia = central.buzon.de(.cafe).count; await limpiar(); let cambio = await central.vincular(nueva, a: .cafe); g = await registro(); x = central.publicacion(x.id)!; otraMarca = central.publicacion(otraMarca.id)!
+    ver("Vincular: al cambiar de página, lo programado pasa a la nueva a la misma hora", cambio && x.estado == .programada && x.envios[0].estado == .programado && x.envios[0].idsRemotos != antes && cuenta(g, "PAG3/feed") == 1 && g.contains { $0["metodo"] as? String == "DELETE" && $0["ruta"] as? String == antes[0] }, x.envios)
+    ver("Vincular: las conversaciones de la página anterior salen de la bandeja", habia > 0 && central.buzon.de(.cafe).filter { $0.canal != .whatsapp }.isEmpty)
+    ver("Vincular: la otra marca queda igual", central.cuenta(.systems)?.paginaID == "PAG3" && otraMarca.estado == .programada && !g.contains { $0["ruta"] as? String == otraMarca.envios[0].idsRemotos.first })
+    await central.vincular(cafe, a: .cafe); await central.eliminar(x.id); await central.eliminar(otraMarca.id); await central.desconectar(.systems)
+}
 
 // Persistencia
 almacen.esperarEscritura()

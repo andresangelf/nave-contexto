@@ -346,7 +346,7 @@ public struct Publicacion: Codable, Hashable, Identifiable, Sendable {
 // MARK: - Material reutilizable
 
 public struct TextoGuardado: Codable, Hashable, Identifiable, Sendable {
-    public enum Clase: String, Codable, Sendable { case texto, hashtags }
+    public enum Clase: String, Codable, Sendable { case texto, hashtags, respuesta }
     public var id: UUID
     public var nombre: String
     public var contenido: String
@@ -409,6 +409,24 @@ public struct CuentaMeta: Codable, Hashable, Sendable {
     }
 }
 
+/// Cuenta publicitaria de una marca. Solo se lee: la app no crea ni cambia campañas.
+public struct CuentaAnuncios: Codable, Hashable, Identifiable, Sendable {
+    public var id: String            // act_…
+    public var nombre: String
+    public var moneda: String
+    public init(id: String, nombre: String, moneda: String) { self.id = id; self.nombre = nombre; self.moneda = moneda }
+}
+
+public struct CuentaWhatsApp: Codable, Hashable, Identifiable, Sendable {
+    public var id: String            // identificador del número
+    public var cuenta: String        // identificador de la cuenta de WhatsApp Business
+    public var numero: String
+    public var nombre: String
+    /// Verdadero cuando ya se completó el último paso y Meta manda los avisos a esta app.
+    public var recibe: Bool?
+    public init(id: String, cuenta: String, numero: String, nombre: String) { self.id = id; self.cuenta = cuenta; self.numero = numero; self.nombre = nombre }
+}
+
 public enum SiSeAtrasa: String, Codable, CaseIterable, Identifiable, Sendable {
     case publicar, preguntar
     public var id: String { rawValue }
@@ -429,6 +447,7 @@ public struct Preferencias: Codable, Hashable, Sendable {
     public var nubeURL = ""
     public var nubeActiva = false
     public var mostrarZonasSeguras = true
+    public var avisarMensajes = true
     public init() {}
 
     public init(from d: Decoder) throws {
@@ -446,6 +465,7 @@ public struct Preferencias: Codable, Hashable, Sendable {
         nubeURL = try c.decodeIfPresent(String.self, forKey: .nubeURL) ?? b.nubeURL
         nubeActiva = try c.decodeIfPresent(Bool.self, forKey: .nubeActiva) ?? b.nubeActiva
         mostrarZonasSeguras = try c.decodeIfPresent(Bool.self, forKey: .mostrarZonasSeguras) ?? b.mostrarZonasSeguras
+        avisarMensajes = try c.decodeIfPresent(Bool.self, forKey: .avisarMensajes) ?? b.avisarMensajes
     }
 }
 
@@ -459,6 +479,28 @@ public struct Datos: Codable, Sendable {
     public var fechas: [FechaClave] = []
     public var franjas: [Franja] = []
     public var cuentas: [String: CuentaMeta] = [:]
+    public var anuncios: [String: CuentaAnuncios] = [:]
+    public var whatsapp: [String: CuentaWhatsApp] = [:]
+    public var permisos: [String] = []              // lo que se aceptó en la última entrada
+    public var permisoVence: Date?                  // solo afecta anuncios y WhatsApp; el de las páginas no caduca
     public var preferencias = Preferencias()
     public init() {}
+
+    /// Cada campo es opcional al leer: un archivo de una versión anterior se abre igual.
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        publicaciones = try c.decodeIfPresent([Publicacion].self, forKey: .publicaciones) ?? []
+        medios = try c.decodeIfPresent([Medio].self, forKey: .medios) ?? []
+        textos = try c.decodeIfPresent([TextoGuardado].self, forKey: .textos) ?? []
+        plantillas = try c.decodeIfPresent([Plantilla].self, forKey: .plantillas) ?? []
+        fechas = try c.decodeIfPresent([FechaClave].self, forKey: .fechas) ?? []
+        franjas = try c.decodeIfPresent([Franja].self, forKey: .franjas) ?? []
+        cuentas = try c.decodeIfPresent([String: CuentaMeta].self, forKey: .cuentas) ?? [:]
+        anuncios = try c.decodeIfPresent([String: CuentaAnuncios].self, forKey: .anuncios) ?? [:]
+        whatsapp = try c.decodeIfPresent([String: CuentaWhatsApp].self, forKey: .whatsapp) ?? [:]
+        permisos = try c.decodeIfPresent([String].self, forKey: .permisos) ?? []
+        permisoVence = try c.decodeIfPresent(Date.self, forKey: .permisoVence)
+        preferencias = try c.decodeIfPresent(Preferencias.self, forKey: .preferencias) ?? Preferencias()
+    }
 }

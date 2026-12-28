@@ -21,6 +21,7 @@ struct AjustesVista: View {
                 VStack(alignment: .leading, spacing: 38) {
                     switch mesa.ajustes {
                     case .cuentas: CuentasAjustes()
+                    case .mensajes: MensajesAjustes()
                     case .nube: NubeAjustes()
                     case .horarios: HorariosAjustes()
                     case .fechas: FechasAjustes()
@@ -41,10 +42,11 @@ struct CuentasAjustes: View {
     @State private var token = ""
     @State private var secreto = ""
     var body: some View {
+        @Bindable var mesa = mesa
         let c = mesa.central
-        Bloque(titulo: "Facebook e Instagram") {
+        Bloque(titulo: "Facebook e Instagram", detalle: "Cada marca se vincula por separado.") {
             VStack(spacing: 0) { Raya(); ForEach(Marca.allCases) { m in fila(m); Raya() } }
-        }
+        }.sheet(item: $mesa.vinculando) { m in VincularPagina(marca: m) }
         Bloque(titulo: "Conectar con Meta", detalle: "Se hace una vez. Tu contraseña la escribes en la página de Facebook; la app nunca la ve.") {
             VStack(alignment: .leading, spacing: 26) {
                 paso("1", "Crea la app de NAVE en Meta", "Entra a Meta for Developers con el usuario que administra las páginas y crea una app con los casos de uso de páginas y de Instagram. La guía trae cada paso.") {
@@ -71,6 +73,7 @@ struct CuentasAjustes: View {
                         }
                     }
                 }
+                permisosDados
                 resultado
             }
         }.sheet(isPresented: $entrar) { EntradaMeta { t in entrar = false; Task { await c.buscarPaginas(token: t) } } }
@@ -95,23 +98,33 @@ struct CuentasAjustes: View {
                     if mesa.central.nubeActiva { Text(c.enNube ? "Publica desde la nube" : "Todavía no está en la nube").font(Letra.std(14)).foregroundStyle(Tono.suave) } }
             }
             Spacer()
+            Button(c == nil ? "Vincular" : "Volver a vincular") { mesa.vinculando = m }.buttonStyle(.secundario).disabled(mesa.central.preferencias.appID.isEmpty && mesa.central.tokenPersona == nil).accessibilityLabel("\(c == nil ? "Vincular" : "Volver a vincular") \(m.nombre)")
             if c != nil {
                 if mesa.central.nubeActiva, c?.enNube == false { Button("Llevar a la nube") { Task { await mesa.central.llevarCuentaANube(m) } }.buttonStyle(.texto) }
                 Button("Desconectar") { mesa.confirmar = .init(titulo: "¿Desconectar \(m.nombre)?", detalle: "Lo que Facebook ya tiene programado sale igual. Lo demás espera hasta que conectes otra vez.", boton: "Desconectar") { Task { await mesa.central.desconectar(m) } } }.buttonStyle(EstiloTexto(color: Tono.alerta))
             }
         }.padding(.vertical, 20)
     }
-    private func paso<C: View>(_ n: String, _ t: String, _ d: String, @ViewBuilder _ x: () -> C) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 18) {
-            Text(n).font(Letra.mono(18, "Bold")).foregroundStyle(Tono.enlace).frame(width: 18, alignment: .leading)
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) { Text(t).font(Letra.std(17, 600)).foregroundStyle(Tono.tinta); Text(d).font(Letra.std(14)).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true) }
-                x()
-            }
-        }
-    }
+    private func paso<C: View>(_ n: String, _ t: String, _ d: String, @ViewBuilder _ x: () -> C) -> Paso<C> { Paso(n, t, d, x) }
     private func pendiente(_ r: Red, _ t: String) -> some View {
         HStack(alignment: .top, spacing: 16) { Glifo(red: r, lado: 20).accessibilityHidden(true).padding(.top, 1); VStack(alignment: .leading, spacing: 4) { Text(r.nombre).font(Letra.std(16, 600)).foregroundStyle(Tono.tinta); Text(t).font(Letra.std(14)).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true) }; Spacer() }.padding(.vertical, 16)
+    }
+    /// Qué quedó permitido en la última entrada, en palabras.
+    @ViewBuilder private var permisosDados: some View {
+        let c = mesa.central, dados = Set(c.datos.permisos)
+        if !dados.isEmpty {
+            let grupos = [("Publicar", ConexionMeta.paraPublicar), ("Mensajes", ConexionMeta.paraMensajes), ("Campañas y resultados", ConexionMeta.paraMedir), ("WhatsApp", ConexionMeta.paraWhatsApp)]
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(grupos, id: \.0) { n, ps in
+                    let faltan = ps.filter { !dados.contains($0) }
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Image(systemName: faltan.isEmpty ? "checkmark" : "minus").font(.system(size: 12, weight: .bold)).foregroundStyle(faltan.isEmpty ? Tono.enlace : Tono.alerta).frame(width: 16)
+                        Text(n).font(Letra.std(15, 550)).foregroundStyle(Tono.tinta)
+                        if !faltan.isEmpty { Text("Falta \(faltan.joined(separator: ", "))").font(Letra.mono(13)).foregroundStyle(Tono.suave).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) }
+                    }
+                }
+            }.padding(.leading, 36)
+        }
     }
     @ViewBuilder private var resultado: some View {
         switch mesa.central.conexion {

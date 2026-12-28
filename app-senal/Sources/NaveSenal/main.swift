@@ -7,6 +7,7 @@ func valor(_ n: String) -> String? { argumentos.firstIndex(of: n).flatMap { argu
 
 MainActor.assumeIsolated {
     if let d = valor("--instantanea") { Instantaneas.correr(a: URL(fileURLWithPath: d), medios: valor("--medios").map { URL(fileURLWithPath: $0) }, solo: valor("--solo")) }
+    else if let d = valor("--icono-lleno") { Instantaneas.iconoLleno(a: URL(fileURLWithPath: d)) }
     else if let d = valor("--icono") { Instantaneas.icono(a: URL(fileURLWithPath: d)) }
     else if let u = valor("--vincular") { LineaDeComandos.vincular(u) }
     else { NaveSenalApp.main() }

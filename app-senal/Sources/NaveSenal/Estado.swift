@@ -5,14 +5,14 @@ import ServiceManagement
 import IOKit.pwr_mgt
 import UniformTypeIdentifiers
 
-enum Seccion: String, CaseIterable { case calendario, biblioteca, actividad, ajustes
+enum Seccion: String, CaseIterable { case calendario, mensajes, resultados, biblioteca, actividad, ajustes
     var nombre: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
 }
 enum VistaCal: String, CaseIterable { case mes, semana, lista, cuadricula
     var nombre: String { self == .cuadricula ? "Cuadrícula" : rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
 }
-enum SeccionAjustes: String, CaseIterable { case cuentas, nube, horarios, fechas, app, datos
-    var nombre: String { ["cuentas": "Cuentas", "nube": "Nube", "horarios": "Horarios", "fechas": "Fechas clave", "app": "Avisos y apariencia", "datos": "Datos y respaldo"][rawValue]! }
+enum SeccionAjustes: String, CaseIterable { case cuentas, mensajes, nube, horarios, fechas, app, datos
+    var nombre: String { ["cuentas": "Cuentas", "mensajes": "Mensajes y resultados", "nube": "Nube", "horarios": "Horarios", "fechas": "Fechas clave", "app": "Avisos y apariencia", "datos": "Datos y respaldo"][rawValue]! }
 }
 
 /// Lo que la persona tiene abierto en pantalla.
@@ -31,11 +31,33 @@ enum SeccionAjustes: String, CaseIterable { case cuentas, nube, horarios, fechas
     var busqueda = ""
     var ajustes: SeccionAjustes = .cuentas
     var confirmar: Confirmacion?
+    /// Marca cuya página se está volviendo a vincular.
+    var vinculando: Marca?
+    // Mensajes
+    enum Cuales: String, CaseIterable { case todas = "Todas", sinLeer = "Sin leer", sinResponder = "Sin responder", archivadas = "Archivadas" }
+    var conversacion: String?
+    var canal: Canal?
+    var cuales: Cuales = .todas
+    var buscaMensajes = ""
+    // Resultados
+    enum QueMedir: String, CaseIterable { case campanas = "Campañas", redes = "Redes" }
+    enum Serie: String, CaseIterable { case inversion = "Inversión", alcance = "Alcance", clics = "Clics", conversaciones = "Conversaciones"
+        var valor: (Cifras) -> Double { switch self { case .inversion: { $0.gasto }; case .alcance: { $0.alcance }; case .clics: { $0.clics }; case .conversaciones: { $0.conversaciones } } }
+    }
+    var queMedir: QueMedir = .campanas
+    var serie: Serie = .inversion
+    var periodo: Periodo = .dias30
+    var desde = Date().mas(-30)
+    var hasta = Date().mas(-1)
+    var rango: Rango { periodo == .propio ? Rango(desde: min(desde, central.ahora()), hasta: min(hasta, central.ahora())) : Rango(periodo, hoy: central.ahora()) }
+    /// Lee con el permiso de la persona: cuentas publicitarias y números de WhatsApp.
+    var graphPersona: Graph? { central.tokenPersona.map { central.hacerGraph($0, central.preferencias.versionAPI) } }
+
     struct Confirmacion { var titulo: String, detalle: String, boton: String, accion: () -> Void }
 
     init(central: Central, demo: Bool) { self.central = central; self.demo = demo }
 
-    var marca: Marca { get { central.marca } set { elegida = nil; central.preferir { $0.marcaActiva = newValue } } }
+    var marca: Marca { get { central.marca } set { elegida = nil; conversacion = nil; central.preferir { $0.marcaActiva = newValue } } }
 
     var visibles: [Publicacion] {
         central.publicaciones.filter { p in
@@ -81,6 +103,17 @@ enum SeccionAjustes: String, CaseIterable { case cuentas, nube, horarios, fechas
             self?.elegida = nil; Task { await self?.central.eliminar(p.id) }
         }
     }
+    func abrir(_ id: String) {
+        guard let c = central.buzon.conversacion(id) else { return }
+        cerrarEditor(); if marca != c.marca { marca = c.marca }
+        canal = nil; cuales = .todas; buscaMensajes = ""; seccion = .mensajes; conversacion = id
+    }
+    func archivar(_ c: Conversacion) { central.buzon.archivar(c.id, !c.archivada); if !c.archivada, conversacion == c.id { conversacion = nil } }
+    func confirmarBorrar(_ c: Conversacion) {
+        confirmar = .init(titulo: "¿Borrar la conversación con \(c.nombre)?", detalle: c.canal == .whatsapp ? "Se borra de esta Mac y de la nube, y no se puede deshacer. En el celular sigue igual." : "Se borra de esta Mac y no se puede deshacer. En \(c.canal.nombre) sigue igual.", boton: "Borrar") { [weak self] in
+            Task { if await self?.central.buzon.borrar(c.id) == true, self?.conversacion == c.id { self?.conversacion = nil } }
+        }
+    }
     func confirmarPublicar(_ p: Publicacion) {
         let r = p.redesOrdenadas.map(\.nombre).formatted(.list(type: .and).locale(Locale(identifier: "es")))
         confirmar = .init(titulo: "¿Publicar ahora?", detalle: "Sale en \(r) de \(p.marca.nombre) en cuanto confirmes.", boton: "Publicar ahora") { [weak self] in
@@ -110,15 +143,19 @@ extension Date {
     init(_ m: Mesa) {
         mesa = m; super.init()
         m.central.avisar = { [weak self] t, c, id in self?.avisar(t, c, id) }
+        m.central.buzon.avisar = { [weak self] t, c, id in self?.avisarMensaje(t, c, id) }
         m.central.recordar = { [weak self] p, r in self?.prepararAMano(p, r) }
     }
+    /// Archivos recibidos que se abrieron para verlos. Se borran al abrir la app.
+    static let temporales = FileManager.default.temporaryDirectory.appendingPathComponent("NAVE Senal recibidos")
     func arrancar() {
+        try? FileManager.default.removeItem(at: Self.temporales)
         if puedeAvisar { UNUserNotificationCenter.current().delegate = self }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in try? await Task.sleep(for: .seconds(4)); await self?.mesa.central.latido() }
         }
         reloj = Task { [weak self] in
-            while !Task.isCancelled { await self?.mesa.central.latido(); self?.cuidarSueno(); try? await Task.sleep(for: .seconds(15)) }
+            while !Task.isCancelled { await self?.mesa.central.latido(); self?.cuidarSueno(); self?.contarEnElDock(); try? await Task.sleep(for: .seconds(15)) }
         }
     }
     func pedirPermiso() { if puedeAvisar { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } } }
@@ -135,10 +172,16 @@ extension Date {
         if let id { n.userInfo = ["id": id.uuidString] }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: n, trigger: nil))
     }
+    private func avisarMensaje(_ t: String, _ c: String, _ id: String) {
+        guard puedeAvisar else { return }
+        let n = UNMutableNotificationContent(); n.title = t; n.body = String(c.prefix(180)); n.sound = .default; n.threadIdentifier = id; n.userInfo = ["conversacion": id]
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: n, trigger: nil)); contarEnElDock()
+    }
+    private func contarEnElDock() { let n = mesa.central.preferencias.avisarMensajes ? Marca.allCases.reduce(0) { $0 + mesa.central.buzon.sinLeer($1) } : 0; NSApp.dockTile.badgeLabel = n > 0 ? "\(n)" : nil }
     nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .sound] }
     nonisolated func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
-        let id = (r.notification.request.content.userInfo["id"] as? String).flatMap(UUID.init)
-        await MainActor.run { NSApp.activate(ignoringOtherApps: true); if let id { mesa.seccion = .calendario; mesa.elegida = id; if let f = mesa.central.publicacion(id)?.fecha { mesa.ancla = f } } }
+        let u = r.notification.request.content.userInfo, id = (u["id"] as? String).flatMap(UUID.init), k = u["conversacion"] as? String
+        await MainActor.run { NSApp.activate(ignoringOtherApps: true); NSApp.windows.first { $0.title == "NAVE Señal" }?.makeKeyAndOrderFront(nil); if let k { mesa.abrir(k) }; if let id { mesa.seccion = .calendario; mesa.elegida = id; if let f = mesa.central.publicacion(id)?.fecha { mesa.ancla = f } } }
     }
 
     /// Para LinkedIn y TikTok: copia el texto y deja los archivos listos en una carpeta.

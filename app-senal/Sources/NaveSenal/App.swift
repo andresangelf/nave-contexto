@@ -5,7 +5,7 @@ final class Delegado: NSObject, NSApplicationDelegate {
     @MainActor static var sistema: Sistema?
     func applicationDidFinishLaunching(_ n: Notification) { MainActor.assumeIsolated { if Recorrido.carpeta != nil, let s = Self.sistema { Recorrido.correr(s.mesa) } else { Self.sistema?.arrancar() } } }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
-    func applicationWillTerminate(_ n: Notification) { MainActor.assumeIsolated { Self.sistema?.mesa.central.almacen.esperarEscritura() } }
+    func applicationWillTerminate(_ n: Notification) { MainActor.assumeIsolated { Self.sistema?.mesa.central.almacen.esperarEscritura(); Self.sistema?.mesa.central.buzon.esperarEscritura() } }
 }
 
 struct NaveSenalApp: App {
@@ -24,7 +24,7 @@ struct NaveSenalApp: App {
     }
     var body: some Scene {
         Window("NAVE Señal", id: "principal") {
-            Principal().environment(mesa).frame(minWidth: 1120, minHeight: 720).preferredColorScheme(mesa.esquema)
+            Principal().environment(mesa).frame(minWidth: 1200, minHeight: 720).preferredColorScheme(mesa.esquema)
         }
         .windowStyle(.hiddenTitleBar).defaultSize(width: 1380, height: 880)
         .commands { Ordenes(mesa: mesa) }
@@ -60,6 +60,8 @@ struct Principal: View {
                 Group {
                     switch mesa.seccion {
                     case .calendario: CalendarioVista()
+                    case .mensajes: MensajesVista()
+                    case .resultados: ResultadosVista()
                     case .biblioteca: BibliotecaVista()
                     case .actividad: ActividadVista()
                     case .ajustes: AjustesVista()
@@ -84,10 +86,10 @@ struct Barra: View {
             HStack(spacing: 14) {
                 Logo.marca(mesa.marca).frame(height: 21)
                 Text("Señal").font(Letra.mono(13, "Medium")).tracking(1.6).textCase(.uppercase).foregroundStyle(Tono.suave)
-            }.fixedSize().frame(minWidth: 336, alignment: .leading)
-            HStack(spacing: 30) {
+            }.fixedSize().padding(.trailing, 32).frame(minWidth: 252, alignment: .leading)
+            HStack(spacing: 26) {
                 ForEach(Seccion.allCases, id: \.self) { s in
-                    let si = mesa.seccion == s, n = s == .actividad ? mesa.central.publicaciones.filter { p in p.marca == mesa.marca && p.envios.contains { $0.estado == .fallido || $0.estado == .avisado } }.count : 0
+                    let si = mesa.seccion == s, n = s == .mensajes ? mesa.central.buzon.sinLeer(mesa.marca) : s == .actividad ? mesa.central.publicaciones.filter { p in p.marca == mesa.marca && p.envios.contains { $0.estado == .fallido || $0.estado == .avisado } }.count : 0
                     Button { if mesa.editor != nil { mesa.cerrarEditor() }; mesa.seccion = s } label: {
                         HStack(spacing: 7) { Text(s.nombre).font(Letra.std(15, si ? 650 : 450)).foregroundStyle(Tono.tinta); if n > 0 { Text("\(n)").font(Letra.mono(13, "Bold")).foregroundStyle(Tono.alerta) } }
                             .frame(height: 64).overlay(alignment: .bottom) { Rectangle().fill(si ? Tono.ignicion : .clear).frame(height: 3) }.tocable()
@@ -138,6 +140,8 @@ struct MenuBarra: View {
                     Raya()
                 }
             }
+            let sin = Marca.allCases.map { ($0, c.buzon.sinLeer($0)) }.filter { $0.1 > 0 }
+            ForEach(sin, id: \.0) { m, n in Button("\(n) \(n == 1 ? "conversación" : "conversaciones") sin leer en \(m.corto)") { mesa.cerrarEditor(); mesa.marca = m; mesa.seccion = .mensajes; mostrar() }.buttonStyle(.texto) }
             HStack(spacing: 10) {
                 Button("Crear") { mesa.crear(fecha: c.siguienteFranja(mesa.marca)); mostrar() }.buttonStyle(.primario)
                 Button("Abrir") { mostrar() }.buttonStyle(.secundario)

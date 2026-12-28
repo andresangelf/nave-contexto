@@ -339,15 +339,22 @@ public struct PaginaDisponible: Identifiable, Hashable, Sendable {
 }
 
 public enum ConexionMeta {
-    public static let permisos = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "pages_manage_engagement",
-                                  "instagram_basic", "instagram_content_publish", "instagram_manage_comments", "business_management"]
+    /// Incluye lo que Meta exige por dependencia: instagram_basic y pages_manage_engagement necesitan pages_read_user_content.
+    public static let paraPublicar = ["pages_show_list", "pages_read_engagement", "pages_read_user_content", "pages_manage_posts", "pages_manage_engagement",
+                                      "instagram_basic", "instagram_content_publish", "instagram_manage_comments", "business_management"]
+    public static let paraMensajes = ["pages_messaging", "pages_manage_metadata", "instagram_manage_messages"]
+    public static let paraMedir = ["ads_read", "read_insights", "instagram_manage_insights"]
+    public static let paraWhatsApp = ["whatsapp_business_management", "whatsapp_business_messaging"]
+    public static var permisos: [String] { paraPublicar + paraMensajes + paraMedir + paraWhatsApp }
 
-    public static func entrada(appID: String, version: String, estado: String) -> URL? {
+    /// Si la app de Meta no tiene alguno de los permisos, Facebook rechaza la entrada completa. `soloPublicar` sirve de salida.
+    public static func entrada(appID: String, version: String, estado: String, soloPublicar: Bool = false) -> URL? {
         var c = URLComponents(string: "https://www.facebook.com/\(version)/dialog/oauth")
         c?.queryItems = [.init(name: "client_id", value: appID),
                          .init(name: "redirect_uri", value: "https://www.facebook.com/connect/login_success.html"),
                          .init(name: "state", value: estado), .init(name: "response_type", value: "token"),
-                         .init(name: "scope", value: permisos.joined(separator: ","))]
+                         .init(name: "scope", value: (soloPublicar ? paraPublicar : permisos).joined(separator: ",")),
+                         .init(name: "auth_type", value: "rerequest")]
         return c?.url
     }
 
@@ -356,6 +363,12 @@ public enum ConexionMeta {
         let r = try await graph.get("oauth/access_token", ["grant_type": "fb_exchange_token", "client_id": appID, "client_secret": secreto, "fb_exchange_token": graph.token])
         guard let t = r["access_token"] as? String else { throw ErrorNave("Meta no entregó el permiso largo.") }
         return t
+    }
+
+    /// Los permisos que la persona aceptó de verdad. Puede quitar alguno en la ventana de Facebook.
+    public static func concedidos(_ graph: Graph) async throws -> Set<String> {
+        let r = try await graph.get("me/permissions", ["limit": "200"])
+        return Set((r["data"] as? [[String: Any]] ?? []).compactMap { $0["status"] as? String == "granted" ? $0["permission"] as? String : nil })
     }
 
     public static func paginas(_ graph: Graph) async throws -> [PaginaDisponible] {

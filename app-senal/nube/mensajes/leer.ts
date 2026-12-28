@@ -1,0 +1,65 @@
+// Convierte un aviso de WhatsApp en mensajes, cambios y estados. No toca la red ni la base, así se puede probar solo.
+export type Adjunto = { clase: string; url?: string; nombre?: string; referencia?: string };
+export type Mensaje = { id: string; numero_id: string; contacto: string; telefono: string | null; nombre: string | null; autor: "cliente" | "telefono" | "otro"; texto: string; adjuntos: Adjunto[]; fecha: string; estado: string | null };
+export type Cambio = { id: string; texto?: string; retirado?: boolean };
+export type Estado = { id: string; estado: string; error: string | null };
+
+const MEDIOS: Record<string, string> = { image: "imagen", sticker: "imagen", video: "video", audio: "audio", voice: "audio", document: "archivo" };
+const ESTADOS: Record<string, string> = { sent: "enviado", delivered: "entregado", read: "leido", played: "leido", failed: "fallido" };
+const fecha = (s: unknown) => new Date((Number(s) || Date.now() / 1000) * 1000).toISOString();
+const texto = (x: unknown) => (typeof x === "string" ? x : "");
+
+function contenido(m: any): { texto: string; adjuntos: Adjunto[] } {
+  const t = m.type as string, c = m[t] ?? {};
+  if (t === "text") return { texto: texto(c.body), adjuntos: [] };
+  if (MEDIOS[t]) return { texto: texto(c.caption), adjuntos: [{ clase: MEDIOS[t], nombre: c.filename, referencia: c.id ? String(c.id) : undefined }] };
+  if (t === "location") return { texto: [c.name, c.address].filter(Boolean).join(", "), adjuntos: [{ clase: "ubicacion", url: `https://maps.apple.com/?ll=${Number(c.latitude)},${Number(c.longitude)}` }] };
+  if (t === "button") return { texto: texto(c.text), adjuntos: [] };
+  if (t === "interactive") return { texto: texto(c.button_reply?.title ?? c.list_reply?.title ?? c.nfm_reply?.body), adjuntos: [] };
+  if (t === "reaction") return { texto: c.emoji ? `Reaccionó con ${c.emoji}` : "Quitó su reacción", adjuntos: [] };
+  if (t === "contacts") return { texto: "Contacto compartido: " + (Array.isArray(c) ? c.map((x: any) => x?.name?.formatted_name).filter(Boolean).join(", ") : ""), adjuntos: [] };
+  if (t === "order") return { texto: texto(c.text) || "Envió un pedido del catálogo", adjuntos: [] };
+  return { texto: "", adjuntos: [{ clase: "otro" }] };
+}
+
+export function leer(cuerpo: any): { mensajes: Mensaje[]; cambios: Cambio[]; estados: Estado[] } {
+  const mensajes: Mensaje[] = [], cambios: Cambio[] = [], estados: Estado[] = [];
+  if (cuerpo?.object !== "whatsapp_business_account") return { mensajes, cambios, estados };
+  for (const e of cuerpo.entry ?? []) for (const ch of e?.changes ?? []) {
+    const v = ch?.value ?? {}, numero = String(v.metadata?.phone_number_id ?? "");
+    if (!numero) continue;
+    const gente = (v.contacts ?? []) as any[];
+    for (const m of v.messages ?? []) {
+      if (!m?.id || m.type === "system") continue;
+      const tel = m.from ? String(m.from) : null, uid = m.from_user_id ? String(m.from_user_id) : null;
+      if (!tel && !uid) continue;
+      const p = gente.find((x) => (uid && x?.user_id === uid) || (tel && x?.wa_id === tel)) ?? (gente.length === 1 ? gente[0] : null);
+      mensajes.push({ id: String(m.id), numero_id: numero, contacto: uid ?? tel!, telefono: tel, nombre: p?.profile?.name ?? (p?.profile?.username ? `@${p.profile.username}` : null), autor: "cliente", ...contenido(m), fecha: fecha(m.timestamp), estado: null });
+    }
+    // Lo que NAVE respondió por otro medio: el celular o, si está habilitado, otra app conectada al número.
+    for (const m of v.message_echoes ?? []) {
+      if (!m?.id) continue;
+      if (m.type === "revoke") { const o = m.revoke?.original_message_id; if (o) cambios.push({ id: String(o), texto: "Mensaje eliminado", retirado: true }); continue; }
+      if (m.type === "edit") { const o = m.edit?.original_message_id, n = m.edit?.message; if (o && n) cambios.push({ id: String(o), texto: contenido(n).texto }); continue; }
+      const tel = m.to ? String(m.to) : null, uid = m.to_user_id ? String(m.to_user_id) : null;
+      if (!tel && !uid) continue;
+      mensajes.push({ id: String(m.id), numero_id: numero, contacto: uid ?? tel!, telefono: tel, nombre: null, autor: ch.field === "smb_message_echoes" ? "telefono" : "otro", ...contenido(m), fecha: fecha(m.timestamp), estado: "enviado" });
+    }
+    for (const s of v.statuses ?? []) {
+      const estado = ESTADOS[s?.status]; if (!s?.id || !estado) continue;
+      const x = s.errors?.[0]; estados.push({ id: String(s.id), estado, error: estado === "fallido" ? texto(x?.error_data?.details) || texto(x?.title) || "WhatsApp no entregó el mensaje." : null });
+    }
+  }
+  return { mensajes, cambios, estados };
+}
+
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+/// Solo Meta conoce la clave con la que se firma cada aviso.
+export async function firmaValida(cuerpo: Uint8Array, cabecera: string | null, secreto: string): Promise<boolean> {
+  if (!cabecera?.startsWith("sha256=") || !secreto) return false;
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secreto), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const a = hex(await crypto.subtle.sign("HMAC", k, cuerpo as BufferSource)), b = cabecera.slice(7).toLowerCase();
+  if (a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}

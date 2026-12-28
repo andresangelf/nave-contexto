@@ -1,0 +1,343 @@
+import SwiftUI
+import NaveCore
+import UniformTypeIdentifiers
+
+/// Los tres canales en una sola bandeja: a la izquierda las conversaciones, a la derecha la elegida.
+struct MensajesVista: View {
+    @Environment(Mesa.self) var mesa
+    @Environment(\.controlActiveState) var foco
+    var body: some View {
+        let b = mesa.central.buzon, canales = b.canales(mesa.marca)
+        Group {
+            if canales.isEmpty, b.de(mesa.marca).isEmpty {
+                Vacio(titulo: "Conecta \(mesa.marca.nombre)", detalle: "Aquí llegan los mensajes de Facebook, Instagram y WhatsApp, y desde aquí se responden.", boton: "Ir a Cuentas") { mesa.ajustes = .cuentas; mesa.seccion = .ajustes }
+            } else {
+                HStack(spacing: 0) {
+                    ListaMensajes(canales: canales).frame(width: 424)
+                    Rectangle().fill(Tono.linea).frame(width: 1)
+                    if let c = b.conversacion(mesa.conversacion), c.marca == mesa.marca { Hilo(c: c).id(c.id) }
+                    else { Vacio(titulo: "Elige una conversación", detalle: b.sinLeer(mesa.marca) == 0 ? "No hay nada sin leer." : "Tienes \(b.sinLeer(mesa.marca)) sin leer.") }
+                }
+            }
+        }
+        .onChange(of: foco, initial: true) { _, f in atender(f != .inactive) }
+        .onChange(of: mesa.conversacion) { _, _ in atender(b.atento) }
+        .onDisappear { b.atento = false; b.abierta = nil }
+        .task { guard !mesa.demo else { return }; while !Task.isCancelled { if b.atento { await b.latido() }; try? await Task.sleep(for: .seconds(10)) } }
+    }
+    /// Solo cuenta como leído lo que está a la vista con la ventana al frente.
+    private func atender(_ si: Bool) { let b = mesa.central.buzon; b.atento = si; b.abierta = si ? mesa.conversacion : nil; if si, let i = mesa.conversacion, (b.conversacion(i)?.sinLeer ?? 0) > 0 { b.marcarLeida(i) } }
+}
+
+extension String { /// Termina en punto sin duplicarlo después de «p. m.».
+    var conPunto: String { hasSuffix(".") ? self : self + "." } }
+
+// MARK: - Lista
+
+private struct ListaMensajes: View {
+    @Environment(Mesa.self) var mesa
+    var canales: [Canal]
+    var body: some View {
+        @Bindable var mesa = mesa
+        let b = mesa.central.buzon, todas = b.de(mesa.marca), cs = todas.filter(cabe)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Mensajes").font(Letra.std(38, 700)).foregroundStyle(Tono.tinta).accessibilityAddTraits(.isHeader)
+                    TimelineView(.periodic(from: .now, by: 30)) { _ in Text(situacion).font(Letra.std(15)).foregroundStyle(Tono.suave) }
+                }
+                Segmentos(opciones: [(nil, "Todos")] + Canal.allCases.map { (Optional($0), $0.nombre) }, valor: $mesa.canal)
+                HStack(spacing: 12) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Tono.suave)
+                        TextField("", text: $mesa.buscaMensajes, prompt: Text("Buscar").foregroundStyle(Tono.suave)).textFieldStyle(.plain).font(Letra.std(15)).foregroundStyle(Tono.tinta).accessibilityLabel("Buscar en los mensajes")
+                    }.padding(.horizontal, 12).frame(height: 36).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tono.linea, lineWidth: 1))
+                    MenuPildora(titulo: mesa.cuales.rawValue) { ForEach(Mesa.Cuales.allCases, id: \.self) { x in Button(x.rawValue) { mesa.cuales = x } } }
+                }
+            }.padding(.leading, 32).padding(.trailing, 20).padding(.top, 26).padding(.bottom, 16)
+            ForEach(Canal.allCases.filter { b.problemas[$0] != nil }) { k in
+                Text("\(k.nombre) no se está leyendo. \(b.problemas[k]!)").font(Letra.std(14)).foregroundStyle(Tono.alerta).fixedSize(horizontal: false, vertical: true).padding(.leading, 32).padding(.trailing, 20).padding(.bottom, 12)
+            }
+            Raya()
+            if cs.isEmpty {
+                Text(vacio(todas.isEmpty)).font(Letra.std(15)).foregroundStyle(Tono.suave).padding(.leading, 32).padding(.trailing, 20).padding(.top, 22).fixedSize(horizontal: false, vertical: true); Spacer()
+            } else {
+                ScrollView { LazyVStack(spacing: 0) { ForEach(cs) { c in fila(c); Raya().padding(.leading, 32) } } }
+            }
+            if !canales.contains(.whatsapp), mesa.canal == nil || mesa.canal == .whatsapp, mesa.marca == .cafe {
+                Raya()
+                HStack { Text("WhatsApp aún no está activo.").font(Letra.std(14)).foregroundStyle(Tono.suave); Spacer(); Button("Activar") { mesa.ajustes = .mensajes; mesa.seccion = .ajustes }.buttonStyle(.texto) }.padding(.leading, 32).padding(.trailing, 20).frame(height: 52)
+            }
+        }
+    }
+    private func fila(_ c: Conversacion) -> some View {
+        let si = mesa.conversacion == c.id, n = c.sinLeer, u = c.ultimo
+        return Button { mesa.conversacion = c.id } label: {
+            HStack(alignment: .top, spacing: 14) {
+                GlifoCanal(canal: c.canal, lado: 19).padding(.top, 2)
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(c.nombre).font(Letra.std(16, n > 0 ? 700 : 550)).foregroundStyle(Tono.tinta).lineLimit(1)
+                        Spacer(minLength: 6)
+                        Text(Self.cuando(c.actualizada, mesa.central.ahora())).font(Letra.mono(13)).foregroundStyle(Tono.suave).lineLimit(1).fixedSize()
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text((u?.mio == true ? "NAVE: " : "") + (u?.resumen ?? "")).font(Letra.std(14, n > 0 ? 550 : 400)).foregroundStyle(n > 0 ? Tono.tinta : Tono.suave).lineLimit(2).multilineTextAlignment(.leading)
+                        Spacer(minLength: 6)
+                        if u?.estado == .fallido { Text("No salió").font(Letra.mono(13, "SemiBold")).foregroundStyle(Tono.alerta).fixedSize() }
+                        else if n > 0 { Text("\(n)").font(Letra.mono(14, "Bold")).foregroundStyle(Tono.alerta) }
+                    }
+                }
+            }.padding(.leading, 32).padding(.trailing, 20).padding(.vertical, 14).background(si ? Tono.toque : .clear)
+                .overlay(alignment: .leading) { Rectangle().fill(si ? Tono.ignicion : .clear).frame(width: 3) }.tocable()
+        }.buttonStyle(.plain).accessibilityLabel("\(c.nombre), \(c.canal.nombre)\(n > 0 ? ", \(n) sin leer" : "")").accessibilityAddTraits(si ? .isSelected : [])
+            .contextMenu {
+                Button(n > 0 ? "Marcar como leída" : "Marcar sin leer") { n > 0 ? mesa.central.buzon.marcarLeida(c.id) : mesa.central.buzon.marcarSinLeer(c.id) }
+                Button(c.archivada ? "Sacar del archivo" : "Archivar") { mesa.archivar(c) }
+            }
+    }
+    private func cabe(_ c: Conversacion) -> Bool {
+        guard mesa.canal == nil || c.canal == mesa.canal else { return false }
+        if !mesa.buscaMensajes.isEmpty { let q = mesa.buscaMensajes; return c.nombre.localizedStandardContains(q) || (c.usuario ?? "").localizedStandardContains(q) || c.mensajes.contains { $0.texto.localizedStandardContains(q) } }
+        switch mesa.cuales {
+        case .todas: return !c.archivada
+        case .sinLeer: return !c.archivada && c.sinLeer > 0
+        case .sinResponder: return !c.archivada && c.sinResponder
+        case .archivadas: return c.archivada
+        }
+    }
+    private func vacio(_ ninguna: Bool) -> String {
+        if !mesa.buscaMensajes.isEmpty { return "Nada coincide con «\(mesa.buscaMensajes)»." }
+        if ninguna { return mesa.central.buzon.trayendo ? "Trayendo las conversaciones." : "Todavía no hay conversaciones." }
+        return ["Todas": "No hay conversaciones aquí.", "Sin leer": "No hay nada sin leer.", "Sin responder": "Todo está respondido.", "Archivadas": "No hay conversaciones archivadas."][mesa.cuales.rawValue]!
+    }
+    private var situacion: String {
+        let b = mesa.central.buzon, n = b.sinLeer(mesa.marca), a = n == 0 ? "Nada sin leer" : (n == 1 ? "Una sin leer" : "\(n) sin leer")
+        guard let r = b.revisado.values.max() else { return a + "." }
+        let m = Int(mesa.central.ahora().timeIntervalSince(r) / 60)
+        return a + (m < 1 ? ". Al día." : ". Revisado hace \(m) min.")
+    }
+    static func cuando(_ d: Date, _ ahora: Date) -> String {
+        let c = Calendar.nave
+        if c.isDate(d, inSameDayAs: ahora) { return Formato.hora(d) }
+        if c.isDate(d, inSameDayAs: ahora.mas(-1)) { return "Ayer" }
+        return Formato.con(ahora.timeIntervalSince(d) < 6 * 86400 ? "EEEE" : "d MMM", d).replacingOccurrences(of: ".", with: "").capitalizado
+    }
+}
+
+// MARK: - Conversación
+
+private struct Hilo: View {
+    @Environment(Mesa.self) var mesa
+    var c: Conversacion
+    var body: some View {
+        let b = mesa.central.buzon
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(c.nombre).font(Letra.std(23, 700)).foregroundStyle(Tono.tinta).lineLimit(1).textSelection(.enabled)
+                    HStack(spacing: 8) { GlifoCanal(canal: c.canal, lado: 14, color: Tono.suave); Text([c.canal.nombre, c.usuario == c.nombre ? nil : c.usuario].compactMap { $0 }.joined(separator: ", ")).font(Letra.std(14)).foregroundStyle(Tono.suave).textSelection(.enabled) }
+                }
+                Spacer(minLength: 12)
+                Button(c.archivada ? "Sacar del archivo" : "Archivar") { mesa.archivar(c) }.buttonStyle(.secundario)
+                MenuPildora(titulo: "Más") {
+                    Button("Marcar sin leer") { b.marcarSinLeer(c.id); mesa.conversacion = nil }
+                    if let u = c.usuario { Button(c.canal == .whatsapp ? "Copiar el teléfono" : "Copiar el usuario") { Sistema.copiar(u); mesa.central.decir("Copiado.") } }
+                    Divider()
+                    Button("Borrar la conversación…", role: .destructive) { mesa.confirmarBorrar(c) }
+                }
+            }.padding(.horizontal, 32).frame(height: 88)
+            Raya()
+            ScrollViewReader { s in
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(c.mensajes.enumerated()), id: \.element.id) { i, m in
+                            let antes = i > 0 ? c.mensajes[i - 1] : nil, sigue = i + 1 < c.mensajes.count ? c.mensajes[i + 1] : nil
+                            let otroDia = antes.map { !Calendar.nave.isDate($0.fecha, inSameDayAs: m.fecha) } ?? true
+                            if otroDia { Text(dia(m.fecha)).font(Letra.mono(13)).foregroundStyle(Tono.suave).padding(.top, i == 0 ? 0 : 26).padding(.bottom, 16) }
+                            Globo(m: m, c: c, pie: !junto(m, sigue)).padding(.top, otroDia ? 0 : (junto(antes, m) ? 4 : 14))
+                        }
+                        Color.clear.frame(height: 1).id("fin")
+                    }.padding(.horizontal, 32).padding(.vertical, 24)
+                }.defaultScrollAnchor(.bottom)
+                    .onChange(of: c.mensajes.last?.id) { _, _ in withAnimation(.easeOut(duration: 0.2)) { s.scrollTo("fin", anchor: .bottom) } }
+            }
+            Raya()
+            Respuesta(c: c)
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onAppear { if b.atento || mesa.demo { b.marcarLeida(c.id) } }
+    }
+    /// Mensajes seguidos de la misma persona comparten la hora.
+    private func junto(_ a: Mensaje?, _ b: Mensaje?) -> Bool { guard let a, let b else { return false }; return a.autor == b.autor && a.estado != .fallido && b.fecha.timeIntervalSince(a.fecha) < 300 && Calendar.nave.isDate(a.fecha, inSameDayAs: b.fecha) }
+    private func dia(_ d: Date) -> String {
+        let h = mesa.central.ahora()
+        return Calendar.nave.isDate(d, inSameDayAs: h) ? "Hoy" : (Calendar.nave.isDate(d, inSameDayAs: h.mas(-1)) ? "Ayer" : Formato.con("EEEE d 'de' MMMM", d).capitalizado)
+    }
+}
+
+private struct Globo: View {
+    @Environment(Mesa.self) var mesa
+    var m: Mensaje, c: Conversacion, pie: Bool
+    var body: some View {
+        let mio = m.mio, falla = m.estado == .fallido
+        VStack(alignment: mio ? .trailing : .leading, spacing: 6) {
+            ForEach(Array(m.adjuntos.enumerated()), id: \.offset) { _, a in AdjuntoVista(a: a, marca: c.marca, mio: mio) }
+            if !m.texto.isEmpty || m.adjuntos.isEmpty {
+                Text(m.texto.isEmpty ? "Mensaje sin texto" : m.texto).font(Letra.std(15)).lineSpacing(3).foregroundStyle(mio ? Tono.crema : Tono.tinta).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 15).padding(.vertical, 10).background(mio ? Self.nuestro.opacity(falla ? 0.55 : 1) : Self.suyo, in: RoundedRectangle(cornerRadius: 6))
+            }
+            if falla {
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    Text("No salió. \(m.error ?? "")").font(Letra.std(14)).foregroundStyle(Tono.alerta).multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
+                    Button("Volver a escribir") { let b = mesa.central.buzon; b.borradores[c.id] = m.texto; b.descartar(m.id, de: c.id) }.buttonStyle(.texto)
+                    Button("Quitar") { mesa.central.buzon.descartar(m.id, de: c.id) }.buttonStyle(EstiloTexto(color: Tono.suave))
+                }
+            } else if pie { Text(detalle).font(Letra.std(13)).foregroundStyle(Tono.suave) }
+        }.frame(maxWidth: 560, alignment: mio ? .trailing : .leading).frame(maxWidth: .infinity, alignment: mio ? .trailing : .leading).accessibilityElement(children: .contain)
+    }
+    static let nuestro = Color.par(Tono.espacio, Tono.petroleo), suyo = Color.par(Tono.niebla.opacity(0.62), Tono.espacio)
+    private var detalle: String {
+        let quien = m.autor == .telefono ? "Desde el celular" : (m.autor == .otro ? "Fuera de esta app" : nil)
+        return [quien, Formato.hora(m.fecha), m.autor == .app ? m.estado?.nombre : nil].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+// MARK: - Archivos recibidos
+
+private struct AdjuntoVista: View {
+    @Environment(Mesa.self) var mesa
+    var a: Adjunto, marca: Marca, mio: Bool
+    @State private var imagen: NSImage?
+    @State private var ocupado = false
+    @State private var fallo = false
+    nonisolated(unsafe) private static let guardadas = NSCache<NSString, NSImage>()
+    private var clave: NSString { (a.referencia ?? a.url ?? "") as NSString }
+    var body: some View {
+        Group {
+            if a.clase == .imagen, !fallo {
+                Button(action: abrir) {
+                    if let imagen { Image(nsImage: imagen).resizable().scaledToFit().frame(maxWidth: 300, maxHeight: 320).clipShape(RoundedRectangle(cornerRadius: 6)) }
+                    else { RoundedRectangle(cornerRadius: 6).fill(Tono.toque).frame(width: 220, height: 160).overlay { ProgressView().controlSize(.small) } }
+                }.buttonStyle(.plain).tocable().accessibilityLabel("Foto. Abrir")
+            } else {
+                HStack(spacing: 12) {
+                    Text(a.nombre ?? a.clase.nombre).font(Letra.std(15, 500)).foregroundStyle(Tono.tinta).lineLimit(2)
+                    if a.clase != .otro, a.url != nil || a.referencia != nil { Button(ocupado ? "Abriendo" : (a.clase == .archivo ? "Guardar" : "Abrir"), action: abrir).buttonStyle(.texto).disabled(ocupado) }
+                }.padding(.horizontal, 15).padding(.vertical, 11).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tono.linea, lineWidth: 1))
+            }
+        }.task(id: clave) {
+            guard a.clase == .imagen, imagen == nil else { return }
+            if let i = Self.guardadas.object(forKey: clave) { imagen = i; return }
+            guard !mesa.demo else { fallo = true; return }
+            if let d = try? await mesa.central.buzon.adjunto(a, marca: marca), let i = NSImage(data: d) { Self.guardadas.setObject(i, forKey: clave); imagen = i } else { fallo = true }
+        }
+    }
+    private func abrir() {
+        // Una ubicación, una historia o algo compartido es un enlace. Solo se abren direcciones web seguras.
+        if [.ubicacion, .historia, .compartido].contains(a.clase) { if let u = a.url.flatMap(URL.init), u.scheme == "https" { NSWorkspace.shared.open(u) }; return }
+        ocupado = true
+        Task {
+            defer { ocupado = false }
+            do {
+                let d = try await mesa.central.buzon.adjunto(a, marca: marca)
+                // Un documento de un cliente nunca se abre solo: se guarda donde tú elijas y macOS lo revisa al abrirlo.
+                if a.clase == .archivo {
+                    let p = NSSavePanel(); p.nameFieldStringValue = (a.nombre ?? "Archivo recibido").replacingOccurrences(of: "/", with: "-")
+                    guard p.runModal() == .OK, let u = p.url else { return }
+                    try d.write(to: u); Self.cuarentena(u); mesa.central.decir("Se guardó el archivo."); return
+                }
+                let u = Sistema.temporales.appendingPathComponent(UUID().uuidString).appendingPathExtension(a.clase == .imagen ? Self.tipo(d) : (a.clase == .video ? "mp4" : (d.starts(with: Data("OggS".utf8)) ? "ogg" : "m4a")))
+                try FileManager.default.createDirectory(at: Sistema.temporales, withIntermediateDirectories: true); try d.write(to: u); Self.cuarentena(u)
+                if !NSWorkspace.shared.open(u) { mesa.central.decir("Esta Mac no tiene con qué abrir este archivo.", error: true) }
+            } catch { mesa.central.decir(ErrorNave.de(error).mensaje, error: true) }
+        }
+    }
+    private static func tipo(_ d: Data) -> String { d.starts(with: [0x89, 0x50]) ? "png" : (d.starts(with: [0x52, 0x49]) ? "webp" : "jpg") }
+    private static func cuarentena(_ u: URL) { var u = u, v = URLResourceValues(); v.quarantineProperties = [kLSQuarantineAgentNameKey as String: "NAVE Señal", kLSQuarantineTypeKey as String: kLSQuarantineTypeInstantMessageAttachment as String]; try? u.setResourceValues(v) }
+}
+
+// MARK: - Responder
+
+private struct Respuesta: View {
+    @Environment(Mesa.self) var mesa
+    var c: Conversacion
+    @State private var enviando = false
+    @FocusState private var foco: Bool
+    var body: some View {
+        let b = mesa.central.buzon, v = c.ventana(mesa.central.ahora())
+        let texto = Binding<String>(get: { b.borradores[c.id] ?? "" }, set: { b.borradores[c.id] = $0 })
+        let largo = c.canal.largo(texto.wrappedValue), vacio = texto.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        VStack(alignment: .leading, spacing: 12) {
+            aviso(v)
+            if puede(v) {
+                TextEditor(text: texto).font(Letra.std(15)).lineSpacing(3).foregroundStyle(Tono.tinta).scrollContentBackground(.hidden).focused($foco).frame(minHeight: 46, maxHeight: 130).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 10).padding(.vertical, 10).background(Tono.panel, in: RoundedRectangle(cornerRadius: 6)).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(foco ? Tono.ambar : Tono.linea, lineWidth: 1))
+                    .overlay(alignment: .topLeading) { if texto.wrappedValue.isEmpty { Text("Responder a \(c.nombre)").font(Letra.std(15)).foregroundStyle(Tono.suave).padding(.horizontal, 15).padding(.vertical, 10).allowsHitTesting(false) } }
+                    .accessibilityLabel("Respuesta")
+                HStack(spacing: 14) {
+                    guardadas(texto)
+                    if largo > c.canal.maximo * 8 / 10 { Text("\(largo) de \(c.canal.maximo)").font(Letra.mono(13)).foregroundStyle(largo > c.canal.maximo ? Tono.alerta : Tono.suave) }
+                    Spacer()
+                    Text("⌘ + Retorno").font(Letra.std(13)).foregroundStyle(Tono.suave)
+                    Button(enviando ? "Enviando" : "Enviar") { enviar(texto) }.buttonStyle(.primario).keyboardShortcut(.return, modifiers: .command).disabled(vacio || enviando || largo > c.canal.maximo)
+                }
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 32).padding(.top, 16).padding(.bottom, 20)
+    }
+    private func puede(_ v: Ventana) -> Bool { switch v { case .abierta, .persona: true; default: false } }
+    @ViewBuilder private func aviso(_ v: Ventana) -> some View {
+        if let u = mesa.central.buzon.respondieronHacePoco(c), puede(v) {
+            let m = max(1, Int(mesa.central.ahora().timeIntervalSince(u.fecha) / 60))
+            Text(u.autor == .telefono ? "Alguien respondió desde el celular hace \(m) min." : "Houston u otra persona respondió fuera de esta app hace \(m) min.").font(Letra.std(14, 550)).foregroundStyle(Tono.alerta)
+        } else {
+            Group {
+                switch v {
+                case .abierta(let h): Text("\(c.canal.nombre) permite responder hasta \(limite(h))".conPunto)
+                case .persona(let h): Text("Pasaron 24 horas. Meta permite que una persona responda hasta \(limite(h))".conPunto)
+                case .cerrada: Text(c.canal == .whatsapp ? "Pasaron más de 24 horas y WhatsApp ya no permite responder desde aquí. Desde el celular de NAVE sí puedes escribirle." : "Pasaron más de 7 días y \(c.canal.nombre) ya no permite responder. Se abre de nuevo si \(c.nombre) vuelve a escribir.")
+                case .sinMensajes: Text("Se puede responder cuando \(c.nombre) escriba.")
+                }
+            }.font(Letra.std(14)).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+    private func limite(_ d: Date) -> String {
+        let h = mesa.central.ahora(), hora = Formato.hora(d), a = hora.hasPrefix("1:") ? "la" : "las"
+        if Calendar.nave.isDate(d, inSameDayAs: h) { return "hoy a \(a) \(hora)" }
+        if Calendar.nave.isDate(d, inSameDayAs: h.mas(1)) { return "mañana a \(a) \(hora)" }
+        return "el \(Formato.con("EEEE d", d)) a \(a) \(hora)"
+    }
+    private func guardadas(_ t: Binding<String>) -> some View {
+        let l = mesa.central.datos.textos.filter { ($0.clase == .respuesta || $0.clase == .texto) && ($0.marca == nil || $0.marca == mesa.marca) }.sorted { ($0.clase == .respuesta ? 0 : 1, $0.nombre) < ($1.clase == .respuesta ? 0 : 1, $1.nombre) }
+        return MenuPildora(titulo: "Respuestas guardadas") {
+            ForEach(l) { x in Button(x.nombre) { t.wrappedValue = t.wrappedValue.isEmpty ? x.contenido : t.wrappedValue + "\n" + x.contenido; foco = true } }
+            if l.isEmpty { Text("Aún no hay ninguna") }
+            Divider()
+            Button("Guardar lo escrito") { let s = t.wrappedValue; mesa.central.cambiar { $0.textos.append(.init(nombre: String(s.prefix(30)), contenido: s, clase: .respuesta, marca: mesa.marca)) }; mesa.central.decir("Quedó en Biblioteca, Textos.") }.disabled(t.wrappedValue.isEmpty)
+            Button("Editar en la Biblioteca") { mesa.seccion = .biblioteca }
+        }
+    }
+    private func enviar(_ t: Binding<String>) {
+        let s = t.wrappedValue; t.wrappedValue = ""; enviando = true
+        Task { _ = await mesa.central.buzon.responder(c.id, s); enviando = false; foco = true }
+    }
+}
+
+// MARK: - Glifo
+
+struct GlifoCanal: View {
+    var canal: Canal, lado: CGFloat = 16, color: Color = Tono.tinta
+    var body: some View {
+        if canal != .whatsapp { Glifo(red: canal == .facebook ? .facebook : .instagram, lado: lado, color: color) }
+        else {
+            Canvas { c, t in
+                let s = t.width, g = s * 0.1
+                var p = Path(); p.addArc(center: .init(x: s * 0.52, y: s * 0.48), radius: s * 0.41, startAngle: .degrees(152), endAngle: .degrees(118), clockwise: false)
+                p.addLine(to: .init(x: s * 0.07, y: s * 0.93)); p.closeSubpath()
+                c.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: g, lineJoin: .round))
+                var f = Path(); f.move(to: .init(x: s * 0.385, y: s * 0.315)); f.addCurve(to: .init(x: s * 0.685, y: s * 0.615), control1: .init(x: s * 0.36, y: s * 0.49), control2: .init(x: s * 0.51, y: s * 0.64))
+                c.stroke(f, with: .color(color), style: StrokeStyle(lineWidth: s * 0.115, lineCap: .round))
+                for (x, y) in [(0.405, 0.35), (0.65, 0.595)] { c.fill(Path(ellipseIn: CGRect(x: s * (x - 0.082), y: s * (y - 0.082), width: s * 0.164, height: s * 0.164)), with: .color(color)) }
+            }.frame(width: lado, height: lado).accessibilityLabel(canal.nombre)
+        }
+    }
+}
