@@ -1,6 +1,6 @@
 # LIFTOFF 2027 · Charlas y experiencia del día (21 dic 2026)
 
-Jueves 21 de enero de 2027, NAVE Café. 70 personas en cuatro tripulaciones, inversión de $80 por persona. Horario según el brief interno: Crecimiento 9:00, Capital 9:45, pausa 10:30, Escala 11:00, Liderazgo 11:45, talleres de 2:00 a 5:00, charla final 5:30 p. m.
+Jueves 21 de enero de 2027, NAVE Café. 70 personas en cuatro tripulaciones, inversión de $50 por persona. Horario según el brief interno: Crecimiento 9:00, Capital 9:45, pausa 10:30, Escala 11:00, Liderazgo 11:45, talleres de 2:00 a 5:00, charla final 5:30 p. m.
 
 ## Las cinco charlas
 Las charlas hablan de visión, mentalidad y objetivos estratégicos. Lo técnico se trabaja en los talleres de la tarde.
