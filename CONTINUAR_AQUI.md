@@ -71,3 +71,7 @@ No inventes esas respuestas: pregúntaselas.
 Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_AQUI.md en andresangelf/nave-contexto y sigue con [el trabajo]», y adjunta el repo. Trabaja con Sonnet 5.6 u Opus 5.6 según el uso, como pidió Ángel.
 
 - (hilo 2, 23 dic) Cerrado por Ángel: para llevar se paga al recoger y a la sala con la reserva; el aviso «listo» por WhatsApp es manual (el sistema no envía nada); extras como en `src/lib/pedido.tsx`.
+
+### NAVE Señal · política de privacidad (28 dic)
+- Publicada en Vercel (proyecto `nave-senal-privacidad`): https://nave-senal-privacidad-angel-b9fe.vercel.app/privacidad-senal/ y https://nave-senal-privacidad-angel-b9fe.vercel.app/eliminar-datos-senal/ (para los campos de Meta). Textos en `app-senal/privacidad/`.
+- Decisiones de Ángel: contacto marketing@nave.company, borrado a pedido en 30 días, conversaciones 180 días (WhatsApp en Supabase us-east-1 y Mac; FB/IG solo en Mac). Si cambia algo en la app, actualiza los textos y vuelve a desplegar.
