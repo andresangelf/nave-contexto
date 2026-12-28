@@ -269,7 +269,14 @@ do {
     ver("Vincular: al cambiar de página, lo programado pasa a la nueva a la misma hora", cambio && x.estado == .programada && x.envios[0].estado == .programado && x.envios[0].idsRemotos != antes && cuenta(g, "PAG3/feed") == 1 && g.contains { $0["metodo"] as? String == "DELETE" && $0["ruta"] as? String == antes[0] }, x.envios)
     ver("Vincular: las conversaciones de la página anterior salen de la bandeja", habia > 0 && central.buzon.de(.cafe).filter { $0.canal != .whatsapp }.isEmpty)
     ver("Vincular: la otra marca queda igual", central.cuenta(.systems)?.paginaID == "PAG3" && otraMarca.estado == .programada && !g.contains { $0["ruta"] as? String == otraMarca.envios[0].idsRemotos.first })
-    await central.vincular(cafe, a: .cafe); await central.eliminar(x.id); await central.eliminar(otraMarca.id); await central.desconectar(.systems)
+    // Instagram conectado que Meta entrega vacío, como pasa sin el negocio verificado.
+    let bz = central.buzon; central.cambiar { $0.cuentas["systems"]?.instagramID = "IG9" }; await limpiar(); await bz.latido(forzar: true); g = await registro()
+    ver("Instagram vacío: la app explica qué falta en Meta", bz.motivoInstagram(.systems)?.contains("verificar el negocio") == true && bz.problemas[.instagram] == nil, bz.motivoInstagram(.systems) as Any)
+    ver("Instagram vacío: pregunta por el negocio una sola vez", g.filter { $0["ruta"] as? String == "PAG3" }.count == 1); await limpiar(); await bz.latido(forzar: true); g = await registro()
+    ver("Instagram vacío: la siguiente lectura no repite la pregunta", !g.contains { $0["ruta"] as? String == "PAG3" }, g.map { $0["ruta"] ?? "" })
+    await central.vincular(cafe, a: .cafe); await bz.latido(forzar: true)
+    ver("Instagram vacío: con conversaciones no aparece el aviso", bz.motivoInstagram(.cafe) == nil && bz.de(.cafe).contains { $0.canal == .instagram })
+    await central.eliminar(x.id); await central.eliminar(otraMarca.id); await central.desconectar(.systems)
 }
 
 // Persistencia

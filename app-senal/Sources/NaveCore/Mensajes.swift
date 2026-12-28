@@ -133,6 +133,12 @@ public struct MensajeroMeta: Sendable {
         }
     }
 
+    /// Si el negocio dueño de la página está verificado en Meta. Sin eso, Meta no aprueba leer los mensajes de Instagram.
+    func negocioVerificado() async throws -> Bool? {
+        let r = try await graph.get(cuenta.paginaID, ["fields": "business{verification_status}"])
+        return ((r["business"] as? [String: Any])?["verification_status"] as? String).map { $0 == "verified" }
+    }
+
     /// Los últimos 20 mensajes. Meta no entrega el contenido de los anteriores.
     public func mensajes(_ conversacion: String) async throws -> [Mensaje] {
         let r = try await graph.get(conversacion, ["fields": "messages.limit(20){id,created_time,from,to,message,attachments,shares{link,name},story,is_unsupported}"])

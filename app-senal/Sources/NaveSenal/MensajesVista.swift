@@ -23,7 +23,7 @@ struct MensajesVista: View {
         .onChange(of: foco, initial: true) { _, f in atender(f != .inactive) }
         .onChange(of: mesa.conversacion) { _, _ in atender(b.atento) }
         .onDisappear { b.atento = false; b.abierta = nil }
-        .task { guard !mesa.demo else { return }; while !Task.isCancelled { if b.atento { await b.latido() }; try? await Task.sleep(for: .seconds(10)) } }
+        .task { guard !mesa.demo else { return }; while !Task.isCancelled { if b.atento { await b.latido() }; try? await Task.sleep(for: .seconds(5)) } }
     }
     /// Solo cuenta como leído lo que está a la vista con la ventana al frente.
     private func atender(_ si: Bool) { let b = mesa.central.buzon; b.atento = si; b.abierta = si ? mesa.conversacion : nil; if si, let i = mesa.conversacion, (b.conversacion(i)?.sinLeer ?? 0) > 0 { b.marcarLeida(i) } }
@@ -59,10 +59,20 @@ private struct ListaMensajes: View {
                 Text("\(k.nombre) no se está leyendo. \(b.problemas[k]!)").font(Letra.std(14)).foregroundStyle(Tono.alerta).fixedSize(horizontal: false, vertical: true).padding(.leading, 32).padding(.trailing, 20).padding(.bottom, 12)
             }
             Raya()
-            if cs.isEmpty {
+            if cs.isEmpty, mesa.canal == .instagram, mesa.buscaMensajes.isEmpty, let w = b.motivoInstagram(mesa.marca) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Instagram llega vacío").font(Letra.std(17, 600)).foregroundStyle(Tono.tinta)
+                    Text(w).font(Letra.std(15)).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true)
+                    if b.instagramVacio[mesa.marca] != .some(true) { Button("Abrir el Centro de seguridad de Meta") { NSWorkspace.shared.open(URL(string: "https://business.facebook.com/settings/security")!) }.buttonStyle(.texto) }
+                }.padding(.leading, 32).padding(.trailing, 20).padding(.top, 22); Spacer()
+            } else if cs.isEmpty {
                 Text(vacio(todas.isEmpty)).font(Letra.std(15)).foregroundStyle(Tono.suave).padding(.leading, 32).padding(.trailing, 20).padding(.top, 22).fixedSize(horizontal: false, vertical: true); Spacer()
             } else {
                 ScrollView { LazyVStack(spacing: 0) { ForEach(cs) { c in fila(c); Raya().padding(.leading, 32) } } }
+            }
+            if mesa.canal == nil, b.motivoInstagram(mesa.marca) != nil {
+                Raya()
+                HStack { Text("Instagram llega vacío desde Meta.").font(Letra.std(14)).foregroundStyle(Tono.suave); Spacer(); Button("Ver por qué") { mesa.canal = .instagram }.buttonStyle(.texto) }.padding(.leading, 32).padding(.trailing, 20).frame(height: 52)
             }
             if !canales.contains(.whatsapp), mesa.canal == nil || mesa.canal == .whatsapp, mesa.marca == .cafe {
                 Raya()

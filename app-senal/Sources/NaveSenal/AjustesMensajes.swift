@@ -66,7 +66,7 @@ struct MensajesAjustes: View {
             GlifoCanal(canal: k, lado: 20).accessibilityHidden(true).padding(.top, 1)
             VStack(alignment: .leading, spacing: 4) {
                 Text(k.nombre).font(Letra.std(16, 600)).foregroundStyle(Tono.tinta)
-                Text(p ?? (falta ? "Número elegido. Faltan los pasos 2 y 3." : si ? (b.revisado[k].map { "Se está leyendo. Última revisión a las \(Formato.hora($0))".conPunto } ?? "Conectado.") : (k == .instagram && mesa.central.cuenta(mesa.marca) != nil ? "La página no tiene Instagram vinculado." : "Sin conectar."))).font(Letra.std(14)).foregroundStyle(p == nil ? Tono.suave : Tono.alerta).fixedSize(horizontal: false, vertical: true)
+                Text(p ?? (k == .instagram ? b.motivoInstagram(mesa.marca) : nil) ?? (falta ? "Número elegido. Faltan los pasos 2 y 3." : si ? (b.revisado[k].map { "Se está leyendo. Última revisión a las \(Formato.hora($0))".conPunto } ?? "Conectado.") : (k == .instagram && mesa.central.cuenta(mesa.marca) != nil ? "La página no tiene Instagram vinculado." : "Sin conectar."))).font(Letra.std(14)).foregroundStyle(p == nil ? Tono.suave : Tono.alerta).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
         }.padding(.vertical, 16)

@@ -1,10 +1,10 @@
-# NAVE Señal: estado al 28 de diciembre de 2026, 12:42 p. m.
+# NAVE Señal: estado al 28 de diciembre de 2026, 3:50 p. m.
 
-Versión 1.1, instalada en la Mac de Ángel. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.1.1, puesta en la Mac de Ángel. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
-La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió hoy a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. WhatsApp de Café ya está activado y espera su primer mensaje. Falta elegir la cuenta publicitaria y completar en Meta la verificación del negocio y la aprobación que piden los mensajes de Instagram.
+La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió hoy a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. WhatsApp de Café ya recibe mensajes reales. Instagram sigue sin entregar mensajes: Meta rechazó la verificación del negocio, y lo más probable es que ese sea el primer paso que falta. También falta elegir la cuenta publicitaria.
 
 ## Funciona con las cuentas reales
 
@@ -15,25 +15,27 @@ La app ya publica en las cuentas reales de NAVE Café. La primera publicación s
 | NAVE Systems vinculada | Página de Facebook, también en la nube. No tiene Instagram vinculado |
 | Publicar a la hora desde la nube | Historia programada para las 12:30. Instagram la publicó a las 12:30:08 y Facebook a las 12:30:13 |
 | Leer mensajes de Facebook de Café | Llegaron 29 conversaciones |
+| Recibir WhatsApp de Café | Un mensaje real llegó a la nube a las 3:34 p. m. y Ángel lo vio en la app |
 
 ## Construido y probado solo con datos simulados
 
-Pasa 94 comprobaciones del motor, 61 de la ventana, 16 de la nube y 13 de la recepción de WhatsApp. Ninguna usa cuentas reales.
+Pasa 98 comprobaciones del motor, 61 de la ventana, 16 de la nube y 13 de la recepción de WhatsApp. Ninguna usa cuentas reales.
 
 - **Publicar post, carrusel, reel y texto.** Con la cuenta real solo se ha probado una historia.
 - **Volver a vincular una página.** En Ajustes, Cuentas, cada marca tiene su botón. **Renovar** pide otra vez el permiso y conserva lo programado. **Cambiar a esta** pasa la marca a otra página y mueve lo que Facebook tenía programado. La otra marca no se toca.
 - **Responder mensajes** de Facebook, Instagram y WhatsApp, con respuestas guardadas, archivo, búsqueda y avisos.
-- **WhatsApp.** El +503 2501 5032 quedó activado hoy a las 12:39 p. m. y Meta validó la dirección de la nube. Todavía no ha llegado ningún mensaje real, así que falta ver el primero.
+- **WhatsApp en segundos.** El primer mensaje real tardó casi un minuto en verse, porque la app revisaba la nube una vez por minuto. La versión 1.1.1 revisa cada 5 segundos con Mensajes a la vista y cada 15 con la app abierta en otra pantalla. Falta medirlo con un mensaje real.
+- **Aviso de Instagram vacío.** Si Meta entrega la lista vacía, la app lo dice en Mensajes y en Ajustes, con lo que probablemente falta. El aviso se quita solo cuando llega la primera conversación.
 - **Campañas.** Inversión, alcance, clics, costo por clic y conversaciones, por período y contra el anterior, con detalle por campaña.
 - **Redes.** Visualizaciones, alcance, interacciones, visitas y seguidores, y las publicaciones con más interacción.
 - **Exportar** el resumen o el día por día en CSV.
 
 ## Depende de Ángel
 
-1. **Permitir el Llavero.** Al abrir Resultados o Cuentas, macOS puede preguntar si NAVE Señal puede usar sus claves guardadas. Escribe la contraseña de la Mac y elige **Permitir siempre**.
+1. **Cerrar y abrir la app** para pasar a la versión 1.1.1. macOS volverá a preguntar si NAVE Señal puede usar sus claves guardadas. Escribe la contraseña de la Mac y elige **Permitir siempre**.
 2. **Elegir la cuenta publicitaria** de cada marca. Resultados la pide la primera vez.
-3. **Destrabar los mensajes de Instagram.** Completar la verificación del negocio «Nave Company» en Meta y después pedir la revisión de `instagram_manage_messages`. El detalle está en la sección siguiente.
-4. **Confirmar WhatsApp.** Cuando alguien escriba al +503 2501 5032, el mensaje debe aparecer en la app. Si no aparece, revisa en Meta, en WhatsApp, Configuración, que estén activos los campos `messages` y `smb_message_echoes`. No registres el número en la API: saldría del celular.
+3. **Destrabar los mensajes de Instagram.** Volver a enviar la verificación del negocio «Nave Company» en Meta, con el nombre legal igual al del documento y un documento oficial que muestre el nombre y la dirección juntos. Después, pedir la revisión de `instagram_manage_messages`. El detalle está en la sección siguiente.
+4. **Activar `smb_message_echoes`.** En Meta for Developers, app «Nave Señal», WhatsApp, Configuración, campos del webhook. Hoy solo está activo `messages`, así que lo que se responde desde el celular no aparece en la app y esas conversaciones se ven sin responder. No registres el número en la API: saldría del celular.
 5. **Vincular un Instagram a la página de Systems**, si se va a usar. Después, **Volver a vincular** en Systems.
 
 ## Mensajes de Instagram: qué pasa y qué falta
@@ -42,7 +44,7 @@ La app hace bien la consulta. El 28 de diciembre, con «Permitir acceso a los me
 
 La documentación de Meta pide dos cosas para leer en Instagram a personas que no tienen un rol en la app, y faltan las dos:
 
-1. **Negocio verificado.** La app pertenece al portafolio «Nave Company», y Meta tiene su verificación pendiente porque necesita más información.
+1. **Negocio verificado.** La app pertenece al portafolio «Nave Company», y Meta rechazó su verificación el 28 de diciembre: el nombre legal no coincide con el documento, y el documento no muestra la dirección indicada.
 2. **Acceso avanzado** de `instagram_manage_messages`, que se obtiene con la revisión de la app.
 
 Meta no explica el motivo en su respuesta, así que esta causa se deduce de su documentación.

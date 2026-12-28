@@ -12,6 +12,9 @@ public final class Buzon {
     public private(set) var problemas: [Canal: String] = [:]          // por qué un canal no se está leyendo
     public private(set) var revisado: [Canal: Date] = [:]
     public private(set) var trayendo = false
+    /// Marcas cuyo Instagram respondió sin error y sin ninguna conversación, y si el negocio está verificado cuando se pudo saber.
+    public private(set) var instagramVacio: [Marca: Bool?] = [:]
+    @ObservationIgnored private var consultaNegocio: [Marca: Date] = [:]
     public private(set) var situacion: SituacionWhatsApp?
     public var borradores: [String: String] = [:]
 
@@ -95,6 +98,7 @@ public final class Buzon {
     func olvidarRedes(_ m: Marca) {
         for c in conversaciones where c.marca == m && c.canal != .whatsapp { borradores[c.id] = nil }
         conversaciones.removeAll { $0.marca == m && $0.canal != .whatsapp }
+        instagramVacio[m] = nil; consultaNegocio[m] = nil
         for k in [Canal.facebook, .instagram] { vistos.remove("\(k.rawValue).\(m.rawValue)") }
         revisarPronto(); guardar()
     }
@@ -113,7 +117,7 @@ public final class Buzon {
             do {
                 if canal == .whatsapp { try await traerWhatsApp() } else { for m in marcas { try await traer(canal, m) } }
                 problemas[canal] = nil; revisado[canal] = central.ahora()
-                proximo[canal] = t.addingTimeInterval(canal == .whatsapp ? (atento ? 10 : 60) : (atento ? 30 : 120))
+                proximo[canal] = t.addingTimeInterval(canal == .whatsapp ? (atento ? 4 : 14) : (atento ? 30 : 120))
             } catch {
                 let e = ErrorNave.de(error); problemas[canal] = e.mensaje
                 proximo[canal] = t.addingTimeInterval(e.reconectar ? 900 : (e.reintentable ? 300 : 600))
@@ -145,7 +149,23 @@ public final class Buzon {
             guardarConversacion(c)
         }
         if !quedan { vistos.insert(clave) }
+        if canal == .instagram { await explicarInstagram(m, x, vacio: fichas.isEmpty) }
         guardar()
+    }
+
+    /// Meta no avisa cuando retiene los mensajes de Instagram: entrega la lista vacía. Se consulta el negocio una vez por hora para decir qué falta.
+    private func explicarInstagram(_ m: Marca, _ x: MensajeroMeta, vacio: Bool) async {
+        guard vacio, !conversaciones.contains(where: { $0.canal == .instagram && $0.marca == m }) else { instagramVacio[m] = nil; consultaNegocio[m] = nil; return }
+        if instagramVacio[m] != nil, let u = consultaNegocio[m], central.ahora().timeIntervalSince(u) < 3600 { return }
+        let v = try? await x.negocioVerificado()
+        instagramVacio.updateValue(v ?? nil, forKey: m); consultaNegocio[m] = central.ahora()
+    }
+    /// Por qué Instagram aparece sin conversaciones. Es nulo cuando no hay nada que explicar.
+    public func motivoInstagram(_ m: Marca) -> String? {
+        guard canales(m).contains(.instagram), let v = instagramVacio[m] else { return nil }
+        let falta = v == true ? "El negocio ya está verificado. Lo más probable es que falte la aprobación de Meta para leer los mensajes de Instagram."
+            : "Lo más probable es que falten dos pasos en Meta: verificar el negocio y aprobar el acceso a los mensajes de Instagram."
+        return "Instagram está conectado y Meta responde sin error, pero no entrega ninguna conversación. \(falta) Mientras tanto, responde desde la app de Instagram."
     }
 
     private func traerWhatsApp() async throws {
@@ -277,6 +297,6 @@ public final class Buzon {
     }
 
     /// Solo para datos de muestra y pruebas.
-    public func cargar(_ c: [Conversacion]) { conversaciones = c; guardar() }
-    public func borrarTodo() { conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; guardar() }
+    public func cargar(_ c: [Conversacion], instagramVacio v: [Marca: Bool?] = [:]) { conversaciones = c; instagramVacio = v; guardar() }
+    public func borrarTodo() { conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; instagramVacio = [:]; consultaNegocio = [:]; guardar() }
 }

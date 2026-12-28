@@ -96,6 +96,9 @@ import NaveCore
         ("mensajes", { m in m.seccion = .mensajes; m.conversacion = "whatsapp:SV.1" }),
         ("mensajes-instagram", { m in m.seccion = .mensajes; m.conversacion = "instagram:t1" }),
         ("mensajes-cerrada", { m in m.seccion = .mensajes; m.conversacion = "facebook:t3" }),
+        ("mensajes-sin-instagram", { m in sinInstagram(m); m.seccion = .mensajes; m.canal = .instagram }),
+        ("mensajes-aviso", { m in sinInstagram(m); m.seccion = .mensajes; m.canal = nil }),
+        ("ajustes-sin-instagram", { m in sinInstagram(m); m.seccion = .ajustes; m.ajustes = .mensajes }),
         ("resultados", { $0.seccion = .resultados }),
         ("largo-resultados", { $0.seccion = .resultados }),
         ("largo-redes", { m in m.seccion = .resultados; m.queMedir = .redes }),
@@ -160,6 +163,8 @@ import NaveCore
         try? c.caja.guardar("meta.usuario", "muestra"); try? c.caja.guardar("meta.secreto", "muestra")
         c.buzon.cargar(conversaciones(c.ahora())); c.medidor.cargar(campanas(c.ahora()), redes(c.ahora()))
     }
+
+    static func sinInstagram(_ m: Mesa) { m.central.buzon.cargar(conversaciones(m.central.ahora()).filter { $0.canal != .instagram }, instagramVacio: [.cafe: false]) }
 
     /// Personas y textos inventados.
     static func conversaciones(_ h: Date) -> [Conversacion] {
