@@ -66,7 +66,7 @@ Mientras la app de Meta esté en modo desarrollo, lo que publique en Facebook so
 1. En **Configuración de la app, Básica** agrega el ícono, la categoría, la política de privacidad y la dirección para eliminar datos.
 2. En el menú izquierdo abre **Publicar**, revisa la lista y confirma.
 
-Para publicar, leer mensajes y ver resultados en cuentas que administran personas con un rol en la app, Meta no debería pedir su revisión. Si en algún momento limita los mensajes de clientes a personas con un rol, hay que pedir **acceso avanzado** para `pages_messaging`, `instagram_manage_messages` y `whatsapp_business_messaging`. Eso incluye verificar el negocio y grabar un video de la app en uso.
+Para publicar, leer los mensajes de Facebook y ver resultados no hace falta la revisión de Meta. **Los mensajes de Instagram sí la piden:** el negocio dueño de la app debe estar verificado y la app necesita **acceso avanzado** para `instagram_manage_messages`. Sin eso, Meta responde con una lista vacía y sin error. La revisión incluye un video de la app en uso.
 
 ## 6. Activa WhatsApp
 
@@ -94,7 +94,7 @@ Crea una historia sencilla, prográmala para dentro de quince minutos y cierra l
 - **Aparece la página sin Instagram.** Falta vincularlos o el Instagram sigue siendo personal.
 - **La conexión caducó.** Pasa si cambias tu contraseña de Facebook o quitas el permiso. Entra otra vez desde Ajustes, Cuentas.
 - **Se publicó pero nadie lo ve en Facebook.** La app de Meta sigue en modo desarrollo. Repite el paso 5.
-- **No llegan los mensajes de Instagram.** En la app de Instagram entra a Configuración, Mensajes y respuestas a historias, Controles de mensajes, Herramientas conectadas, y activa **Permitir acceso a los mensajes**. Si sigue vacío, falta el acceso avanzado que explica el paso 5.
+- **No llegan los mensajes de Instagram.** En la app de Instagram entra a Configuración, Mensajes y respuestas a historias, Controles de mensajes, Herramientas conectadas, y activa **Permitir acceso a los mensajes**. Si sigue vacío, falta verificar el negocio o el acceso avanzado que explica el paso 5.
 - **No llegan los mensajes de WhatsApp.** Revisa en Meta que la dirección esté guardada y los dos campos suscritos, y presiona **Activar otra vez**.
 - **Campañas o WhatsApp piden entrar otra vez.** El permiso de tu usuario dura 60 días. Entrar de nuevo lo renueva. Publicar y leer Facebook e Instagram no caduca.
 - **Falla solo una marca.** Usa **Volver a vincular** en esa marca.

@@ -1,10 +1,10 @@
-# NAVE Señal: estado al 28 de diciembre de 2026, 12:40 p. m.
+# NAVE Señal: estado al 28 de diciembre de 2026, 12:50 p. m.
 
 Versión 1.1, instalada en la Mac de Ángel. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
-La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió hoy a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. Falta activar WhatsApp, elegir la cuenta publicitaria y revisar los mensajes de Instagram.
+La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió hoy a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. Falta activar WhatsApp, elegir la cuenta publicitaria y completar en Meta la verificación del negocio y la aprobación que piden los mensajes de Instagram.
 
 ## Funciona con las cuentas reales
 
@@ -32,13 +32,36 @@ Pasa 94 comprobaciones del motor, 61 de la ventana, 16 de la nube y 13 de la rec
 
 1. **Permitir el Llavero.** Al abrir Resultados o Cuentas, macOS puede preguntar si NAVE Señal puede usar sus claves guardadas. Escribe la contraseña de la Mac y elige **Permitir siempre**.
 2. **Elegir la cuenta publicitaria** de cada marca. Resultados la pide la primera vez.
-3. **Revisar los mensajes de Instagram.** La lectura no dio error, pero no llegó ninguna conversación. Lo primero que conviene revisar está en la app de Instagram, en la cuenta @nave.cafesv: Configuración, Mensajes y respuestas a historias, Controles de mensajes, Herramientas conectadas, **Permitir acceso a los mensajes**.
+3. **Destrabar los mensajes de Instagram.** Completar la verificación del negocio «Nave Company» en Meta y después pedir la revisión de `instagram_manage_messages`. El detalle está en la sección siguiente.
 4. **Activar WhatsApp.** En Ajustes, Mensajes y resultados, elige el +503 2501 5032. La app muestra una dirección y una palabra que se pegan en Meta, en WhatsApp, Configuración, con los campos `messages` y `smb_message_echoes`. Después presiona **Empezar a recibir**. No registres el número en la API: saldría del celular.
 5. **Vincular un Instagram a la página de Systems**, si se va a usar. Después, **Volver a vincular** en Systems.
 
+## Mensajes de Instagram: qué pasa y qué falta
+
+La app hace bien la consulta. El 28 de diciembre, con «Permitir acceso a los mensajes» ya activo, Meta respondió sin error y con cero conversaciones de @nave.cafesv en la bandeja, en pendientes y en otras carpetas. La misma consulta, con el mismo permiso, devuelve 29 conversaciones de Facebook. El permiso `instagram_manage_messages` está aceptado y el Instagram está bien vinculado a la página.
+
+La documentación de Meta pide dos cosas para leer en Instagram a personas que no tienen un rol en la app, y faltan las dos:
+
+1. **Negocio verificado.** La app pertenece al portafolio «Nave Company», y Meta tiene su verificación pendiente porque necesita más información.
+2. **Acceso avanzado** de `instagram_manage_messages`, que se obtiene con la revisión de la app.
+
+Meta no explica el motivo en su respuesta, así que esta causa se deduce de su documentación.
+
+Para la revisión, Meta pide:
+
+- Decir que es una bandeja propia atendida por personas («Live Agent») y que solo usa el Instagram de NAVE.
+- El usuario @nave.cafesv y cómo iniciar una conversación.
+- Un video de la app en uso: la entrada con Facebook y la elección de página, un mensaje que llega, la respuesta, una foto o un audio, y un mensaje que la persona anuló.
+- Explicar que `business_management` es una dependencia de los permisos de mensajes.
+- Agente humano, opcional, para responder hasta 7 días después.
+
+Antes de grabar el video hay que cambiar la app para que quite los mensajes que la persona anuló. Hoy los conserva.
+
+Mientras tanto, los mensajes de Instagram se responden desde Instagram o Meta Business Suite.
+
 ## Puntos por confirmar
 
-- **Acceso avanzado de Meta.** Su documentación lo pide para leer y responder a personas sin un rol en la app o en la página. Facebook ya entrega conversaciones de Café sin él. Si Instagram sigue vacío después del punto 3, o si una respuesta sale rechazada, hay que verificar el negocio y pedir la revisión de `instagram_manage_messages`, `pages_messaging` y `whatsapp_business_messaging`.
+- **Respuestas por Facebook y WhatsApp.** Facebook ya entrega conversaciones sin acceso avanzado. Todavía no se ha enviado una respuesta real desde la app. Si Meta la rechaza, `pages_messaging` y `whatsapp_business_messaging` se agregan a la misma revisión.
 - **Responder después de 24 horas.** En Facebook e Instagram, Meta permite hasta 7 días con la función de agente humano, que también pide aprobación. Sin ella se responde dentro de las 24 horas.
 
 ## Pendiente
