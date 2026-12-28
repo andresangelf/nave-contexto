@@ -21,7 +21,7 @@ Habremos cumplido si, al final del día:
 | Lugar | NAVE Café, #242, Pasaje Los Pinos, Colonia Escalón |
 | Formato | Cuatro charlas, cuatro talleres y una charla final |
 | Cupo | 70 personas en cuatro tripulaciones |
-| Inversión | $80 por persona |
+| Inversión | $50 por persona |
 
 Queremos que en diciembre alguien mire lo que logró en 2027 y se acuerde de que empezó aquí.
 

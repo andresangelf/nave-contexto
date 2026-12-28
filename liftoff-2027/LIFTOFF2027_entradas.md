@@ -4,7 +4,7 @@
 
 ## Recomendación
 
-**Luma para el registro y la puerta, Wompi para el cobro.** LIFTOFF tiene un solo producto, 70 lugares a $80, y faltan 24 días. NAVE ya usó Luma en el lanzamiento del 8 de diciembre y Wompi deposita en una cuenta salvadoreña. No hay que programar nada.
+**Luma para el registro y la puerta, Wompi para el cobro.** LIFTOFF tiene un solo producto, 70 lugares a $50, y faltan 24 días. NAVE ya usó Luma en el lanzamiento del 8 de diciembre y Wompi deposita en una cuenta salvadoreña. No hay que programar nada.
 
 El costo es trabajo a mano: alguien compara cada pago con su registro y aprueba a la persona en Luma. Con 70 lugares se puede hacer dos veces al día.
 
@@ -12,21 +12,21 @@ El costo es trabajo a mano: alguien compara cada pago con su registro y aprueba 
 
 ## Opciones comparadas
 
-| Opción | Quién recibe el dinero | Costo en una entrada de $80 | A favor | En contra |
+| Opción | Quién recibe el dinero | Costo en una entrada de $50 | A favor | En contra |
 | --- | --- | --- | --- | --- |
-| Luma + enlace de Wompi | NAVE, en Banco Agrícola | Desde $2.28 (2.85 %), lo paga NAVE | Ya la conocen; preguntas propias, aprobación y escáner en la puerta | La aprobación es manual |
-| Tíket, de Kitifica | Tíket, que transfiere en 2 días hábiles tras pedirlo | Unos $8, los paga quien compra: vería cerca de $88 | Cobra y envía el QR sin intervención | Su página no menciona preguntas propias ni códigos de descuento |
-| Página propia con Wompi | NAVE, en Banco Agrícola | Desde $2.28 (2.85 %), más correo y alojamiento | Marca completa y conexión directa con la bitácora | Hay que construirla y probarla con cobros reales antes de vender |
+| Luma + enlace de Wompi | NAVE, en Banco Agrícola | Desde $1.43 (2.85 %), lo paga NAVE | Ya la conocen; preguntas propias, aprobación y escáner en la puerta | La aprobación es manual |
+| Tíket, de Kitifica | Tíket, que transfiere en 2 días hábiles tras pedirlo | Unos $5.50, los paga quien compra: vería cerca de $55.50 | Cobra y envía el QR sin intervención | Su página no menciona preguntas propias ni códigos de descuento |
+| Página propia con Wompi | NAVE, en Banco Agrícola | Desde $1.43 (2.85 %), más correo y alojamiento | Marca completa y conexión directa con la bitácora | Hay que construirla y probarla con cobros reales antes de vender |
 | Tikzet | NAVE | $0.28 por entrada, más la pasarela | Preguntas propias, cupones y escáner | Su sitio comercial anuncia Wompi, pero su documentación para El Salvador solo lista transferencia, Stripe y PayPal |
 | Luma con cobro integrado | NAVE, por Stripe | Sin calcular | Todo en un solo lugar | Requiere Stripe, que no opera en El Salvador. Solo sirve si NAVE tiene una empresa en un país admitido |
 
-Los $88 de Tíket son una estimación: apliqué a $80 la proporción de su propio ejemplo, donde una entrada de $25 termina en $28.24. La tarifa de 2.85 % de Wompi sale de su ficha en Shopify; su sitio remite a una calculadora y puede sumar IVA y retenciones. Hay que confirmarla con Wompi antes de cerrar números.
+Los $55.50 de Tíket son una estimación: apliqué a $50 la proporción de su propio ejemplo, donde una entrada de $25 termina en $28.24. La tarifa de 2.85 % de Wompi sale de su ficha en Shopify; su sitio remite a una calculadora y puede sumar IVA y retenciones. Hay que confirmarla con Wompi antes de cerrar números.
 
 ## Cómo funciona
 
 1. La persona se registra en Luma y queda pendiente.
 2. Luma le envía el correo de pendiente, con el enlace de pago.
-3. Paga $80 en Wompi con el mismo correo del registro.
+3. Paga $50 en Wompi con el mismo correo del registro.
 4. Wompi avisa a NAVE por correo.
 5. El equipo encuentra el registro y lo aprueba.
 6. Luma confirma el lugar. En la puerta, el equipo escanea su código.
@@ -56,7 +56,7 @@ Los $88 de Tíket son una estimación: apliqué a $80 la proporción de su propi
 > - La charla final de Mirian Alas y David Morales.
 > - Café todo el día y almuerzo con tu tripulación.
 >
-> **Inversión: $80 por persona.** Hay 70 lugares.
+> **Inversión: $50 por persona.** Hay 70 lugares.
 >
 > **Cómo asegurar tu lugar**
 >
@@ -91,7 +91,7 @@ Las dos casillas van separadas, como pide la nota de datos personales de la bit�
 | Campo | Valor |
 | --- | --- |
 | Producto | LIFTOFF 2027 · Entrada |
-| Monto | $80.00, no editable |
+| Monto | $50.00, no editable |
 | Cantidad | 1, no editable |
 | Pagos exitosos permitidos | 70, menos cortesías |
 | Vence | Miércoles 20 de enero de 2027 |
@@ -103,7 +103,7 @@ Para preventa o descuentos se crea otro enlace con otro monto. La suma de los l�
 
 ### Registro pendiente
 
-> Recibimos tu registro. Para asegurar tu lugar en LIFTOFF 2027, completa tu pago de $80 aquí: \[ENLACE DE WOMPI\]
+> Recibimos tu registro. Para asegurar tu lugar en LIFTOFF 2027, completa tu pago de $50 aquí: \[ENLACE DE WOMPI\]
 >
 > Usa el mismo correo con el que te registraste. Cuando confirmemos tu pago, recibirás tu entrada. Tu lugar queda reservado al pagar.
 
@@ -129,7 +129,7 @@ Para preventa o descuentos se crea otro enlace con otro monto. La suma de los l�
 ## Por definir
 
 - Con qué cobra NAVE en línea hoy y si tiene cuenta en Banco Agrícola.
-- Si los $80 incluyen IVA.
+- Si los $50 incluyen IVA.
 - Cuántos de los 70 lugares son para ponentes, prensa y cortesías.
 - Política de devolución y de cambio de nombre.
 - Quién aprueba los pagos y emite las facturas.
