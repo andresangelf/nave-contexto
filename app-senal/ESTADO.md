@@ -1,4 +1,4 @@
-# NAVE Señal: estado al 28 de diciembre de 2026, 3:50 p. m.
+# NAVE Señal: estado al 28 de diciembre de 2026, 3:44 p. m.
 
 Versión 1.1.1, puesta en la Mac de Ángel. La app de Meta se llama «Nave Señal» y ya está publicada.
 
