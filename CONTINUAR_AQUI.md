@@ -63,7 +63,7 @@ No inventes esas respuestas: pregúntaselas.
 ### 4. App para publicar en redes (NAVE Señal)
 - Decidido por Ángel (28 dic): Facebook e Instagram ahora, LinkedIn y TikTok pendientes pero previstas; se publica **con la nube** para que salga con la Mac apagada.
 - Hecho: versión 1.1 instalada en su Mac y conectada con las páginas de Café y Systems. La app de Meta «Nave Señal» está publicada (es aparte de «Nave Café Barista», la de Houston, que no se toca). La primera publicación real salió el 28 dic a las 12:30 p. m.: una historia de Café en Instagram y Facebook, desde la nube. Ya incluye mensajes de WhatsApp, Facebook e Instagram, resultados de campañas y redes con exportación a CSV, y volver a vincular una sola página.
-- Falta: elegir la cuenta publicitaria, activar WhatsApp (dirección y palabra en Meta; no registrar el 2501 5032 en la API) y destrabar los mensajes de Instagram: falta verificar el negocio «Nave Company» en Meta y pedir la revisión de `instagram_manage_messages`. La solicitud no se ha enviado. Detalle y qué depende de Ángel en `app-senal/ESTADO.md`.
+- Falta: elegir la cuenta publicitaria, confirmar que llega el primer mensaje de WhatsApp (activado el 28 dic; no registrar el 2501 5032 en la API) y destrabar los mensajes de Instagram: falta verificar el negocio «Nave Company» en Meta y pedir la revisión de `instagram_manage_messages`. La solicitud no se ha enviado. Detalle y qué depende de Ángel en `app-senal/ESTADO.md`.
 - Decidido por Ángel: las conversaciones se guardan 180 días, en la Mac y en la nube. La política publicada dice lo mismo, así que no se cambia una sin la otra.
 - Dónde seguir: `app-senal/ESTADO.md`, `app-senal/README.md` y `app-senal/recursos/Guia de conexion.md`.
 
