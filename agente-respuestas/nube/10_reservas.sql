@@ -14,5 +14,12 @@
 -- APAGAR con una sola instrucción: update senal.agente_reglas set reservas_activas = false where id = 1;
 -- (para apagar TODO el agente: update senal.agente_reglas set houston_activo = true where id = 1;)
 -- PENDIENTE (no aplicado): con limite_por_hora=2 la tercera respuesta automática a la misma persona en una hora
--- (/info, /salas y luego la reserva) queda como sugerencia y el agente no llega a reservar. Propuesta: limite_por_hora = 6
--- (update senal.agente_reglas set limite_por_hora = 6 where id = 1), a decidir por Ángel. Hoy sigue en 2.
+-- (/info, /salas y luego la reserva) queda como sugerencia y el agente no llega a reservar. Propuesta: limite_por_hora = 16
+-- (update senal.agente_reglas set limite_por_hora = 16 where id = 1), a decidir por Ángel. Hoy sigue en 2.
+
+-- APLICADO 29 dic 2026, 22:2x UTC (pedido de Ángel: 16). El tope de la tabla era 5; se subió a 20:
+--   alter table senal.agente_reglas drop constraint agente_reglas_limite_por_hora_check,
+--     add constraint agente_reglas_limite_por_hora_check check (limite_por_hora >= 0 and limite_por_hora <= 20);
+--   update senal.agente_reglas set limite_por_hora = 16 where id = 1;
+-- Mensajes vacíos (clase "otro"): senal_agente('tomar') devuelve adjunto_vacio y la razón dice
+-- «WhatsApp no entregó el contenido de este mensaje.» (función senal-agente v15).

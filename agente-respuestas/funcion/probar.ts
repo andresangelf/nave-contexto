@@ -299,3 +299,20 @@ test("recorrido completo de un cliente nuevo: /info, /salas y la reserva; con l�
   const b = tercera(6); await b.run();
   assert.equal(reservaron(b).length, 1); assert.equal(resultado(b).accion, "automatico");
 });
+
+test("pide solo lo que falta, en una frase cálida armada en código", async () => {
+  const casos: [any, RegExp][] = [
+    [{ fecha: "mañana", hora_inicio: "3 p. m.", personas: "5" }, /Ya anoté mañana a las 3 p\. m\. para 5 personas\. Para dejar tu reserva lista solo me faltan cuántas horas la necesitas y tu nombre\. Con eso reviso que la sala esté libre y te la confirmo\./],
+    [{ sala: "Voyager", fecha: "el martes 5 de enero", hora_inicio: "9 a. m.", horas: "3", personas: "8" }, /Ya anoté la sala Voyager el martes 5 de enero a las 9 a\. m\. por 3 horas para 8 personas\. Para dejar tu reserva lista solo me falta tu nombre\. Con eso reviso que la sala esté libre y te la confirmo\./],
+    [{ personas: "4" }, /Ya anoté para 4 personas\. Para dejar tu reserva lista solo me faltan el día, la hora de inicio, cuántas horas la necesitas y tu nombre\./],
+  ];
+  for (const [campos, re] of casos) {
+    const m = montar({ pend: conv("x"), salida: sal({ intencion: "salas", plantilla: "/salas", campos, confianza: 0.99 }), reglas: reg() }); await m.run();
+    assert.equal(resultado(m).accion, "automatico"); assert.ok(re.test(m.enviados[0]), m.enviados[0]);
+    assert.ok(!m.enviados[0].includes("Fecha\n"), "no repite el /salas completo");
+  }
+  const vacio = montar({ pend: conv("x"), salida: sal({ intencion: "salas", plantilla: "/salas", campos: {}, confianza: 0.99 }), reglas: reg() }); await vacio.run();
+  assert.ok(vacio.enviados[0].includes("Nombre de quien reserva"), "sin datos: /salas completo");
+  const sinReserva = montar({ pend: conv("x"), salida: sal({ intencion: "salas", plantilla: "/salas", campos: { fecha: "mañana", personas: "5" }, confianza: 0.99 }), reglas: { por_plantilla: TODO_AUTO } }); await sinReserva.run();
+  assert.ok(/preparar tu cotización/.test(sinReserva.enviados[0]));
+});
