@@ -8,7 +8,7 @@ App de macOS para planear, programar y publicar en Facebook e Instagram, para NA
 - Revisa cada publicación contra los límites de cada red antes de programarla y ofrece el arreglo cuando puede.
 - Calendario por mes, semana, lista y cuadrícula. Arrastrar mueve una publicación. Respeta horarios y días cerrados.
 - Biblioteca de archivos, textos guardados, grupos de hashtags y plantillas.
-- Mensajes de WhatsApp, Facebook e Instagram en una sola bandeja, con respuesta, respuestas guardadas (`/`), datos del chat (`@`), formato de WhatsApp, imágenes, archivo y avisos.
+- Mensajes de WhatsApp, Facebook e Instagram en una sola bandeja, con respuesta, respuestas guardadas (`/`), datos del chat (`@`), formato de WhatsApp, imágenes, respuestas sugeridas (apagadas al inicio), archivo y avisos.
 - Resultados de campañas y redes por período, contra el período anterior, con exportación a CSV. Solo lee.
 - Cada marca se vuelve a vincular por separado, sin perder lo programado.
 - Actividad con enlaces, errores, números y exportación a CSV.
@@ -29,13 +29,13 @@ Instagram no tiene programación propia en su API, por eso existe el servicio. V
 - `Sources/NaveCore`: modelos, reglas de cada red, horarios, preparación de fotos y videos, envío a Meta y conexión con la nube.
 - `Sources/NaveSenal`: la app, en SwiftUI, con la línea gráfica de NAVE.
 - `Sources/Comprobar`: pruebas del motor.
-- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-mensajes` recibe y envía WhatsApp.
+- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-mensajes` recibe y envía WhatsApp, y es la única puerta de la app al agente de respuestas (`mensajes/agente.ts` dice qué puede pedir).
 - `recursos/Guia de conexion.md`: pasos para conectar las cuentas de Meta. Va dentro de la app.
 - `pruebas`: Meta simulado y ensayos de la nube. Nada de esto publica en cuentas reales.
 
 ## Armar la app
 
-Necesita macOS 15 o posterior, las herramientas de línea de comandos de Xcode, Node y las tipografías Standerd y Lenia Mono instaladas en la Mac.
+Necesita macOS 15 o posterior, las herramientas de línea de comandos de Xcode, Node 24 o posterior y las tipografías Standerd y Lenia Mono instaladas en la Mac.
 
 ```bash
 ./construir.sh

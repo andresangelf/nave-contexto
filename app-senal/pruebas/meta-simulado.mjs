@@ -1,5 +1,6 @@
 // Imita a Graph API para probar sin tocar cuentas reales. Aplica las reglas de la documentación v27.0.
 import http from "node:http";
+import { cambios, cierre, reglas, sugerencias } from "../nube/mensajes/agente.ts";   // las mismas reglas que corren en la nube
 const PUERTO = Number(process.argv[2] ?? 8099);
 let n = 1000; const nuevo = () => String(++n);
 const C = new Map(), V = new Map(), F = new Map(), P = new Map(); let registro = [], fallas = [];
@@ -39,7 +40,18 @@ hilo("t_fb1", "messenger", { id: "P1", name: "Lucía Prado" }, [["P1", "¿Tienen
 hilo("t_fb2", "messenger", { id: "P2", name: "Mario Cea" }, [["P2", "¿A qué hora cierran?", 300], ["PAG1", "Cerramos a las 7:00 p. m.", 299]]);
 hilo("t_fb3", "messenger", { id: "P3", name: "Ana Ruiz" }, [["P3", "Gracias", 60 * 24 * 9]]);
 hilo("t_ig1", "instagram", { id: "I1", username: "sofi.cafe" }, [["I1", "", 90, { attachments: { data: [{ image_data: { url: "https://ejemplo.test/a.jpg" } }] } }], ["I1", "Qué bonito lugar", 89]]);
-function llega(x) { const t = T.get(x.hilo); t.ms.push({ id: `${t.id}_m${t.ms.length}`, de: x.de ?? t.persona.id, texto: x.texto, cuando: hace(0) }); }
+// El agente de respuestas, apagado como en la nube de verdad
+const A = { encendido: false, houston_activo: true, politica_publicada: false, por_plantilla: {}, l: [{ mensaje_id: "wamid.1", accion: "sugerir", plantilla: "/precios", texto: "¡Hola, [nombre]! Tenemos *cuatro salas*. ¿Para qué día la necesitas?", razon: "Modo sugerir.", estado: "nueva" }] };
+function agente(c) {
+  if (c.accion === "whatsapp_agente") return ok(reglas(A));
+  if (c.accion === "whatsapp_agente_cambiar") { const d = cambios(c, A); if (!d) return { status: 400, cuerpo: { error: "Ese cambio no está permitido." } }; Object.assign(A, d); return ok(reglas(A)); }
+  if (c.accion === "whatsapp_sugerencias") return ok(sugerencias({ sugerencias: A.l.filter((x) => x.estado === "nueva") }));
+  const d = cierre(c); if (!d) return { status: 400, cuerpo: { error: "La sugerencia llegó incompleta." } };
+  const s = A.l.find((x) => x.mensaje_id === d.mensaje_id); if (s) s.estado = d.estado; return ok({ ok: true });
+}
+function llega(x) {
+  if (x.wa) { W.ms.push({ id: x.id, marca: "cafe", contacto: x.wa, telefono: null, nombre: null, autor: x.autor ?? "cliente", texto: x.texto, adjuntos: [], fecha: new Date().toISOString(), estado: null }); if (x.propuesta !== undefined) A.l.push({ mensaje_id: x.id, accion: x.accion ?? "sugerir", plantilla: x.plantilla ?? "", texto: x.propuesta, razon: x.razon ?? "", estado: "nueva" }); return; }
+  const t = T.get(x.hilo); t.ms.push({ id: `${t.id}_m${t.ms.length}`, de: x.de ?? t.persona.id, texto: x.texto, cuando: hace(0) }); }
 const ultima = (t) => t.ms[t.ms.length - 1].cuando;
 // Nube de mentira para WhatsApp
 const W = { consultas: 0, numeros: {}, ms: [{ id: "wamid.1", marca: "cafe", contacto: "SV.1", telefono: "50370000001", nombre: "Carla", autor: "cliente", texto: "Hola, ¿reservan mesas?", adjuntos: [], fecha: new Date(Date.now() - 600000).toISOString(), estado: null }, { id: "wamid.2", marca: "cafe", contacto: "SV.2", telefono: "50370000002", nombre: "Diego", autor: "telefono", texto: "Listo, te esperamos", adjuntos: [], fecha: new Date(Date.now() - 500000).toISOString(), estado: "enviado" }] };
@@ -52,6 +64,7 @@ function nube(req, c) {
   if (c.accion === "whatsapp_situacion") { W.consultas++; return ok(sit()); }   // las dos primeras veces contesta como una nube sin actualizar
   if (c.accion === "whatsapp_leer") return ok({ mensajes: W.ms, hasta: new Date(Date.now() - 120000).toISOString().replace("Z", "123+00:00"), mas: false });
   if (c.accion === "whatsapp_responder") { const id = "wamid." + nuevo(); W.ms.push({ id, marca: c.marca, contacto: c.contacto, telefono: null, nombre: null, autor: "app", texto: c.texto, adjuntos: c.imagen ? [{ clase: "imagen", referencia: "M" + id }] : [], fecha: new Date().toISOString(), estado: "entregado", envio: c.envio }); return ok({ id, estado: "enviado", ...(c.imagen ? { referencia: "M" + id } : {}) }); }
+  if (/^whatsapp_(agente|sugerencias|cerrar)/.test(c.accion)) return agente(c);
   if (c.accion === "whatsapp_borrar") { W.ms = W.ms.filter((m) => m.contacto !== c.contacto); return ok({ borrados: 1 }); }
   return ok({ ok: true, hora: new Date().toISOString(), en_cola: 0, cuentas: [], trabajos: [] });
 }

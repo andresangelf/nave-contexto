@@ -11,8 +11,8 @@ enum Seccion: String, CaseIterable { case calendario, mensajes, resultados, bibl
 enum VistaCal: String, CaseIterable { case mes, semana, lista, cuadricula
     var nombre: String { self == .cuadricula ? "Cuadrícula" : rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
 }
-enum SeccionAjustes: String, CaseIterable { case cuentas, mensajes, nube, horarios, fechas, app, datos
-    var nombre: String { ["cuentas": "Cuentas", "mensajes": "Mensajes y resultados", "nube": "Nube", "horarios": "Horarios", "fechas": "Fechas clave", "app": "Avisos y apariencia", "datos": "Datos y respaldo"][rawValue]! }
+enum SeccionAjustes: String, CaseIterable { case cuentas, mensajes, agente, nube, horarios, fechas, app, datos
+    var nombre: String { ["cuentas": "Cuentas", "mensajes": "Mensajes y resultados", "agente": "Respuestas sugeridas", "nube": "Nube", "horarios": "Horarios", "fechas": "Fechas clave", "app": "Avisos y apariencia", "datos": "Datos y respaldo"][rawValue]! }
 }
 
 /// Lo que la persona tiene abierto en pantalla.

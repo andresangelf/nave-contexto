@@ -287,6 +287,39 @@ do {
     ver("WhatsApp: una foto sale con el texto al pie, en un solo mensaje", conFoto && cuenta(r, "nube/whatsapp_responder") == 1 && opcion(r, "nube/whatsapp_responder", "texto") == "La *Sala 2*" && (opcion(r, "nube/whatsapp_responder", "imagen") ?? "").hasPrefix("/9j/") && w.ultimo?.adjuntos.first?.referencia?.hasPrefix("Mwamid") == true, w.ultimo as Any)
     let cuantos = w.mensajes.count; await b.latido(forzar: true); w = b.conversacion(carla!.id)!; ver("WhatsApp: la foto no se duplica al leer", w.mensajes.count == cuantos && w.ultimo?.adjuntos.count == 1, w.mensajes.count)
     await limpiar(); _ = await b.responder(carla!.id, String(repeating: "a", count: 1100), imagenes: [foto]); r = await registro(); ver("WhatsApp: un texto muy largo para el pie va aparte", cuenta(r, "nube/whatsapp_responder") == 2)
+    // Respuestas sugeridas. Todo con mensajes inventados y contra el servicio de mentira.
+    typealias A = AgenteRespuestas
+    let id = carla!.id; func chat() -> Conversacion { b.conversacion(id)! }
+    func escribe(_ n: String, _ t: String, _ mas: [String: Any] = [:]) async { await llega(["wa": "SV.1", "id": n, "texto": t].merging(mas) { $1 }); await b.latido(forzar: true) }
+    await limpiar(); await b.latido(forzar: true); r = await registro()
+    ver("Sugerencias: nacen apagadas y no se piden mientras lo estén", b.agente == A() && b.sugerencias.isEmpty && cuenta(r, "nube/whatsapp_agente") == 1 && cuenta(r, "nube/whatsapp_sugerencias") == 0, b.agente as Any)
+    ver("Sugerencias: 14 tipos, y siete no ofrecen el modo automático", A.tipos.count == 14 && Set(A.tipos.filter { !$0.modos.contains(.automatico) }.map(\.comando)) == ["/disponible", "/ocupada", "/confirmada", "/pago", "/recordatorio", "/cancelada", "/evento"] && !A.permitidos.contains(.automatico))
+    await limpiar(); async let c1: Void = b.cambiarAgente(modos: ["/info": .sugerir]); async let c2: Void = b.cambiarAgente(modos: ["/precios": .sugerir]); async let c3: Void = b.cambiarAgente(modos: ["/pago": .sugerir]); _ = await (c1, c2, c3); await b.revisarAgente()
+    ver("Sugerencias: tres cambios seguidos no se pisan", b.agente?.modos == ["/info": .sugerir, "/precios": .sugerir, "/pago": .sugerir] && b.agente?.encendido == false, b.agente as Any)
+    await limpiar(); await b.cambiarAgente(modos: ["/info": .automatico, "/pago": .automatico]); r = await registro(); ver("Sugerencias: el modo automático no sale de la app", b.agente?.modo("/info") == .sugerir && r.allSatisfy { !"\($0)".contains("automatico") })
+    do { _ = try await Nube(url: M, llave: String(repeating: "k", count: 40)).cambiarAgente(encendido: nil, modos: ["/info": .automatico]); ver("Sugerencias: la nube también lo rechaza", false) } catch { ver("Sugerencias: la nube también lo rechaza", ErrorNave.de(error).mensaje == "Ese cambio no está permitido.", error) }
+    await fallar(["ruta": "whatsapp_agente_cambiar", "status": 500, "mensaje": "corte"]); await b.cambiarAgente(encendido: true); ver("Sugerencias: si no se pudo encender, lo dice y se ve apagado", b.agente?.encendido == false && central.toast?.esError == true, b.agente as Any)
+    // La conversación ya tiene respuesta después de ese mensaje.
+    await limpiar(); await b.cambiarAgente(encendido: true); r = await registro(); let pedido = r.first { $0["ruta"] as? String == "nube/whatsapp_agente_cambiar" }?["o"] as? [String: Any] ?? [:]
+    ver("Sugerencias: encender cambia solo el interruptor", b.agente?.encendido == true && b.agente?.modos.count == 3 && Set(pedido.keys) == ["accion", "encendido"], pedido)
+    await b.latido(forzar: true); ver("Sugerencias: no se muestra si ya hubo respuesta", b.sugerencias.count == 1 && b.sugerencia(chat()) == nil)
+    let modelo = "¡Hola, [nombre]! Tenemos *cuatro salas*."; await escribe("wamid.10", "¿Precios?", ["propuesta": modelo, "plantilla": "/precios"])
+    let s1 = b.sugerencia(chat()); ver("Sugerencias: aparece en la conversación del mensaje", s1?.comando == "/precios" && s1?.paraPersona == false && b.de(.cafe).filter { b.sugerencia($0) != nil }.count == 1, b.sugerencias)
+    let lista1 = Atajos.preparar(s1!.texto, para: chat(), ahora: Date()); ver("Sugerencias: pone el nombre del contacto", lista1 == "¡Hola, Carla! Tenemos *cuatro salas*.", lista1)
+    await limpiar(); b.tomar(s1!, en: id, texto: lista1); b.borradores[id] = lista1; await b.latido(forzar: true); r = await registro()
+    ver("Sugerencias: usarla la deja en la caja sin enviar nada", b.sugerencia(chat()) == nil && cuenta(r, "nube/whatsapp_responder") == 0 && cuenta(r, "nube/whatsapp_cerrar_sugerencia") == 0 && b.borradores[id] == lista1)
+    b.borradores[id] = ""; ver("Sugerencias: si se vacía la caja, se ofrece otra vez", b.sugerencia(chat()) == s1 && b.enCaja.isEmpty)
+    b.tomar(s1!, en: id, texto: lista1); b.borradores[id] = lista1; let p1 = b.enCaja[id]; b.borradores[id] = ""; await limpiar(); _ = await b.responder(id, lista1, sugerencia: p1); r = await registro()
+    ver("Sugerencias: enviada tal cual queda como usada", opcion(r, "nube/whatsapp_cerrar_sugerencia", "estado") == "usada" && opcion(r, "nube/whatsapp_cerrar_sugerencia", "mensaje_id") == "wamid.10" && b.sugerencia(chat()) == nil && b.enCaja.isEmpty)
+    await escribe("wamid.11", "¿Y parqueo?", ["propuesta": "Sí, hay parqueo."]); let s2 = b.sugerencia(chat())!; ver("Sugerencias: distingue un borrador propio del agente", s2.comando.isEmpty && !s2.paraPersona)
+    b.tomar(s2, en: id, texto: s2.texto); await fallar(["ruta": "whatsapp_responder", "mensaje": "WhatsApp no lo aceptó."]); let noSalio = await b.responder(id, s2.texto + " Es interno.", sugerencia: b.enCaja[id]); ver("Sugerencias: si el envío falla, no se cierra", !noSalio && b.enCaja[id]?.sugerencia == s2)
+    b.descartar(chat().ultimo!.id, de: id); await limpiar(); _ = await b.responder(id, s2.texto + " Es interno.", sugerencia: b.enCaja[id]); r = await registro(); ver("Sugerencias: enviada con cambios queda como editada", opcion(r, "nube/whatsapp_cerrar_sugerencia", "estado") == "editada")
+    await escribe("wamid.12", "¿Hacen bodas?", ["propuesta": "", "accion": "avisar", "razon": "Pide una cotización."]); let s3 = b.sugerencia(chat())!; ver("Sugerencias: avisa cuando el agente la deja para una persona", s3.paraPersona && s3.razon == "Pide una cotización.")
+    await fallar(["ruta": "whatsapp_cerrar_sugerencia", "status": 503, "mensaje": "corte"]); await b.descartar(s3); let fuera = b.sugerencia(chat()) == nil; await limpiar(); await b.latido(forzar: true); r = await registro()
+    ver("Sugerencias: descartar la quita y, sin conexión, avisa a la nube después", fuera && opcion(r, "nube/whatsapp_cerrar_sugerencia", "estado") == "descartada" && b.sugerencia(chat()) == nil && !b.sugerencias.contains(s3))
+    await escribe("wamid.13", "Gracias", ["propuesta": "Con gusto."]); let antes13 = b.sugerencia(chat()) != nil; try await Task.sleep(for: .milliseconds(20)); await escribe("wamid.14", "Con gusto, Carla", ["autor": "telefono"]); ver("Sugerencias: si alguien responde desde el celular, desaparece", antes13 && b.sugerencia(chat()) == nil)
+    await b.cambiarAgente(encendido: false); await limpiar(); await b.latido(forzar: true); r = await registro(); ver("Sugerencias: al apagar se quitan todas y se dejan de pedir", b.agente?.encendido == false && b.sugerencias.isEmpty && cuenta(r, "nube/whatsapp_sugerencias") == 0)
+    b.borradores = [:]
     await limpiar(); await b.borrar(c.id); r = await registro()
     ver("WhatsApp: borrar también borra de la nube", opcion(r, "nube/whatsapp_borrar", "contacto") == "SV.1" && b.conversacion(c.id) == nil)
     b.esperarEscritura(); let u = raiz.appendingPathComponent("mensajes.json"), perm = (try? FileManager.default.attributesOfItem(atPath: u.path)[.posixPermissions]) as? Int

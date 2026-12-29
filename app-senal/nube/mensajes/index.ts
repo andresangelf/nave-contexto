@@ -1,5 +1,6 @@
 // NAVE Señal · mensajes de WhatsApp. Atiende dos puertas: los avisos de Meta, que llegan firmados, y la app de NAVE, que trae su llave.
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
+import { cambios, cierre, reglas, sugerencias } from "./agente.ts";
 import { firmaValida, leer } from "./leer.ts";
 import { enviar, leerFoto, medio, type Numero, subir } from "./whatsapp.ts";
 
@@ -75,6 +76,18 @@ async function atender(req: Request, llave: string) {
       const n = await numero(); if (!n) return APAGADO();
       const m = await medio(n, GRAPH, VERSION, c.referencia);
       return m.bytes ? new Response(m.bytes, { headers: { "Content-Type": m.mime! } }) : responder({ error: m.error }, 409);
+    }
+    // El agente de respuestas. Su función solo acepta la llave de servicio, que se queda aquí.
+    case "whatsapp_sugerencias": return responder(sugerencias(await operar("leer_sugerencias", {}, "senal_agente")));
+    case "whatsapp_cerrar_sugerencia": {
+      const d = cierre(c); if (!d) return responder({ error: "La sugerencia llegó incompleta." }, 400);
+      return responder(await operar("cerrar_sugerencia", d, "senal_agente"));
+    }
+    case "whatsapp_agente": return responder(reglas(await operar("reglas", {}, "senal_agente")));
+    case "whatsapp_agente_cambiar": {
+      const d = cambios(c, await operar("reglas", {}, "senal_agente")); if (!d) return responder({ error: "Ese cambio no está permitido." }, 400);
+      await operar("cambiar_reglas", d, "senal_agente");
+      return responder(reglas(await operar("reglas", {}, "senal_agente")));
     }
     default: return responder({ error: "Acción desconocida" }, 400);
   }

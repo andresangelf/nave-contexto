@@ -49,7 +49,7 @@ struct MensajesAjustes: View {
             }
         }
         Bloque(titulo: "Privacidad") {
-            Text("Los mensajes se guardan \(Buzon.conservar) días y después se borran solos. Los de Facebook e Instagram quedan solo en esta Mac. Los de WhatsApp pasan por tu nube, porque WhatsApp los entrega ahí. No entran en los respaldos ni se envían a ningún otro servicio. Borrar una conversación la quita de los dos lados.").font(Letra.std(15)).lineSpacing(3).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true)
+            Text("Los mensajes se guardan \(Buzon.conservar) días y después se borran solos. Los de Facebook e Instagram quedan solo en esta Mac. Los de WhatsApp pasan por tu nube, porque WhatsApp los entrega ahí. No entran en los respaldos ni se envían a ningún otro servicio, salvo el texto de WhatsApp si enciendes las respuestas sugeridas. Borrar una conversación la quita de los dos lados.").font(Letra.std(15)).lineSpacing(3).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true)
         }
     }
 

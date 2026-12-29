@@ -154,6 +154,29 @@ let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(d
             ver("Envía la foto y después el texto", b.conversacion(ig)!.mensajes.count == n + 2 && l.first?.adjuntos.first?.clase == .imagen && l.last?.texto == "Así se ve hoy" && l.allSatisfy { $0.estado == .enviado } && b.imagenes[ig] == nil); foto("32-foto-enviada")
         }
     }
+    /// Las respuestas sugeridas, de punta a punta contra el servicio de mentira.
+    static func sugeridas(_ m: Mesa) async {
+        guard let base = valor("--meta") else { return }
+        let c = m.central, b = c.buzon, wa = "whatsapp:SV.1"
+        func llega(_ o: [String: Any]) async { var r = URLRequest(url: URL(string: base + "/_llega")!); r.httpMethod = "POST"; r.httpBody = try? JSONSerialization.data(withJSONObject: o); _ = try? await URLSession.shared.data(for: r); await b.latido(forzar: true); await pausa(500) }
+        c.preferir { $0.nubeURL = base; $0.nubeActiva = true }; await b.latido(forzar: true)
+        await clic("Ajustes"); await clic("Respuestas sugeridas"); await pausa(500); ver("El agente aparece apagado", b.agente?.encendido == false && buscar("Proponer respuestas") != nil); foto("33-agente-apagado")
+        await clic("Automático"); await pausa(400); ver("Automático no se puede elegir", b.agente?.modos.isEmpty == true)
+        await clic("Sugerir"); await pausa(500); ver("Cambia el modo de un tipo de respuesta", b.agente?.modos == ["/salas": .sugerir])
+        await clic("Sugerir las 14 respuestas"); await pausa(600); ver("Pone todas en Sugerir", b.agente?.modos.count == 14 && b.agente?.modos.values.allSatisfy { $0 == .sugerir } == true && b.agente?.encendido == false)
+        await clic("Proponer respuestas"); ver("Encender pide confirmar", m.confirmar != nil && b.agente?.encendido == false); foto("34-encender"); await clic("Encender"); await pausa(600); ver("Enciende las sugerencias", b.agente?.encendido == true); foto("35-agente-encendido")
+        await clic("Mensajes"); await clic("Carla"); b.borradores[wa] = ""
+        await llega(["wa": "SV.1", "id": "wamid.50", "texto": "¿Cuánto cuestan las salas?", "propuesta": "¡Hola, [nombre]! La *Sala 2* es para [numero] personas.", "plantilla": "/precios"])
+        ver("La sugerencia aparece en la conversación", buscar("Usar") != nil && b.conversacion(wa).flatMap(b.sugerencia)?.comando == "/precios"); foto("36-sugerida"); let n = b.conversacion(wa)!.mensajes.count
+        await clic("Usar"); await pausa(400); let t = b.borradores[wa] ?? "", e = ventana?.firstResponder as? CajaRespuesta.Editor
+        ver("Usar la pasa a la caja con el nombre, sin enviarla", t.hasPrefix("¡Hola, Carla") && t.hasSuffix("La *Sala 2* es para [numero] personas.") && b.conversacion(wa)!.mensajes.count == n && buscar("Descartar") == nil)
+        ver("Lo que falta llenar queda seleccionado", e.map { ($0.string as NSString).substring(with: $0.selectedRange()) } == "[numero]"); foto("37-en-la-caja")
+        await escribir("6"); await clic("Enviar"); await pausa(1200); ver("Se envía cuando la persona pulsa Enviar", b.conversacion(wa)?.ultimo?.texto.hasSuffix("es para 6 personas.") == true && b.conversacion(wa)?.ultimo?.autor == .app && b.enCaja.isEmpty)
+        await pausa(300); await llega(["wa": "SV.1", "id": "wamid.51", "texto": "¿Me hacen descuento?", "propuesta": "Con gusto lo revisamos."]); foto("38-borrador-propio")
+        await clic("Descartar"); await pausa(500); ver("Descartar la quita y deja la caja vacía", b.conversacion(wa).flatMap(b.sugerencia) == nil && (b.borradores[wa] ?? "").isEmpty && b.conversacion(wa)?.ultimo?.id == "wamid.51")
+        await clic("Ajustes"); await clic("Respuestas sugeridas"); await clic("Proponer respuestas"); await pausa(600); ver("Apagar no pide nada y vale al momento", m.confirmar == nil && b.agente?.encendido == false)
+        c.preferir { $0.nubeActiva = false }
+    }
     static func vincular(_ m: Mesa) async {
         guard valor("--meta") != nil else { return }
         let c = m.central; await clic("Cuentas"); let sys = c.cuenta(.systems), n = c.publicaciones.filter { $0.estado == .programada }.count
@@ -202,10 +225,10 @@ let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(d
                 await clic("Volver"); ver("Pregunta antes de descartar", m.confirmar != nil); foto("04c-pregunta"); await clic("Descartar"); ver("Descarta y conserva la original", m.editor == nil && c.publicaciones.first { $0.id == x.id }?.piezas.count == k)
                 m.elegida = x.id; await pausa(500); foto("04d-detalle"); await clic("Mover"); ver("Abre el detalle y mover", buscar("Mover") != nil); m.elegida = nil; await pausa()
             }
-            await mensajes(m); await guardadas(m); await atajos(m); await resultados(m)
+            await mensajes(m); await guardadas(m); await atajos(m); await sugeridas(m); await resultados(m)
             for (t, s) in [("Biblioteca", Seccion.biblioteca), ("Actividad", .actividad), ("Ajustes", .ajustes)] { await clic(t); ver("Abre \(t)", m.seccion == s); foto("05-\(t)") }
             await vincular(m)
-            for t in ["Mensajes y resultados", "Nube", "Horarios", "Fechas clave", "Avisos y apariencia", "Datos y respaldo", "Cuentas"] { let h = await clic(t); ver("Ajustes, \(t)", h); foto("06-\(t)") }
+            for t in ["Mensajes y resultados", "Respuestas sugeridas", "Nube", "Horarios", "Fechas clave", "Avisos y apariencia", "Datos y respaldo", "Cuentas"] { let h = await clic(t); ver("Ajustes, \(t)", h); foto("06-\(t)") }
             await clic("Fechas clave"); await clic(Formato.con("d 'de' MMMM 'de' yyyy", Date())); await pausa(600)
             ver("Abre el calendario de fecha", emergente() != nil); foto("08-fecha", emergente()); if emergente() == nil { print("  · ventanas:", NSApp.windows.map { "\(type(of: $0)) \($0.isVisible) \($0.frame.size)" }) }
             let otro = Calendar.nave.date(byAdding: .day, value: 1, to: Date())!; await clic(Formato.con("d 'de' MMMM", otro), en: emergente()); ver("Elige otro día", buscar(Formato.con("d 'de' MMMM 'de' yyyy", otro)) != nil)

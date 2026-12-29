@@ -282,6 +282,10 @@ private struct Respuesta: View {
         VStack(alignment: .leading, spacing: 12) {
             aviso(v)
             if puede(v) {
+                if let x = b.sugerencia(c) {
+                    let t = Atajos.preparar(x.texto, para: c, ahora: mesa.central.ahora())
+                    Propuesta(s: x, texto: t, usar: { b.tomar(x, en: c.id, texto: t); caja.agregar(t) }, descartar: { Task { await b.descartar(x) } })
+                }
                 VStack(alignment: .leading, spacing: 10) {
                     if !fotos.isEmpty || preparando { tira(fotos) }
                     CampoRespuesta(texto: texto, caja: caja, conFormato: c.canal == .whatsapp).frame(height: caja.alto)
@@ -372,8 +376,34 @@ private struct Respuesta: View {
         }
     }
     private func enviar(_ t: Binding<String>, _ fotos: [URL]) {
-        let s = t.wrappedValue, b = mesa.central.buzon; t.wrappedValue = ""; b.imagenes[c.id] = nil; enviando = true
-        Task { _ = await b.responder(c.id, s, imagenes: fotos); enviando = false; caja.enfocar() }
+        let s = t.wrappedValue, b = mesa.central.buzon, puesta = b.enCaja[c.id]; t.wrappedValue = ""; b.imagenes[c.id] = nil; enviando = true
+        Task { _ = await b.responder(c.id, s, imagenes: fotos, sugerencia: puesta); enviando = false; caja.enfocar() }
+    }
+}
+
+/// Lo que propone el agente. El borde punteado dice que todavía no se ha enviado.
+private struct Propuesta: View {
+    var s: Sugerencia, texto: String, usar: () -> Void, descartar: () -> Void
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(s.paraPersona ? "Sin respuesta sugerida" : "Respuesta sugerida").font(Letra.std(14, 650)).foregroundStyle(Tono.tinta)
+                if !s.paraPersona {
+                    if s.comando.isEmpty { Text("No viene de tus respuestas guardadas. Revísala bien.").font(Letra.std(13)).foregroundStyle(Tono.alerta) }
+                    else { Text(s.comando).font(Letra.mono(13, "SemiBold")).foregroundStyle(Tono.enlace) }
+                }
+            }
+            if s.paraPersona {
+                HStack(alignment: .firstTextBaseline, spacing: 16) {
+                    Text("El agente la dejó para una persona. \(s.razon)".conPunto).font(Letra.std(14)).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0); Button("Descartar", action: descartar).buttonStyle(EstiloTexto(color: Tono.suave))
+                }
+            } else {
+                Text(FormatoWhatsApp.vista(texto)).font(Letra.std(15)).lineSpacing(3).foregroundStyle(Tono.tinta).lineLimit(5).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 18) { Button("Usar", action: usar).buttonStyle(EstiloPildora()); Button("Descartar", action: descartar).buttonStyle(EstiloTexto(color: Tono.suave)); Text("Pasa a la caja para que la edites. No se envía.").font(Letra.std(13)).foregroundStyle(Tono.suave).lineLimit(1) }
+            }
+        }.padding(.horizontal, 15).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tono.acero, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))).accessibilityElement(children: .contain).accessibilityLabel("Respuesta sugerida")
     }
 }
 

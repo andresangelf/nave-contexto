@@ -16,9 +16,26 @@ public final class Buzon {
     public private(set) var instagramVacio: [Marca: Bool?] = [:]
     @ObservationIgnored private var consultaNegocio: [Marca: Date] = [:]
     public private(set) var situacion: SituacionWhatsApp?
-    public var borradores: [String: String] = [:]
+    public var borradores: [String: String] = [:] {
+        // Al vaciar la caja, la sugerencia que se había puesto ahí vuelve a ofrecerse.
+        didSet { for k in enCaja.keys where (borradores[k] ?? "").isEmpty && !(oldValue[k] ?? "").isEmpty { enCaja[k] = nil } }
+    }
     /// Fotos que acompañan al borrador, ya preparadas. Viven en una carpeta temporal.
     public var imagenes: [String: [URL]] = [:]
+
+    /// Ajustes del agente de respuestas. Es nulo mientras la nube no contesta.
+    public private(set) var agente: AgenteRespuestas?
+    public private(set) var problemaAgente: String?
+    public private(set) var sugerencias: [Sugerencia] = []           // solo en memoria: la nube las guarda
+    /// La sugerencia que está en cada caja, con el texto tal como se puso.
+    public private(set) var enCaja: [String: EnCaja] = [:]
+    public struct EnCaja: Equatable, Sendable { public var sugerencia: Sugerencia, texto: String }
+    @ObservationIgnored private var cerradas: Set<String> = []
+    @ObservationIgnored private var porCerrar: [String: Sugerencia.Cierre] = [:]
+    @ObservationIgnored private var proximasReglas = Date.distantPast
+    @ObservationIgnored private var proximasSugerencias = Date.distantPast
+    @ObservationIgnored private var cambiosAgente: (encendido: Bool?, modos: [String: AgenteRespuestas.Modo]) = (nil, [:])
+    @ObservationIgnored private var cambiandoAgente = false
 
     /// La pantalla de mensajes está a la vista: se revisa más seguido.
     @ObservationIgnored public var atento = false
@@ -125,6 +142,7 @@ public final class Buzon {
                 proximo[canal] = t.addingTimeInterval(e.reconectar ? 900 : (e.reintentable ? 300 : 600))
             }
         }
+        await traerSugerencias(forzar)
     }
 
     private func mensajero(_ m: Marca) throws -> MensajeroMeta {
@@ -224,7 +242,13 @@ public final class Buzon {
 
     /// Texto y fotos en una sola respuesta. Con una foto, WhatsApp lleva el texto al pie; en lo demás cada foto es un mensaje y el texto va al final.
     @discardableResult
-    public func responder(_ id: String, _ texto: String, imagenes: [URL] = []) async -> Bool {
+    public func responder(_ id: String, _ texto: String, imagenes: [URL] = [], sugerencia: EnCaja? = nil) async -> Bool {
+        let si = await responder(id, texto, imagenes)
+        guard let x = sugerencia else { return si }
+        if si { await cerrar(x.sugerencia, texto.trimmingCharacters(in: .whitespacesAndNewlines) == x.texto.trimmingCharacters(in: .whitespacesAndNewlines) ? .usada : .editada) } else { enCaja[id] = x }
+        return si
+    }
+    private func responder(_ id: String, _ texto: String, _ imagenes: [URL]) async -> Bool {
         let t = texto.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty || !imagenes.isEmpty, let c = conversacion(id) else { return false }
         guard c.canal.largo(t) <= c.canal.maximo else { devolver(id, t, imagenes); central.decir("El mensaje pasa del máximo de \(c.canal.nombre).", error: true); return false }
@@ -296,6 +320,69 @@ public final class Buzon {
         return d
     }
 
+    // MARK: Respuestas sugeridas
+
+    /// La sugerencia para el último mensaje sin responder. Si alguien ya respondió, o si está puesta en la caja, no se muestra.
+    public func sugerencia(_ c: Conversacion) -> Sugerencia? {
+        guard c.canal == .whatsapp, !sugerencias.isEmpty else { return nil }
+        let nuevos = c.mensajes[((c.mensajes.lastIndex(where: \.mio) ?? -1) + 1)...]
+        let s = nuevos.reversed().lazy.compactMap { m in self.sugerencias.first { $0.mensaje == m.id } }.first
+        return s == nil || enCaja[c.id]?.sugerencia == s ? nil : s
+    }
+    /// Se puso en la caja para editarla. No se envía nada.
+    public func tomar(_ s: Sugerencia, en id: String, texto: String) { enCaja[id] = .init(sugerencia: s, texto: texto) }
+    public func descartar(_ s: Sugerencia) async { await cerrar(s, .descartada) }
+
+    private func cerrar(_ s: Sugerencia, _ e: Sugerencia.Cierre) async {
+        sugerencias.removeAll { $0.mensaje == s.mensaje }; for (k, x) in enCaja where x.sugerencia.mensaje == s.mensaje { enCaja[k] = nil }
+        cerradas.insert(s.mensaje); porCerrar[s.mensaje] = e
+        await avisarCierres()
+    }
+    /// Lo que no se pudo avisar a la nube se intenta otra vez en la siguiente lectura.
+    private func avisarCierres() async {
+        guard !porCerrar.isEmpty, let n = try? central.nube() else { return }
+        for (m, e) in porCerrar { do { try await n.cerrarSugerencia(m, e); porCerrar[m] = nil } catch { if ErrorNave.de(error).reintentable { return }; porCerrar[m] = nil } }
+    }
+    private func traerSugerencias(_ forzar: Bool) async {
+        guard central.nubeActiva, !central.datos.whatsapp.isEmpty else { if agente != nil { agente = nil }; if !sugerencias.isEmpty { sugerencias = [] }; return }
+        let t = central.ahora()
+        if forzar || proximasReglas <= t { await revisarAgente() }
+        await avisarCierres()
+        guard agente?.encendido == true else { if !sugerencias.isEmpty { sugerencias = [] }; return }
+        guard forzar || proximasSugerencias <= t else { return }
+        proximasSugerencias = t.addingTimeInterval(atento ? 15 : 60)
+        guard let l = try? await central.nube().sugerencias().filter({ !cerradas.contains($0.mensaje) }), agente?.encendido == true, l != sugerencias else { return }
+        sugerencias = l
+    }
+    public func revisarAgente() async {
+        proximasReglas = central.ahora().addingTimeInterval(600)
+        do { let a = try await central.nube().agente(); if !cambiandoAgente, a != agente { agente = a }; problemaAgente = nil }
+        catch { let m = ErrorNave.de(error).mensaje; problemaAgente = m == "Acción desconocida" ? "La nube todavía no tiene las respuestas sugeridas." : m }
+    }
+    /// Cambia el interruptor o el modo de algún tipo. Los cambios salen de uno en uno, para que dos clics seguidos no se pisen.
+    public func cambiarAgente(encendido: Bool? = nil, modos: [String: AgenteRespuestas.Modo] = [:]) async {
+        guard agente != nil else { return }
+        let modos = modos.filter { AgenteRespuestas.permitidos.contains($0.value) }
+        if let encendido { agente?.encendido = encendido; cambiosAgente.encendido = encendido }
+        agente?.modos.merge(modos) { $1 }; cambiosAgente.modos.merge(modos) { $1 }
+        guard !cambiandoAgente else { return }
+        cambiandoAgente = true; defer { cambiandoAgente = false }
+        while cambiosAgente.encendido != nil || !cambiosAgente.modos.isEmpty {
+            let x = cambiosAgente; cambiosAgente = (nil, [:])
+            do {
+                let r = try await central.nube().cambiarAgente(encendido: x.encendido, modos: x.modos)
+                if cambiosAgente.encendido == nil, cambiosAgente.modos.isEmpty { agente = r }
+            } catch {
+                // Se vuelve a leer lo que de verdad quedó. Sin respuesta, no se muestra un estado que podría ser falso.
+                cambiosAgente = (nil, [:]); agente = try? await central.nube().agente()
+                problemaAgente = agente == nil ? ErrorNave.de(error).mensaje : nil
+                central.decir("El cambio no se guardó. \(ErrorNave.de(error).mensaje)", error: true)
+            }
+        }
+        proximasSugerencias = .distantPast
+        if agente?.encendido != true { sugerencias = [] }
+    }
+
     // MARK: Activar WhatsApp
 
     public func revisarWhatsApp() async { situacion = try? await central.nube().situacionWhatsApp() }
@@ -333,5 +420,6 @@ public final class Buzon {
 
     /// Solo para datos de muestra y pruebas.
     public func cargar(_ c: [Conversacion], instagramVacio v: [Marca: Bool?] = [:]) { conversaciones = c; instagramVacio = v; guardar() }
-    public func borrarTodo() { conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; instagramVacio = [:]; consultaNegocio = [:]; guardar() }
+    public func cargar(_ a: AgenteRespuestas?, _ s: [Sugerencia]) { agente = a; sugerencias = s; enCaja = [:]; cerradas = []; porCerrar = [:] }
+    public func borrarTodo() { cargar(nil, []); conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; instagramVacio = [:]; consultaNegocio = [:]; guardar() }
 }

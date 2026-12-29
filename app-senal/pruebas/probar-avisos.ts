@@ -1,4 +1,5 @@
 // Revisa cómo se leen los avisos de WhatsApp y las respuestas: deno run -A pruebas/probar-avisos.ts
+import { cambios, cierre, COMANDOS, reglas, sugerencias } from "../nube/mensajes/agente.ts";
 import { firmaValida, leer } from "../nube/mensajes/leer.ts";
 import { enviar, leerFoto, medio, motivo, subir } from "../nube/mensajes/whatsapp.ts";
 let bien = 0, mal = 0;
@@ -34,4 +35,14 @@ let u = await subir(n, "http://127.0.0.1:8096", "v27.0", jpg); ver("Entrega la f
 u = await subir({ ...n, token: "x" }, "http://127.0.0.1:8096", "v27.0", jpg); ver("Explica si el permiso caducó", !u.referencia && u.error!.includes("caducó"), u); await s2.shutdown();
 u = await subir(n, "http://127.0.0.1:8096", "v27.0", jpg); ver("Sin conexión dice que no se envió nada", !u.referencia && u.error!.includes("No se envió nada"), u);
 const m = await medio(n, B, "v27.0", "99"); ver("Abre una foto recibida", new TextDecoder().decode(m.bytes) === "foto" && m.mime === "image/jpeg", m);
+// El agente: solo pasa lo que la app puede cambiar.
+const act = { encendido: false, houston_activo: true, politica_publicada: false, umbral: 0.9, por_plantilla: { "/info": "sugerir", "/pago": "sugerir" } }, js = JSON.stringify;
+ver("Agente: la app ve solo tres ajustes", js(reglas(act)) === js({ encendido: false, houston_activo: true, por_plantilla: act.por_plantilla }) && js(reglas(null)) === js({ encendido: false, houston_activo: true, por_plantilla: {} }), reglas(act));
+ver("Agente: cambiar un tipo de respuesta conserva los demás", js(cambios({ por_plantilla: { "/precios": "sugerir", "/pago": "apagado" } }, act)) === js({ por_plantilla: { "/info": "sugerir", "/pago": "apagado", "/precios": "sugerir" } }), cambios({ por_plantilla: { "/precios": "sugerir" } }, act));
+ver("Agente: enciende y apaga", js(cambios({ encendido: true }, act)) === js({ encendido: true }) && js(cambios({ encendido: false }, act)) === js({ encendido: false }));
+ver("Agente: rechaza el modo automático en todos los tipos", [...COMANDOS].every((k) => cambios({ por_plantilla: { [k]: "automatico" } }, act) === null) && COMANDOS.size === 14);
+ver("Agente: no deja pasar otros ajustes", js(cambios({ encendido: false, politica_publicada: true, funcion_url: "https://x.test", umbral: 0.5, espera_segundos: 0, token_prueba: "x" }, act)) === js({ encendido: false }) && cambios({ politica_publicada: true }, act) === null && cambios({ funcion_url: "x" }, act) === null);
+ver("Agente: rechaza valores y tipos raros", [{ encendido: "true" }, { encendido: null }, { por_plantilla: [] }, { por_plantilla: null }, { por_plantilla: { "/otra": "sugerir" } }, { por_plantilla: { "/info": ["sugerir"] } }, {}, null].every((x) => cambios(x, act) === null));
+ver("Agente: cierra una sugerencia solo con un estado válido", js(cierre({ mensaje_id: "w1", estado: "usada", texto: "x" })) === js({ mensaje_id: "w1", estado: "usada" }) && ["enviada", "nueva", "", undefined].every((estado) => cierre({ mensaje_id: "w1", estado }) === null) && cierre({ estado: "usada" }) === null && cierre({ mensaje_id: "", estado: "usada" }) === null);
+ver("Agente: entrega la sugerencia sin datos internos", js(sugerencias({ sugerencias: [{ mensaje_id: "w1", accion: "sugerir", plantilla: "/info", texto: "Hola", razon: "Modo sugerir.", envio: null, intencion: "info", confianza: 0.9, creada: "x" }] })) === js({ sugerencias: [{ mensaje_id: "w1", accion: "sugerir", plantilla: "/info", texto: "Hola", razon: "Modo sugerir." }] }) && js(sugerencias(null)) === js({ sugerencias: [] }));
 console.log(`\n${bien} bien, ${mal} mal`); await s.shutdown(); Deno.exit(mal ? 1 : 0);

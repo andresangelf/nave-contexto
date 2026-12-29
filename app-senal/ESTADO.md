@@ -1,6 +1,6 @@
-# NAVE Señal: estado al 29 de diciembre de 2026, 12:25 p. m.
+# NAVE Señal: estado al 29 de diciembre de 2026, 1:05 p. m.
 
-Versión 1.2.0, puesta en la Mac de Ángel, que ya la abrió. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.3.0. Agrega las respuestas sugeridas, que están **apagadas**. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
@@ -31,8 +31,15 @@ Meta desconectó el número de la nube entre las 11:26 y las 11:40 a. m. Coincid
 
 ## Construido y probado solo con datos simulados
 
-Pasa 129 comprobaciones del motor, 92 de la ventana, 16 de la nube y 19 de los mensajes de WhatsApp. Ninguna usa cuentas reales.
+Pasa 149 comprobaciones del motor, 105 de la ventana, 16 de la nube y 27 de los mensajes de WhatsApp. Ninguna usa cuentas reales.
 
+- **Respuestas sugeridas, nuevas en la 1.3.0.** El agente de la nube (`agente-respuestas/`) propone una respuesta para el último mensaje de WhatsApp sin contestar.
+  - En la conversación aparece el texto con **Usar** y **Descartar**. Usar lo pasa a la caja para editarlo, con el nombre del contacto ya puesto, y no envía nada. Si el agente escribió un borrador que no sale de las respuestas guardadas, lo advierte. Si prefirió dejarla para una persona, dice por qué.
+  - La sugerencia se quita sola cuando alguien ya respondió. A la nube solo se le avisa si se usó, se editó o se descartó.
+  - En Ajustes, Respuestas sugeridas, hay un interruptor general y un modo por tipo de respuesta: Apagado o Sugerir. Encender pide confirmar, porque el texto de los mensajes va a OpenAI.
+  - Automático se ve en siete tipos, pero está bloqueado hasta confirmar los términos de WhatsApp. En `/disponible`, `/ocupada`, `/confirmada`, `/pago`, `/recordatorio`, `/cancelada` y `/evento` no aparece. La nube también lo rechaza.
+  - La app no toca `politica_publicada` ni `funcion_url`. Aunque Ángel encienda el interruptor, el agente no lee nada mientras `politica_publicada` esté en falso.
+  - La app habla con `senal-mensajes` usando la llave de la Mac. La llave de servicio se queda en la nube. Acciones nuevas: `whatsapp_sugerencias`, `whatsapp_cerrar_sugerencia`, `whatsapp_agente` y `whatsapp_agente_cambiar`. Lo permitido está en `nube/mensajes/agente.ts`.
 - **Caja de respuesta, nueva en la 1.2.0.**
   - `/` muestra las respuestas guardadas y escribe la elegida en la caja, para editarla antes de enviar. El comando completo con un espacio también funciona. `[nombre]` se llena con el nombre de quien escribió, y Tab pasa al siguiente dato por llenar.
   - `@` ofrece nombre, nombre completo, teléfono o usuario, y las fechas de hoy y mañana.

@@ -55,15 +55,16 @@ struct Segmentos<T: Hashable>: View {
     var opciones: [(T, String)]
     @Binding var valor: T
     var alto: CGFloat = 36
+    var bloqueadas: [T] = []          // a la vista, pero no se pueden elegir
     var body: some View {
         HStack(spacing: 0) {
             ForEach(opciones.indices, id: \.self) { i in
-                let (v, n) = opciones[i], si = v == valor
+                let (v, n) = opciones[i], si = v == valor, no = bloqueadas.contains(v)
                 Button { valor = v } label: {
-                    Text(n).font(Letra.std(14, si ? 600 : 500)).foregroundStyle(si ? Tono.ambar : Tono.tinta).padding(.horizontal, 14).frame(height: alto)
+                    Text(n).font(Letra.std(14, si ? 600 : 500)).foregroundStyle(si ? Tono.ambar : (no ? Tono.suave.opacity(0.6) : Tono.tinta)).padding(.horizontal, 14).frame(height: alto)
                         .background(si ? Tono.espacio : .clear)
                         .overlay { if si { Rectangle().strokeBorder(Tono.ambar, lineWidth: 1) } }
-                }.buttonStyle(.plain).tocable().accessibilityAddTraits(si ? .isSelected : [])
+                }.buttonStyle(.plain).tocable().disabled(no).accessibilityAddTraits(si ? .isSelected : [])
                 if i < opciones.count - 1, !si, opciones[i + 1].0 != valor { Rectangle().fill(Tono.linea).frame(width: 1, height: alto) }
             }
         }

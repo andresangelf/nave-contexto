@@ -22,6 +22,7 @@ struct AjustesVista: View {
                     switch mesa.ajustes {
                     case .cuentas: CuentasAjustes()
                     case .mensajes: MensajesAjustes()
+                    case .agente: AgenteAjustes()
                     case .nube: NubeAjustes()
                     case .horarios: HorariosAjustes()
                     case .fechas: FechasAjustes()

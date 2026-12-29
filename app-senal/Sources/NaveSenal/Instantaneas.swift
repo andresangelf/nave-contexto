@@ -99,6 +99,11 @@ import NaveCore
         ("mensajes-sin-instagram", { m in sinInstagram(m); m.seccion = .mensajes; m.canal = .instagram }),
         ("mensajes-aviso", { m in sinInstagram(m); m.seccion = .mensajes; m.canal = nil }),
         ("ajustes-sin-instagram", { m in sinInstagram(m); m.seccion = .ajustes; m.ajustes = .mensajes }),
+        ("mensajes-sugerida", { m in sugerir(m, .init(mensaje: "SV.1-5", comando: "/incluye", texto: "¡Hola, [nombre]! Todas las salas incluyen:\n\n• *Pantalla* para conectar tu laptop\n• Internet y pizarra\n• Café y agua\n\n¿Quieres que la apartemos?")) }),
+        ("mensajes-sugerida-propia", { m in sugerir(m, .init(mensaje: "SV.1-5", texto: "Sí, [nombre]. La sala tiene pantalla y puedes conectar tu laptop.")) }),
+        ("mensajes-sin-sugerida", { m in sugerir(m, .init(mensaje: "SV.1-5", razon: "Pide un descuento.", paraPersona: true)) }),
+        ("ajustes-agente", { m in m.central.buzon.cargar(.init(encendido: true, modos: ["/precios": .sugerir, "/incluye": .sugerir, "/pago": .sugerir]), []); m.seccion = .ajustes; m.ajustes = .agente }),
+        ("largo-ajustes-agente", { m in m.central.buzon.cargar(.init(encendido: false), []); m.seccion = .ajustes; m.ajustes = .agente }),
         ("resultados", { $0.seccion = .resultados }),
         ("largo-resultados", { $0.seccion = .resultados }),
         ("largo-redes", { m in m.seccion = .resultados; m.queMedir = .redes }),
@@ -164,6 +169,7 @@ import NaveCore
         c.buzon.cargar(conversaciones(c.ahora())); c.medidor.cargar(campanas(c.ahora()), redes(c.ahora()))
     }
 
+    static func sugerir(_ m: Mesa, _ s: Sugerencia) { let b = m.central.buzon; b.cargar(conversaciones(m.central.ahora())); b.cargar(.init(encendido: true), [s]); m.seccion = .mensajes; m.conversacion = "whatsapp:SV.1" }
     static func sinInstagram(_ m: Mesa) { m.central.buzon.cargar(conversaciones(m.central.ahora()).filter { $0.canal != .instagram }, instagramVacio: [.cafe: false]) }
 
     /// Personas y textos inventados.
