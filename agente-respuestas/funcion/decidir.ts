@@ -9,7 +9,7 @@ export type Decision = { accion: "nada" | "sugerir" | "automatico" | "avisar"; r
 // Estas respuestas comprometen a NAVE (disponibilidad, plata, reservas): NUNCA salen solas, diga lo que diga la base de datos.
 export const NUNCA_AUTO = new Set(["/disponible", "/ocupada", "/confirmada", "/pago", "/recordatorio", "/cancelada", "/evento"]);
 // Lo único que puede salir solo, y solo si la regla lo pone en «automatico»: información fija, sin compromisos.
-export const PUEDE_AUTO = new Set(["/info", "/ubicacion", "/incluye", "/precios", "/espacio", "/todo", "/salas"]);
+export const PUEDE_AUTO = new Set(["/info", "/ubicacion", "/incluye", "/precios", "/espacio", "/todo", "/salas", "/persona", "/robot"]);
 export const PLANTILLAS_VALIDAS = new Set([...NUNCA_AUTO, ...PUEDE_AUTO]);
 export const CAMPOS = ["sala", "fecha", "hora_inicio", "hora_fin", "personas", "total", "otra_sala", "otra_hora", "numero"] as const;
 

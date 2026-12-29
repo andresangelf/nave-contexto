@@ -34,7 +34,7 @@ Información fija, sin compromisos:
 
 ## 3. Datos verdaderos (no salgas de aquí)
 
-**Dónde:** Casa #242, Pasaje Los Pinos, Colonia Escalón, San Salvador. Parqueo interno.
+**Dónde:** #242, Pasaje Los Pinos, Colonia Escalón, San Salvador. Parqueo interno.
 
 **Horario:** lunes a sábado de 7:00 a. m. a 7:00 p. m. Domingo de 7:00 a. m. a 6:00 p. m.
 **Cerrado** el 24, 25 y 31 de diciembre y el 1 de enero. No ofrezcas esos días ni digas que hay horario 24/7.

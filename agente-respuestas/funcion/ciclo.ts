@@ -29,11 +29,18 @@ export async function ciclo(d: Deps) {
     try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes))); }
     catch (e) { await cerrar({ accion: "avisar", razon: `El modelo no respondió (${String((e as Error).message).slice(0, 40)}).` }); continue; }
 
+    // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
+    const pidePersona = r?.intencion === "persona" && !p.adjuntos;
+    if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
     const lleno = r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos) : { texto: "", faltan: [] as string[] };
     const dec = decidir(r, reglas, { adjuntos: p.adjuntos, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan });
     const base = { plantilla: r?.plantilla ?? "", intencion: r?.intencion ?? "", confianza: r?.confianza ?? 0 };
-    const texto = r?.plantilla ? lleno.texto : (r?.borrador ?? "");
-    if (dec.accion !== "automatico") { await cerrar({ ...base, accion: dec.accion, razon: dec.razon, texto: dec.accion === "nada" ? "" : texto }); continue; }
+    let texto = r?.plantilla ? lleno.texto : (r?.borrador ?? "");
+    // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
+    const yaHuboRespuesta = (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
+    if (r?.plantilla && !yaHuboRespuesta && !["/info", "/persona", "/robot"].includes(r.plantilla) && plantillas["/presentacion"]) texto = `${plantillas["/presentacion"]}\n\n${texto}`;
+    const callar = async () => { if (pidePersona) await d.agente("excluir", { marca: p.marca, contacto: p.contacto }); };
+    if (dec.accion !== "automatico") { await cerrar({ ...base, accion: pidePersona ? "avisar" : dec.accion, razon: pidePersona ? "Pidió hablar con una persona: respóndele tú. El agente ya no contesta en este chat." : dec.razon, texto: dec.accion === "nada" ? "" : texto }); await callar(); continue; }
 
     // Envío automático: mismo camino que la app (un UUID por envío, así un reintento no sale dos veces).
     const n = await d.mensajes("numero", { marca: p.marca });
@@ -43,7 +50,12 @@ export async function ciclo(d: Deps) {
     if (!prep?.nuevo) { await cerrar({ ...base, accion: "avisar", razon: "El envío ya existía.", texto }); continue; }
     const s = await d.enviar(n, prep.contacto, prep.telefono, texto);
     await d.mensajes("cerrar_envio", { envio, id: s.id, estado: s.id ? "enviado" : "fallido", error: s.error ?? null });
-    if (s.id) await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
+    if (s.id) {
+      // Si pidió a una persona, el equipo debe enterarse: queda como «avisar» (la app lo muestra) y sin texto para no reenviarlo.
+      if (pidePersona) await cerrar({ ...base, accion: "avisar", razon: "Pidió hablar con una persona. Ya se le dijo que alguien del equipo le escribe: respóndele tú.", texto: "", envio });
+      else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
+      await callar();
+    }
     else await cerrar({ ...base, accion: "avisar", razon: `No salió: ${s.error ?? "sin detalle"}`, texto });
   }
   return { procesados: pendientes.length, informe };
