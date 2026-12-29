@@ -1,0 +1,21 @@
+# /home/nave/.config/systemd/user/nave-puente.service  (usuario `nave`). BORRADOR.
+[Unit]
+Description=NAVE puente Señal a OpenClaw (temporal hasta que Houston atienda)
+After=network-online.target openclaw-gateway.service
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/app/integracion-openclaw/puente
+EnvironmentFile=%h/.config/nave/puente.env
+ExecStart=/usr/bin/node puente.mjs
+Restart=on-failure
+RestartSec=20
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/state/nave
+MemoryMax=256M
+
+[Install]
+WantedBy=default.target

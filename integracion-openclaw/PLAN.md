@@ -2,6 +2,8 @@
 
 29 de diciembre de 2026. Estado: **plan y piezas preparadas, nada activado, nada conectado**. Ninguna conversación real salió de la Mac ni de la nube de Señal.
 
+> **Actualización del 29 de diciembre (tarde):** Ángel dijo que el agente es temporal hasta que Houston sea el agente final y que debe correr en su servidor, no en la Mac. **`SERVIDOR.md` reemplaza** lo que este plan dice de la Mac (fase 1, puente y secretos). Lo demás sigue igual.
+
 ## 1. Resumen
 
 - OpenClaw corre **en tu Mac**, solo por loopback, con un agente llamado `salas` que **no tiene herramientas**: recibe texto y devuelve una propuesta en JSON. No puede enviar, ni programar, ni leer archivos.

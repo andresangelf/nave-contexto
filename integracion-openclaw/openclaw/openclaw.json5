@@ -1,12 +1,12 @@
 // NAVE · OpenClaw para atender mensajes de salas de NAVE Café.
-// BORRADOR SIN ACTIVAR. Va en ~/.openclaw/openclaw.json de la Mac de Ángel, no se sube con claves.
+// BORRADOR SIN ACTIVAR. Va en /home/nave/.openclaw/openclaw.json del servidor de NAVE, usuario `nave` (ver SERVIDOR.md). No se sube con claves.
 // Los valores «CAMBIAR» se reemplazan allí. Después: openclaw config validate && openclaw security audit
 // Basado en la guía «Hardened baselines» de OpenClaw (docs.openclaw.ai/gateway/security/hardened-baseline).
 {
   gateway: {
     mode: "local",
-    bind: "loopback",              // nunca 0.0.0.0: el puente corre en la misma Mac
-    port: 18789,
+    bind: "loopback",              // nunca 0.0.0.0: el puente corre en el mismo servidor
+    port: 19789,                   // distinto del Gateway personal que ya corre en ese servidor
     auth: { mode: "token", token: "CAMBIAR-por-un-token-largo-al-azar" },
     http: {
       endpoints: {

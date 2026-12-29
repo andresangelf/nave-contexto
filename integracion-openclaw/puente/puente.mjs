@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// NAVE · puente entre NAVE Señal (nube) y OpenClaw (loopback en la Mac). BORRADOR: no está conectado a nada.
+// NAVE · puente entre NAVE Señal (nube) y OpenClaw (loopback, en el servidor de NAVE). BORRADOR: no está conectado a nada.
 // Solo hace conexiones SALIENTES: pide mensajes a la nube y le pregunta al agente local. Nunca abre un puerto.
 // Uso real (cuando Ángel lo apruebe):  NAVE_AGENTE_ACTIVO=si node puente.mjs
 // Prueba sin tocar nada:                node probar.mjs
@@ -16,7 +16,7 @@ export const nubeHTTP = ({ url, llave }) => async (accion, datos = {}) => {
 }
 
 // ---- Conexión con OpenClaw local (Chat Completions, solo loopback) ----
-export const agenteHTTP = ({ url = 'http://127.0.0.1:18789', token, agente = 'salas' }) => async (contenido, usuario) => {
+export const agenteHTTP = ({ url = 'http://127.0.0.1:19789', token, agente = 'salas' }) => async (contenido, usuario) => {
   const u = new URL(url)
   if (!['127.0.0.1', 'localhost', '[::1]'].includes(u.hostname)) throw new Error('OpenClaw solo se usa por loopback.')
   const r = await fetch(`${url}/v1/chat/completions`, {
@@ -32,7 +32,7 @@ export const agenteHTTP = ({ url = 'http://127.0.0.1:18789', token, agente = 'sa
 // ---- Un ciclo: pide pendientes, consulta al agente, decide y entrega ----
 export async function ciclo({ nube, agente, plantillas, activoLocal }) {
   const reglas = await nube('agente_reglas')
-  // Doble llave: la nube Y esta Mac tienen que estar de acuerdo para que el agente trabaje.
+  // Doble llave: la nube Y este servidor tienen que estar de acuerdo para que el agente trabaje.
   if (!activoLocal || !reglas?.encendido) return { procesados: 0, motivo: 'apagado' }
   const { pendientes = [] } = await nube('agente_pendientes', { limite: 10 })
   const informe = []
@@ -58,7 +58,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const e = process.env
   for (const k of ['NAVE_NUBE_URL', 'NAVE_AGENTE_LLAVE', 'OPENCLAW_TOKEN', 'NAVE_PLANTILLAS']) if (!e[k]) { console.error(`Falta ${k}`); process.exit(1) }
   const nube = nubeHTTP({ url: e.NAVE_NUBE_URL, llave: e.NAVE_AGENTE_LLAVE })
-  const agente = agenteHTTP({ token: e.OPENCLAW_TOKEN })
+  const agente = agenteHTTP({ token: e.OPENCLAW_TOKEN, url: e.OPENCLAW_URL })
   const plantillas = leerPlantillas(e.NAVE_PLANTILLAS)
   for (;;) {
     try { const r = await ciclo({ nube, agente, plantillas, activoLocal: e.NAVE_AGENTE_ACTIVO === 'si' }); if (r.procesados) console.log(new Date().toISOString(), JSON.stringify(r.informe)) } // el registro nunca lleva el texto del cliente
