@@ -38,6 +38,7 @@ Ya decididas, úsalas como regla:
 3. ESI: el carné se muestra al llegar. Sin carné se paga completo.
 4. Los días cerrados (24, 25 y 31 de diciembre y 1 de enero) se repiten cada año.
 5. Hangar: 70 personas en auditorio, escuela y cóctel, por ahora (provisional).
+6. (Cambio del 28 dic) El Hangar ya NO tiene precio por hora ($60 quedó sin efecto): se cotiza únicamente por evento, según uso, tiempo, convenio, etc. No mostrar precio ni calcular total; quien lo elige pide una cotización.
 6. Menú: no siguen Órbita, Houston, Pan con pollo, Pupusa revuelta ni Semita de piña. Es «Pie de higo». Valen los precios del menú, no los del sitio actual.
 7. Factura: se piden cuatro datos: NRC, nombre, correo y número telefónico.
 8. Código de reserva: formato NV4821 (NV y cuatro dígitos).

@@ -62,7 +62,7 @@ Fuente: decisiones de Ángel del 22 de diciembre de 2026 y el sitio publicado es
 | Artemis | ctl3 | 6 | $15 | 1, 2, 3 horas, medio día (4) o día completo (8) |
 | Founders Room | ctl2 | 6 | $15 | 1, 2, 3 horas, medio día (4) o día completo (8) |
 | Garage | gar | 10 | $30 | 1, 2, 3 horas o medio día (4). No tiene día completo |
-| Hangar | hng | 70 (el sistema lo ofrece desde 12) | $60 | 2, 4 u 8 horas |
+| Hangar | hng | 70 | Sin precio por hora: se cotiza por evento | Según el evento |
 
 El orden en que se muestran es este: Eagle, Voyager, Atlantis, Artemis, Founders Room, Garage, Hangar.
 
@@ -469,7 +469,7 @@ Cosas que los materiales de Ángel dicen distinto, o que nadie ha decidido. Mien
 | Nombre del agente | «Barista» (10 de diciembre) o Houston | Houston |
 | Código de la reserva | El chat lo muestra al final o solo en el correo. El pase del sitio lo lleva como código de barras (NV4821 de ejemplo). El agente actual usa códigos por sala («HNG», «CTL5») | Un código de referencia por reserva, visible en el pase y en el correo. El formato es NV y cuatro dígitos, como NV4821 (decidido por Ángel) |
 | Cancelar | El agente actual exigió en un segundo intento un código enviado al correo. La propuesta del sitio es un enlace propio. La del chat es cancelar desde el mismo chat | Cancelar desde el canal donde se reservó, y el enlace propio como respaldo |
-| Hangar | Capacidad 70, pero el sistema lo muestra desde 12 personas. Antes era «bajo cotización» por evento. El auditorio en 70 es un supuesto de la revisión del sitio | $60 la hora, desde 12 personas. Escuela y cóctel también en 70 por ahora (provisional) |
+| Hangar | Capacidad 70, pero el sistema lo muestra desde 12 personas. El auditorio en 70 es un supuesto de la revisión del sitio | Se cotiza únicamente por evento (Ángel, 28 dic), sin precio por hora ni total en la reserva. Escuela y cóctel también en 70 por ahora (provisional) |
 | Garage | Notas antiguas dicen 15 personas. Lo vigente es 10 | 10 |
 | Eagle | Notas antiguas dicen «sala ejecutiva de 8». El sistema lo llama «Piedra - Eagle». Lo vigente es 10 y «Eagle», que es como lo usa Ángel | Eagle, 10 |
 | Campos viejos del catálogo | `salas_datos_actuales.json` conserva `hasSmartLock: true`, `securityDeposit`, calificaciones de 4.9 con 14 a 45 reseñas y «Control 4» en `locationDetail`. Se desconoce el origen de las reseñas | La IA los ignora. No hay cerraduras, no hay fianza y no se muestran calificaciones |

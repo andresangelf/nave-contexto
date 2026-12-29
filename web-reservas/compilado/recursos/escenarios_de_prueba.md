@@ -12,9 +12,9 @@
 | Voyager | 10 | $20 |
 | Eagle | 10 | $25 |
 | Garage | 10 | $30 |
-| Hangar | 70 | $60 |
+| Hangar | 70 | Se cotiza por evento |
 
-Por confirmar con Ángel: horario vigente, teléfono 2501 5032, política de cancelación y si el Hangar se cotiza por evento.
+Por confirmar con Ángel: horario vigente, teléfono 2501 5032, política de cancelación (el Hangar ya se confirmó: se cotiza únicamente por evento, sin precio por hora; Ángel, 28 dic).
 
 ## Escenarios
 

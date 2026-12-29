@@ -14,7 +14,7 @@ Los precios y las horas son los que están publicados hoy en la web, en el orden
 | Artemis | 6 | $15 | 1, 2, 3 o 4 horas, o día completo (8) |
 | Founders Room | 6 | $15 | 1, 2, 3 o 4 horas, o día completo (8) |
 | Garage | 10 | $30 | 1, 2, 3 o 4 horas |
-| Hangar | 70 | $60 | 2, 4 u 8 horas |
+| Hangar | 70 | Se cotiza por evento | Según el evento |
 
 - **Equipo, igual en todas:** televisión, aire acondicionado, pizarra, plumones, mesas y sillas modificables, y WiFi. Las fichas incluyen agua y café, menos la del Hangar.
 - **Contacto:** llamadas y WhatsApp al +503 2501 5032.

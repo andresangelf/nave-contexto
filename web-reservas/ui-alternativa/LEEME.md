@@ -118,7 +118,7 @@ Están en `paneles/`, con su propio LEEME.md.
 
 ## Decisiones
 
-- Hangar: se reserva a $60 la hora (Ángel, 22 dic). Aparece en resultados desde 12 personas, que es el mínimo publicado en el sitio.
+- Hangar: ya no tiene precio por hora. Se cotiza únicamente por evento, según el uso, el tiempo, el convenio, etc. (Ángel, 28 dic; reemplaza los $60 por hora del 22 dic). No se calcula total ni se reserva en línea: quien lo elige pide una cotización.
 - Todos los textos van de tú (Ángel, 22 dic).
 - Hangar: 70 personas también en escuela y en cóctel, por ahora (Ángel, 22 dic).
 - Factura: al marcar la casilla se piden nombre de la empresa, NRC, correo y teléfono (Ángel, 22 dic). Correo y teléfono llegan ya puestos.

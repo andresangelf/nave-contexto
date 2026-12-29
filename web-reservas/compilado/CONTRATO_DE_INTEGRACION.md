@@ -80,6 +80,7 @@ El teléfono que muestran los paneles (`tel()` en `src/admin/Operacion.tsx`) se 
 - Montajes de las salas pequeñas: `Reunión`, `Escuela`, `Auditorio`. Ángel solo definió los del Hangar (Auditorio, Escuela, Cóctel). Los de las otras salas son una suposición.
 - Decidido por Ángel: el descuento de ESI se confirma con el carné al llegar; sin carné se paga completo. Los días cerrados (24, 25 y 31 de diciembre y 1 de enero) se repiten todos los años. El formato de la referencia es NV y cuatro dígitos.
 - Decidido por Ángel: Hangar en 70 personas en auditorio, escuela y cóctel, por ahora.
+- Decidido por Ángel (28 dic): el Hangar no se cotiza por hora, solo por evento. No se calcula total ni se aparta en línea: se pide una cotización. `pricePerHour` del Hangar en el sistema (hoy 60) queda sin efecto.
 - Factura: se piden cuatro datos: NRC, nombre, correo y número telefónico.
 - Textos de la demo: ya están en «tú». Los textos finales también.
 - Cómo se atiende «Quiero pedir algo de la barra».
