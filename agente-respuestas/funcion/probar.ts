@@ -287,3 +287,15 @@ test("reservas: si quiso reservar pero el modelo no armó la cotización, pasa a
   const m = montar({ pend: conv("x"), salida: sal({ intencion: "reserva", plantilla: "/ubicacion", campos: { nombre: "Juan", fecha_iso: "2026-12-31" }, confianza: 0.95 }), reglas: reg() }); await m.run();
   assert.equal(m.enviados.length, 0); assert.equal(resultado(m).accion, "avisar"); assert.equal(reservaron(m).length, 0);
 });
+
+test("recorrido completo de un cliente nuevo: /info, /salas y la reserva; con límite 2 la tercera se bloquea, con 6 sale", async () => {
+  const hola = montar({ pend: { ...pendiente("Hola"), autos_recientes: 0 }, salida: sal({ intencion: "info", plantilla: "/info", confianza: 0.99 }), reglas: reg() }); await hola.run();
+  assert.equal(resultado(hola).accion, "automatico");
+  const salas = montar({ pend: { ...conv("Quiero reservar una sala"), autos_recientes: 1 }, salida: sal({ intencion: "salas", plantilla: "/salas", confianza: 0.99 }), reglas: reg() }); await salas.run();
+  assert.equal(resultado(salas).accion, "automatico", "pedir los datos sale solo");
+  const tercera = (limite: number) => montar({ pend: { ...conv("Voyager, martes 5 a las 9, 3 horas, 8 personas, soy Marta"), autos_recientes: 2 }, salida: res(), reglas: reg({ limite_por_hora: limite }) });
+  const a = tercera(2); await a.run();
+  assert.equal(reservaron(a).length, 0, "con límite 2 la reserva no sale sola"); assert.equal(resultado(a).accion, "sugerir");
+  const b = tercera(6); await b.run();
+  assert.equal(reservaron(b).length, 1); assert.equal(resultado(b).accion, "automatico");
+});
