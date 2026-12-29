@@ -20,7 +20,7 @@ const pendiente = (texto = "Hola, ¿qué salas tienen?") => ({
   mensajes: [{ autor: "cliente", texto }],
 });
 
-function montar(o: { reglas?: any; pend?: any; salida?: string | Error; llave?: boolean; envioOk?: boolean } = {}) {
+function montar(o: { vigente?: boolean; reglas?: any; pend?: any; salida?: string | Error; llave?: boolean; envioOk?: boolean } = {}) {
   const reg = { ...reglasBase, ...(o.reglas ?? {}) };
   const llamadas: { puerta: string; accion: string; datos: any }[] = [];
   const enviados: string[] = [];
@@ -41,7 +41,7 @@ function montar(o: { reglas?: any; pend?: any; salida?: string | Error; llave?: 
   const salida = o.salida ?? JSON.stringify({ intencion: "salas", plantilla: "/salas", campos: {}, borrador: "", necesita_humano: false, motivo: "", confianza: 0.97 });
   const modelo = o.llave === false ? null : async (entrada: string) => { prompts.push(entrada); if (salida instanceof Error) throw salida; return salida; };
   const enviar = async (_n: any, _c: string, _t: any, texto: string) => { enviados.push(texto); return o.envioOk === false ? { error: "falló" } : { id: "wamid.x" }; };
-  return { llamadas, enviados, get prompts() { return prompts; }, run: () => ciclo({ agente, mensajes, modelo, enviar, uuid: () => "u-1" }) };
+  return { llamadas, enviados, get prompts() { return prompts; }, run: () => ciclo({ agente, mensajes, modelo, enviar, uuid: () => "u-1", vigente: async () => o.vigente !== false }) };
 }
 const resultado = (m: ReturnType<typeof montar>) => m.llamadas.find((l) => l.accion === "resultado")?.datos;
 
@@ -238,4 +238,11 @@ test("solo conversaciones nuevas: un chat que ya existía o con intervención hu
 test("la presentación no se repite si NAVE ya escribió antes en ese chat (aunque no esté en los últimos mensajes)", async () => {
   const m = montar({ pend: { ...pendiente(), hubo_nave: true }, salida: sal({ intencion: "precios", plantilla: "/precios" }) }); await m.run();
   assert.equal(m.enviados[0], PL["/precios"]);
+});
+
+test("justo antes de enviar se vuelve a comprobar: si alguien escribió mientras tanto, no se envía", async () => {
+  const m = montar({ vigente: false }); await m.run();
+  assert.equal(m.enviados.length, 0);
+  assert.equal(resultado(m).accion, "nada");
+  assert.ok(!m.llamadas.some((l) => l.accion === "preparar_envio"));
 });

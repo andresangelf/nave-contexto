@@ -40,6 +40,7 @@ Deno.serve(async (req) => {
     const llave = Deno.env.get("OPENAI_API_KEY");
     const modelo = llave ? modeloOpenAI(llave, Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", INSTRUCCIONES) : null;
     const r = await ciclo({ agente: rpc("senal_agente"), mensajes: rpc("senal_mensajes"), modelo, uuid: () => crypto.randomUUID(),
+      vigente: async (id) => { const { data, error } = await db.rpc("senal_agente_vigente", { mid: id }); if (error) throw new Error(error.message); return data === true; },
       enviar: (n, contacto, telefono, texto) => enviar(n, GRAPH, VERSION, contacto, telefono, texto) });
     if (r.procesados) console.log("agente", JSON.stringify(r.informe)); // solo ids, acción y razón
     return new Response(JSON.stringify({ procesados: r.procesados, motivo: (r as any).motivo ?? null }), { headers: { "Content-Type": "application/json" } });

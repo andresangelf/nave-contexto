@@ -12,6 +12,7 @@ export type Deps = {
   modelo: PedirModelo | null;          // null = no hay llave de OpenAI cargada
   enviar: (n: any, contacto: string, telefono: string | null, texto: string) => Promise<{ id?: string; error?: string }>;
   uuid: () => string;
+  vigente?: (mensajeId: string) => Promise<boolean>;   // justo antes de enviar: ¿sigue siendo el último mensaje del chat?
 };
 
 export async function ciclo(d: Deps) {
@@ -52,6 +53,8 @@ export async function ciclo(d: Deps) {
     // Envío automático: mismo camino que la app (un UUID por envío, así un reintento no sale dos veces).
     const n = await d.mensajes("numero", { marca: p.marca });
     if (!n) { await cerrar({ ...base, accion: "sugerir", razon: "WhatsApp no está activado para esta marca.", texto }); continue; }
+    // Se vuelve a comprobar con la base: si el cliente siguió escribiendo o una persona respondió (celular o app) mientras el modelo pensaba, no se envía.
+    if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ ...base, accion: pidePersona ? "avisar" : "nada", razon: pidePersona ? "Pidió una persona y el chat cambió mientras tanto: respóndele tú." : "Alguien escribió en el chat mientras tanto.", texto: "" }); await callar(); continue; }
     const envio = d.uuid();
     const prep = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto, envio, adjuntos: [] });
     if (!prep?.nuevo) { await cerrar({ ...base, accion: "avisar", razon: "El envío ya existía.", texto }); continue; }
