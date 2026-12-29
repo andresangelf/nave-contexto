@@ -12,8 +12,8 @@ function mk(){
  const props={HOJA_TOKEN:'tok'};
  const sheet={
   getRange(r,c,nr=1,nc=1){return{
-   getValues(){return cells.slice(r-2,r-2+nr).map(row=>row.slice(c-1,c-1+nc).map((x,k)=>{const col=c-1+k;if((col==2||col==3)&&x!=='')return new Date(1899,11,30,3,3);return x;}))},
-   getDisplayValues(){return cells.slice(r-2,r-2+nr).map(row=>row.slice(c-1,c-1+nc).map((x,k)=>{const col=c-1+k;if((col==2||col==3)&&x!==''){const m=Math.round(x*1440),H=Math.floor(m/60),mi=m%60;return (H%12||12)+':'+String(mi).padStart(2,'0')+' '+(H<12?'AM':'PM');}return String(x)}))},
+   getValues(){return cells.slice(r-2,r-2+nr).map(row=>row.slice(c-1,c-1+nc).map((x,k)=>{const col=c-1+k;if((col==2||col==3)&&x!==''&&typeof x!=='string')return new Date(1899,11,30,3,3);return x;}))},
+   getDisplayValues(){return cells.slice(r-2,r-2+nr).map(row=>row.slice(c-1,c-1+nc).map((x,k)=>{const col=c-1+k;if((col==2||col==3)&&x!==''&&typeof x!=='string'){const m=Math.round(x*1440),H=Math.floor(m/60),mi=m%60;return (H%12||12)+':'+String(mi).padStart(2,'0')+' '+(H<12?'AM':'PM');}return String(x)}))},
    setValue(x){writes++;cells[r-2][c-1]=x}, setValues(a){writes++;a.forEach((row,i)=>row.forEach((x,j)=>cells[r-2+i][c-1+j]=x))}, setNote(){}
   }}, getMaxRows(){return 1000}};
  const g={

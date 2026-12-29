@@ -55,4 +55,22 @@ const n=Object.keys(store).length; g.sincronizar(); assert.equal(Object.keys(sto
 g.__server=(b)=>b.accion==='reservar'?{ok:false,motivo:'Esa sala ya está reservada en ese horario'}:{ok:true,reservas:Object.values(store)};
 cells[8]=[d('2027-01-22'),'Eagle',fr(9),fr(10),'',2,'Dani','5','Confirmada','','','','',''];
 g.sincronizar(); assert.equal(cells[8][12],'✗ Esa sala ya está reservada en ese horario'); assert.equal(cells[8][13],'');
+// teléfono sin '+' guardado como número: no es un cambio
+store['tel-1']={id:'tel-1',sala:'Garage',inicio:iso('2027-02-03',9,0),fin:iso('2027-02-03',10,0),personas:3,nombre:'Eva',telefono:'+50371000000',estado:'confirmada',origen:'agente',total:30};
+g.__server=(b)=>b.accion==='listar'?{ok:true,reservas:Object.values(store)}:{ok:true};
+g.sincronizar();
+const rt=cells.findIndex(r=>r[13]==='tel-1'); assert.ok(rt>=0);
+cells[rt][7]=50371000000; // Sheets lo convirtió en número
+g.sincronizar(); assert.ok(cells[rt][12].startsWith('✓'),cells[rt][12]); assert.equal(cells[rt][7],50371000000);
+// hora que no se entiende: no se borra aunque la fila quede dentro de un bloque que se escribe
+const rn=cells.findIndex((r,i)=>i>10&&r.every(x=>x===''));
+cells[rn]=[d('2027-02-10'),'Eagle','9am',fr(10),'',2,'Fer','1','Confirmada','','','','',''];
+store['ag-2']={id:'ag-2',sala:'Voyager',inicio:iso('2027-02-11',9,0),fin:iso('2027-02-11',10,0),personas:2,nombre:'Gus',telefono:'2',estado:'confirmada',origen:'agente',total:20};
+// forzar que se escriba un bloque que incluya a la fila ilegible: cambia una reserva anterior
+store['tel-1'].total=35;
+g.sincronizar();
+assert.equal(cells[rn][2],'9am'); assert.ok(cells[rn][12].startsWith('Hora no entendida'),cells[rn][12]);
+assert.notEqual(cells.findIndex(r=>r[13]==='ag-2'),rn); // la fila con «9am» no se pisó
+cells[rn][2]=fr(9); g.__server=(b)=>{if(b.accion==='reservar'){store['n-9']={id:'n-9',sala:'Eagle',inicio:iso('2027-02-10',9,0),fin:iso('2027-02-10',10,30),personas:2,nombre:'Fer',telefono:'1',estado:'confirmada',origen:'equipo',total:25};return{ok:true,id:'n-9',total:25}}return{ok:true,reservas:Object.values(store)}};
+g.sincronizar(); assert.equal(cells[rn][13],'n-9');
 console.log('TODO OK');

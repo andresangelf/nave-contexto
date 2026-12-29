@@ -52,6 +52,7 @@ function prepararConexion() {
   SpreadsheetApp.getActive().setSpreadsheetTimeZone(ZONA);
   extenderFilas_();
   var sh = SpreadsheetApp.getActive().getSheetByName(HOJA);
+  sh.getRange(2, C.TEL + 1, FILAS - 1, 1).setNumberFormat('@');   // teléfonos como texto: conservan el «+»
   sh.getRange(1, C.HASTA + 1).setNote('En las reservas guardadas, «Hasta» ya incluye los 30 minutos extra de enero de 2027. No los sumes otra vez.');
   sh.getRange(1, C.SYNC + 1).setNote('Una reserva ya guardada no se puede editar. Para cambiarla: cancélala y anota otra.');
   var html = HtmlService.createHtmlOutput(
@@ -110,9 +111,14 @@ function leer_(sh) {
   var v = sh.getRange(2, 1, n, 14).getValues();
   // C y D se leen como texto: las horas sueltas de Apps Script llegan con desfase de minutos
   var disp = sh.getRange(2, C.DESDE + 1, n, 2).getDisplayValues();
+  var crudo = sh.getRange(2, C.DESDE + 1, n, 2).getValues();
   for (var i = 0; i < n; i++) {
     v[i][C.DESDE] = minutos_(disp[i][0]);   // minutos desde medianoche, o null
     v[i][C.HASTA] = minutos_(disp[i][1]);
+    // hora escrita de una forma que no se entiende («9am», «9»): se guarda tal cual para no borrarla
+    var ilegibleD = String(disp[i][0]).trim() !== '' && v[i][C.DESDE] === null;
+    var ilegibleH = String(disp[i][1]).trim() !== '' && v[i][C.HASTA] === null;
+    if (ilegibleD || ilegibleH) v[i].ilegible = { d: crudo[i][0], h: crudo[i][1] };
   }
   return { v: v, sucio: {}, nuevas: {}, pendientes: {} };
 }
@@ -128,6 +134,9 @@ function minutos_(t) {
   return h * 60 + mi;
 }
 
+// solo los dígitos: «+503 7100-0000», 50371000000 y 71000000 con «+» perdido no deben verse como cambio
+function digitos_(t) { return String(t === null || t === undefined ? '' : t).replace(/\D/g, ''); }
+
 function fechaTexto_(d) {
   return (d instanceof Date) ? Utilities.formatDate(d, ZONA, 'yyyy-MM-dd') : '';
 }
@@ -135,6 +144,7 @@ function fechaTexto_(d) {
 var COLS_DATOS = [C.FECHA, C.SALA, C.DESDE, C.HASTA, C.PERS, C.NOMBRE, C.TEL, C.ESTADO, C.ORIGEN, C.TOTAL, C.SYNC, C.ID];
 
 function filaVacia_(f) {
+  if (f.ilegible) return false;
   for (var k = 0; k < COLS_DATOS.length; k++) {
     var x = f[COLS_DATOS[k]];
     if (x !== '' && x !== null && x !== undefined) return false;
@@ -159,6 +169,7 @@ function subir_(sh, est) {
     if (!id) {
       if (estado === 'Cancelada') continue;
       var hIni = f[C.DESDE], hFin = f[C.HASTA];
+      if (f.ilegible) { marcar_(sh, est, i, 'Hora no entendida. Escribe por ejemplo 9:00 AM o 14:30'); continue; }
       if (!(fecha instanceof Date) || hIni === null || hFin === null || !pers || !nombre) {
         marcar_(sh, est, i, 'Faltan datos para guardar'); continue;
       }
@@ -244,7 +255,7 @@ function bajar_(sh, est) {
     var f = v[pos];
     var mismosDatos = fechaTexto_(f[C.FECHA]) === sup.fecha && f[C.DESDE] === sup.desde && f[C.HASTA] === sup.hasta &&
       f[C.SALA] === sup.sala && Number(f[C.PERS]) === Number(sup.personas) &&
-      String(f[C.NOMBRE]).trim() === String(sup.nombre).trim() && String(f[C.TEL] || '') === String(sup.telefono);
+      String(f[C.NOMBRE]).trim() === String(sup.nombre).trim() && digitos_(f[C.TEL]) === digitos_(sup.telefono);
     if (est.nuevas[b.id]) {                        // recién creada desde la hoja: se toma lo que guardó Supabase (p. ej. 30 min extra)
       if (!mismosDatos || f[C.ESTADO] !== sup.estado) { escribir_(f, sup, b); est.sucio[pos] = true; }
       return;
@@ -270,10 +281,12 @@ function bajar_(sh, est) {
 }
 
 function vaciar_(f) {
+  delete f.ilegible;
   COLS_DATOS.forEach(function (k) { f[k] = ''; });
 }
 
 function escribir_(f, sup, b) {
+  delete f.ilegible;
   f[C.FECHA] = Utilities.parseDate(sup.fecha, ZONA, 'yyyy-MM-dd');
   f[C.SALA] = sup.sala;
   f[C.DESDE] = sup.desde;
@@ -298,7 +311,10 @@ function volcar_(sh, est) {
   var a = [], b = [], c = [];
   for (var i = p; i <= q; i++) {
     var f = v[i];
-    a.push([f[C.FECHA], f[C.SALA], fr(f[C.DESDE]), fr(f[C.HASTA])]);                      // A..D
+    var dd = f[C.DESDE], hh = f[C.HASTA];
+    if (f.ilegible) { if (dd === null) dd = f.ilegible.d; else dd = fr(dd); if (hh === null) hh = f.ilegible.h; else hh = fr(hh); }
+    else { dd = fr(dd); hh = fr(hh); }
+    a.push([f[C.FECHA], f[C.SALA], dd, hh]);                      // A..D
     b.push([f[C.PERS], f[C.NOMBRE], f[C.TEL], f[C.ESTADO], f[C.ORIGEN], f[C.TOTAL]]);     // F..K
     c.push([f[C.SYNC], f[C.ID]]);                                                         // M..N
   }
