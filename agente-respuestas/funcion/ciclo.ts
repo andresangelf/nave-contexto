@@ -4,6 +4,7 @@ import { armarConversacion, hoyTexto } from "./minimizar.ts";
 import { llenar } from "./plantillas.ts";
 import { cotizar } from "./cotizar.ts";
 import { pedirFaltantes } from "./pedir.ts";
+import { diaLargo, hora12 } from "./fechas.ts";
 import type { PedirModelo } from "./openai.ts";
 
 type Rpc = (accion: string, datos?: Record<string, unknown>) => Promise<any>;
@@ -58,6 +59,8 @@ export async function ciclo(d: Deps) {
         const rv = await d.reservas("reservar", { sala: c.sala, fecha: c.fecha_iso, hora_inicio: c.hora_decimal, horas: c.horas, personas: c.personas, nombre: c.nombre, telefono: p.telefono, contacto: p.contacto, numero_id: n0.numero_id });
         if (!rv?.ok) { await cerrar({ plantilla: "/cotizacion", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: `Quiso reservar y no se pudo (${String(rv?.motivo ?? "error").slice(0, 60)}): respóndele tú.`, texto: "" }); continue; }
         r.plantilla = "/reservada"; reservada = true;
+        const ini = Number(c.hora_decimal), enero = c.fecha_iso.startsWith("2027-01"), fin = ini + Number(c.horas) + (enero ? 0.5 : 0);
+        r.campos = { ...r.campos, fecha: diaLargo(c.fecha_iso) ?? c.fecha, hora_inicio: hora12(ini) ?? c.hora_inicio, hora_fin: (hora12(fin) ?? c.hora_fin ?? "") + (enero ? " (incluye 30 minutos extra por ser enero)" : "") };
       }
     }
     const lleno = r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos, reservada ? (r.campos.nombre ?? "") : "") : { texto: "", faltan: [] as string[] };
@@ -69,7 +72,6 @@ export async function ciclo(d: Deps) {
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
     const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
     if (r?.plantilla && !yaHuboRespuesta && !["/info", "/persona", "/robot"].includes(r.plantilla) && plantillas["/presentacion"]) texto = `${plantillas["/presentacion"]}\n\n${texto}`;
-    if (reservada && r?.campos.fecha_iso?.startsWith("2027-01")) texto += "\n\nPor ser enero, tu reserva incluye 30 minutos extra.";
     const callar = async () => { if (pidePersona) await d.agente("excluir", { marca: p.marca, contacto: p.contacto }); };
     if (dec.accion !== "automatico") { await cerrar({ ...base, accion: pidePersona ? "avisar" : dec.accion, razon: pidePersona ? "Pidió hablar con una persona: respóndele tú. El agente ya no contesta en este chat." : dec.razon, texto: dec.accion === "nada" ? "" : texto }); await callar(); continue; }
 

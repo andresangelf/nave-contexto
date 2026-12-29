@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ciclo } from "./ciclo.ts";
+import { pedirFaltantes } from "./pedir.ts";
 import { decidir, limpiarSalida } from "./decidir.ts";
 import { armarConversacion, quitarDatos } from "./minimizar.ts";
 import { cotizar } from "./cotizar.ts";
@@ -315,4 +316,15 @@ test("pide solo lo que falta, en una frase cálida armada en código", async () 
   assert.ok(vacio.enviados[0].includes("Nombre de quien reserva"), "sin datos: /salas completo");
   const sinReserva = montar({ pend: conv("x"), salida: sal({ intencion: "salas", plantilla: "/salas", campos: { fecha: "mañana", personas: "5" }, confianza: 0.99 }), reglas: { por_plantilla: TODO_AUTO } }); await sinReserva.run();
   assert.ok(/preparar tu cotización/.test(sinReserva.enviados[0]));
+});
+
+test("la confirmación sale de lo guardado: día de la semana, fecha y horario completos con el extra de enero", async () => {
+  const m = montar({ pend: conv("x"), salida: res(), reglas: reg() }); await m.run();
+  const t = m.enviados[0]; console.log(t.split("\n")[0]);
+  assert.ok(t.includes("el martes 5 de enero, de 9:00 a. m. a 12:30 p. m. (incluye 30 minutos extra por ser enero), por 3 horas"), t);
+});
+
+test("pedir lo que falta usa la fecha resuelta, no «mañana»", () => {
+  const t = pedirFaltantes({ fecha: "mañana", fecha_iso: "2026-12-30", hora_inicio: "3", hora_decimal: "15", personas: "5" }, true)!;
+  console.log(t); assert.ok(t.includes("el miércoles 30 de diciembre a las 3:00 p. m.") && !t.includes("mañana"), t);
 });

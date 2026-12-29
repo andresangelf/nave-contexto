@@ -122,11 +122,9 @@ Cuando quieras reservar otra vez, escríbenos por aquí. ¡Te esperamos pronto!$
 • Total estimado: $[total] ([detalle])
 
 Una persona del equipo confirma la disponibilidad y te responde por aquí. En enero, tu reserva lleva 30 minutos extra. El pago se hace en NAVE Café, antes de entrar a la sala.$nave$),
-  ('/reservada', $nave$¡Listo, [nombre]! Tu reserva quedó confirmada: sala [sala], el [fecha] a las [hora], por [horas] horas, para [numero] personas. Total: $[total] ([detalle]).
+  ('/reservada', $nave$¡Listo, [nombre]! Tu reserva quedó confirmada: sala [sala], el [fecha], de [hora] a [hora], por [horas] horas, para [numero] personas. Total: $[total] ([detalle]).
 
 El pago es en persona, aquí en NAVE Café, antes de entrar, y cancelar no tiene ningún costo. Si necesitas cambiarla, o prefieres hablar con una persona del equipo, solo dímelo.
-
-Para gestionar tu reserva guardamos tu nombre y tu teléfono, y los borramos 12 meses después de la fecha. Si prefieres que los borremos antes, solo avísanos.
 
 Te esperamos en #242, Pasaje Los Pinos, Colonia Escalón. Ubicación: https://maps.app.goo.gl/JiZHCxaq1mMkyEXA6$nave$)
 on conflict (comando) do update set texto = excluded.texto;
