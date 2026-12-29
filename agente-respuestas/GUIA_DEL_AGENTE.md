@@ -109,17 +109,7 @@ El agente no responde y avisa a marketing cuando:
 - **Nunca salen solas:** `/disponible`, `/ocupada`, `/confirmada`, `/pago`, `/recordatorio`, `/cancelada`, `/evento`.
 - Mientras Houston atienda el mismo número, el agente solo sugiere.
 
-## 10. Puntos abiertos (Ángel decide)
-
-1. **Eagle:** esta guía dice $25. Hubo una reserva a $20 el 26 de diciembre. ¿Fue una excepción?
-2. **Garage:** el precio de $30 no está confirmado; la guía no lo da.
-3. **IVA:** ¿los precios lo incluyen? Mientras no se sepa, pasa a una persona.
-4. **Descuentos:** solo están definidos 8, 16 y 30 horas. ¿Qué pasa con otras cantidades (por ejemplo 6 horas)?
-5. **Promoción de lanzamiento:** ¿sigue vigente? Hoy el agente no la menciona.
-6. **Cuándo responder:** ¿el agente debe responder a cualquier chat nuevo o solo a quienes llegan desde un anuncio?
-7. **Eventos:** reglas para iglesias y capacitaciones (salas de niños aparte, café ilimitado, parqueo). Hoy todo pasa a una persona.
-
-## 11. Fuentes y lo que quedó fuera
+## 10. Fuentes y lo que quedó fuera
 
 - Datos y reglas de Ángel, del equipo (descuentos, 29 dic) y del Documento Maestro.
 - `whatsapp/respuestas_rapidas_salas.md`: texto aprobado de las 14 respuestas.
