@@ -79,7 +79,7 @@ No inventes esas respuestas: pregúntaselas.
 - Dónde seguir: `cafe-stories/fin-de-ano-2026/README.md`.
 
 ### 6. Hangar en 3D
-- Hecho (29 dic): el Hangar modelado sobre el plano acotado que mandó Ángel (salas 7, 8 y 9 unidas) y tres distribuciones: cóctel, escuela y auditorio, cada una desde arriba y desde la entrada.
+- Hecho (29 dic): el Hangar modelado sobre el plano acotado que mandó Ángel (salas 7, 8 y 9 unidas) y tres distribuciones: cóctel, escuela y auditorio. Hay una carpeta por distribución con tres vistas (desde arriba, desde la entrada y desde el fondo) y todo junto en `Hangar_3D_imagenes.zip`.
 - Falta: el visto bueno de Ángel y que diga si se corrige la capacidad publicada.
 - Dónde seguir: `hangar-3d/README.md`, con las medidas, las capacidades y cómo cambiar las imágenes. El plano no se subió aquí; está en la Biblioteca del proyecto.
 

@@ -232,6 +232,7 @@ if VISTA=='alto':
     az,el,di=math.radians(num('az',31)),math.radians(num('el',43)),num('di',17.5); t=Vector((num('tx',-3.55),num('ty',3.75),num('tz',.35))); co.location=t+Vector((-math.sin(az)*math.cos(el),math.cos(az)*math.cos(el),math.sin(el)))*di; co.rotation_euler=(t-co.location).to_track_quat('-Z','Y').to_euler(); cam.lens=num('lens',50)
 elif VISTA=='A': mira((-7.04,5.0,1.43),-38.3,-4.5,1161,1620)
 elif VISTA=='ojo': mira((num('cx',-7.10),num('cy',4.98),num('cz',1.68)),num('yaw',-37),num('pit',-9),num('f',900),1620)
+elif VISTA=='fondo': mira((num('cx',-.50),num('cy',7.88),num('cz',1.70)),num('yaw',-129),num('pit',-9),num('f',900),1620)
 elif VISTA=='B': mira((-.49,7.91,1.55),-128.6,-7.4,1138,1620)
 else: mira((num('cx',-6.3),num('cy',7.75),num('cz',1.62)),num('yaw',-62),num('pit',-8),num('f',1000),1620)
 cam.clip_start=.02
