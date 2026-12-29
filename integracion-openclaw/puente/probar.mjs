@@ -103,3 +103,9 @@ test('el cliente HTTP rechaza todo lo que no sea loopback y envía el agente cor
   assert.equal(visto.url, '/v1/chat/completions'); assert.equal(visto.auth, 'Bearer tok')
   assert.equal(visto.body.model, 'openclaw/salas'); assert.equal(visto.body.user, 'c1')
 })
+
+test('si Houston atiende el número, ningún tipo sale solo', () => {
+  const r = limpiarSalida(salida({ plantilla: '/ubicacion', intencion: 'ubicacion' }))
+  const d = decidir(r, { ...reglasOn({ '/ubicacion': 'automatico' }), houston_activo: true }, ok)
+  assert.equal(d.accion, 'sugerir')
+})

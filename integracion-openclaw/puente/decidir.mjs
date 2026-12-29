@@ -29,7 +29,7 @@ export function limpiarSalida(x) {
   }
 }
 
-// reglas: { encendido, umbral, por_plantilla: { '/info': 'apagado'|'sugerir'|'automatico' }, limite_por_hora }
+// reglas: { encendido, houston_activo, espera_segundos, umbral, por_plantilla: { '/info': 'apagado'|'sugerir'|'automatico' }, limite_por_hora }
 // contexto: { adjuntos, autosRecientes, contactoBloqueado, ventanaAbierta, faltan }
 export function decidir(r, reglas, contexto) {
   if (!reglas?.encendido) return { accion: 'nada', razon: 'El agente está apagado.' }
@@ -41,6 +41,8 @@ export function decidir(r, reglas, contexto) {
   const modo = reglas.por_plantilla?.[r.plantilla] ?? 'apagado'
   if (modo === 'apagado') return { accion: 'nada', razon: `${r.plantilla} está apagada.` }
   if (modo === 'sugerir') return { accion: 'sugerir', razon: 'Modo sugerir.' }
+  // Si Houston ya atiende este número, el agente jamás contesta solo: contestarían los dos.
+  if (reglas.houston_activo) return { accion: 'sugerir', razon: 'Houston atiende este número: el agente solo sugiere.' }
   // modo === 'automatico': todas las condiciones tienen que cumplirse a la vez.
   if (NUNCA_AUTO.has(r.plantilla) || !PUEDE_AUTO.has(r.plantilla)) return { accion: 'sugerir', razon: 'Esta respuesta nunca sale sola.' }
   if (r.confianza < (reglas.umbral ?? 0.9)) return { accion: 'sugerir', razon: 'Confianza baja.' }

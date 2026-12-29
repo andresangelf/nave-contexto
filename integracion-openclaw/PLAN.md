@@ -13,24 +13,40 @@
 ## 2. Decisiones que necesito de ti
 
 1. **Política de privacidad.** ¿La actualizamos para decir que NAVE usa OpenAI para redactar borradores? Sin un sí, el agente solo se prueba con mensajes inventados. Texto propuesto en la sección 5.
-2. **Quién contesta qué entre Houston y este agente.** Propongo la regla de la sección 3. Necesito que me confirmes cómo está conectado Houston al WhatsApp de Café, porque no pude leer la nota `meta-barista-bot.md` desde aquí.
-3. **Modo de arranque.** Propongo: todo en *sugerir* durante al menos una semana, y *automático* solo para información fija (ubicación, horario, qué incluye, precios de salas) y solo si lo apruebas por tipo.
+2. **Quién contesta qué entre Houston y este agente.** Propongo la regla de la sección 3 (corregida: Houston también hace reservas). Necesito saber si la app «Nave Café Barista» ya recibe mensajes de clientes en el WhatsApp de Café.
+3. **Modo de arranque.** Propongo: todo en *sugerir* durante al menos una semana (y mientras no se compruebe lo de Houston, también después), y *automático* solo para información fija (ubicación, horario, qué incluye, precios de salas) y solo si lo apruebas por tipo.
 4. **Presupuesto de OpenAI.** Propongo un límite mensual bajo en el proyecto de OpenAI de NAVE. No calculé el costo y no voy a inventar una cifra: con el límite puesto, lo peor que pasa es que el agente deja de proponer.
 
 ## 3. Quién responde qué (para que no contesten dos)
 
-| Quién | Qué atiende | Cómo |
+**Corrección del 29 de diciembre:** Houston no atiende solo bebidas. Según las notas del proyecto (`informe_stress_test.md`, `voz_houston_ejemplos.md`, `decisiones-reservas-cafe.md`, `meta-barista-bot.md`), Houston es un agente de **reservas**: ofrece salas, aparta, confirma y cancela, por Messenger y por WhatsApp. Recibe WhatsApp por la app de Meta «Nave Café Barista» (webhook `barista.nave.solutions/webhooks/whatsapp`), suscrita a la misma cuenta de Café que Señal. El informe del 22 de diciembre dice que **todavía no puede atender clientes** (confirmó una sala que no reservó, apartó una fecha pasada), y no sabemos si esa app se publicó para recibir mensajes de clientes. Esa duda decide todo lo de abajo.
+
+No hay forma de saber, sin tocar a Houston, si ya contestó un mensaje: no está comprobado que sus respuestas lleguen a Señal. Por eso el reparto no depende de que el agente «se entere», sino de reglas que funcionan en ambos casos.
+
+| Situación | Quién contesta | El agente `salas` |
 |---|---|---|
-| **Houston** («Nave Café Barista») | Bebidas, menú, pedidos y dudas de barista | No se toca. Sigue como está. |
-| **Agente `salas`** (este plan) | Salas, eventos, ubicación, horario, qué incluye | Propone; sale solo únicamente lo que tú apruebes |
-| **Tú / el equipo** | Disponibilidad real, confirmaciones, pagos, cotizaciones del Hangar, quejas, cambios y cancelaciones | Siempre una persona |
+| **A. Houston NO recibe mensajes de clientes** (lo más probable hoy) | Tú o el equipo, como ahora | Sugiere. Puede ser automático solo para información fija, tipo por tipo (sección 4) |
+| **B. Houston SÍ recibe y contesta WhatsApp** | Houston para reservas, precios y salas. Tú para lo que Houston no resuelve | **Solo sugiere, nunca automático.** Su trabajo pasa a ser copiloto: Hangar y eventos, factura, quejas, cambios, y revisar a Houston |
+| **C. No sabemos** | Se trata como B | Solo sugiere |
 
-Reglas para que no haya doble respuesta:
+Cómo se evita la doble respuesta sin tocar a Houston:
 
-1. **Houston no se modifica.** El puente descarta los mensajes a los que ya contestó la app o el celular. **No está comprobado** que las respuestas de Houston lleguen a la nube de Señal como mensajes salientes; si no llegan, el agente no se enteraría de que Houston ya contestó. Por eso la regla 3 y la 4 son obligatorias.
-2. El agente marca como `Es de Houston` todo lo que sea de bebidas o menú, y no propone nada.
-3. **Antes de encender el modo automático**, prueba con tu propio número: manda un mensaje de salas y uno de bebidas y comprueba que cada uno recibe **una** sola respuesta. Esa prueba cierra la fase 3 (sección 8).
-4. Mientras no se haya comprobado cómo convive Houston con el número, no hay modo automático. Solo sugerir.
+1. **Interruptor `houston_activo`** (nace en «sí»): mientras esté en sí, ningún tipo puede salir solo, diga lo que diga el modo. Se apaga a mano, solo si se comprueba la situación A (punto 4).
+2. **Espera antes de proponer** (`espera_segundos`, 120 por defecto): el agente no propone hasta pasados dos minutos, y descarta la propuesta si mientras tanto contestó la app, el celular o cualquier mensaje saliente que Señal vea.
+3. **Houston no se modifica en nada**: ni webhooks, ni tokens, ni suscripciones, ni su publicación en Meta. El agente nunca escribe a barista.nave.solutions.
+4. **Comprobación con tu propio número, antes de pensar en lo automático:** (a) pregunta a Osmaro, o mira en Meta, si «Nave Café Barista» está publicada y recibe mensajes de clientes; (b) escribe tú al WhatsApp de Café «hola, quiero una sala el sábado» y mira si, además de lo que haces tú, Houston contesta solo. Si contesta, es B: el agente se queda en sugerir. Si no contesta, es A, y recién ahí puede apagarse `houston_activo`.
+5. **Si Houston se publica después**, `houston_activo` vuelve a «sí» el mismo día, antes que cualquier otra cosa.
+6. **El agente no promete lo que Houston decide**: no afirma disponibilidad, no confirma ni cancela. En A y en B, esas respuestas las confirma una persona o Houston.
+
+Repartición de temas, para cuando Houston esté activo:
+
+| Tema | Houston | Agente (sugerencia para ti) |
+|---|---|---|
+| Disponibilidad, apartar, confirmar, cancelar | Sí | No |
+| Precios y qué incluye | Sí | Sugiere lo mismo que `respuestas_rapidas_salas.md`, para contrastar |
+| Hangar y eventos (cotización) | No debe | Prepara el borrador; lo manda una persona |
+| Factura, quejas, cambios de una reserva | No | Prepara el borrador |
+| Bebidas y menú | Sí | Nada |
 
 ## 4. Automatizar o solo sugerir
 
@@ -44,7 +60,7 @@ Hay tres niveles, uno sobre otro. Todo nace apagado.
 
 | Tipo | Puede ser automático | Por qué |
 |---|---|---|
-| `/info`, `/ubicacion`, `/incluye`, `/precios`, `/espacio`, `/todo` | Sí, si lo apruebas | Información fija del archivo aprobado |
+| `/info`, `/ubicacion`, `/incluye`, `/precios`, `/espacio`, `/todo` | Sí, si lo apruebas **y** `houston_activo` está en «no» | Información fija del archivo aprobado |
 | `/salas` (pedir datos) | Sí, si lo apruebas | Solo pregunta; no promete nada |
 | `/disponible`, `/ocupada`, `/confirmada` | **Nunca** | El agente no ve el calendario; comprometería una sala |
 | `/pago`, `/cancelada`, `/recordatorio` | **Nunca** | Dinero, cambios de una reserva |
@@ -87,6 +103,7 @@ Y en «Con quién se comparte» agregar a OpenAI como proveedor técnico, indica
 ### Otros puntos
 
 - Houston tiene su propio registro y la política ya lo aclara. No cambia.
+- **Conversaciones existentes:** para hacer este plan **no leí ninguna conversación de clientes**. Usé el código, el esquema de la base, las respuestas guardadas, la política y los informes de prueba de Houston (conversaciones inventadas). Mientras la política diga lo que dice, tampoco las leeré; si quieres que el agente se afine con chats reales, es una decisión tuya, con la política ya cambiada y con los datos sin nombre ni teléfono.
 - WhatsApp: según informes de terceros, desde el 15 de enero de 2026 Meta prohíbe en su API a los proveedores de IA de propósito general, pero no a negocios que usan IA para atender a sus propios clientes (reservas, preguntas frecuentes). **No lo verifiqué en el texto oficial de Meta**; hay que leer la sección «AI Providers» de los [Términos de la Solución de WhatsApp Business](https://www.whatsapp.com/legal/business-solution-terms) antes de encender el modo automático.
 - La Mac de Café ya guarda los mensajes 180 días; el agente no agrega copias fuera de las sugerencias de 30 días en la nube.
 
@@ -184,7 +201,7 @@ Esto toca código compartido y la nube; lo coordino con los hilos «Crear app pa
 
 ## 10. Lo que no pude verificar
 
-- **Cómo está conectado Houston al número de Café.** No pude leer `meta-barista-bot.md`; la regla de la sección 3 es una propuesta.
+- **Si Houston ya recibe mensajes de clientes y si sus respuestas se ven en Señal.** Lo sé por las notas que me pasó el coordinador, no por haberlo comprobado.
 - **Las reglas de WhatsApp para IA** (sección 5): solo fuentes de terceros.
 - **Que ChatGPT con sesión iniciada trate los datos como la API.** No lo asumo.
 - **El código de `nube-borrador/` y `puente.mjs` contra la nube y OpenClaw reales.** El puente tiene 12 pruebas con datos inventados y un servidor falso local; el SQL no se ejecutó en ninguna base.

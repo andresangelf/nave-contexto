@@ -7,6 +7,8 @@ create table if not exists senal.agente_reglas (
   encendido boolean not null default false,                      -- interruptor general
   umbral numeric not null default 0.9 check (umbral between 0.5 and 1),
   limite_por_hora int not null default 2 check (limite_por_hora between 0 and 5),
+  houston_activo boolean not null default true,                   -- true = Houston atiende este número: el agente solo sugiere. Se apaga solo a mano, tras la prueba de la fase 3
+  espera_segundos int not null default 120 check (espera_segundos between 0 and 600), -- espera antes de proponer, por si Houston o una persona contestan primero
   por_plantilla jsonb not null default '{}'::jsonb,              -- {"/info":"sugerir","/ubicacion":"automatico",...}; lo que falte es «apagado»
   actualizado timestamptz not null default now()
 );
@@ -50,6 +52,8 @@ begin
       encendido = coalesce((datos->>'encendido')::boolean, encendido),
       umbral = coalesce((datos->>'umbral')::numeric, umbral),
       limite_por_hora = coalesce((datos->>'limite_por_hora')::int, limite_por_hora),
+      houston_activo = coalesce((datos->>'houston_activo')::boolean, houston_activo),
+      espera_segundos = coalesce((datos->>'espera_segundos')::int, espera_segundos),
       por_plantilla = coalesce(datos->'por_plantilla', por_plantilla),
       actualizado = now() where id = 1;
     return '{"ok":true}'::jsonb;
@@ -69,6 +73,7 @@ begin
                 from (select * from senal.mensajes h where h.numero_id = m.numero_id and h.contacto = m.contacto order by fecha desc limit 6) h) as mensajes
       from senal.mensajes m
       where m.autor = 'cliente' and m.fecha > now() - interval '30 minutes'
+        and m.fecha < now() - make_interval(secs => (select espera_segundos from senal.agente_reglas where id = 1))
         and not exists (select 1 from senal.sugerencias s where s.mensaje_id = m.id)
         -- si alguien de NAVE ya contestó después (app o celular), no hace falta
         and not exists (select 1 from senal.mensajes o where o.numero_id = m.numero_id and o.contacto = m.contacto and o.autor in ('app','telefono') and o.fecha > m.fecha)
