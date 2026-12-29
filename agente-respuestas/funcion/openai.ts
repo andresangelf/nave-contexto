@@ -1,7 +1,7 @@
 // Llamada a la API de OpenAI (Responses). Sin guardar la respuesta en OpenAI (store: false).
 import { CAMPOS, PLANTILLAS_VALIDAS } from "./decidir.ts";
 
-const INTENCIONES = ["salas", "precios", "incluye", "disponible", "ocupada", "confirmada", "pago", "ubicacion", "recordatorio", "cancelada", "info", "evento", "espacio", "todo", "persona", "robot", "cotizacion", "otro"];
+const INTENCIONES = ["salas", "precios", "incluye", "disponible", "ocupada", "confirmada", "pago", "ubicacion", "recordatorio", "cancelada", "info", "evento", "espacio", "todo", "persona", "robot", "cotizacion", "reserva", "otro"];
 export const ESQUEMA = {
   type: "object", additionalProperties: false,
   required: ["intencion", "plantilla", "campos", "borrador", "necesita_humano", "motivo", "confianza"],

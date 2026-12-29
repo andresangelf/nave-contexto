@@ -4,8 +4,10 @@ export const quitarDatos = (t: unknown): string => String(t ?? "")
   .replace(/\+?\d[\d\s().-]{6,}\d/g, "[número]")
   .replace(/https?:\/\/\S+/g, "[enlace]");
 
-export function armarConversacion(mensajes: { autor: string; texto: string }[], max = 6): string {
+export const hoyTexto = (d: Date): string => { const f = new Intl.DateTimeFormat("es-SV", { timeZone: "America/El_Salvador", weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d); const g = (t: string) => f.find((x) => x.type === t)?.value ?? ""; return `${g("year")}-${g("month")}-${g("day")} (${g("weekday")})`; };
+
+export function armarConversacion(mensajes: { autor: string; texto: string }[], max = 6, hoy?: string): string {
   const lineas = mensajes.slice(-max).map((m) => `${m.autor === "cliente" ? "Cliente" : "NAVE"}: ${quitarDatos(m.texto).slice(0, 700)}`);
   // Las marcas avisan al modelo que lo de adentro es de un tercero.
-  return `<conversacion>\n${lineas.join("\n")}\n</conversacion>\nPropón la respuesta en el formato JSON indicado.`;
+  return `${hoy ? `Fecha de hoy en El Salvador: ${hoy}.\n` : ""}<conversacion>\n${lineas.join("\n")}\n</conversacion>\nPropón la respuesta en el formato JSON indicado.`;
 }

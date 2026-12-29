@@ -177,3 +177,11 @@ Cuando quieras reservar otra vez, escríbenos por aquí. ¡Te esperamos pronto!
 • Total estimado: $[total] ([detalle])
 
 Una persona del equipo confirma la disponibilidad y te responde por aquí. En enero, tu reserva lleva 30 minutos extra. El pago se hace en NAVE Café, antes de entrar a la sala.
+
+## /reservada · Reserva confirmada por el agente
+
+¡Listo, [nombre]! Tu reserva quedó confirmada: sala [sala], el [fecha] a las [hora], por [horas] horas, para [numero] personas. Total: $[total] ([detalle]).
+
+El pago es en persona, aquí en NAVE Café, antes de entrar, y cancelar no tiene ningún costo. Si necesitas cambiarla, o prefieres hablar con una persona del equipo, solo dímelo.
+
+Te esperamos en #242, Pasaje Los Pinos, Colonia Escalón. Ubicación: https://maps.app.goo.gl/JiZHCxaq1mMkyEXA6

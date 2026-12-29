@@ -6,3 +6,7 @@
 -- Acciones: 'libres' {fecha, hora_inicio, horas} y 'reservar' {sala, fecha, hora_inicio, horas, personas, nombre, telefono, contacto, numero_id}.
 -- Probado con una transacción revertida: reserva ok, encimada = ocupada, pegada = ok, extra de enero respetado, cerrado, capacidad y horario rechazados.
 -- La definición completa vive en Supabase (migración aplicada con execute_sql); si hace falta recrearla, pedirla a Claude.
+-- 29 dic (tarde): acciones 'listar' y 'cancelar' y origen 'equipo' (para la hoja de Drive vía la función hoja-reservas).
+-- Interruptor del agente: senal.agente_reglas.reservas_activas (boolean, default false). Plantilla /reservada en senal.agente_plantillas
+-- (por_plantilla '/reservada' = 'automatico'; solo la usa el código después de guardar la reserva). Para encender: update senal.agente_reglas set reservas_activas = true where id = 1;
+-- Para apagar: = false. El agente reserva solo en chats nuevos, con todos los datos y nombre, y avisa a una persona si la base rechaza (ocupada, fuera de horario...).

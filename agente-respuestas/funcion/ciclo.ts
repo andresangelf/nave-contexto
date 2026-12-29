@@ -1,6 +1,6 @@
 // Un ciclo del agente: toma mensajes nuevos, pide una propuesta al modelo, decide y entrega. Sin Deno: se prueba con Node.
 import { decidir, limpiarSalida, type Reglas } from "./decidir.ts";
-import { armarConversacion } from "./minimizar.ts";
+import { armarConversacion, hoyTexto } from "./minimizar.ts";
 import { llenar } from "./plantillas.ts";
 import { cotizar } from "./cotizar.ts";
 import type { PedirModelo } from "./openai.ts";
@@ -12,7 +12,9 @@ export type Deps = {
   modelo: PedirModelo | null;          // null = no hay llave de OpenAI cargada
   enviar: (n: any, contacto: string, telefono: string | null, texto: string) => Promise<{ id?: string; error?: string }>;
   uuid: () => string;
-  vigente?: (mensajeId: string) => Promise<boolean>;   // justo antes de enviar: ¿sigue siendo el último mensaje del chat?
+  vigente?: (mensajeId: string) => Promise<boolean>;
+  reservas?: (accion: string, datos: Record<string, unknown>) => Promise<any>;
+  ahora?: () => Date;   // justo antes de enviar: ¿sigue siendo el último mensaje del chat?
 };
 
 export async function ciclo(d: Deps) {
@@ -28,7 +30,7 @@ export async function ciclo(d: Deps) {
   for (const p of pendientes) {
     const cerrar = async (x: Record<string, unknown>) => { await d.agente("resultado", { mensaje_id: p.mensaje_id, ...x }); informe.push({ id: p.mensaje_id, accion: String(x.accion), razon: String(x.razon ?? "") }); };
     let r = null;
-    try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes))); }
+    try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes, 6, hoyTexto((d.ahora ?? (() => new Date()))())))); }
     catch (e) { await cerrar({ accion: "avisar", razon: `El modelo no respondió (${String((e as Error).message).slice(0, 40)}).` }); continue; }
 
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
@@ -40,13 +42,29 @@ export async function ciclo(d: Deps) {
       if (q && c.fecha && c.hora_inicio) r.campos = { ...c, sala: q.sala, horas: q.horas, total: q.total, detalle: q.detalle };
       else r.plantilla = "/salas";
     }
-    const lleno = r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos) : { texto: "", faltan: [] as string[] };
+    // Reservas (interruptor reservas_activas, apagado por defecto): solo en las mismas condiciones del envío automático.
+    // La reserva se guarda en la base con candado contra choques y solo si se guarda sale /reservada.
+    let reservada = false;
+    if (reglas.reservas_activas === true && d.reservas && r?.intencion === "reserva" && r.plantilla === "/cotizacion") {
+      const c = r.campos;
+      const sonda = decidir({ ...r, plantilla: "/reservada" }, reglas, { adjuntos: p.adjuntos, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: [], conversacionNueva: p.nueva === true && p.humano !== true });
+      const n0 = sonda.accion === "automatico" ? await d.mensajes("numero", { marca: p.marca }) : null;
+      const datosOk = /^\d{4}-\d{2}-\d{2}$/.test(c.fecha_iso ?? "") && /^\d{1,2}(\.5)?$/.test(c.hora_decimal ?? "") && (c.nombre ?? "").trim().length >= 2;
+      if (n0 && datosOk) {
+        if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "nada", razon: "Alguien escribió en el chat mientras tanto.", texto: "" }); continue; }
+        const rv = await d.reservas("reservar", { sala: c.sala, fecha: c.fecha_iso, hora_inicio: c.hora_decimal, horas: c.horas, personas: c.personas, nombre: c.nombre, telefono: p.telefono, contacto: p.contacto, numero_id: n0.numero_id });
+        if (!rv?.ok) { await cerrar({ plantilla: "/cotizacion", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: `Quiso reservar y no se pudo (${String(rv?.motivo ?? "error").slice(0, 60)}): respóndele tú.`, texto: "" }); continue; }
+        r.plantilla = "/reservada"; reservada = true;
+      }
+    }
+    const lleno = r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos, reservada ? (r.campos.nombre ?? "") : "") : { texto: "", faltan: [] as string[] };
     const dec = decidir(r, reglas, { adjuntos: p.adjuntos, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan, conversacionNueva: p.nueva === true && p.humano !== true });
     const base = { plantilla: r?.plantilla ?? "", intencion: r?.intencion ?? "", confianza: r?.confianza ?? 0 };
     let texto = r?.plantilla ? lleno.texto : (r?.borrador ?? "");
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
     const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
     if (r?.plantilla && !yaHuboRespuesta && !["/info", "/persona", "/robot"].includes(r.plantilla) && plantillas["/presentacion"]) texto = `${plantillas["/presentacion"]}\n\n${texto}`;
+    if (reservada && r?.campos.fecha_iso?.startsWith("2027-01")) texto += "\n\nPor ser enero, tu reserva incluye 30 minutos extra.";
     const callar = async () => { if (pidePersona) await d.agente("excluir", { marca: p.marca, contacto: p.contacto }); };
     if (dec.accion !== "automatico") { await cerrar({ ...base, accion: pidePersona ? "avisar" : dec.accion, razon: pidePersona ? "Pidió hablar con una persona: respóndele tú. El agente ya no contesta en este chat." : dec.razon, texto: dec.accion === "nada" ? "" : texto }); await callar(); continue; }
 
@@ -57,7 +75,7 @@ export async function ciclo(d: Deps) {
     if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ ...base, accion: pidePersona ? "avisar" : "nada", razon: pidePersona ? "Pidió una persona y el chat cambió mientras tanto: respóndele tú." : "Alguien escribió en el chat mientras tanto.", texto: "" }); await callar(); continue; }
     const envio = d.uuid();
     const prep = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto, envio, adjuntos: [] });
-    if (!prep?.nuevo) { await cerrar({ ...base, accion: "avisar", razon: "El envío ya existía.", texto }); continue; }
+    if (!prep?.nuevo) { await cerrar({ ...base, accion: "avisar", razon: `${reservada ? "La reserva SÍ quedó guardada. " : ""}El envío ya existía.`, texto }); continue; }
     const s = await d.enviar(n, prep.contacto, prep.telefono, texto);
     await d.mensajes("cerrar_envio", { envio, id: s.id, estado: s.id ? "enviado" : "fallido", error: s.error ?? null });
     if (s.id) {
@@ -66,7 +84,7 @@ export async function ciclo(d: Deps) {
       else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
       await callar();
     }
-    else await cerrar({ ...base, accion: "avisar", razon: `No salió: ${s.error ?? "sin detalle"}`, texto });
+    else await cerrar({ ...base, accion: "avisar", razon: `${reservada ? "La reserva SÍ quedó guardada. " : ""}No salió: ${s.error ?? "sin detalle"}`, texto });
   }
   return { procesados: pendientes.length, informe };
 }
