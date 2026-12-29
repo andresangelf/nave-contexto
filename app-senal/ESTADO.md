@@ -1,6 +1,6 @@
 # NAVE Señal: estado al 29 de diciembre de 2026, 1:05 p. m.
 
-Versión 1.3.0. Agrega las respuestas sugeridas, que están **apagadas**. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.3.0, puesta en la Mac de Ángel; entra al cerrar y volver a abrir la app. Agrega las respuestas sugeridas. Ángel pidió encenderlas a la 1:00 p. m.: las 14 están en «Sugerir» y ninguna sale sola. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
@@ -38,8 +38,10 @@ Pasa 149 comprobaciones del motor, 105 de la ventana, 16 de la nube y 27 de los 
   - La sugerencia se quita sola cuando alguien ya respondió. A la nube solo se le avisa si se usó, se editó o se descartó.
   - En Ajustes, Respuestas sugeridas, hay un interruptor general y un modo por tipo de respuesta: Apagado o Sugerir. Encender pide confirmar, porque el texto de los mensajes va a OpenAI.
   - Automático se ve en siete tipos, pero está bloqueado hasta confirmar los términos de WhatsApp. En `/disponible`, `/ocupada`, `/confirmada`, `/pago`, `/recordatorio`, `/cancelada` y `/evento` no aparece. La nube también lo rechaza.
-  - La app no toca `politica_publicada` ni `funcion_url`. Aunque Ángel encienda el interruptor, el agente no lee nada mientras `politica_publicada` esté en falso.
-  - La app habla con `senal-mensajes` usando la llave de la Mac. La llave de servicio se queda en la nube. Acciones nuevas: `whatsapp_sugerencias`, `whatsapp_cerrar_sugerencia`, `whatsapp_agente` y `whatsapp_agente_cambiar`. Lo permitido está en `nube/mensajes/agente.ts`.
+  - La app no toca `politica_publicada` ni `funcion_url`. El agente solo lee mensajes si el interruptor está encendido y `politica_publicada` está en verdadero. Las dos cosas quedaron activas el 29 de diciembre a la 1:00 p. m. Con apagar el interruptor basta para detenerlo.
+  - La app habla con `senal-mensajes` usando la llave de la Mac. La llave de servicio se queda en la nube. Acciones nuevas: `whatsapp_sugerencias`, `whatsapp_cerrar_sugerencia`, `whatsapp_agente` y `whatsapp_agente_cambiar`. Lo permitido está en `nube/mensajes/agente.ts`. Publicado el 29 de diciembre a las 12:59 p. m. (versión 5), igual a este repo.
+  - Los textos salen de las plantillas de la nube. Editar una respuesta en Biblioteca no cambia la sugerida.
+  - Falta ver una sugerencia con un mensaje real de punta a punta.
 - **Caja de respuesta, nueva en la 1.2.0.**
   - `/` muestra las respuestas guardadas y escribe la elegida en la caja, para editarla antes de enviar. El comando completo con un espacio también funciona. `[nombre]` se llena con el nombre de quien escribió, y Tab pasa al siguiente dato por llenar.
   - `@` ofrece nombre, nombre completo, teléfono o usuario, y las fechas de hoy y mañana.
@@ -92,7 +94,7 @@ Mientras tanto, los mensajes de Instagram se responden desde Instagram o Meta Bu
 
 ## Pendiente
 
-- **Primera foto real.** El servicio de la nube que envía fotos por WhatsApp está publicado desde el 29 de diciembre, 11:13 a. m. (`senal-mensajes`, versión 2). Todavía no se ha enviado una foto a un cliente, por ningún canal.
+- **Primera foto real.** El servicio de la nube que envía fotos por WhatsApp está publicado desde el 29 de diciembre, 11:13 a. m. (`senal-mensajes`, desde la versión 2). Todavía no se ha enviado una foto a un cliente, por ningún canal.
 - **LinkedIn y TikTok.** El editor ya los incluye y la app avisa a la hora. Publicar solo depende de que cada red apruebe su acceso.
 - **Permiso del Llavero en cada actualización.** La app tiene firma local, así que macOS vuelve a preguntar con cada versión nueva, una vez por cada clave. Se puede reducir a una sola pregunta guardándolas juntas.
 
