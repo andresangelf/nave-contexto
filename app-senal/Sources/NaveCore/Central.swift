@@ -84,13 +84,14 @@ public final class Central {
 
     // MARK: Escritura básica
 
-    public func cambiar(_ f: (inout Datos) -> Void) { f(&datos); almacen.guardar(datos) }
+    /// El cambio se hace sobre una copia. Así `f` puede leer los datos o la marca activa: hacerlo sobre `datos` directamente cierra la app.
+    public func cambiar(_ f: (inout Datos) -> Void) { var d = datos; f(&d); datos = d; almacen.guardar(d) }
     public func preferir(_ f: (inout Preferencias) -> Void) { cambiar { f(&$0.preferencias) } }
     public func decir(_ t: String, error: Bool = false, deshacer: (@MainActor @Sendable () -> Void)? = nil) { toast = Toast(texto: t, esError: error, deshacer: deshacer) }
 
     private func editar(_ id: UUID, _ f: (inout Publicacion) -> Void) {
         guard let i = datos.publicaciones.firstIndex(where: { $0.id == id }) else { return }
-        f(&datos.publicaciones[i]); almacen.guardar(datos)
+        var p = datos.publicaciones[i]; f(&p); datos.publicaciones[i] = p; almacen.guardar(datos)
     }
     private func editarEnvio(_ id: UUID, _ red: Red, _ f: (inout Envio) -> Void) {
         editar(id) { p in

@@ -167,6 +167,12 @@ await central.latido(); q = central.publicacion(p.id)!
 ver("Si la Mac durmió, pregunta antes de publicar tarde", q.estado == .conError && q.envios[0].error?.contains("apagada") == true, q.envios)
 central.ahora = { Date() }
 
+// Leer los datos mientras se cambian, como hacen «Guardar lo escrito», «Agregar» y «Listo», cerraba la app.
+do {
+    let n = central.datos.textos.count; central.cambiar { $0.textos.append(.init(nombre: "Prueba", contenido: "a\n\nb", clase: .respuesta, marca: central.marca)) }
+    ver("Cambiar los datos permite leerlos a la vez", central.datos.textos.count == n + 1 && central.datos.textos.last?.marca == central.marca); central.cambiar { $0.textos.removeLast() }
+}
+
 // MARK: Mensajes
 func llega(_ x: [String: Any]) async { var r = URLRequest(url: URL(string: "\(M)/_llega")!); r.httpMethod = "POST"; r.httpBody = try! JSONSerialization.data(withJSONObject: x); _ = try? await URLSession.shared.data(for: r) }
 do {

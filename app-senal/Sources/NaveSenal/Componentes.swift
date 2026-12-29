@@ -165,7 +165,7 @@ struct MenuPildora<C: View>: View {
         Menu { contenido } label: {
             HStack(spacing: 7) { Text(titulo).font(Letra.std(14, 500)); Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)) }
                 .foregroundStyle(Tono.tinta).padding(.horizontal, 14).frame(height: 36).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tono.linea, lineWidth: 1)).tocable()
-        }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().accessibilityLabel(titulo)
     }
 }
 

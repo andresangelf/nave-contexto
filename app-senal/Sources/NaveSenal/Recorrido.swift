@@ -46,6 +46,40 @@ import NaveCore
     static func emergente() -> NSWindow? { let v = ventana; for w in NSApp.windows where w.isVisible && w !== v && w.parent === v && w.frame.height > 90 { return w }; return nil }
     static func ver(_ t: String, _ si: Bool) { if si { bien += 1 } else { mal += 1 }; print("\(si ? "✓" : "✗") \(t)") }
 
+    /// Abre un menú de verdad y elige una opción, por el mismo camino que un clic de la persona.
+    @discardableResult static func elegir(_ opcion: String, en menu: String) async -> Bool {
+        final class Paso: @unchecked Sendable { var hecho = false }
+        let paso = Paso()
+        let o = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { n in
+            guard let x = n.object as? NSMenu else { return }
+            RunLoop.main.perform(inModes: [.common, .eventTracking]) {
+                guard !paso.hecho else { return }
+                x.cancelTracking()
+                if let i = x.items.firstIndex(where: { $0.title == opcion && $0.isEnabled }) { paso.hecho = true; x.performActionForItem(at: i) } else { print("  · el menú tiene:", x.items.map(\.title)) }
+            }
+        }
+        // SwiftUI no siempre expone el nombre de un menú: si falta, se usa el que está junto al campo de respuesta, abajo a la izquierda.
+        if buscar(menu) != nil { await clic(menu) }
+        else if let w = ventana, let e = elementos(w).filter({ papel($0) == .menuButton }).min(by: { ($0.accessibilityFrame().minY, $0.accessibilityFrame().minX) < ($1.accessibilityFrame().minY, $1.accessibilityFrame().minX) }) {
+            let f = e.accessibilityFrame(); pulsar(w.convertPoint(fromScreen: NSPoint(x: f.midX, y: f.midY)), w)
+        }
+        await pausa(700); NotificationCenter.default.removeObserver(o); return paso.hecho
+    }
+    static func guardadas(_ m: Mesa) async {
+        let c = m.central, b = c.buzon, ig = "instagram:t1"
+        // Con --respuestas archivo.json prueba también un juego de respuestas real.
+        if let a = valor("--respuestas"), let d = try? Data(contentsOf: URL(fileURLWithPath: a)), let l = try? JSONDecoder().decode([[String: String]].self, from: d) {
+            c.cambiar { x in for t in l { x.textos.append(.init(nombre: t["nombre"] ?? "", contenido: t["contenido"] ?? "", clase: .respuesta, marca: .cafe)) } }
+        }
+        await clic("Mensajes"); await clic("sofi.cafe"); let l = c.datos.textos.filter { $0.clase == .respuesta && $0.marca == .cafe }; var bien = 0
+        for t in l { b.borradores[ig] = ""; await pausa(150); if await elegir(t.nombre, en: "Respuestas guardadas"), b.borradores[ig] == t.contenido { bien += 1 } else { print("  · no llegó «\(t.nombre)»: \(b.borradores[ig]?.count ?? -1) de \(t.contenido.count) letras") } }
+        ver("Cada respuesta guardada llega completa al campo (\(bien) de \(l.count))", !l.isEmpty && bien == l.count); foto("22-respuesta-guardada")
+        b.borradores[ig] = "Con gusto.\n\n¿Para qué día?"; await pausa()
+        await elegir("Guardar lo escrito", en: "Respuestas guardadas"); let g = c.datos.textos.last
+        ver("Guarda lo escrito como respuesta de Café", c.datos.textos.filter { $0.clase == .respuesta }.count == l.count + 1 && g?.contenido == "Con gusto.\n\n¿Para qué día?" && g?.marca == .cafe && b.borradores[ig] == g?.contenido)
+        b.borradores[ig] = ""; await clic("Biblioteca"); await clic("Textos"); await pausa(); foto("23-textos"); let n = c.datos.textos.count
+        await clic("Agregar"); ver("Agrega un texto en la Biblioteca", c.datos.textos.count == n + 1 && c.datos.textos.last?.marca == .cafe); await clic("Archivos")
+    }
     static func mensajes(_ m: Mesa) async {
         let b = m.central.buzon, ig = "instagram:t1", wa = "whatsapp:SV.2"
         await clic("Mensajes"); ver("Abre Mensajes", m.seccion == .mensajes && m.conversacion == nil); foto("11-mensajes")
@@ -113,7 +147,7 @@ import NaveCore
                 await clic("Volver"); ver("Pregunta antes de descartar", m.confirmar != nil); foto("04c-pregunta"); await clic("Descartar"); ver("Descarta y conserva la original", m.editor == nil && c.publicaciones.first { $0.id == x.id }?.piezas.count == k)
                 m.elegida = x.id; await pausa(500); foto("04d-detalle"); await clic("Mover"); ver("Abre el detalle y mover", buscar("Mover") != nil); m.elegida = nil; await pausa()
             }
-            await mensajes(m); await resultados(m)
+            await mensajes(m); await guardadas(m); await resultados(m)
             for (t, s) in [("Biblioteca", Seccion.biblioteca), ("Actividad", .actividad), ("Ajustes", .ajustes)] { await clic(t); ver("Abre \(t)", m.seccion == s); foto("05-\(t)") }
             await vincular(m)
             for t in ["Mensajes y resultados", "Nube", "Horarios", "Fechas clave", "Avisos y apariencia", "Datos y respaldo", "Cuentas"] { let h = await clic(t); ver("Ajustes, \(t)", h); foto("06-\(t)") }
@@ -123,6 +157,7 @@ import NaveCore
             await clic("Listo", en: emergente()); await pausa(500); ver("Cierra el calendario", emergente() == nil)
             await clic("Horarios"); await clic("Agregar"); let h0 = elementos(ventana).first { papel($0) == .button && nombre($0).contains("m.") }.map(nombre) ?? "?"; await clic(h0); await pausa(500); foto("08-hora", emergente())
             await clic("15 minutos después", en: emergente()); ver("Mueve la hora quince minutos", buscar("12:15") != nil); await clic("Listo", en: emergente()); await pausa(400)
+            let fr = c.datos.franjas.count; await clic("Listo"); ver("Agrega la hora a los horarios de Café", c.datos.franjas.count == fr + 1 && c.datos.franjas.last.map { $0.hora == 12 && $0.minuto == 15 && $0.marca == .cafe } == true)
             await clic("Avisos y apariencia"); await clic("Oscura"); await pausa(500); ver("Cambia a oscuro", c.preferencias.apariencia == .oscuro); foto("07-oscuro")
             await clic("Calendario"); await clic("Crear"); await pausa(500)
             await clic("Abrir la biblioteca"); await pausa(700)

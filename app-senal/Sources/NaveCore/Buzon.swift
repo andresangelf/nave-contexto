@@ -67,7 +67,7 @@ public final class Buzon {
 
     private func editar(_ id: String, _ f: (inout Conversacion) -> Void) {
         guard let i = conversaciones.firstIndex(where: { $0.id == id }) else { return }
-        f(&conversaciones[i]); guardar()
+        var c = conversaciones[i]; f(&c); conversaciones[i] = c; guardar()
     }
     public func marcarLeida(_ id: String) { editar(id) { $0.leidaHasta = max($0.ultimoDelCliente ?? .distantPast, $0.leidaHasta) } }
     public func marcarSinLeer(_ id: String) { editar(id) { c in if let u = c.ultimoDelCliente { c.leidaHasta = u.addingTimeInterval(-0.001) } } }
