@@ -1,6 +1,6 @@
-# NAVE Señal: estado al 29 de diciembre de 2026, 4:45 p. m.
+# NAVE Señal: estado al 29 de diciembre de 2026, 4:50 p. m.
 
-Versión 1.3.1 instalada. La 1.3.2 está lista y probada, sin instalar. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.3.2, puesta en la Mac de Ángel. Entra al cerrar y abrir la app. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
@@ -42,7 +42,7 @@ Meta no dice la causa. Según su documentación, el número sale de la nube al c
 
 Pasa 175 comprobaciones del motor, 109 de la ventana, 16 de la nube, 44 de los mensajes de WhatsApp y 13 del registro de avisos. Ninguna usa cuentas reales.
 
-- **Sin contraseñas del Llavero, nuevo en la 1.3.2.** Una pieza que no cambia entre versiones guarda las claves, y macOS deja de preguntar en cada actualización. Se probó en esta Mac con dos versiones seguidas y datos inventados: la segunda leyó y cambió lo de la primera sin preguntar. Una copia de la app con otra firma no pudo leer nada. Al instalarla, macOS pregunta una última vez por cada clave guardada, hasta cinco. El detalle está en el README.
+- **Sin contraseñas del Llavero, nuevo en la 1.3.2.** Una pieza que no cambia entre versiones guarda las claves, y macOS deja de preguntar en cada actualización. Se probó en esta Mac con dos versiones seguidas y datos inventados: la segunda leyó y cambió lo de la primera sin preguntar. Una copia de la app con otra firma no pudo leer nada. La primera vez que se abre, macOS pregunta una última vez por cada clave guardada, hasta cinco. El detalle está en el README.
 - **Mensajes que WhatsApp no entrega.** A veces Meta avisa que llegó un mensaje sin mandar lo que dice.
   - Desde el servicio versión 8 (29 de diciembre, 4:32 p. m.) la app dice «WhatsApp no le pasó este mensaje a la app. Léelo en el celular», y `senal.avisos` anota el motivo que dé Meta. La 1.3.2 lo dice también en los que ya habían entrado.
   - Hasta esa hora pasó en 2 de 59 mensajes de clientes. En los dos era el primer mensaje de esa persona desde la última reconexión. Meta documenta el código 131060 para quien escribe por primera vez a un número que también está en el celular. La relación con la reconexión es una deducción.
@@ -118,7 +118,7 @@ Mientras tanto, los mensajes de Instagram se responden desde Instagram o Meta Bu
 
 - **Primera foto real.** El servicio de la nube que envía fotos por WhatsApp está publicado desde el 29 de diciembre, 11:13 a. m. (`senal-mensajes`, desde la versión 2). Todavía no se ha enviado una foto a un cliente, por ningún canal.
 - **LinkedIn y TikTok.** El editor ya los incluye y la app avisa a la hora. Publicar solo depende de que cada red apruebe su acceso.
-- **Instalar la 1.3.2.** Falta crear la firma local en esta Mac y abrir la versión nueva. macOS pregunta una última vez por cada clave.
+- **Primera apertura de la 1.3.2.** La firma local ya está creada en esta Mac. Falta que Ángel la abra y dé el último permiso por cada clave, y confirmar en la siguiente versión que ya no pregunta con sus claves reales.
 
 ## Límites conocidos
 
