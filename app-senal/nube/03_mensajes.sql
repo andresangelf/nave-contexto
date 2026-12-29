@@ -131,19 +131,19 @@ begin
       'hasta', case when v_n = 500 then v_hasta else greatest(v_desde, now() - interval '2 minutes') end);
 
   when 'preparar_envio' then
-    insert into senal.mensajes (id, numero_id, contacto, telefono, autor, texto, fecha, estado, envio)
+    insert into senal.mensajes (id, numero_id, contacto, telefono, autor, texto, adjuntos, fecha, estado, envio)
     select 'local:' || (datos->>'envio'), w.numero_id, datos->>'contacto', (select telefono from senal.mensajes t where t.numero_id = w.numero_id and t.contacto = datos->>'contacto' and t.telefono is not null order by fecha desc limit 1),
-           'app', datos->>'texto', now(), 'enviando', (datos->>'envio')::uuid
+           'app', datos->>'texto', coalesce(datos->'adjuntos', '[]'::jsonb), now(), 'enviando', (datos->>'envio')::uuid
     from senal.whatsapp w where w.marca = datos->>'marca'
     on conflict (envio) do nothing;
     get diagnostics v_n = row_count;
-    select jsonb_build_object('nuevo', v_n = 1, 'id', id, 'telefono', telefono, 'contacto', contacto, 'estado', estado, 'error', error) into r from senal.mensajes where envio = (datos->>'envio')::uuid;
+    select jsonb_build_object('nuevo', v_n = 1, 'id', id, 'telefono', telefono, 'contacto', contacto, 'estado', estado, 'error', error, 'adjuntos', adjuntos) into r from senal.mensajes where envio = (datos->>'envio')::uuid;
     return coalesce(r, 'null'::jsonb);
 
   when 'cerrar_envio' then
     -- Si el eco del mensaje llegó antes que esta confirmación, queda solo la versión de la app.
     delete from senal.mensajes where id = datos->>'id' and envio is null;
-    update senal.mensajes set id = coalesce(datos->>'id', id), estado = datos->>'estado', error = datos->>'error', cambio = clock_timestamp()
+    update senal.mensajes set id = coalesce(datos->>'id', id), estado = datos->>'estado', error = datos->>'error', adjuntos = coalesce(datos->'adjuntos', adjuntos), cambio = clock_timestamp()
     where envio = (datos->>'envio')::uuid and estado = 'enviando';
     return '{"ok":true}'::jsonb;
 

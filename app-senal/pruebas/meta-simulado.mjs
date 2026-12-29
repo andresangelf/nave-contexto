@@ -42,16 +42,16 @@ hilo("t_ig1", "instagram", { id: "I1", username: "sofi.cafe" }, [["I1", "", 90, 
 function llega(x) { const t = T.get(x.hilo); t.ms.push({ id: `${t.id}_m${t.ms.length}`, de: x.de ?? t.persona.id, texto: x.texto, cuando: hace(0) }); }
 const ultima = (t) => t.ms[t.ms.length - 1].cuando;
 // Nube de mentira para WhatsApp
-const W = { numeros: {}, ms: [{ id: "wamid.1", marca: "cafe", contacto: "SV.1", telefono: "50370000001", nombre: "Carla", autor: "cliente", texto: "Hola, ¿reservan mesas?", adjuntos: [], fecha: new Date(Date.now() - 600000).toISOString(), estado: null }, { id: "wamid.2", marca: "cafe", contacto: "SV.2", telefono: "50370000002", nombre: "Diego", autor: "telefono", texto: "Listo, te esperamos", adjuntos: [], fecha: new Date(Date.now() - 500000).toISOString(), estado: "enviado" }] };
+const W = { consultas: 0, numeros: {}, ms: [{ id: "wamid.1", marca: "cafe", contacto: "SV.1", telefono: "50370000001", nombre: "Carla", autor: "cliente", texto: "Hola, ¿reservan mesas?", adjuntos: [], fecha: new Date(Date.now() - 600000).toISOString(), estado: null }, { id: "wamid.2", marca: "cafe", contacto: "SV.2", telefono: "50370000002", nombre: "Diego", autor: "telefono", texto: "Listo, te esperamos", adjuntos: [], fecha: new Date(Date.now() - 500000).toISOString(), estado: "enviado" }] };
 function nube(req, c) {
   registro.push({ metodo: "POST", ruta: "nube/" + c.accion, o: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)])), archivos: {}, bytes: 0 });
   if (!req.headers["x-nave-llave"]) return { status: 401, cuerpo: { error: "Falta la llave" } };
   const f = fallas.findIndex((x) => x.ruta === c.accion); if (f >= 0) { const x = fallas.splice(f, 1)[0]; return { status: x.status ?? 409, cuerpo: { error: x.mensaje } }; }
-  const sit = () => ({ aviso: "https://ejemplo.test/avisos", verificacion: "palabra", con_clave: true, numeros: Object.keys(W.numeros).map((marca) => ({ marca })) });
+  const sit = () => ({ aviso: "https://ejemplo.test/avisos", verificacion: "palabra", con_clave: true, fotos: W.consultas > 2, numeros: Object.keys(W.numeros).map((marca) => ({ marca })) });
   if (c.accion === "whatsapp_guardar") { W.numeros[c.marca] = c.numero_id; return ok(sit()); }
-  if (c.accion === "whatsapp_situacion") return ok(sit());
+  if (c.accion === "whatsapp_situacion") { W.consultas++; return ok(sit()); }   // las dos primeras veces contesta como una nube sin actualizar
   if (c.accion === "whatsapp_leer") return ok({ mensajes: W.ms, hasta: new Date(Date.now() - 120000).toISOString().replace("Z", "123+00:00"), mas: false });
-  if (c.accion === "whatsapp_responder") { const id = "wamid." + nuevo(); W.ms.push({ id, marca: c.marca, contacto: c.contacto, telefono: null, nombre: null, autor: "app", texto: c.texto, adjuntos: [], fecha: new Date().toISOString(), estado: "entregado", envio: c.envio }); return ok({ id, estado: "enviado" }); }
+  if (c.accion === "whatsapp_responder") { const id = "wamid." + nuevo(); W.ms.push({ id, marca: c.marca, contacto: c.contacto, telefono: null, nombre: null, autor: "app", texto: c.texto, adjuntos: c.imagen ? [{ clase: "imagen", referencia: "M" + id }] : [], fecha: new Date().toISOString(), estado: "entregado", envio: c.envio }); return ok({ id, estado: "enviado", ...(c.imagen ? { referencia: "M" + id } : {}) }); }
   if (c.accion === "whatsapp_borrar") { W.ms = W.ms.filter((m) => m.contacto !== c.contacto); return ok({ borrados: 1 }); }
   return ok({ ok: true, hora: new Date().toISOString(), en_cola: 0, cuentas: [], trabajos: [] });
 }
@@ -128,9 +128,10 @@ async function proceso(req, ruta, o, arch, b, u) {
   if (req.method === "DELETE") { P.delete(ruta); V.delete(ruta); return ok({ success: true }); }
 
   if (p[0] === "PAG1" && p[1] === "messages") {
-    const a = JSON.parse(o.recipient).id, m = JSON.parse(o.message).text, t = [...T.values()].find((x) => x.persona.id === a); if (!t) return err(100, 2018001, "No matching user found");
+    const a = JSON.parse(o.recipient).id, j = JSON.parse(o.message), m = j.text ?? "", t = [...T.values()].find((x) => x.persona.id === a); if (!t) return err(100, 2018001, "No matching user found");
     const ult = [...t.ms].reverse().find((x) => x.de === a), h = (Date.now() - Date.parse(ult.cuando.replace("+0000", "Z"))) / 36e5;
     if (h > 24 && o.tag !== "HUMAN_AGENT") return err(10, 2018278, "fuera de la ventana"); if (o.tag === "HUMAN_AGENT" && h > 168) return err(10, 2018278, "fuera de la ventana");
+    if (j.attachment && (j.text !== undefined || j.attachment.type !== "image" || !arch?.filedata)) return err(100, 2018008, "adjunto mal formado"); if (!j.attachment && !m) return err(100, 2018034, "mensaje vacío");
     const id = `${t.id}_m${t.ms.length}`; t.ms.push({ id, de: "PAG1", texto: m, cuando: hace(0) }); return ok({ recipient_id: a, message_id: id });
   }
   if (p[0] === "WABA1" && p[1] === "subscribed_apps") return ok({ success: true });

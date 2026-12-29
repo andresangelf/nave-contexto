@@ -1,7 +1,7 @@
 // NAVE Señal · mensajes de WhatsApp. Atiende dos puertas: los avisos de Meta, que llegan firmados, y la app de NAVE, que trae su llave.
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 import { firmaValida, leer } from "./leer.ts";
-import { enviar, medio, type Numero } from "./whatsapp.ts";
+import { enviar, leerFoto, medio, type Numero, subir } from "./whatsapp.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const db = createClient(URL_BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -47,7 +47,8 @@ async function atender(req: Request, llave: string) {
   const numero = async () => await operar("numero", { marca: c.marca }) as Numero | null;
   const APAGADO = () => responder({ error: "WhatsApp no está activado para esta marca." }, 409);
   switch (c.accion) {
-    case "whatsapp_situacion": return responder({ ...(await operar("situacion")), aviso: AVISO });
+    // «fotos» le dice a la app que este servicio ya sabe enviarlas.
+    case "whatsapp_situacion": return responder({ ...(await operar("situacion")), aviso: AVISO, fotos: true });
     case "whatsapp_guardar": {
       if (!["cafe", "systems"].includes(c.marca) || !/^\d+$/.test(c.numero_id ?? "") || !/^\d+$/.test(c.cuenta_id ?? "") || !c.token) return responder({ error: "Faltan datos del número." }, 400);
       return responder({ ...(await operar("guardar_numero", { marca: c.marca, numero_id: c.numero_id, cuenta_id: c.cuenta_id, numero: c.numero, nombre: c.nombre, token: c.token, secreto: c.secreto })), aviso: AVISO });
@@ -57,14 +58,17 @@ async function atender(req: Request, llave: string) {
     case "whatsapp_borrar": return c.contacto ? responder(await operar("borrar", { marca: c.marca, contacto: String(c.contacto) })) : responder({ error: "Falta la persona." }, 400);
     case "whatsapp_responder": {
       const texto = String(c.texto ?? "").trim();
-      if (!esUUID(c.envio) || !texto || texto.length > 4096 || !c.contacto) return responder({ error: "El mensaje llegó incompleto." }, 400);
+      const foto = c.imagen === undefined ? undefined : leerFoto(c.imagen);
+      if (foto === null) return responder({ error: "La foto no es válida o pesa demasiado." }, 400);
+      if (!esUUID(c.envio) || (!texto && !foto) || texto.length > (foto ? 1024 : 4096) || !c.contacto) return responder({ error: "El mensaje llegó incompleto." }, 400);
       const n = await numero(); if (!n) return APAGADO();
-      const p = await operar("preparar_envio", { marca: c.marca, contacto: String(c.contacto), texto, envio: c.envio });
+      const p = await operar("preparar_envio", { marca: c.marca, contacto: String(c.contacto), texto, envio: c.envio, adjuntos: foto ? [{ clase: "imagen" }] : [] });
       // Un reintento de la app con el mismo envío no vuelve a salir.
-      if (!p?.nuevo) return p?.estado === "fallido" ? responder({ error: p.error }, 409) : responder({ id: p?.id, estado: p?.estado });
-      const r = await enviar(n, GRAPH, VERSION, p.contacto, p.telefono, texto);
-      await operar("cerrar_envio", { envio: c.envio, id: r.id, estado: r.id ? "enviado" : "fallido", error: r.error ?? null });
-      return r.id ? responder({ id: r.id, estado: "enviado" }) : responder({ error: r.error }, 409);
+      if (!p?.nuevo) return p?.estado === "fallido" ? responder({ error: p.error }, 409) : responder({ id: p?.id, estado: p?.estado, referencia: p?.adjuntos?.[0]?.referencia });
+      const s = foto ? await subir(n, GRAPH, VERSION, foto) : {};
+      const r = s.error ? { error: s.error } as { id?: string; error?: string } : await enviar(n, GRAPH, VERSION, p.contacto, p.telefono, texto, s.referencia);
+      await operar("cerrar_envio", { envio: c.envio, id: r.id, estado: r.id ? "enviado" : "fallido", error: r.error ?? null, ...(s.referencia ? { adjuntos: [{ clase: "imagen", referencia: s.referencia }] } : {}) });
+      return r.id ? responder({ id: r.id, estado: "enviado", referencia: s.referencia }) : responder({ error: r.error }, 409);
     }
     case "whatsapp_medio": {
       if (!/^[\w-]{1,120}$/.test(c.referencia ?? "")) return responder({ error: "Archivo no válido" }, 400);

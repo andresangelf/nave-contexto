@@ -1,6 +1,6 @@
-# NAVE Señal: estado al 29 de diciembre de 2026, 9:05 a. m.
+# NAVE Señal: estado al 29 de diciembre de 2026, 11:20 a. m.
 
-Versión 1.1.2, puesta en la Mac de Ángel. Empieza a usarse al cerrar y volver a abrir la app. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.2.0, puesta en la Mac de Ángel. Empieza a usarse al cerrar y volver a abrir la app. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
@@ -22,8 +22,13 @@ La app ya publica en las cuentas reales de NAVE Café. La primera publicación s
 
 ## Construido y probado solo con datos simulados
 
-Pasa 100 comprobaciones del motor, 65 de la ventana, 16 de la nube y 13 de la recepción de WhatsApp. Ninguna usa cuentas reales.
+Pasa 129 comprobaciones del motor, 92 de la ventana, 16 de la nube y 19 de los mensajes de WhatsApp. Ninguna usa cuentas reales.
 
+- **Caja de respuesta, nueva en la 1.2.0.**
+  - `/` muestra las respuestas guardadas y escribe la elegida en la caja, para editarla antes de enviar. El comando completo con un espacio también funciona. `[nombre]` se llena con el nombre de quien escribió, y Tab pasa al siguiente dato por llenar.
+  - `@` ofrece nombre, nombre completo, teléfono o usuario, y las fechas de hoy y mañana.
+  - En WhatsApp hay negrita, cursiva, tachado, código, listas y cita, con ⌘B, ⌘I y ⇧⌘X. En Facebook e Instagram los signos se quitan, porque ahí no se interpretan.
+  - Hasta 10 imágenes por respuesta: con el botón, pegadas o arrastradas. Salen en JPEG, sin la ubicación ni los datos de la cámara. En Facebook e Instagram van de la Mac a Meta. En WhatsApp pasan por la nube sin guardarse: solo queda la referencia de Meta.
 - **Publicar post, carrusel, reel y texto.** Con la cuenta real solo se ha probado una historia.
 - **Volver a vincular una página.** En Ajustes, Cuentas, cada marca tiene su botón. **Renovar** pide otra vez el permiso y conserva lo programado. **Cambiar a esta** pasa la marca a otra página y mueve lo que Facebook tenía programado. La otra marca no se toca.
 - **Responder mensajes** de Facebook e Instagram, y las respuestas guardadas, el archivo, la búsqueda y los avisos.
@@ -36,7 +41,7 @@ Pasa 100 comprobaciones del motor, 65 de la ventana, 16 de la nube y 13 de la re
 
 ## Depende de Ángel
 
-1. **Cerrar y volver a abrir la app** para pasar a la 1.1.2. macOS pedirá otra vez el permiso del Llavero, con la contraseña de la Mac: **Permitir siempre**.
+1. **Cerrar y volver a abrir la app** para pasar a la 1.2.0. macOS pedirá otra vez el permiso del Llavero, con la contraseña de la Mac: **Permitir siempre**.
 2. **Elegir la cuenta publicitaria** de cada marca. Resultados la pide la primera vez.
 3. **Destrabar los mensajes de Instagram.** Volver a enviar la verificación del negocio «Nave Company» en Meta, con el nombre legal igual al del documento y un documento oficial que muestre el nombre y la dirección juntos. Después, pedir la revisión de `instagram_manage_messages`. El detalle está en la sección siguiente.
 4. **No registrar el 2501 5032 en la API.** Saldría del celular.
@@ -72,6 +77,8 @@ Mientras tanto, los mensajes de Instagram se responden desde Instagram o Meta Bu
 
 ## Pendiente
 
+- **Fotos por WhatsApp.** La app y la base ya están listas. Falta publicar en la nube `nube/mensajes` (función `senal-mensajes`). Hasta entonces la app avisa y deja la foto en la caja.
+- **Primera foto real.** No se ha enviado ninguna a un cliente, por ningún canal.
 - **LinkedIn y TikTok.** El editor ya los incluye y la app avisa a la hora. Publicar solo depende de que cada red apruebe su acceso.
 - **Permiso del Llavero en cada actualización.** La app tiene firma local, así que macOS vuelve a preguntar con cada versión nueva, una vez por cada clave. Se puede reducir a una sola pregunta guardándolas juntas.
 

@@ -20,17 +20,34 @@ export function motivo(e: any, http: number): Error_ {
   return { mensaje: CODIGOS[c] ?? (http >= 500 ? "WhatsApp no confirmó el envío. Revisa la conversación antes de repetirlo." : `WhatsApp respondió: ${e?.error_data?.details ?? e?.message ?? `error ${http}`}`), dudoso: http >= 500 && !CODIGOS[c] };
 }
 
-export async function enviar(n: Numero, base: string, version: string, contacto: string, telefono: string | null, texto: string): Promise<{ id?: string; error?: string }> {
+export async function enviar(n: Numero, base: string, version: string, contacto: string, telefono: string | null, texto: string, foto?: string): Promise<{ id?: string; error?: string }> {
   const destino = telefono ? { to: telefono } : /^\d+$/.test(contacto) ? { to: contacto } : { recipient: contacto };
   let r: Response;
   try {
     r = await fetch(`${base}/${version}/${n.numero_id}/messages`, { method: "POST", headers: { Authorization: `Bearer ${n.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", ...destino, type: "text", text: { preview_url: true, body: texto } }), signal: AbortSignal.timeout(25_000) });
+      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", ...destino, ...(foto ? { type: "image", image: { id: foto, ...(texto ? { caption: texto } : {}) } } : { type: "text", text: { preview_url: true, body: texto } }) }), signal: AbortSignal.timeout(25_000) });
   } catch { return { error: "WhatsApp no confirmó el envío. Revisa la conversación antes de repetirlo." }; }
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j?.error) return { error: motivo(j?.error, r.status).mensaje };
   const id = j?.messages?.[0]?.id;
   return id ? { id } : { error: "WhatsApp no confirmó el envío. Revisa la conversación antes de repetirlo." };
+}
+
+/// Entrega la foto a WhatsApp y devuelve su referencia. Aquí solo pasa por memoria: no se guarda.
+export async function subir(n: Numero, base: string, version: string, foto: Uint8Array): Promise<{ referencia?: string; error?: string }> {
+  const f = new FormData(); f.set("messaging_product", "whatsapp"); f.set("type", "image/jpeg"); f.set("file", new Blob([foto as BlobPart], { type: "image/jpeg" }), "foto.jpg");
+  let r: Response;
+  try { r = await fetch(`${base}/${version}/${n.numero_id}/media`, { method: "POST", headers: { Authorization: `Bearer ${n.token}` }, body: f, signal: AbortSignal.timeout(40_000) }); }
+  catch { return { error: "WhatsApp no recibió la foto. No se envió nada." }; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j?.id) return { error: r.status >= 500 ? "WhatsApp no recibió la foto. No se envió nada." : motivo(j?.error, r.status).mensaje };
+  return { referencia: String(j.id) };
+}
+
+/// La foto llega en base64. Solo se acepta JPEG de hasta 5 MB, que es lo que admite WhatsApp.
+export function leerFoto(t: unknown): Uint8Array | null {
+  if (typeof t !== "string" || t.length < 8 || t.length > 7_000_000) return null;
+  try { const b = Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); return b.length <= 5_000_000 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b : null; } catch { return null; }
 }
 
 export async function medio(n: Numero, base: string, version: string, id: string): Promise<{ bytes?: ArrayBuffer; mime?: string; error?: string }> {

@@ -26,7 +26,10 @@ import NaveCore
         let l = elementos(w ?? ventana), m = l.filter { let r = papel($0); return r == .button || r == .checkBox || r == .radioButton || r == .textField || r == .textArea || r == .popUpButton || r == .menuButton }
         return m.first { nombre($0) == t } ?? m.first { nombre($0).hasPrefix(t) } ?? l.first { nombre($0) == t }
     }
-    static func pausa(_ ms: Int = 300) async { try? await Task.sleep(for: .milliseconds(ms)) }
+    /// Cada paso pasa por el ciclo de eventos, como una tecla o un clic de verdad. Sin eso, «deshacer» junta varios pasos en uno.
+    static func pausa(_ ms: Int = 300) async {
+        if let e = NSEvent.otherEvent(with: .applicationDefined, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil, subtype: 0, data1: 0, data2: 0) { NSApp.postEvent(e, atStart: false) }
+        try? await Task.sleep(for: .milliseconds(ms)) }
     static func pulsar(_ p: NSPoint, _ w: NSWindow) {
         func ev(_ t: NSEvent.EventType) -> NSEvent { NSEvent.mouseEvent(with: t, location: p, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: t == .leftMouseDown ? 1 : 0)! }
         NSApp.postEvent(ev(.leftMouseUp), atStart: false); w.sendEvent(ev(.leftMouseDown))
@@ -72,7 +75,7 @@ import NaveCore
             c.cambiar { x in for t in l { x.textos.append(.init(nombre: t["nombre"] ?? "", contenido: t["contenido"] ?? "", clase: .respuesta, marca: .cafe)) } }
         }
         await clic("Mensajes"); await clic("sofi.cafe"); let l = c.datos.textos.filter { $0.clase == .respuesta && $0.marca == .cafe }; var bien = 0
-        for t in l { b.borradores[ig] = ""; await pausa(150); if await elegir(t.nombre, en: "Respuestas guardadas"), b.borradores[ig] == t.contenido { bien += 1 } else { print("  · no llegó «\(t.nombre)»: \(b.borradores[ig]?.count ?? -1) de \(t.contenido.count) letras") } }
+        for t in l { b.borradores[ig] = ""; await pausa(150); if await elegir(t.nombre, en: "Respuestas guardadas"), b.borradores[ig] == Atajos.preparar(t.contenido, para: b.conversacion(ig)!, ahora: Date()) { bien += 1 } else { print("  · no llegó «\(t.nombre)»: \(b.borradores[ig]?.count ?? -1) de \(t.contenido.count) letras") } }
         ver("Cada respuesta guardada llega completa al campo (\(bien) de \(l.count))", !l.isEmpty && bien == l.count); foto("22-respuesta-guardada")
         b.borradores[ig] = "Con gusto.\n\n¿Para qué día?"; await pausa()
         await elegir("Guardar lo escrito", en: "Respuestas guardadas"); let g = c.datos.textos.last
@@ -98,6 +101,58 @@ import NaveCore
         m.confirmarBorrar(b.conversacion("facebook:t2")!); await pausa(500); foto("14-borrar"); await clic("Borrar"); await pausa(500); ver("Borra solo después de confirmar", b.conversacion("facebook:t2") == nil)
         await clic("Systems"); ver("Cada marca ve solo lo suyo", b.de(.systems).isEmpty && m.conversacion == nil); foto("15-systems"); await clic("Café")
         m.seccion = .calendario; m.abrir(ig); await pausa(500); ver("Un aviso abre su conversación", m.seccion == .mensajes && m.conversacion == ig)
+    }
+    static func tecla(_ codigo: UInt16, _ letra: String, _ mod: NSEvent.ModifierFlags = []) async {
+        guard let w = ventana, let e = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: mod, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, characters: letra, charactersIgnoringModifiers: letra, isARepeat: false, keyCode: codigo) else { return }
+        if mod.contains(.command) { if !w.performKeyEquivalent(with: e), NSApp.mainMenu?.performKeyEquivalent(with: e) != true { print("  · nadie atendió ⌘\(letra)") } } else { w.sendEvent(e) }
+        await pausa(200)
+    }
+    static func enfocar() async -> CajaRespuesta.Editor? {
+        if let t = elementos(ventana).first(where: { papel($0) == .textArea }), let w = ventana { let f = t.accessibilityFrame(); w.makeFirstResponder(w.contentView?.superview?.hitTest(w.convertPoint(fromScreen: NSPoint(x: f.midX, y: f.midY)))); await pausa() }
+        return ventana?.firstResponder as? CajaRespuesta.Editor
+    }
+    /// «/», «@», formato y fotos, con el teclado de verdad.
+    static func atajos(_ m: Mesa) async {
+        let c = m.central, b = c.buzon, wa = "whatsapp:SV.1", ig = "instagram:t1"
+        func guardar(_ n: String, _ t: String) { if !c.datos.textos.contains(where: { $0.nombre == n }) { c.cambiar { $0.textos.append(.init(nombre: n, contenido: t, clase: .respuesta, marca: .cafe)) } } }
+        guardar("/precios · Salas y precios", "Tenemos cuatro opciones:\n\n• *Sala 1:* de 2 a 4 personas"); guardar("/pago · Pago y factura", "Puedes pagar en el café."); guardar("/recordatorio · Antes de la reserva", "¡Hola, [nombre]! Tu sala *[sala]* es el [fecha].")
+        func texto(_ q: String) -> String { let t = c.datos.textos.first { $0.nombre.hasPrefix(q + " ") }!; return Atajos.preparar(t.contenido, para: b.conversacion(wa)!, ahora: Date()) }
+        await clic("Mensajes"); await clic("Todos"); await clic("Carla Menjívar"); b.borradores[wa] = ""; await pausa()
+        guard let e = await enfocar(), let k = e.caja else { ver("El campo de respuesta recibe el teclado", false); return }
+        let antes = b.conversacion(wa)!.mensajes.count
+        await escribir("/"); ver("Al escribir / aparecen las respuestas", k.abierta && k.opciones.count >= 3 && k.buscado?.signo == "/"); foto("24-comandos")
+        await escribir("pre"); ver("Filtra mientras se escribe", k.abierta && k.opciones.first?.clave == "/precios"); foto("25-comando-filtrado")
+        await tecla(36, "\r"); ver("Retorno escribe la respuesta en la caja, sin enviarla", b.borradores[wa] == texto("/precios") && !k.abierta && b.conversacion(wa)!.mensajes.count == antes); foto("26-comando-escrito")
+        await escribir(" Listo"); ver("Queda lista para editar", b.borradores[wa] == texto("/precios") + " Listo")
+let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(du, with: nil); await pausa(150) }
+        await deshacer(); ver("Deshacer quita lo último escrito", b.borradores[wa] == texto("/precios"))
+        b.borradores[wa] = ""; await pausa(); await escribir("Buenas. "); await escribir("/pago"); await tecla(36, "\r"); ver("Un comando también funciona a media respuesta", b.borradores[wa] == "Buenas. " + texto("/pago"))
+        await deshacer(); print("  · tras deshacer: «\(b.borradores[wa] ?? "")»"); ver("Deshacer quita la respuesta y conserva lo anterior", b.borradores[wa]?.hasPrefix("Buenas. ") == true && b.borradores[wa]?.contains("Puedes") == false)
+        b.borradores[wa] = ""; await pausa(); await escribir("/pago "); ver("Un comando completo se escribe solo al pulsar espacio", b.borradores[wa] == texto("/pago"))
+        b.borradores[wa] = ""; await pausa(); await escribir("/"); let p0 = k.opciones[0].id; await tecla(125, "\u{F701}"); let uno = k.elegida; await tecla(126, "\u{F700}"); await tecla(126, "\u{F700}"); ver("Las flechas cambian la elegida", uno == 1 && k.elegida == k.opciones.count - 1 && k.opciones[0].id == p0); foto("27-flechas")
+        await tecla(53, "\u{1B}"); ver("Escape cierra la lista y deja lo escrito", !k.abierta && b.borradores[wa] == "/"); await escribir("pa"); ver("Después de Escape no vuelve a abrirse sola", !k.abierta && b.borradores[wa] == "/pa")
+        b.borradores[wa] = ""; await pausa(); await escribir("Hola, @"); ver("Al escribir @ aparecen los datos de quien escribió", k.abierta && k.opciones.map(\.texto).prefix(3) == ["Carla", "Carla Menjívar", "+503 7000 0001"]); foto("28-datos")
+        await tecla(36, "\r"); ver("Escribe el nombre", b.borradores[wa] == "Hola, Carla"); await escribir(". Nos vemos el @mañana "); ver("Un dato completo también se escribe con espacio", b.borradores[wa] == "Hola, Carla. Nos vemos el \(Formato.con("EEEE d 'de' MMMM", Date().mas(1))) ")
+        b.borradores[wa] = ""; await pausa(); await escribir("/recordatorio "); let r = texto("/recordatorio")
+        ver("El nombre se llena solo y lo que falta queda seleccionado", b.borradores[wa] == r && r.contains("Hola, Carla") && (e.string as NSString).substring(with: e.selectedRange()) == "[sala]"); foto("29-por-llenar")
+        await escribir("Sala 2"); await tecla(48, "\t"); ver("Tab pasa a lo siguiente que falta", b.borradores[wa]?.contains("*Sala 2*") == true && (e.string as NSString).substring(with: e.selectedRange()) == "[fecha]")
+        b.borradores[wa] = ""; await pausa(); await escribir("Te esperamos mañana"); e.setSelectedRange(NSRange(location: 13, length: 6)); await tecla(11, "b", .command); ver("⌘B pone negrita", b.borradores[wa] == "Te esperamos *mañana*")
+        await clic("Cursiva"); print("  · tras Cursiva: «\(b.borradores[wa] ?? "")» \(e.selectedRange())"); ver("El botón Cursiva se suma", b.borradores[wa] == "Te esperamos *_mañana_*"); let f = e.textStorage?.attribute(.font, at: 16, effectiveRange: nil) as? NSFont; ver("La caja muestra el formato", f != nil && f != Letra.nsStd(15))
+        await tecla(11, "b", .command); ver("⌘B otra vez la quita", b.borradores[wa] == "Te esperamos _mañana_"); await tecla(34, "i", .command); ver("⌘I también", b.borradores[wa] == "Te esperamos mañana")
+        b.borradores[wa] = "*Sala 2*\nUna línea con ~error~ y `código`"; await pausa(); await clic("Lista"); ver("El botón Lista agrega la viñeta", b.borradores[wa]?.hasSuffix("\n- Una línea con ~error~ y `código`") == true); foto("30-formato")
+        // Fotos: pegar y soltar usan la misma lectura; aquí con un portapapeles propio, para no tocar el tuyo.
+        guard let u = valor("--medios").flatMap({ try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: $0), includingPropertiesForKeys: nil) })?.first(where: { Medios.extensionesImagen.contains($0.pathExtension.lowercased()) }) else { return }
+        let pp = NSPasteboard.withUniqueName(); pp.clearContents(); pp.writeObjects([u as NSURL]); let a1 = CajaRespuesta.Editor.fotos(pp); pp.clearContents(); pp.setString("hola", forType: .string); let a2 = CajaRespuesta.Editor.fotos(pp)
+        pp.clearContents(); if let i = NSImage(contentsOf: u)?.tiffRepresentation { pp.setData(i, forType: .tiff) }; let a3 = CajaRespuesta.Editor.fotos(pp); pp.releaseGlobally()
+        ver("Reconoce fotos copiadas y no confunde el texto", a1.map(\.lastPathComponent) == [u.lastPathComponent] && a2.isEmpty && a3.count == 1)
+        k.recibir([u, u]); await pausa(1500); ver("Adjunta las fotos a la respuesta", b.imagenes[wa]?.count == 2); foto("31-fotos"); await clic("Quitar la foto"); ver("Quita una foto", b.imagenes[wa]?.count == 1)
+        b.imagenes[wa] = nil; b.borradores[wa] = ""
+        if valor("--meta") != nil {
+            await clic("sofi.cafe"); await pausa(); ver("El formato solo aparece en WhatsApp", buscar("Negrita") == nil)
+            guard let e2 = await enfocar() else { ver("La otra conversación recibe el teclado", false); return }
+            e2.caja?.recibir([u]); await pausa(1200); await escribir("Así se ve hoy"); let n = b.conversacion(ig)!.mensajes.count; await clic("Enviar"); await pausa(1500); let l = b.conversacion(ig)!.mensajes.suffix(2)
+            ver("Envía la foto y después el texto", b.conversacion(ig)!.mensajes.count == n + 2 && l.first?.adjuntos.first?.clase == .imagen && l.last?.texto == "Así se ve hoy" && l.allSatisfy { $0.estado == .enviado } && b.imagenes[ig] == nil); foto("32-foto-enviada")
+        }
     }
     static func vincular(_ m: Mesa) async {
         guard valor("--meta") != nil else { return }
@@ -147,7 +202,7 @@ import NaveCore
                 await clic("Volver"); ver("Pregunta antes de descartar", m.confirmar != nil); foto("04c-pregunta"); await clic("Descartar"); ver("Descarta y conserva la original", m.editor == nil && c.publicaciones.first { $0.id == x.id }?.piezas.count == k)
                 m.elegida = x.id; await pausa(500); foto("04d-detalle"); await clic("Mover"); ver("Abre el detalle y mover", buscar("Mover") != nil); m.elegida = nil; await pausa()
             }
-            await mensajes(m); await guardadas(m); await resultados(m)
+            await mensajes(m); await guardadas(m); await atajos(m); await resultados(m)
             for (t, s) in [("Biblioteca", Seccion.biblioteca), ("Actividad", .actividad), ("Ajustes", .ajustes)] { await clic(t); ver("Abre \(t)", m.seccion == s); foto("05-\(t)") }
             await vincular(m)
             for t in ["Mensajes y resultados", "Nube", "Horarios", "Fechas clave", "Avisos y apariencia", "Datos y respaldo", "Cuentas"] { let h = await clic(t); ver("Ajustes, \(t)", h); foto("06-\(t)") }

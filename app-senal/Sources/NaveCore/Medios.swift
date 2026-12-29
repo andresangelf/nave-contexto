@@ -107,6 +107,18 @@ public enum Medios {
             c.draw(cg, in: CGRect(x: (lienzo.width - w * e) / 2, y: (lienzo.height - h * e) / 2, width: w * e, height: h * e))
         }
         guard let final = c.makeImage() else { throw ErrorNave("No se pudo preparar la imagen.") }
+        return try guardarJPEG(final, pesoMaximo: pesoMaximo, destino: destino)
+    }
+    /// Una foto para un mensaje: completa, sin agrandarla, sobre blanco si era transparente. Los datos de la cámara y la ubicación no pasan.
+    public static func prepararFoto(_ u: URL, ladoMaximo: Int, pesoMaximo: Int64, destino: URL) throws -> Int64 {
+        guard let cg = imagen(u, maximo: ladoMaximo) else { throw ErrorNave("No se pudo abrir la imagen.") }
+        let r = CGRect(x: 0, y: 0, width: cg.width, height: cg.height)
+        guard let c = CGContext(data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw ErrorNave("No hay memoria para preparar la imagen.") }
+        c.setFillColor(color("FFFFFF")); c.fill(r); c.draw(cg, in: r)
+        guard let final = c.makeImage() else { throw ErrorNave("No se pudo preparar la imagen.") }
+        return try guardarJPEG(final, pesoMaximo: pesoMaximo, destino: destino)
+    }
+    private static func guardarJPEG(_ final: CGImage, pesoMaximo: Int64, destino: URL) throws -> Int64 {
         for calidad in [0.92, 0.85, 0.78, 0.7, 0.6, 0.5] {
             let d = NSMutableData()
             guard let t = CGImageDestinationCreateWithData(d, UTType.jpeg.identifier as CFString, 1, nil) else { break }

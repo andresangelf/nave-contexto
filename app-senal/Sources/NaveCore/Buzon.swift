@@ -17,6 +17,8 @@ public final class Buzon {
     @ObservationIgnored private var consultaNegocio: [Marca: Date] = [:]
     public private(set) var situacion: SituacionWhatsApp?
     public var borradores: [String: String] = [:]
+    /// Fotos que acompañan al borrador, ya preparadas. Viven en una carpeta temporal.
+    public var imagenes: [String: [URL]] = [:]
 
     /// La pantalla de mensajes está a la vista: se revisa más seguido.
     @ObservationIgnored public var atento = false
@@ -220,25 +222,56 @@ public final class Buzon {
         return u
     }
 
+    /// Texto y fotos en una sola respuesta. Con una foto, WhatsApp lleva el texto al pie; en lo demás cada foto es un mensaje y el texto va al final.
     @discardableResult
-    public func responder(_ id: String, _ texto: String) async -> Bool {
+    public func responder(_ id: String, _ texto: String, imagenes: [URL] = []) async -> Bool {
         let t = texto.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty, let c = conversacion(id) else { return false }
-        guard c.canal.largo(t) <= c.canal.maximo else { central.decir("El mensaje pasa del máximo de \(c.canal.nombre).", error: true); return false }
+        guard !t.isEmpty || !imagenes.isEmpty, let c = conversacion(id) else { return false }
+        guard c.canal.largo(t) <= c.canal.maximo else { devolver(id, t, imagenes); central.decir("El mensaje pasa del máximo de \(c.canal.nombre).", error: true); return false }
         let porPersona: Bool
         switch c.ventana(central.ahora()) {
         case .abierta: porPersona = false
         case .persona: porPersona = true
-        case .cerrada, .sinMensajes: central.decir("Ya no se puede responder por \(c.canal.nombre) hasta que la persona escriba otra vez.", error: true); return false
+        case .cerrada, .sinMensajes: devolver(id, t, imagenes); central.decir("Ya no se puede responder por \(c.canal.nombre) hasta que la persona escriba otra vez.", error: true); return false
         }
-        let envio = UUID(), local = "local:\(envio.uuidString)"
-        editar(id) { $0.unir([Mensaje(id: local, autor: .app, texto: t, fecha: central.ahora(), estado: .enviando)]); if let u = $0.ultimoDelCliente { $0.leidaHasta = max($0.leidaHasta, u) } }
+        // Una nube sin actualizar mandaría el texto y perdería la foto: se comprueba antes.
+        if c.canal == .whatsapp, !imagenes.isEmpty, situacion?.fotos != true {
+            await revisarWhatsApp()
+            guard situacion?.fotos == true else { devolver(id, t, imagenes); central.decir(situacion == nil ? "No se pudo consultar la nube. La foto sigue en la caja." : "La nube todavía no envía fotos por WhatsApp. La foto sigue en la caja.", error: true); return false }
+        }
+        let alPie = c.canal == .whatsapp && imagenes.count == 1 && c.canal.largo(t) <= Self.maximoAlPie
+        let partes: [(texto: String, imagen: URL?)] = alPie ? [(t, imagenes[0])] : imagenes.map { ("", $0) } + (t.isEmpty ? [] : [(t, nil)])
+        for (i, p) in partes.enumerated() where !(await enviar(id, c, p.texto, p.imagen, porPersona: porPersona)) {
+            // Lo que faltaba por salir vuelve a la caja, para no mandar una respuesta a medias.
+            let resto = partes[(i + 1)...]; devolver(id, resto.last?.texto ?? "", resto.compactMap(\.imagen)); return false
+        }
+        return true
+    }
+    public static let maximoAlPie = 1024
+    /// Regresa a la caja lo que no salió, sin pisar lo que ya se esté escribiendo.
+    public func devolver(_ id: String, _ texto: String, _ fotos: [URL]) {
+        let f = fotos.filter { FileManager.default.fileExists(atPath: $0.path) }
+        if !f.isEmpty { imagenes[id] = f + (imagenes[id] ?? []) }
+        if !texto.isEmpty { let ya = borradores[id] ?? ""; borradores[id] = ya.isEmpty ? texto : texto + "\n" + ya }
+    }
+    /// Copia una foto lista para enviar: derecha, sin datos de ubicación, en JPEG y con el peso que aceptan los tres canales.
+    public nonisolated static func prepararFoto(_ u: URL, en carpeta: URL) throws -> URL {
+        try FileManager.default.createDirectory(at: carpeta, withIntermediateDirectories: true)
+        let d = carpeta.appendingPathComponent("foto-\(UUID().uuidString).jpg")
+        _ = try Medios.prepararFoto(u, ladoMaximo: 2048, pesoMaximo: 3_000_000, destino: d)
+        return d
+    }
+
+    private func enviar(_ id: String, _ c: Conversacion, _ t: String, _ imagen: URL?, porPersona: Bool) async -> Bool {
+        let envio = UUID(), local = "local:\(envio.uuidString)", fotos = imagen.map { [Adjunto(clase: .imagen, url: $0.absoluteString)] } ?? []
+        editar(id) { $0.unir([Mensaje(id: local, autor: .app, texto: t, fecha: central.ahora(), adjuntos: fotos, estado: .enviando)]); if let u = $0.ultimoDelCliente { $0.leidaHasta = max($0.leidaHasta, u) } }
         do {
-            let final = c.canal == .whatsapp ? try await central.nube().responderWhatsApp(c.marca, contacto: c.persona, texto: t, envio: envio)
-                                             : try await mensajero(c.marca).responder(c.persona, t, porPersona: porPersona)
+            let final: String; var referencia: String?
+            if c.canal == .whatsapp { (final, referencia) = try await central.nube().responderWhatsApp(c.marca, contacto: c.persona, texto: t, imagen: imagen.map { try Data(contentsOf: $0) }, envio: envio) }
+            else { final = try await mensajero(c.marca).responder(c.persona, t, imagen: imagen, porPersona: porPersona) }
             editar(id) { x in
                 guard let i = x.mensajes.firstIndex(where: { $0.id == local }) else { return }
-                var m = x.mensajes.remove(at: i); m.id = final; m.estado = .enviado
+                var m = x.mensajes.remove(at: i); m.id = final; m.estado = .enviado; if let referencia, !m.adjuntos.isEmpty { m.adjuntos[0].referencia = referencia }
                 // Si la lectura llegó antes que la confirmación, el mensaje ya está: solo se corrige quién lo escribió.
                 if let j = x.mensajes.firstIndex(where: { $0.id == final }) { x.mensajes[j].autor = .app } else { x.mensajes.append(m); x.mensajes.sort { $0.fecha < $1.fecha } }
             }
@@ -254,6 +287,8 @@ public final class Buzon {
 
     /// Abre un archivo recibido. Los de WhatsApp pasan por la nube; los de Meta traen una dirección temporal.
     public func adjunto(_ a: Adjunto, marca: Marca) async throws -> Data {
+        // Una foto recién enviada se muestra desde la copia de esta Mac mientras exista.
+        if let u = a.local { if let d = try? Data(contentsOf: u) { return d }; if a.referencia == nil { throw ErrorNave("La copia de esta foto ya no está en la Mac.") } }
         if let r = a.referencia { return try await central.nube().medioWhatsApp(marca, r) }
         guard let u = a.url.flatMap(URL.init), u.scheme == "https" else { throw ErrorNave("El archivo no trae dirección.") }
         let (d, r) = try await URLSession.shared.data(from: u)

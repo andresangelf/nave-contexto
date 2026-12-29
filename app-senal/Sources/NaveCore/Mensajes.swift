@@ -6,9 +6,9 @@ public enum Canal: String, Codable, CaseIterable, Identifiable, Sendable {
     case whatsapp, facebook, instagram
     public var id: String { rawValue }
     public var nombre: String { ["whatsapp": "WhatsApp", "facebook": "Facebook", "instagram": "Instagram"][rawValue]! }
-    /// Largo máximo de una respuesta. Instagram lo mide en bytes: una tilde cuenta doble.
+    /// Largo máximo de una respuesta. Instagram lo mide en bytes: una tilde cuenta doble. WhatsApp, como la nube: un emoji cuenta dos o más.
     public var maximo: Int { self == .whatsapp ? 4096 : (self == .facebook ? 2000 : 1000) }
-    public func largo(_ t: String) -> Int { self == .instagram ? t.utf8.count : t.count }
+    public func largo(_ t: String) -> Int { self == .instagram ? t.utf8.count : (self == .whatsapp ? t.utf16.count : t.count) }
 }
 
 public struct Adjunto: Codable, Hashable, Sendable {
@@ -19,6 +19,8 @@ public struct Adjunto: Codable, Hashable, Sendable {
     public var url: String?
     public var nombre: String?
     public var referencia: String?      // en WhatsApp el archivo se pide a la nube con este dato
+    /// La copia de una foto que salió de esta app.
+    public var local: URL? { url.flatMap(URL.init).flatMap { $0.isFileURL && $0.standardizedFileURL.path.hasPrefix(FileManager.default.temporaryDirectory.standardizedFileURL.path) ? $0 : nil } }
     public init(clase: Clase, url: String? = nil, nombre: String? = nil, referencia: String? = nil) { self.clase = clase; self.url = url; self.nombre = nombre; self.referencia = referencia }
 }
 
@@ -161,11 +163,12 @@ public struct MensajeroMeta: Sendable {
     }
 
     /// Responde. Pasadas las 24 horas usa la etiqueta de atención por una persona, que Meta debe habilitar en la app.
-    public func responder(_ persona: String, _ texto: String, porPersona: Bool) async throws -> String {
+    /// Un mensaje lleva texto o una foto, nunca los dos. La foto va directo de esta Mac a Meta.
+    public func responder(_ persona: String, _ texto: String, imagen: URL? = nil, porPersona: Bool) async throws -> String {
         func json(_ o: Any) throws -> String { String(decoding: try JSONSerialization.data(withJSONObject: o), as: UTF8.self) }
-        var p = ["recipient": try json(["id": persona]), "message": try json(["text": texto]), "messaging_type": porPersona ? "MESSAGE_TAG" : "RESPONSE"]
+        var p = ["recipient": try json(["id": persona]), "message": try json(imagen == nil ? ["text": texto] : ["attachment": ["type": "image", "payload": ["is_reusable": false]] as [String: Any]]), "messaging_type": porPersona ? "MESSAGE_TAG" : "RESPONSE"]
         if porPersona { p["tag"] = "HUMAN_AGENT" }
-        let r = try await graph.post("\(cuenta.paginaID)/messages", p)
+        let r = if let imagen { try await graph.postArchivos("\(cuenta.paginaID)/messages", p, archivos: [("filedata", imagen, "image/jpeg")]) } else { try await graph.post("\(cuenta.paginaID)/messages", p) }
         guard let id = r["message_id"] as? String else { throw ErrorNave("Meta no confirmó el envío. Revisa la conversación antes de repetirlo.", dudoso: true) }
         return id
     }
@@ -184,12 +187,13 @@ public struct SituacionWhatsApp: Sendable, Equatable {
     public var conClave: Bool
     public var marcas: [Marca]
     public var ultimo: Date?
+    public var fotos = false             // la nube ya sabe enviar fotos
 }
 
 extension Nube {
     private func situacion(_ r: [String: Any]) -> SituacionWhatsApp {
         .init(aviso: r["aviso"] as? String ?? "", verificacion: r["verificacion"] as? String ?? "", conClave: r["con_clave"] as? Bool ?? false,
-              marcas: (r["numeros"] as? [[String: Any]] ?? []).compactMap { ($0["marca"] as? String).flatMap(Marca.init) }, ultimo: Self.fecha(r["ultimo"]))
+              marcas: (r["numeros"] as? [[String: Any]] ?? []).compactMap { ($0["marca"] as? String).flatMap(Marca.init) }, ultimo: Self.fecha(r["ultimo"]), fotos: r["fotos"] as? Bool ?? false)
     }
     public func situacionWhatsApp() async throws -> SituacionWhatsApp { situacion(try await llamar("whatsapp_situacion")) }
 
@@ -212,10 +216,13 @@ extension Nube {
         return (a, Self.fecha(r["hasta"]), r["mas"] as? Bool ?? false)
     }
 
-    public func responderWhatsApp(_ m: Marca, contacto: String, texto: String, envio: UUID) async throws -> String {
-        let r = try await llamar("whatsapp_responder", ["marca": m.rawValue, "contacto": contacto, "texto": texto, "envio": envio.uuidString.lowercased()])
+    /// La foto pasa por la nube hacia WhatsApp sin guardarse. Devuelve la referencia para volver a verla.
+    public func responderWhatsApp(_ m: Marca, contacto: String, texto: String, imagen: Data? = nil, envio: UUID) async throws -> (id: String, referencia: String?) {
+        var c: [String: Any] = ["marca": m.rawValue, "contacto": contacto, "texto": texto, "envio": envio.uuidString.lowercased()]
+        if let imagen { c["imagen"] = imagen.base64EncodedString() }
+        let r = try await llamar("whatsapp_responder", c)
         guard let id = r["id"] as? String else { throw ErrorNave("WhatsApp no confirmó el envío. Revisa la conversación antes de repetirlo.", dudoso: true) }
-        return id
+        return (id, r["referencia"] as? String)
     }
     public func borrarWhatsApp(_ m: Marca, contacto: String) async throws { try await llamar("whatsapp_borrar", ["marca": m.rawValue, "contacto": contacto]) }
     public func medioWhatsApp(_ m: Marca, _ referencia: String) async throws -> Data { try await llamarBytes("whatsapp_medio", ["marca": m.rawValue, "referencia": referencia]) }

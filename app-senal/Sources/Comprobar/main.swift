@@ -8,6 +8,14 @@ setvbuf(stdout, nil, _IOLBF, 0)
 let muestras = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? ".")
 let M = "http://127.0.0.1:8099"
 nonisolated(unsafe) var bien = 0, mal = 0
+@MainActor func fueraDePlazo(_ b: Buzon, _ vieja: Conversacion) async throws {
+    let no = await b.responder(vieja.id, "No se pierde"); ver("Mensajes: si ya no se puede responder, el texto vuelve a la caja", !no && b.borradores[vieja.id] == "No se pierde"); b.borradores = [:]
+}
+func pintar(_ u: URL, _ w: Int, _ h: Int) throws {
+    let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    for i in 0..<40 { c.setFillColor(CGColor(srgbRed: Double(i % 5) / 5, green: Double(i % 7) / 7, blue: Double(i % 3) / 3, alpha: 1)); c.fill(CGRect(x: i * w / 40, y: i * h / 60, width: w / 9, height: h / 3)) }
+    let d = CGImageDestinationCreateWithURL(u as CFURL, "public.png" as CFString, 1, nil)!; CGImageDestinationAddImage(d, c.makeImage()!, nil); if !CGImageDestinationFinalize(d) { throw ErrorNave("no pintó") }
+}
 func ver(_ n: String, _ c: Bool, _ d: @autoclosure () -> Any = "") { if c { bien += 1; print("✓ \(n)") } else { mal += 1; print("✗ FALLA \(n)  \(d())") } }
 func registro() async -> [[String: Any]] { let (d, _) = try! await URLSession.shared.data(from: URL(string: "\(M)/_registro")!); return (try? JSONSerialization.jsonObject(with: d)) as? [[String: Any]] ?? [] }
 func limpiar() async { _ = try? await URLSession.shared.data(from: URL(string: "\(M)/_limpiar")!) }
@@ -198,12 +206,59 @@ do {
     ver("Mensajes: entre 1 y 7 días usa la etiqueta de atención personal", opcion(g, "PAG1/messages", "tag") == "HUMAN_AGENT")
     await fallar(["ruta": "messages", "code": 10, "sub": 2018278, "mensaje": "x"]); let f = await b.responder(c.id, "Otro"); c = b.conversacion(c.id)!
     ver("Mensajes: si Meta lo rechaza, se ve por qué", !f && c.ultimo?.estado == .fallido && c.ultimo?.error?.contains("Pasó el tiempo") == true, c.ultimo as Any)
+    // Fotos: una por mensaje y el texto al final
+    let cruda = raiz.appendingPathComponent("prueba.png"); try pintar(cruda, 3000, 2000); let carpetaFotos = FileManager.default.temporaryDirectory.appendingPathComponent("nave-fotos-\(UUID().uuidString)")
+    let f1 = try Buzon.prepararFoto(cruda, en: carpetaFotos), f2 = try Buzon.prepararFoto(cruda, en: carpetaFotos), lista = Medios.imagen(f1, maximo: 9000)
+    ver("Fotos: quedan en JPEG, con un lado de hasta 2048", f1.pathExtension == "jpg" && lista?.width == 2048 && abs((lista?.height ?? 0) - 1366) < 3, [lista?.width, lista?.height])
+    b.descartar(c.ultimo!.id, de: c.id); await limpiar(); let conFotos = await b.responder(c.id, "Este es el menú", imagenes: [f1, f2]); g = await registro(); c = b.conversacion(c.id)!
+    let envios = g.filter { $0["ruta"] as? String == "PAG1/messages" }
+    ver("Fotos: Facebook recibe cada foto y después el texto", conFotos && envios.count == 3 && ((envios[0]["archivos"] as? [String: Any])?["filedata"] as? Int ?? 0) > 1000 && (envios[2]["archivos"] as? [String: Any])?.isEmpty == true && c.mensajes.suffix(3).map(\.adjuntos.count) == [1, 1, 0] && c.ultimo?.texto == "Este es el menú", envios.map { $0["archivos"] ?? "" })
+    let vista = try await b.adjunto(c.mensajes[c.mensajes.count - 2].adjuntos[0], marca: .cafe); ver("Fotos: la enviada se ve desde la copia de esta Mac", vista == (try Data(contentsOf: f2)))
+    await fallar(["ruta": "messages", "code": 100, "sub": 1, "mensaje": "x"]); let media = await b.responder(c.id, "Y el texto", imagenes: [f1, f2]); c = b.conversacion(c.id)!
+    ver("Fotos: si una falla, lo que faltaba vuelve a la caja", !media && c.ultimo?.estado == .fallido && b.imagenes[c.id] == [f2] && b.borradores[c.id] == "Y el texto", b.imagenes)
+    b.imagenes = [:]; b.borradores = [:]
+    ver("Fotos: un archivo de fuera de la carpeta temporal no se abre", Adjunto(clase: .imagen, url: "file:///etc/hosts").local == nil && Adjunto(clase: .imagen, url: "file://" + FileManager.default.temporaryDirectory.path + "/../../../etc/hosts").local == nil)
+    try await fueraDePlazo(b, vieja)
     b.descartar(c.ultimo!.id, de: c.id); ver("Mensajes: descartar uno que no salió", b.conversacion(c.id)!.ultimo?.estado != .fallido)
     ver("Mensajes: Instagram mide el largo en bytes", Canal.instagram.largo("ñandú") == 7 && Canal.facebook.largo("ñandú") == 5)
     await b.borrar(c.id); await b.latido(forzar: true)
     ver("Mensajes: una conversación borrada no vuelve sola", b.conversacion(c.id) == nil)
     try await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "Una consulta más"]); await b.latido(forzar: true)
     ver("Mensajes: si la persona escribe otra vez, llega solo lo nuevo", b.conversacion(c.id)?.mensajes.map(\.texto) == ["Una consulta más"], b.conversacion(c.id)?.mensajes as Any)
+}
+
+// MARK: Comandos, datos y formato
+do {
+    let hoy = ISO8601DateFormatter().date(from: "2026-12-29T18:00:00Z")!
+    func chat(_ n: String, _ canal: Canal = .whatsapp, _ u: String? = "+50370000001") -> Conversacion { .init(canal: canal, marca: .cafe, remoto: "1", persona: "1", nombre: n, usuario: u, actualizada: hoy) }
+    func b(_ t: String) -> String? { Atajos.buscar(t, cursor: (t as NSString).length).map { "\($0.signo)\($0.consulta)" } }
+    ver("Comandos: se abren al inicio, tras un espacio o en otra línea", b("/") == "/" && b("Hola /pre") == "/pre" && b("Hola\n@nom") == "@nom" && b("¡@") == "@" && b("👋 /pre") == "/pre" && b("@mañ") == "@mañ")
+    ver("Comandos: no saltan en fechas, enlaces ni correos", b("1/2") == nil && b("y/o") == nil && b("https://nave") == nil && b("ana@nave") == nil && b("/pre ") == nil && b("") == nil && Atajos.buscar("/pre", cursor: 2) == nil)
+    ver("Comandos: el rango cubre lo que se reemplaza", Atajos.buscar("👋 /pre", cursor: 7)?.rango == NSRange(location: 3, length: 4))
+    let l = [TextoGuardado(nombre: "/precios · Salas y precios", contenido: "A", clase: .respuesta, marca: .cafe), .init(nombre: "/pago · Pago y factura", contenido: "B", clase: .respuesta, marca: .cafe), .init(nombre: "/ubicacion · Dirección y horario", contenido: "C", clase: .respuesta, marca: .cafe), .init(nombre: "Gracias por venir", contenido: "D", clase: .respuesta, marca: nil)]
+    func r(_ q: String) -> [String] { Atajos.respuestas(l, consulta: q, para: chat("Ana"), ahora: hoy).map(\.texto) }
+    ver("Comandos: filtra por comando y después por título, sin importar tildes", r("") == ["A", "B", "C", "D"] && r("p") == ["A", "B", "D"] && r("direccion") == ["C"] && r("PRE") == ["A"] && r("venir") == ["D"] && r("xyz").isEmpty && r("sa") == ["A"], r("p"))
+    let ops = Atajos.respuestas(l, consulta: "", para: chat("Ana"), ahora: hoy); ver("Comandos: reconoce el comando completo", Atajos.exacta(ops, "pago")?.texto == "B" && Atajos.exacta(ops, "ubicación")?.texto == "C" && Atajos.exacta(ops, "pag") == nil && Atajos.exacta(ops, "") == nil)
+    ver("Comandos: separa comando y título", ops[0].clave == "/precios" && ops[0].titulo == "Salas y precios" && ops[3].clave == "" && Atajos.partes("/solo").titulo == "Solo")
+    func n(_ x: String, _ canal: Canal = .whatsapp, _ u: String? = "+50370000001") -> String? { Atajos.nombres(chat(x, canal, u)).map { "\($0.primero)|\($0.completo)" } }
+    ver("Datos: el nombre sale limpio", n("María José López") == "María|María José López" && n("CARLOS") == "Carlos|Carlos" && n("ana ruiz") == "Ana|Ana Ruiz" && n("Lu 🌸✨") == "Lu|Lu" && n("J. Pérez") == "J. Pérez|J. Pérez", [n("María José López"), n("CARLOS"), n("ana ruiz"), n("Lu 🌸✨"), n("J. Pérez")])
+    ver("Datos: si solo hay usuario o teléfono, no inventa un nombre", n("+50370000001") == nil && n("sofi.cafe", .instagram, "@sofi.cafe") == nil && n("@carla.sv") == nil && n("Sin nombre", .whatsapp, nil) == nil && n("🌸") == nil)
+    let d = Atajos.datos(chat("María López"), ahora: hoy); ver("Datos: nombre, teléfono y fechas", d.map(\.clave) == ["@nombre", "@completo", "@telefono", "@hoy", "@mañana"] && d[3].texto == "martes 29 de diciembre" && d[4].texto == "miércoles 30 de diciembre" && Atajos.exacta(d, "teléfono")?.texto == "+50370000001", d.map(\.texto))
+    ver("Datos: @nombre y [nombre] se llenan solos en una respuesta guardada", Atajos.preparar("Hola, [nombre]. @nombre, el @hoy.\nA nombre de: [nombre]\n[fecha] @nombre.apellido", para: chat("María López"), ahora: hoy) == "Hola, María. María, el martes 29 de diciembre.\nA nombre de: María López\n[fecha] @nombre.apellido", Atajos.preparar("Hola, [nombre]. @nombre, el @hoy.\nA nombre de: [nombre]", para: chat("María López"), ahora: hoy))
+    ver("Datos: un nombre con signos raros no rompe el texto", Atajos.preparar("A nombre de: [nombre]", para: chat("Ana $1 \\ Ruiz"), ahora: hoy) == "A nombre de: Ana Ruiz" && Atajos.preparar("Hola, [nombre]", para: chat("+50370000001"), ahora: hoy) == "Hola, [nombre]")
+    ver("Datos: encuentra lo que falta llenar", Atajos.huecos("Sala [sala], el [fecha]. [1] []").map(\.location) == [5, 16])
+    let f = FormatoWhatsApp.tramos("*Hola* _tú_ ~no~ `cod *x*` a*b*c * no* 2*3 *_doble_*")
+    ver("Formato: reconoce lo mismo que WhatsApp", f.map(\.estilo.rawValue) == ["negrita", "cursiva", "tachado", "codigo", "negrita", "cursiva"], f.map { ($0.estilo.rawValue, $0.todo) })
+    ver("Formato: fuera de WhatsApp se quitan los signos", Atajos.preparar("Sala *Uno* a _$5_\n- a_b_c", para: chat("Ana", .facebook, nil), ahora: hoy) == "Sala Uno a $5\n- a_b_c" && Atajos.preparar("*Uno*", para: chat("Ana"), ahora: hoy) == "*Uno*" && FormatoWhatsApp.limpio("*_doble_*") == "doble")
+    func alt(_ e: FormatoWhatsApp.Estilo, _ t: String, _ a: Int, _ k: Int) -> (String, NSRange) { let c = FormatoWhatsApp.alternar(e, en: t, seleccion: NSRange(location: a, length: k)); return ((t as NSString).replacingCharacters(in: c.rango, with: c.texto), c.seleccion) }
+    let x1 = alt(.negrita, "Hola Ana hoy", 5, 3), x2 = alt(.negrita, x1.0, x1.1.location, x1.1.length), x3 = alt(.negrita, "Hola Ana", 6, 0), x4 = alt(.negrita, x3.0, 7, 0)
+    ver("Formato: pone y quita la negrita", x1.0 == "Hola *Ana* hoy" && x2.0 == "Hola Ana hoy" && x2.1 == NSRange(location: 5, length: 3) && x3.0 == "Hola *Ana*" && x4.0 == "Hola Ana", [x1.0, x2.0, x3.0, x4.0])
+    let y1 = alt(.cursiva, "Sala *mañana*", 6, 6), y2 = alt(.negrita, y1.0, y1.1.location, y1.1.length)
+    ver("Formato: negrita y cursiva se suman y se quitan por separado", y1.0 == "Sala *_mañana_*" && y2.0 == "Sala _mañana_", [y1.0, y2.0])
+    let z1 = alt(.negrita, "_*uno*_", 0, 7), z2 = alt(.negrita, "a\nb", 0, 3), z3 = alt(.negrita, z2.0, z2.1.location, z2.1.length)
+    ver("Formato: no repite signos si la selección ya los incluye", z1.0 == "_uno_" && z2.0 == "*a*\n*b*" && z3.0 == "a\nb" && alt(.negrita, "*uno*", 0, 5).0 == "uno" && alt(.cursiva, "*uno*", 0, 5).0 == "*_uno_*", [z1.0, z2.0, z3.0])
+    ver("Formato: respeta espacios, líneas y viñetas", alt(.negrita, "a  b ", 0, 5).0 == "*a  b* " && alt(.cursiva, "- uno\n- dos", 0, 11).0 == "- _uno_\n- _dos_" && alt(.tachado, "", 0, 0) == ("~~", NSRange(location: 1, length: 0)))
+    ver("Formato: listas, números y citas van por línea", alt(.lista, "uno\ndos", 0, 7).0 == "- uno\n- dos" && alt(.lista, "- uno\n- dos", 0, 11).0 == "uno\ndos" && alt(.numeros, "- uno\n\n- dos", 0, 12).0 == "1. uno\n\n2. dos" && alt(.cita, "Hola\nuno", 6, 0).0 == "Hola\n> uno" && alt(.lista, "", 0, 0).0 == "- ")
 }
 
 // MARK: WhatsApp
@@ -224,6 +279,14 @@ do {
     ver("WhatsApp: responde por la nube y no se duplica al leer", ok && c.mensajes.count == 2 && c.ultimo?.autor == .app && c.ultimo?.estado == .entregado, c.mensajes)
     let lista = "¡Hola! ¿Nos compartes estos datos?\n\n• Fecha\n• *Sala*\n\nGracias."; await limpiar(); _ = await b.responder(carla!.id, lista); r = await registro()
     ver("WhatsApp: conserva los saltos de línea y las negritas", opcion(r, "nube/whatsapp_responder", "texto") == lista && b.conversacion(carla!.id)?.ultimo?.texto == lista, r.map { $0["ruta"] ?? "" })
+    let cruda = raiz.appendingPathComponent("prueba.png"), carpetaFotos = FileManager.default.temporaryDirectory.appendingPathComponent("nave-fotos-wa"), foto = try Buzon.prepararFoto(cruda, en: carpetaFotos)
+    // El simulador contesta al principio como una nube sin actualizar.
+    await limpiar(); let antigua = await b.responder(carla!.id, "La *Sala 2*", imagenes: [foto]); r = await registro()
+    ver("WhatsApp: si la nube aún no envía fotos, no sale nada y todo sigue en la caja", !antigua && cuenta(r, "nube/whatsapp_responder") == 0 && b.imagenes[carla!.id] == [foto] && b.borradores[carla!.id] == "La *Sala 2*"); b.imagenes = [:]; b.borradores = [:]
+    await limpiar(); let conFoto = await b.responder(carla!.id, "La *Sala 2*", imagenes: [foto]); r = await registro(); var w = b.conversacion(carla!.id)!
+    ver("WhatsApp: una foto sale con el texto al pie, en un solo mensaje", conFoto && cuenta(r, "nube/whatsapp_responder") == 1 && opcion(r, "nube/whatsapp_responder", "texto") == "La *Sala 2*" && (opcion(r, "nube/whatsapp_responder", "imagen") ?? "").hasPrefix("/9j/") && w.ultimo?.adjuntos.first?.referencia?.hasPrefix("Mwamid") == true, w.ultimo as Any)
+    let cuantos = w.mensajes.count; await b.latido(forzar: true); w = b.conversacion(carla!.id)!; ver("WhatsApp: la foto no se duplica al leer", w.mensajes.count == cuantos && w.ultimo?.adjuntos.count == 1, w.mensajes.count)
+    await limpiar(); _ = await b.responder(carla!.id, String(repeating: "a", count: 1100), imagenes: [foto]); r = await registro(); ver("WhatsApp: un texto muy largo para el pie va aparte", cuenta(r, "nube/whatsapp_responder") == 2)
     await limpiar(); await b.borrar(c.id); r = await registro()
     ver("WhatsApp: borrar también borra de la nube", opcion(r, "nube/whatsapp_borrar", "contacto") == "SV.1" && b.conversacion(c.id) == nil)
     b.esperarEscritura(); let u = raiz.appendingPathComponent("mensajes.json"), perm = (try? FileManager.default.attributesOfItem(atPath: u.path)[.posixPermissions]) as? Int

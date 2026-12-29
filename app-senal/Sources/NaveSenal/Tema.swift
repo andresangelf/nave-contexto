@@ -40,16 +40,20 @@ enum Letra {
     nonisolated(unsafe) private static var guardadas: [String: Font] = [:]
 
     /// Standerd, la letra de títulos y textos.
-    static func std(_ t: CGFloat, _ peso: CGFloat = 400) -> Font {
-        let k = "\(t)-\(peso)"
+    static func std(_ t: CGFloat, _ peso: CGFloat = 400, cursiva: Bool = false) -> Font {
+        let k = "\(t)-\(peso)-\(cursiva)"
         if let f = guardadas[k] { return f }
         let d = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: "Standerd", kCTFontVariationAttribute: [eje: peso]] as CFDictionary)
-        let f = Font(CTFontCreateWithFontDescriptor(d, t, nil)); guardadas[k] = f
+        let f = cursiva ? Font(nsStd(t, peso, cursiva: true) as CTFont) : Font(CTFontCreateWithFontDescriptor(d, t, nil)); guardadas[k] = f
         return f
     }
-    static func nsStd(_ t: CGFloat, _ peso: CGFloat = 400) -> NSFont {
-        CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: "Standerd", kCTFontVariationAttribute: [eje: peso]] as CFDictionary), t, nil) as NSFont
+    /// Standerd no trae cursiva: se inclina la letra normal.
+    static func nsStd(_ t: CGFloat, _ peso: CGFloat = 400, cursiva: Bool = false) -> NSFont {
+        let d = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: "Standerd", kCTFontVariationAttribute: [eje: peso]] as CFDictionary)
+        var m = CGAffineTransform(a: 1, b: 0, c: 0.2, d: 1, tx: 0, ty: 0)
+        return (cursiva ? CTFontCreateWithFontDescriptor(d, t, &m) : CTFontCreateWithFontDescriptor(d, t, nil)) as NSFont
     }
+    static func nsMono(_ t: CGFloat) -> NSFont { NSFont(name: "LeniaMono-Regular", size: t) ?? .monospacedSystemFont(ofSize: t, weight: .regular) }
     /// Lenia Mono, para horas, datos y rótulos.
     static func mono(_ t: CGFloat = 13, _ peso: String = "Medium") -> Font { .custom("LeniaMono-\(peso)", fixedSize: t) }
 

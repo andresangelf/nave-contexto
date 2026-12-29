@@ -173,7 +173,7 @@ private struct Hilo: View {
                     .onChange(of: c.mensajes.last?.id) { _, _ in withAnimation(.easeOut(duration: 0.2)) { s.scrollTo("fin", anchor: .bottom) } }
             }
             Raya()
-            Respuesta(c: c)
+            Respuesta(c: c).id(c.id)
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
             .onAppear { if b.atento || mesa.demo { b.marcarLeida(c.id) } }
     }
@@ -193,13 +193,13 @@ private struct Globo: View {
         VStack(alignment: mio ? .trailing : .leading, spacing: 6) {
             ForEach(Array(m.adjuntos.enumerated()), id: \.offset) { _, a in AdjuntoVista(a: a, marca: c.marca, mio: mio) }
             if !m.texto.isEmpty || m.adjuntos.isEmpty {
-                Text(m.texto.isEmpty ? "Mensaje sin texto" : m.texto).font(Letra.std(15)).lineSpacing(3).foregroundStyle(mio ? Tono.crema : Tono.tinta).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                Text(m.texto.isEmpty ? AttributedString("Mensaje sin texto") : (c.canal == .whatsapp ? FormatoWhatsApp.vista(m.texto) : AttributedString(m.texto))).font(Letra.std(15)).lineSpacing(3).foregroundStyle(mio ? Tono.crema : Tono.tinta).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 15).padding(.vertical, 10).background(mio ? Self.nuestro.opacity(falla ? 0.55 : 1) : Self.suyo, in: RoundedRectangle(cornerRadius: 6))
             }
             if falla {
                 HStack(alignment: .firstTextBaseline, spacing: 14) {
                     Text("No salió. \(m.error ?? "")").font(Letra.std(14)).foregroundStyle(Tono.alerta).multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
-                    Button("Volver a escribir") { let b = mesa.central.buzon; b.borradores[c.id] = m.texto; b.descartar(m.id, de: c.id) }.buttonStyle(.texto)
+                    Button("Volver a escribir") { let b = mesa.central.buzon; b.devolver(c.id, m.texto, m.adjuntos.compactMap(\.local)); b.descartar(m.id, de: c.id) }.buttonStyle(.texto)
                     Button("Quitar") { mesa.central.buzon.descartar(m.id, de: c.id) }.buttonStyle(EstiloTexto(color: Tono.suave))
                 }
             } else if pie { Text(detalle).font(Letra.std(13)).foregroundStyle(Tono.suave) }
@@ -226,7 +226,7 @@ private struct AdjuntoVista: View {
         Group {
             if a.clase == .imagen, !fallo {
                 Button(action: abrir) {
-                    if let imagen { Image(nsImage: imagen).resizable().scaledToFit().frame(maxWidth: 300, maxHeight: 320).clipShape(RoundedRectangle(cornerRadius: 6)) }
+                    if let imagen { Image(nsImage: imagen).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 6)).frame(maxWidth: 300, maxHeight: 320, alignment: mio ? .trailing : .leading) }
                     else { RoundedRectangle(cornerRadius: 6).fill(Tono.toque).frame(width: 220, height: 160).overlay { ProgressView().controlSize(.small) } }
                 }.buttonStyle(.plain).tocable().accessibilityLabel("Foto. Abrir")
             } else {
@@ -238,7 +238,7 @@ private struct AdjuntoVista: View {
         }.task(id: clave) {
             guard a.clase == .imagen, imagen == nil else { return }
             if let i = Self.guardadas.object(forKey: clave) { imagen = i; return }
-            guard !mesa.demo else { fallo = true; return }
+            guard !mesa.demo || a.local != nil else { fallo = true; return }
             if let d = try? await mesa.central.buzon.adjunto(a, marca: marca), let i = NSImage(data: d) { Self.guardadas.setObject(i, forKey: clave); imagen = i } else { fallo = true }
         }
     }
@@ -272,27 +272,69 @@ private struct Respuesta: View {
     @Environment(Mesa.self) var mesa
     var c: Conversacion
     @State private var enviando = false
-    @FocusState private var foco: Bool
+    @State private var preparando = false
+    @State private var caja = CajaRespuesta()
     var body: some View {
-        let b = mesa.central.buzon, v = c.ventana(mesa.central.ahora())
+        let b = mesa.central.buzon, v = c.ventana(mesa.central.ahora()), fotos = b.imagenes[c.id] ?? []
         let texto = Binding<String>(get: { b.borradores[c.id] ?? "" }, set: { b.borradores[c.id] = $0 })
-        let largo = c.canal.largo(texto.wrappedValue), vacio = texto.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let largo = c.canal.largo(texto.wrappedValue), vacio = fotos.isEmpty && texto.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let faltan = Atajos.huecos(texto.wrappedValue).count
         VStack(alignment: .leading, spacing: 12) {
             aviso(v)
             if puede(v) {
-                TextEditor(text: texto).font(Letra.std(15)).lineSpacing(3).foregroundStyle(Tono.tinta).scrollContentBackground(.hidden).focused($foco).frame(minHeight: 46, maxHeight: 130).fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 10).padding(.vertical, 10).background(Tono.panel, in: RoundedRectangle(cornerRadius: 6)).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(foco ? Tono.ambar : Tono.linea, lineWidth: 1))
-                    .overlay(alignment: .topLeading) { if texto.wrappedValue.isEmpty { Text("Responder a \(c.nombre)").font(Letra.std(15)).foregroundStyle(Tono.suave).padding(.horizontal, 15).padding(.vertical, 10).allowsHitTesting(false) } }
-                    .accessibilityLabel("Respuesta")
+                VStack(alignment: .leading, spacing: 10) {
+                    if !fotos.isEmpty || preparando { tira(fotos) }
+                    CampoRespuesta(texto: texto, caja: caja, conFormato: c.canal == .whatsapp).frame(height: caja.alto)
+                        .overlay(alignment: .topLeading) { if texto.wrappedValue.isEmpty { Text("Responder a \(c.nombre)").font(Letra.std(15)).foregroundStyle(Tono.suave).padding(.horizontal, 5).allowsHitTesting(false) } }
+                    if c.canal == .whatsapp { BarraFormato(caja: caja).padding(.horizontal, -4) }
+                }.padding(.horizontal, 10).padding(.vertical, 10).background(Tono.panel, in: RoundedRectangle(cornerRadius: 6)).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(caja.conFoco ? Tono.ambar : Tono.linea, lineWidth: 1))
+                    .overlay(alignment: .top) { Color.clear.frame(height: 0).overlay(alignment: .bottomLeading) { if caja.abierta { ListaAtajos(caja: caja).fixedSize(horizontal: false, vertical: true).padding(.bottom, 8) } } }
                 HStack(spacing: 14) {
                     guardadas(texto)
+                    Button("Adjuntar imagen") { agregar(mesa.elegirArchivos(soloImagen: true)) }.buttonStyle(EstiloPildora()).disabled(preparando)
                     if largo > c.canal.maximo * 8 / 10 { Text("\(largo) de \(c.canal.maximo)").font(Letra.mono(13)).foregroundStyle(largo > c.canal.maximo ? Tono.alerta : Tono.suave) }
-                    Spacer()
-                    Text("⌘ + Retorno").font(Letra.std(13)).foregroundStyle(Tono.suave)
-                    Button(enviando ? "Enviando" : "Enviar") { enviar(texto) }.buttonStyle(.primario).keyboardShortcut(.return, modifiers: .command).disabled(vacio || enviando || largo > c.canal.maximo)
+                    Spacer(minLength: 0)
+                    if faltan > 0 { Text(faltan == 1 ? "Falta 1 dato. Tab lo busca." : "Faltan \(faltan) datos. Tab pasa al siguiente.").font(Letra.std(13)).foregroundStyle(Tono.suave).lineLimit(1) }
+                    else { Text("⌘ + Retorno").font(Letra.std(13)).foregroundStyle(Tono.suave).lineLimit(1) }
+                    Button(enviando ? "Enviando" : "Enviar") { enviar(texto, fotos) }.buttonStyle(.primario).keyboardShortcut(.return, modifiers: .command).disabled(vacio || enviando || preparando || largo > c.canal.maximo)
                 }
             }
         }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 32).padding(.top, 16).padding(.bottom, 20)
+            .onAppear {
+                caja.proveer = { q in
+                    guard let c = mesa.central.buzon.conversacion(c.id) else { return [] }
+                    return q.signo == "/" ? Atajos.respuestas(textos, consulta: q.consulta, para: c, ahora: mesa.central.ahora()) : Atajos.filtrar(Atajos.datos(c, ahora: mesa.central.ahora()), q.consulta)
+                }
+                caja.recibir = agregar
+            }
+            .onDrop(of: [.fileURL], isTargeted: nil) { ps in Task { @MainActor in var u: [URL] = []; for p in ps { if let x = await p.direccion() { u.append(x) } }; agregar(u) }; return true }
+    }
+    private func tira(_ fotos: [URL]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(fotos, id: \.self) { u in
+                    FotoAdjunta(u: u).overlay(alignment: .topTrailing) {
+                        Button { mesa.central.buzon.imagenes[c.id]?.removeAll { $0 == u } } label: { Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Tono.crema).frame(width: 22, height: 22).background(Tono.espacio, in: RoundedRectangle(cornerRadius: 4)).tocable() }.buttonStyle(.plain).padding(4).accessibilityLabel("Quitar la foto")
+                    }
+                }
+                if preparando { ProgressView().controlSize(.small).frame(width: 72, height: 72) }
+            }
+        }
+    }
+    private static let maximoFotos = 10
+    private func agregar(_ u: [URL]) {
+        let b = mesa.central.buzon, id = c.id, caben = Self.maximoFotos - (b.imagenes[id]?.count ?? 0), si = u.filter { Medios.extensionesImagen.contains($0.pathExtension.lowercased()) }
+        guard !u.isEmpty else { return }
+        guard !si.isEmpty else { mesa.central.decir("Aquí solo se pueden adjuntar imágenes.", error: true); return }
+        if si.count > caben { mesa.central.decir("Caben hasta \(Self.maximoFotos) imágenes por respuesta.", error: true) }
+        guard caben > 0 else { return }
+        preparando = true; let carpeta = Sistema.temporales
+        Task {
+            for x in si.prefix(caben) {
+                do { let f = try await Task.detached { try Buzon.prepararFoto(x, en: carpeta) }.value; b.imagenes[id, default: []].append(f) } catch { mesa.central.decir(ErrorNave.de(error).mensaje, error: true) }
+            }
+            preparando = false; caja.enfocar()
+        }
     }
     private func puede(_ v: Ventana) -> Bool { switch v { case .abierta, .persona: true; default: false } }
     @ViewBuilder private func aviso(_ v: Ventana) -> some View {
@@ -316,19 +358,31 @@ private struct Respuesta: View {
         if Calendar.nave.isDate(d, inSameDayAs: h.mas(1)) { return "mañana a \(a) \(hora)" }
         return "el \(Formato.con("EEEE d", d)) a \(a) \(hora)"
     }
+    private var textos: [TextoGuardado] {
+        mesa.central.datos.textos.filter { ($0.clase == .respuesta || $0.clase == .texto) && ($0.marca == nil || $0.marca == c.marca) }.sorted { ($0.clase == .respuesta ? 0 : 1, $0.nombre) < ($1.clase == .respuesta ? 0 : 1, $1.nombre) }
+    }
     private func guardadas(_ t: Binding<String>) -> some View {
-        let l = mesa.central.datos.textos.filter { ($0.clase == .respuesta || $0.clase == .texto) && ($0.marca == nil || $0.marca == mesa.marca) }.sorted { ($0.clase == .respuesta ? 0 : 1, $0.nombre) < ($1.clase == .respuesta ? 0 : 1, $1.nombre) }
+        let l = textos
         return MenuPildora(titulo: "Respuestas guardadas") {
-            ForEach(l) { x in Button(x.nombre) { t.wrappedValue = t.wrappedValue.isEmpty ? x.contenido : t.wrappedValue + "\n" + x.contenido; foco = true } }
+            ForEach(l) { x in Button(x.nombre) { caja.agregar(Atajos.preparar(x.contenido, para: c, ahora: mesa.central.ahora())) } }
             if l.isEmpty { Text("Aún no hay ninguna") }
             Divider()
-            Button("Guardar lo escrito") { let s = t.wrappedValue; mesa.central.cambiar { $0.textos.append(.init(nombre: String(s.prefix(30)), contenido: s, clase: .respuesta, marca: mesa.marca)) }; mesa.central.decir("Quedó en Biblioteca, Textos.") }.disabled(t.wrappedValue.isEmpty)
+            Button("Guardar lo escrito") { let s = t.wrappedValue; mesa.central.cambiar { $0.textos.append(.init(nombre: String(s.prefix(30)), contenido: s, clase: .respuesta, marca: c.marca)) }; mesa.central.decir("Quedó en Biblioteca, Textos.") }.disabled(t.wrappedValue.isEmpty)
             Button("Editar en la Biblioteca") { mesa.seccion = .biblioteca }
         }
     }
-    private func enviar(_ t: Binding<String>) {
-        let s = t.wrappedValue; t.wrappedValue = ""; enviando = true
-        Task { _ = await mesa.central.buzon.responder(c.id, s); enviando = false; foco = true }
+    private func enviar(_ t: Binding<String>, _ fotos: [URL]) {
+        let s = t.wrappedValue, b = mesa.central.buzon; t.wrappedValue = ""; b.imagenes[c.id] = nil; enviando = true
+        Task { _ = await b.responder(c.id, s, imagenes: fotos); enviando = false; caja.enfocar() }
+    }
+}
+
+private struct FotoAdjunta: View {
+    var u: URL
+    @State private var i: CGImage?
+    var body: some View {
+        Group { if let i { Image(decorative: i, scale: 1).resizable().scaledToFill() } else { Tono.toque } }.frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: 4)).accessibilityLabel("Foto adjunta")
+            .task(id: u) { let u = u; i = await Task.detached { Medios.imagen(u, maximo: 220) }.value }
     }
 }
 

@@ -169,6 +169,16 @@ struct MenuPildora<C: View>: View {
     }
 }
 
+/// Un botón con el mismo aspecto que MenuPildora.
+struct EstiloPildora: ButtonStyle {
+    @Environment(\.isEnabled) var activo
+    @State private var encima = false
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.font(Letra.std(14, 500)).foregroundStyle(Tono.tinta).lineLimit(1).padding(.horizontal, 14).frame(height: 36).background(encima ? Tono.toque : .clear, in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tono.linea, lineWidth: 1)).fixedSize().opacity(activo ? (c.isPressed ? 0.6 : 1) : 0.4).tocable().onHover { encima = $0 }
+    }
+}
+
 // MARK: - Imágenes
 
 @MainActor @Observable final class Carrete {

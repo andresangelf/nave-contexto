@@ -1,6 +1,6 @@
 // Revisa cómo se leen los avisos de WhatsApp y las respuestas: deno run -A pruebas/probar-avisos.ts
 import { firmaValida, leer } from "../nube/mensajes/leer.ts";
-import { enviar, medio, motivo } from "../nube/mensajes/whatsapp.ts";
+import { enviar, leerFoto, medio, motivo, subir } from "../nube/mensajes/whatsapp.ts";
 let bien = 0, mal = 0;
 const ver = (n: string, c: boolean, d: unknown = "") => { c ? bien++ : mal++; console.log(`${c ? "✓" : "✗ FALLA"} ${n}`, c ? "" : JSON.stringify(d)); };
 const aviso = (field: string, value: unknown) => ({ object: "whatsapp_business_account", entry: [{ id: "WABA", changes: [{ field, value: { messaging_product: "whatsapp", metadata: { display_phone_number: "50325015032", phone_number_id: "111" }, ...(value as object) } }] }] });
@@ -25,5 +25,13 @@ let e = await enviar(n, B, "v27.0", "SV.1", "50370000001", "Hola"); ver("Respond
 await enviar(n, B, "v27.0", "SV.1", null, "Hola"); ver("Responde al identificador cuando el teléfono está oculto", pedido.recipient === "SV.1" && !pedido.to, pedido);
 resp = { status: 400, j: { error: { code: 131047 } } }; e = await enviar(n, B, "v27.0", "SV.1", "1", "Hola"); ver("Explica cuando pasaron 24 horas", !e.id && e.error!.includes("24 horas"), e);
 resp = { status: 500, j: {} }; e = await enviar(n, B, "v27.0", "SV.1", "1", "Hola"); ver("Si WhatsApp no confirma, no se da por enviado", !e.id && e.error!.includes("Revisa"), e); ver("Un error 500 se marca dudoso", motivo({}, 500).dudoso);
+resp = { status: 200, j: { messages: [{ id: "wamid.10" }] } }; e = await enviar(n, B, "v27.0", "SV.1", "50370000001", "El menú", "M1"); ver("Envía una foto con el texto al pie", e.id === "wamid.10" && pedido.type === "image" && pedido.image.id === "M1" && pedido.image.caption === "El menú" && !pedido.text, pedido);
+await enviar(n, B, "v27.0", "SV.1", "50370000001", "", "M1"); ver("Envía una foto sola, sin pie vacío", pedido.type === "image" && !("caption" in pedido.image), pedido);
+const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5]), b64 = btoa(String.fromCharCode(...jpg));
+ver("Solo acepta fotos JPEG", leerFoto(b64)?.length === 9 && leerFoto(btoa("GIF89a......")) === null && leerFoto("%%%%%%%%%%") === null && leerFoto(5) === null && leerFoto("A".repeat(7_000_001)) === null);
+let forma: any; const s2 = Deno.serve({ port: 8096, onListen() {} }, async (q) => { const f = await q.formData(), a = f.get("file") as File; forma = { ruta: new URL(q.url).pathname, producto: f.get("messaging_product"), tipo: a.type, bytes: (await a.arrayBuffer()).byteLength, llave: q.headers.get("authorization") }; return forma.llave === "Bearer t" ? Response.json({ id: "M1" }) : Response.json({ error: { code: 190 } }, { status: 401 }); });
+let u = await subir(n, "http://127.0.0.1:8096", "v27.0", jpg); ver("Entrega la foto a WhatsApp", u.referencia === "M1" && forma.ruta === "/v27.0/111/media" && forma.producto === "whatsapp" && forma.tipo === "image/jpeg" && forma.bytes === 9, forma);
+u = await subir({ ...n, token: "x" }, "http://127.0.0.1:8096", "v27.0", jpg); ver("Explica si el permiso caducó", !u.referencia && u.error!.includes("caducó"), u); await s2.shutdown();
+u = await subir(n, "http://127.0.0.1:8096", "v27.0", jpg); ver("Sin conexión dice que no se envió nada", !u.referencia && u.error!.includes("No se envió nada"), u);
 const m = await medio(n, B, "v27.0", "99"); ver("Abre una foto recibida", new TextDecoder().decode(m.bytes) === "foto" && m.mime === "image/jpeg", m);
 console.log(`\n${bien} bien, ${mal} mal`); await s.shutdown(); Deno.exit(mal ? 1 : 0);
