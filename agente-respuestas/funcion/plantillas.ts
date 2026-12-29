@@ -18,9 +18,10 @@ export function parsearPlantillas(md: string): Map<string, string> {
 const CLAVES: Record<string, string> = { sala: "sala", fecha: "fecha", hora: "hora_inicio", total: "total", numero: "personas", "otra sala": "otra_sala", "otra hora": "otra_hora" };
 export function llenar(texto: string, campos: Record<string, string> = {}, nombre = ""): { texto: string; faltan: string[] } {
   const faltan = new Set<string>();
+  let horas = 0; // «de [hora] a [hora]»: la primera es el inicio y la segunda el fin
   const salida = texto.replace(/\[([^\]]+)\]/g, (_, c: string) => {
     if (c === "nombre") { if (nombre) return nombre; faltan.add(c); return `[${c}]`; }
-    const clave = CLAVES[c];
+    const clave = c === "hora" ? (horas++ === 0 ? "hora_inicio" : "hora_fin") : CLAVES[c];
     const v = clave ? String(campos[clave] ?? "").trim() : "";
     if (v) return v;
     faltan.add(c); return `[${c}]`;

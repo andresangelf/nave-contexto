@@ -14,7 +14,7 @@ export const ESQUEMA = {
 };
 
 export type PedirModelo = (entrada: string) => Promise<string>;
-export function modeloOpenAI(llave: string, modelo: string, instrucciones: string, f: typeof fetch = fetch): PedirModelo {
+export function modeloOpenAI(llave: string, modelo: string, instrucciones: string, f: typeof fetch = fetch, uso?: (u: unknown) => void): PedirModelo {
   return async (entrada) => {
     const r = await f("https://api.openai.com/v1/responses", {
       method: "POST", headers: { Authorization: `Bearer ${llave}`, "Content-Type": "application/json" },
@@ -24,6 +24,7 @@ export function modeloOpenAI(llave: string, modelo: string, instrucciones: strin
     });
     if (!r.ok) throw new Error(`openai ${r.status}`); // el cuerpo del error no se registra
     const j = await r.json();
+    uso?.(j.usage);
     const partes = (j.output ?? []).flatMap((o: any) => (o.content ?? []).filter((c: any) => c.type === "output_text").map((c: any) => c.text));
     return partes.join("");
   };

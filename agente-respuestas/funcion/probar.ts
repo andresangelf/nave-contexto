@@ -139,3 +139,8 @@ test("minimización: a OpenAI no llegan teléfonos, correos ni enlaces", async (
   assert.equal(quitarDatos("+503 2501 5032"), "[número]");
   assert.ok(armarConversacion(Array.from({ length: 20 }, (_, i) => ({ autor: "cliente", texto: `m${i}` }))).split("\n").length <= 9);
 });
+
+test("llenar: la primera [hora] es el inicio y la segunda el fin", async () => {
+  const { llenar } = await import("./plantillas.ts");
+  assert.equal(llenar("de [hora] a [hora]", { hora_inicio: "9:00", hora_fin: "10:00" }).texto, "de 9:00 a 10:00");
+});

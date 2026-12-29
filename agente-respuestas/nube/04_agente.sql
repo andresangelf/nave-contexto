@@ -11,6 +11,8 @@ create table if not exists senal.agente_reglas (
   umbral numeric not null default 0.9 check (umbral between 0.5 and 1),
   limite_por_hora int not null default 2 check (limite_por_hora between 0 and 5),
   por_plantilla jsonb not null default '{}'::jsonb,               -- {"/info":"sugerir","/ubicacion":"automatico"}; lo que falte es «apagado»
+  corte timestamptz not null default '2026-12-29 17:55:00+00',    -- la política nueva se publicó a esta hora: solo se usan mensajes de después, también como contexto
+  token_prueba text,                                              -- solo para pruebas con mensajes inventados; nulo = modo prueba cerrado
   funcion_url text not null default '',                           -- https://<proyecto>.supabase.co/functions/v1/senal-agente
   actualizado timestamptz not null default now()
 );
@@ -48,7 +50,7 @@ declare r jsonb; v_n int;
 begin
   case accion
   when 'reglas' then
-    select to_jsonb(g) - 'id' - 'actualizado' - 'funcion_url' into r from senal.agente_reglas g where id = 1;
+    select to_jsonb(g) - 'id' - 'actualizado' - 'funcion_url' - 'token_prueba' - 'corte' into r from senal.agente_reglas g where id = 1;
     return r;
 
   when 'cambiar_reglas' then                                      -- lo usa la app (Ajustes, Agente)
@@ -64,6 +66,9 @@ begin
       actualizado = now() where id = 1;
     return '{"ok":true}'::jsonb;
 
+  when 'probar' then                                              -- ¿el token de prueba es válido? (modo prueba con mensajes inventados)
+    return jsonb_build_object('ok', exists (select 1 from senal.agente_reglas where id = 1 and token_prueba is not null and token_prueba = datos->>'token'));
+
   when 'plantillas' then
     return coalesce((select jsonb_object_agg(comando, texto) from senal.agente_plantillas), '{}'::jsonb);
 
@@ -74,6 +79,7 @@ begin
       select m.id, m.contacto, m.telefono, m.adjuntos, m.numero_id, w.marca, m.fecha
       from senal.mensajes m join senal.whatsapp w using (numero_id)
       where m.autor = 'cliente'
+        and m.fecha >= (select corte from senal.agente_reglas where id = 1)   -- nada anterior a la política nueva
         and m.fecha > now() - interval '30 minutes'                -- al encenderlo no contesta conversaciones viejas
         and m.fecha < now() - make_interval(secs => (select espera_segundos from senal.agente_reglas where id = 1))
         and not exists (select 1 from senal.sugerencias s where s.mensaje_id = m.id)
@@ -91,7 +97,7 @@ begin
         'autos_recientes', (select count(*) from senal.sugerencias s join senal.mensajes sm on sm.id = s.mensaje_id
                              where sm.numero_id = c.numero_id and sm.contacto = c.contacto and s.accion = 'automatico' and s.creada > now() - interval '1 hour'),
         'mensajes', (select jsonb_agg(jsonb_build_object('autor', h.autor, 'texto', h.texto) order by h.fecha)
-                       from (select * from senal.mensajes h where h.numero_id = c.numero_id and h.contacto = c.contacto order by h.fecha desc limit 6) h)
+                       from (select * from senal.mensajes h where h.numero_id = c.numero_id and h.contacto = c.contacto and h.fecha >= (select corte from senal.agente_reglas where id = 1) order by h.fecha desc limit 6) h)
       )), '[]'::jsonb) into r
     from c join tomados t on t.mensaje_id = c.id;
     return jsonb_build_object('pendientes', r);

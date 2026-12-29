@@ -7,6 +7,8 @@ import { ciclo } from "./ciclo.ts";
 import { enviar } from "./enviar.ts";
 import { INSTRUCCIONES } from "./instrucciones.ts";
 import { modeloOpenAI } from "./openai.ts";
+import { limpiarSalida } from "./decidir.ts";
+import { armarConversacion } from "./minimizar.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const GRAPH = "https://graph.facebook.com", VERSION = Deno.env.get("META_VERSION") ?? "v27.0";
@@ -19,6 +21,22 @@ const rpc = (puerta: string) => async (accion: string, datos: Record<string, unk
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Solo POST", { status: 405 });
   try {
+    // Modo prueba: solo con mensajes inventados y con un token temporal guardado en la base. Sin token en la base, está cerrado.
+    const tok = req.headers.get("x-prueba");
+    if (tok) {
+      const v = await rpc("senal_agente")("probar", { token: tok });
+      if (!v?.ok) return new Response("No", { status: 403 });
+      const { mensajes } = await req.json();
+      const llave = Deno.env.get("OPENAI_API_KEY");
+      if (!llave) return new Response(JSON.stringify({ error: "sin llave" }), { status: 200 });
+      let uso: unknown = null;
+      const m = modeloOpenAI(llave, Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", INSTRUCCIONES, fetch, (u) => (uso = u));
+      const t0 = Date.now();
+      try {
+        const bruto = await m(armarConversacion(mensajes));
+        return new Response(JSON.stringify({ modelo: Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", ms: Date.now() - t0, uso, propuesta: limpiarSalida(bruto) }), { headers: { "Content-Type": "application/json" } });
+      } catch (e) { return new Response(JSON.stringify({ error: (e as Error).message.slice(0, 80) }), { status: 200 }); }
+    }
     const llave = Deno.env.get("OPENAI_API_KEY");
     const modelo = llave ? modeloOpenAI(llave, Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", INSTRUCCIONES) : null;
     const r = await ciclo({ agente: rpc("senal_agente"), mensajes: rpc("senal_mensajes"), modelo, uuid: () => crypto.randomUUID(),
