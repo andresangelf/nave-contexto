@@ -13,6 +13,9 @@ Un agente que lee los mensajes de WhatsApp que ya guarda NAVE Señal y, para cad
 5. Si es `sugerir`, guarda la sugerencia en `senal.sugerencias`. Si es `automatico`, envía por el mismo camino que la app (`preparar_envio` → WhatsApp → `cerrar_envio`, con un UUID para no duplicar).
 6. El texto que sale es **siempre la plantilla aprobada** (`whatsapp/respuestas_rapidas_salas.md`, 14 plantillas, en «tú»). Un borrador libre del modelo nunca sale solo.
 
+### Cómo habla la app
+La llave de servicio de Supabase **no va dentro de la app**. La app llama a la función `senal-mensajes` con la llave de la Mac (`x-nave-llave`), igual que para responder, y esa función es la que habla con `public.senal_agente` (acciones `leer_sugerencias`, `cerrar_sugerencia`, `reglas`, `cambiar_reglas`). Hay que agregar esas acciones a `senal-mensajes`; es trabajo del hilo de la app y se coordina con él. `politica_publicada` y `funcion_url` no los cambia la app.
+
 ## 3. Candados (todos en `senal.agente_reglas`)
 | Candado | Por defecto | Efecto |
 |---|---|---|
