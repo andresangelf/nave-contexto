@@ -17,6 +17,7 @@
 - Código de la web nueva: repo https://github.com/andresangelf/nave-new-cafe (público, rama main). Vercel despliega solo con cada push: https://nave-new-cafe.vercel.app. Su nota propia es `NOTAS_PARA_CONTINUAR.md` en ese repo.
 - App de macOS para publicar en redes: carpeta `app-senal/` (código, servicio en la nube, guía de conexión y capturas).
 - Otras carpetas: `ig-systems/`, `contenido-systems/`, `liftoff-2027/`, `menu-figma/`, `marca/`, `lanzamiento/`, `mujeres-recap/`, `video-lanzamiento/`, `cafe-bienvenida/`, `cafe-stories/`.
+- Hangar en 3D, con medidas reales y capacidad por distribución: carpeta `hangar-3d/`.
 
 ## Decisiones vigentes de Ángel (ganan sobre notas viejas)
 
@@ -38,6 +39,7 @@
 
 - Plazo de respuesta de marketing para los casos (propuesta: menos de una hora con el café abierto).
 - Cómo se atiende la barra y si el código de barras del pase se lee al llegar.
+- Qué capacidad del Hangar se publica. Según el plano (29 dic) caben 70 en auditorio, 32 en escuela y 40 sentadas en cóctel, o unas 70 si 30 se quedan de pie. El dato provisional de 70 no se cumple en escuela.
 
 No inventes esas respuestas: pregúntaselas.
 
@@ -75,6 +77,11 @@ No inventes esas respuestas: pregúntaselas.
 - Hecho (28 dic): 15 historias del martes 29 de diciembre al viernes 1 de enero y dos artes (cerrado y año nuevo), entregadas a Ángel. Están en `cafe-stories/fin-de-ano-2026/`, con notas, los datos que usa cada una y el código. Cada video se llama `STORY_NÚMERO_FECHA_HORA.mp4`, como pidió Ángel el 29 de diciembre, y las horas están en `Horarios_de_publicacion.md`.
 - Falta: el visto bueno de Ángel y que confirme si la historia 03 se sube aquí, porque salen cuatro personas reconocibles.
 - Dónde seguir: `cafe-stories/fin-de-ano-2026/README.md`.
+
+### 6. Hangar en 3D
+- Hecho (29 dic): el Hangar modelado sobre el plano acotado que mandó Ángel (salas 7, 8 y 9 unidas) y tres distribuciones: cóctel, escuela y auditorio, cada una desde arriba y desde la entrada.
+- Falta: el visto bueno de Ángel y que diga si se corrige la capacidad publicada.
+- Dónde seguir: `hangar-3d/README.md`, con las medidas, las capacidades y cómo cambiar las imágenes. El plano no se subió aquí; está en la Biblioteca del proyecto.
 
 ## Cómo seguir sin contexto
 
