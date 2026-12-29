@@ -40,11 +40,11 @@ export async function ciclo(d: Deps) {
       else r.plantilla = "/salas";
     }
     const lleno = r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos) : { texto: "", faltan: [] as string[] };
-    const dec = decidir(r, reglas, { adjuntos: p.adjuntos, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan });
+    const dec = decidir(r, reglas, { adjuntos: p.adjuntos, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan, conversacionNueva: p.nueva === true && p.humano !== true });
     const base = { plantilla: r?.plantilla ?? "", intencion: r?.intencion ?? "", confianza: r?.confianza ?? 0 };
     let texto = r?.plantilla ? lleno.texto : (r?.borrador ?? "");
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
-    const yaHuboRespuesta = (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
+    const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
     if (r?.plantilla && !yaHuboRespuesta && !["/info", "/persona", "/robot"].includes(r.plantilla) && plantillas["/presentacion"]) texto = `${plantillas["/presentacion"]}\n\n${texto}`;
     const callar = async () => { if (pidePersona) await d.agente("excluir", { marca: p.marca, contacto: p.contacto }); };
     if (dec.accion !== "automatico") { await cerrar({ ...base, accion: pidePersona ? "avisar" : dec.accion, razon: pidePersona ? "Pidió hablar con una persona: respóndele tú. El agente ya no contesta en este chat." : dec.razon, texto: dec.accion === "nada" ? "" : texto }); await callar(); continue; }

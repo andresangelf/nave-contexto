@@ -13,6 +13,7 @@ create table if not exists senal.agente_reglas (
   por_plantilla jsonb not null default '{}'::jsonb,               -- {"/info":"sugerir","/ubicacion":"automatico"}; lo que falte es «apagado»
   corte timestamptz not null default '2026-12-29 17:55:00+00',    -- la política nueva se publicó a esta hora: solo se usan mensajes de después, también como contexto
   token_prueba text,                                              -- solo para pruebas con mensajes inventados; nulo = modo prueba cerrado
+  auto_desde timestamptz,                                         -- lo automático solo vale para personas cuyo primer mensaje llegó después de esta hora (nulo = nadie)
   funcion_url text not null default '',                           -- https://<proyecto>.supabase.co/functions/v1/senal-agente
   actualizado timestamptz not null default now()
 );
@@ -93,6 +94,11 @@ begin
         'mensaje_id', c.id, 'marca', c.marca, 'contacto', c.contacto, 'telefono', c.telefono,
         'adjuntos', jsonb_array_length(c.adjuntos) > 0,
         'ventana_abierta', c.fecha > now() - interval '24 hours',
+        'nueva', (select auto_desde is not null from senal.agente_reglas where id = 1)
+                 and not exists (select 1 from senal.mensajes x where x.numero_id = c.numero_id and x.contacto = c.contacto and x.fecha < (select auto_desde from senal.agente_reglas where id = 1)),
+        'humano', exists (select 1 from senal.mensajes x where x.numero_id = c.numero_id and x.contacto = c.contacto and x.autor <> 'cliente'
+                           and not exists (select 1 from senal.sugerencias s2 where s2.envio is not null and s2.envio = x.envio)),
+        'hubo_nave', exists (select 1 from senal.mensajes x where x.numero_id = c.numero_id and x.contacto = c.contacto and x.autor <> 'cliente'),
         'bloqueado', exists (select 1 from senal.agente_excluidos e where e.numero_id = c.numero_id and e.contacto = c.contacto),
         'autos_recientes', (select count(*) from senal.sugerencias s join senal.mensajes sm on sm.id = s.mensaje_id
                              where sm.numero_id = c.numero_id and sm.contacto = c.contacto and s.accion = 'automatico' and s.creada > now() - interval '1 hour'),

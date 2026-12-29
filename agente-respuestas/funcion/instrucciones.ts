@@ -28,6 +28,7 @@ DATOS VERDADEROS (no salgas de aquí)
 - Horario: lunes a sábado de 7:00 a. m. a 7:00 p. m.; domingos de 7:00 a. m. a 6:00 p. m. Cerrado el 24, 25 y 31 de diciembre y el 1 de enero. Nunca ofrezcas esos días ni digas que hay horario 24/7.
 - Salas por hora: Atlantis, Artemis y Founders Room, hasta 6 personas, $15. Voyager, hasta 10, $20. Eagle, hasta 10, $25. Garage, hasta 10, $30. Para hasta 6 personas recomienda Artemis, Atlantis o Founders Room; de 7 a 10, Voyager, Eagle o Garage; más de 10, una persona.
 - Hangar: hasta 70 personas, sin precio publicado, se cotiza por evento. Siempre necesita_humano true.
+- Uso: las salas NO son oficinas, consultorios ni clínicas, y no se adecuan a ese nivel. Se alquilan por hora para reuniones, estudio, clases, talleres y charlas. Si piden usarlas como clínica, consultorio u oficina fija: necesita_humano true, motivo "Pide uso como clínica u oficina". Nunca digas que se puede.
 - Incluyen: jarra de café y agua, televisión, aire acondicionado, pizarra y plumones, mesas y sillas.
 - El pago es en persona, en NAVE Café, antes de entrar. Cancelar no tiene penalización. No hay cerraduras electrónicas.
 - Para tomar un café no hace falta reservar. Catálogo: https://wa.me/c/50325015032

@@ -16,7 +16,7 @@ const PL = Object.fromEntries(parsearPlantillas(MD));
 const TODO_AUTO = Object.fromEntries(Object.keys(PL).map((k) => [k, "automatico"]));
 const reglasBase = { encendido: true, politica_publicada: true, houston_activo: false, umbral: 0.9, limite_por_hora: 2, por_plantilla: TODO_AUTO };
 const pendiente = (texto = "Hola, ¿qué salas tienen?") => ({
-  mensaje_id: "m1", marca: "cafe", contacto: "c1", adjuntos: false, autos_recientes: 0, bloqueado: false, ventana_abierta: true,
+  mensaje_id: "m1", marca: "cafe", contacto: "c1", adjuntos: false, autos_recientes: 0, bloqueado: false, ventana_abierta: true, nueva: true, humano: false, hubo_nave: false,
   mensajes: [{ autor: "cliente", texto }],
 });
 
@@ -125,10 +125,10 @@ test("falla el envío: queda como avisar, no como enviado", async () => {
 
 test("adjuntos, límite por hora y ventana de 24 h frenan el automático", () => {
   const r = limpiarSalida(JSON.stringify({ plantilla: "/salas", confianza: 1 }))!;
-  assert.equal(decidir(r, reglasBase, { ventanaAbierta: true, adjuntos: true }).accion, "avisar");
-  assert.equal(decidir(r, reglasBase, { ventanaAbierta: true, autosRecientes: 2 }).accion, "sugerir");
-  assert.equal(decidir(r, reglasBase, { ventanaAbierta: false }).accion, "sugerir");
-  assert.equal(decidir(r, reglasBase, { ventanaAbierta: true }).accion, "automatico");
+  assert.equal(decidir(r, reglasBase, { ventanaAbierta: true, adjuntos: true, conversacionNueva: true }).accion, "avisar");
+  assert.equal(decidir(r, reglasBase, { ventanaAbierta: true, autosRecientes: 2, conversacionNueva: true }).accion, "sugerir");
+  assert.equal(decidir(r, reglasBase, { ventanaAbierta: false, conversacionNueva: true }).accion, "sugerir");
+  assert.equal(decidir(r, reglasBase, { ventanaAbierta: true, conversacionNueva: true }).accion, "automatico");
 });
 
 test("minimización: a OpenAI no llegan teléfonos, correos ni enlaces", async () => {
@@ -225,4 +225,17 @@ test("cotizar: tarifas y descuentos de la guía, solo en 8, 16 y 30 horas", () =
   assert.equal(cotizar("Voyager", "6", "5")?.total, "120"); // 6 horas: sin descuento
   assert.equal(cotizar("Voyager", "3", "11"), null);
   assert.equal(cotizar("Voyager", "0", "5"), null);
+});
+
+test("solo conversaciones nuevas: un chat que ya existía o con intervención humana solo sugiere", async () => {
+  for (const extra of [{ nueva: false }, { humano: true }, { nueva: undefined }]) {
+    const m = montar({ pend: { ...pendiente(), ...extra } }); await m.run();
+    assert.equal(m.enviados.length, 0, JSON.stringify(extra)); assert.equal(resultado(m).accion, "sugerir");
+  }
+  const ok = montar(); await ok.run(); assert.equal(ok.enviados.length, 1);
+});
+
+test("la presentación no se repite si NAVE ya escribió antes en ese chat (aunque no esté en los últimos mensajes)", async () => {
+  const m = montar({ pend: { ...pendiente(), hubo_nave: true }, salida: sal({ intencion: "precios", plantilla: "/precios" }) }); await m.run();
+  assert.equal(m.enviados[0], PL["/precios"]);
 });

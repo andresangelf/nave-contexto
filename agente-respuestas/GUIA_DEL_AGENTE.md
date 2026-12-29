@@ -52,6 +52,7 @@ Información fija, sin compromisos:
 
 - **Hangar:** hasta 70 personas. No tiene precio publicado: se cotiza por evento y **siempre lo cotiza una persona**.
 - Una cotización puntual con otro aforo no cambia estas capacidades: no la repitas a otros clientes.
+- **Uso:** las salas **no son oficinas, consultorios ni clínicas**, y no se adecuan a ese nivel. Se alquilan por hora para reuniones, estudio, clases, talleres y charlas. Si alguien pide usarlas como clínica, consultorio u oficina fija, el agente no responde solo: pasa a una persona. (Regla de Ángel, 29 dic.)
 - **Incluyen todas las salas:** jarra de café y agua, televisión, aire acondicionado, pizarra y plumones, y mesas y sillas que se acomodan según la actividad.
 - **Pago:** en persona, en NAVE Café, antes de entrar a la sala.
 - **Cancelar:** no tiene penalización. Si necesitan cambiar o cancelar, que avisen por el mismo chat.
@@ -87,6 +88,8 @@ Información fija, sin compromisos:
 ## 6. Pasar a una persona (siempre)
 
 El agente no responde y avisa a marketing cuando:
+
+- Piden usar una sala como **clínica, consultorio u oficina fija**.
 
 - Piden **cotización** de un evento, del Hangar, de una jornada, de una iglesia o de un grupo mayor a 10 personas.
 - Preguntan si los precios **incluyen IVA** o piden **factura**: no se sabe. (Para factura hay una plantilla, pero la emite una persona.)
@@ -129,3 +132,7 @@ El agente no responde y avisa a marketing cuando:
 - `whatsapp/respuestas_rapidas_salas.md`: texto aprobado de las 14 respuestas.
 - `marca/El_Programa_Espacial.md`: voz Houston.
 - **No se usaron** conversaciones de clientes anteriores a la publicación de la política de privacidad nueva (29 dic, 11:55 a. m.). Las respuestas manuales que Ángel dio antes pueden sumarse si él las cuenta con sus propias palabras, sin datos de personas.
+
+## 11. Cuándo responde solo (decisión de Ángel, 29 dic)
+
+Lo automático vale **solo en conversaciones nuevas**: la persona cuyo primer mensaje llegó después de la activación y a cuyo chat ninguna persona del equipo (celular o app) ha escrito. En cualquier otro chat el agente solo sugiere, aunque llegue un mensaje nuevo. Lo automático son: `/info`, `/ubicacion`, `/incluye`, `/precios`, `/espacio`, `/todo`, `/salas`, `/persona` y `/robot`. Todo lo demás, incluida `/cotizacion`, se queda en sugerir.

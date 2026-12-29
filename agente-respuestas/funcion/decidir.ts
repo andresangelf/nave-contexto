@@ -3,7 +3,7 @@
 
 export type Propuesta = { intencion: string; plantilla: string; campos: Record<string, string>; borrador: string; necesita_humano: boolean; motivo: string; confianza: number };
 export type Reglas = { encendido: boolean; politica_publicada?: boolean; houston_activo?: boolean; umbral?: number; limite_por_hora?: number; por_plantilla?: Record<string, string> };
-export type Contexto = { adjuntos?: boolean; autosRecientes?: number; contactoBloqueado?: boolean; ventanaAbierta?: boolean; faltan?: string[] };
+export type Contexto = { adjuntos?: boolean; autosRecientes?: number; contactoBloqueado?: boolean; ventanaAbierta?: boolean; faltan?: string[]; conversacionNueva?: boolean };
 export type Decision = { accion: "nada" | "sugerir" | "automatico" | "avisar"; razon: string };
 
 // Estas respuestas comprometen a NAVE (disponibilidad, plata, reservas): NUNCA salen solas, diga lo que diga la base de datos.
@@ -44,6 +44,7 @@ export function decidir(r: Propuesta | null, reglas: Reglas, c: Contexto): Decis
   if (modo === "sugerir") return { accion: "sugerir", razon: "Modo sugerir." };
   // modo === 'automatico'. Si Houston atiende este número, jamás contesta solo: contestarían los dos.
   if (reglas.houston_activo !== false) return { accion: "sugerir", razon: "Houston atiende este número: el agente solo sugiere." };
+  if (c.conversacionNueva !== true) return { accion: "sugerir", razon: "Conversación que ya existía o con una persona del equipo: solo sugiere." };
   if (NUNCA_AUTO.has(r.plantilla) || !PUEDE_AUTO.has(r.plantilla)) return { accion: "sugerir", razon: "Esta respuesta nunca sale sola." };
   if (r.confianza < (reglas.umbral ?? 0.9)) return { accion: "sugerir", razon: "Confianza baja." };
   if (c.faltan?.length) return { accion: "sugerir", razon: `Faltan datos: ${c.faltan.join(", ")}.` };
