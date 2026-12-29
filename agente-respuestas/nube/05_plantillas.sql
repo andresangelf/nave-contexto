@@ -126,5 +126,7 @@ Una persona del equipo confirma la disponibilidad y te responde por aquí. En en
 
 El pago es en persona, aquí en NAVE Café, antes de entrar, y cancelar no tiene ningún costo. Si necesitas cambiarla, o prefieres hablar con una persona del equipo, solo dímelo.
 
+Para gestionar tu reserva guardamos tu nombre y tu teléfono, y los borramos 12 meses después de la fecha. Si prefieres que los borremos antes, solo avísanos.
+
 Te esperamos en #242, Pasaje Los Pinos, Colonia Escalón. Ubicación: https://maps.app.goo.gl/JiZHCxaq1mMkyEXA6$nave$)
 on conflict (comando) do update set texto = excluded.texto;

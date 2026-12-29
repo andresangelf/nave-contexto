@@ -36,6 +36,8 @@ export async function ciclo(d: Deps) {
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
     const pidePersona = r?.intencion === "persona" && !p.adjuntos;
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
+    // Quiso reservar pero el modelo no armó la cotización (día cerrado, Hangar, etc.): lo atiende una persona, nunca se contesta otra cosa.
+    if (r?.intencion === "reserva" && r.plantilla !== "/cotizacion" && !r.necesita_humano) { r.necesita_humano = true; r.motivo = "Quiso reservar y no se pudo armar la reserva: respóndele tú."; }
     // Cotización: el total lo calcula el código con las tarifas de la guía. Si falta un dato o algo no cuadra, se piden los datos (/salas).
     if (r?.plantilla === "/cotizacion") {
       const c = r.campos, q = cotizar(c.sala ?? "", c.horas ?? "", c.personas ?? "");

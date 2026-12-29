@@ -282,3 +282,8 @@ test("reservas: si alguien escribió justo antes, no reserva; si falla el envío
   const b = montar({ pend: conv("x"), salida: res(), reglas: reg(), envioOk: false }); await b.run();
   assert.equal(reservaron(b).length, 1); assert.equal(resultado(b).accion, "avisar"); assert.ok(/SÍ quedó guardada/.test(resultado(b).razon));
 });
+
+test("reservas: si quiso reservar pero el modelo no armó la cotización, pasa a una persona y no sale otra respuesta", async () => {
+  const m = montar({ pend: conv("x"), salida: sal({ intencion: "reserva", plantilla: "/ubicacion", campos: { nombre: "Juan", fecha_iso: "2026-12-31" }, confianza: 0.95 }), reglas: reg() }); await m.run();
+  assert.equal(m.enviados.length, 0); assert.equal(resultado(m).accion, "avisar"); assert.equal(reservaron(m).length, 0);
+});
