@@ -1,0 +1,33 @@
+// Revisa el registro de avisos en una base de prueba dentro de la memoria: deno run -A pruebas/probar-registro.ts
+import { PGlite } from "npm:@electric-sql/pglite@0.3.7";
+let bien = 0, mal = 0;
+const ver = (n: string, c: boolean, d: unknown = "") => { c ? bien++ : mal++; console.log(`${c ? "✓" : "✗ FALLA"} ${n}`, c ? "" : JSON.stringify(d)); };
+const db = new PGlite();
+await db.exec("create role anon; create role authenticated; create role service_role; create schema senal; create table senal.whatsapp (marca text, numero_id text); insert into senal.whatsapp values ('cafe', '111'); create table senal.mensajes (autor text, fecha timestamptz);");
+const sql = await Deno.readTextFile(new URL("../nube/05_avisos.sql", import.meta.url));
+await db.exec(sql); await db.exec(sql); ver("Se puede aplicar dos veces", true);
+const pedir = async (accion: string, datos: unknown = {}) => (await db.query<{ r: any }>("select public.senal_avisos($1, $2::jsonb) r", [accion, JSON.stringify(datos)])).rows[0].r;
+const filas = async () => (await db.query<{ tipo: string; motivo: string; veces: number }>("select tipo, motivo, veces from senal.avisos order by tipo, motivo")).rows;
+const vaciar = () => db.exec("delete from senal.avisos");
+const falla = async (f: () => Promise<unknown>) => { try { await f(); return false; } catch { return true; } };
+
+ver("Sin cortes anotados responde vacío", await pedir("ultimo_corte") === null);
+const a = { tipo: "text", motivo: "sin_remitente" };
+await pedir("anotar", { avisos: [a, a] }); await pedir("anotar", { avisos: [a] }); let f = await filas();
+ver("Lo repetido suma en una sola fila", f.length === 1 && f[0].veces === 3, f); await vaciar();
+await pedir("anotar", { avisos: [], numeros: ["111", "111", "999"], nuevos: 1 }); f = await filas();
+ver("Separa los repetidos de los números sin vincular", f.length === 2 && f[0].motivo === "numero_sin_vincular" && f[0].veces === 1 && f[1].motivo === "repetido" && f[1].veces === 1, f);
+ver("El número no queda anotado", !JSON.stringify((await db.query("select * from senal.avisos")).rows).includes("999")); await vaciar();
+await pedir("anotar", { avisos: [], numeros: ["111"], nuevos: 1 }); ver("Un mensaje guardado no deja fila", (await filas()).length === 0);
+await pedir("anotar", { avisos: [{ tipo: "account_update", motivo: "partner_removed primary_inactivity system" }] }); let u = await pedir("ultimo_corte");
+ver("Entrega el último corte con su hora", u?.motivo === "partner_removed primary_inactivity system" && !!Date.parse(u.fecha), u);
+await pedir("anotar", { avisos: [{ tipo: "account_update", motivo: "account_reconnected" }] }); u = await pedir("ultimo_corte"); ver("Una reconexión no cuenta como corte", u?.motivo.startsWith("partner_removed"), u);
+await db.exec("insert into senal.mensajes values ('app', now() + interval '1 minute'), ('cliente', now() - interval '1 hour')"); const sigue = await pedir("ultimo_corte"); await db.exec("insert into senal.mensajes values ('cliente', now() + interval '1 minute')");
+ver("Un corte viejo no se muestra si después entraron mensajes", !!sigue && await pedir("ultimo_corte") === null, sigue); await vaciar();
+ver("La base rechaza teléfonos y textos", await falla(() => pedir("anotar", { avisos: [{ tipo: "text", motivo: "50370000001" }] })) && await falla(() => pedir("anotar", { avisos: [{ tipo: "Hola, soy Carla", motivo: "otro" }] })) && await falla(() => pedir("anotar", { avisos: [{ tipo: "text", motivo: "uno dos tres cuatro" }] })) && (await filas()).length === 0);
+await db.exec("insert into senal.avisos (hora, tipo, motivo) values (now() - interval '31 days', 'text', 'viejo'), (now() - interval '29 days', 'text', 'reciente')"); await pedir("anotar", { avisos: [a] }); f = await filas();
+ver("Lo de más de 30 días se borra solo", f.length === 2 && !f.some((x) => x.motivo === "viejo"), f);
+ver("Una acción desconocida da error", await falla(() => pedir("otra")));
+const p = (await db.query<{ quien: string; f: boolean; t: boolean }>("select r quien, has_function_privilege(r, 'public.senal_avisos(text, jsonb)', 'execute') f, has_table_privilege(r, 'senal.avisos', 'select') t from unnest(array['anon','authenticated','service_role']) r")).rows;
+ver("Solo el servicio puede leer y anotar", p.every((x) => x.f === (x.quien === "service_role") && x.t === (x.quien === "service_role")), p);
+console.log(`\n${bien} bien, ${mal} mal`); await db.close(); Deno.exit(mal ? 1 : 0);

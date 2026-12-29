@@ -62,3 +62,13 @@ export async function medio(n: Numero, base: string, version: string, id: string
   if (!d.ok) return { error: "WhatsApp no entregó el archivo. Intenta de nuevo." };
   return { bytes: await d.arrayBuffer(), mime: String(j.mime_type ?? "application/octet-stream") };
 }
+
+/// Si el número sigue conectado a la nube de WhatsApp. Es nulo cuando Meta no contesta o responde algo distinto: no se da por cortado sin saberlo.
+export async function conexion(n: Numero, base: string, version: string): Promise<boolean | null> {
+  try {
+    const r = await fetch(`${base}/${version}/${n.numero_id}?fields=status,platform_type`, { headers: { Authorization: `Bearer ${n.token}` }, signal: AbortSignal.timeout(15_000) });
+    const j = await r.json(); if (!r.ok) return null;
+    if (j.status === "DISCONNECTED" || j.platform_type === "ON_PREMISE") return false;
+    return j.platform_type === "CLOUD_API" ? true : null;
+  } catch { return null; }
+}

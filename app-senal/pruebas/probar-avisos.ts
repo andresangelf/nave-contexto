@@ -1,7 +1,7 @@
 // Revisa cómo se leen los avisos de WhatsApp y las respuestas: deno run -A pruebas/probar-avisos.ts
-import { cambios, cierre, COMANDOS, reglas, sugerencias } from "../nube/mensajes/agente.ts";
-import { firmaValida, leer } from "../nube/mensajes/leer.ts";
-import { enviar, leerFoto, medio, motivo, subir } from "../nube/mensajes/whatsapp.ts";
+import { cambios, cierre, COMANDOS, conversaciones, reglas, sugerencias } from "../nube/mensajes/agente.ts";
+import { clave, firmaValida, leer } from "../nube/mensajes/leer.ts";
+import { conexion, enviar, leerFoto, medio, motivo, subir } from "../nube/mensajes/whatsapp.ts";
 let bien = 0, mal = 0;
 const ver = (n: string, c: boolean, d: unknown = "") => { c ? bien++ : mal++; console.log(`${c ? "✓" : "✗ FALLA"} ${n}`, c ? "" : JSON.stringify(d)); };
 const aviso = (field: string, value: unknown) => ({ object: "whatsapp_business_account", entry: [{ id: "WABA", changes: [{ field, value: { messaging_product: "whatsapp", metadata: { display_phone_number: "50325015032", phone_number_id: "111" }, ...(value as object) } }] }] });
@@ -16,6 +16,18 @@ r = leer(aviso("messages", { statuses: [{ id: "w3", status: "read", timestamp: "
 ver("Estados de entrega", r.estados.length === 2 && r.estados[0].estado === "leido" && r.estados[1].error === "Sin entrega", r);
 ver("Tipos desconocidos no rompen la lectura", leer(aviso("messages", { messages: [{ from: "1", id: "x", type: "nuevo" }, { from: "1", id: "y", type: "system" }, null, { id: "z" }] })).mensajes.length === 1);
 ver("Avisos de otro producto se ignoran", leer({ object: "page", entry: [] }).mensajes.length === 0 && leer(null).mensajes.length === 0 && leer({ object: "whatsapp_business_account" }).mensajes.length === 0);
+// Lo que no se guarda deja constancia, sin nada de la persona.
+const js = JSON.stringify, cuenta = (v: unknown) => ({ object: "whatsapp_business_account", entry: [{ id: "WABA", changes: [{ field: "account_update", value: v }] }] });
+const corte = leer(cuenta({ phone_number: "50325015032", event: "PARTNER_REMOVED", waba_info: { waba_id: "1", owner_business_id: "2" }, disconnection_info: { reason: "PRIMARY_INACTIVITY", initiated_by: "SYSTEM" } }));
+ver("Registro: anota por qué Meta desconectó el número", js(corte.avisos) === js([{ tipo: "account_update", motivo: "partner_removed primary_inactivity system" }]) && !corte.mensajes.length, corte);
+ver("Registro: anota una baja sin motivo", js(leer(cuenta({ event: "ACCOUNT_OFFBOARDED" })).avisos) === js([{ tipo: "account_update", motivo: "account_offboarded" }]));
+r = leer(aviso("messages", { contacts, messages: [{ from: "50370000001", id: "a", type: "system", system: { type: "user_changed_number", body: "Carla cambió su número" } }, { type: "text", from: "50370000001", text: { body: "Secreto" } }, { id: "b", type: "text", text: { body: "Secreto" } }] }));
+ver("Registro: del sistema, sin identificador y sin remitente", js(r.avisos) === js([{ tipo: "user_changed_number", motivo: "del_sistema" }, { tipo: "text", motivo: "sin_identificador" }, { tipo: "text", motivo: "sin_remitente" }]) && !r.mensajes.length, r.avisos);
+r = leer(aviso("smb_message_echoes", { message_echoes: [{ type: "text" }, { id: "c", type: "image" }, { id: "d", type: "revoke" }, { id: "e", type: "edit", edit: { original_message_id: "w1" } }] }));
+ver("Registro: ecos incompletos", r.avisos.map((a) => a.motivo).join() === "eco_sin_identificador,sin_destinatario,cambio_incompleto,cambio_incompleto" && !r.mensajes.length && !r.cambios.length, r.avisos);
+ver("Registro: estados, llamadas y otros productos", js(leer(aviso("messages", { statuses: [{ id: "x", status: "raro" }, { status: "read" }] })).avisos) === js([{ tipo: "raro", motivo: "estado_desconocido" }, { tipo: "read", motivo: "estado_sin_identificador" }]) && js(leer(aviso("calls", { calls: [{ from: "50370000001" }] })).avisos) === js([{ tipo: "calls", motivo: "sin_mensajes" }]) && js(leer({ object: "page" }).avisos) === js([{ tipo: "page", motivo: "otro_producto" }]));
+ver("Registro: un mensaje normal no anota nada", !leer(aviso("messages", { contacts, messages: [{ from: "50370000001", id: "f", type: "text", text: { body: "Hola" } }], statuses: [{ id: "g", status: "read" }] })).avisos.length);
+ver("Registro: un teléfono, un nombre o un texto nunca pasan como motivo", ["50370000001", "Carla Pérez", "hola a todos", "", null, 5, {}, "a".repeat(41)].every((x) => clave(x) === "otro") && clave("PARTNER_REMOVED") === "partner_removed" && js(leer(cuenta({ event: "llamar al 50370000001", disconnection_info: { reason: "Carla Pérez" } })).avisos) === js([{ tipo: "account_update", motivo: "otro otro" }]));
 const c = new TextEncoder().encode('{"a":"ñ"}'), k = await crypto.subtle.importKey("raw", new TextEncoder().encode("clave"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
 const f = "sha256=" + [...new Uint8Array(await crypto.subtle.sign("HMAC", k, c))].map((x) => x.toString(16).padStart(2, "0")).join("");
 ver("Firma de Meta: acepta la correcta y rechaza lo demás", await firmaValida(c, f, "clave") && !await firmaValida(c, f, "otra") && !await firmaValida(c, null, "clave") && !await firmaValida(c, "sha256=00", "clave") && !await firmaValida(c, f, "") && !await firmaValida(new TextEncoder().encode("{}"), f, "clave"));
@@ -35,12 +47,22 @@ let u = await subir(n, "http://127.0.0.1:8096", "v27.0", jpg); ver("Entrega la f
 u = await subir({ ...n, token: "x" }, "http://127.0.0.1:8096", "v27.0", jpg); ver("Explica si el permiso caducó", !u.referencia && u.error!.includes("caducó"), u); await s2.shutdown();
 u = await subir(n, "http://127.0.0.1:8096", "v27.0", jpg); ver("Sin conexión dice que no se envió nada", !u.referencia && u.error!.includes("No se envió nada"), u);
 const m = await medio(n, B, "v27.0", "99"); ver("Abre una foto recibida", new TextDecoder().decode(m.bytes) === "foto" && m.mime === "image/jpeg", m);
+const s3 = Deno.serve({ port: 8095, onListen() {} }, (q) => { const u = new URL(q.url); pedido = u.pathname + u.search; return Response.json(resp.j, { status: resp.status }); }), C = "http://127.0.0.1:8095";
+const con = async (status: number, j: unknown) => { resp = { status, j }; return await conexion(n, C, "v27.0"); };
+ver("Conexión: conectado y desconectado como los responde Meta", await con(200, { status: "CONNECTED", platform_type: "CLOUD_API" }) === true && await con(200, { status: "DISCONNECTED", platform_type: "ON_PREMISE", is_on_biz_app: true }) === false && pedido === "/v27.0/111?fields=status,platform_type", pedido);
+ver("Conexión: si Meta no contesta claro, no se da por cortado", await con(500, {}) === null && await con(400, { error: { code: 190 } }) === null && await con(200, {}) === null && (await s3.shutdown(), await conexion(n, C, "v27.0")) === null);
 // El agente: solo pasa lo que la app puede cambiar.
-const act = { encendido: false, houston_activo: true, politica_publicada: false, umbral: 0.9, por_plantilla: { "/info": "sugerir", "/pago": "sugerir" } }, js = JSON.stringify;
+const act = { encendido: false, houston_activo: true, politica_publicada: false, umbral: 0.9, por_plantilla: { "/info": "sugerir", "/pago": "sugerir" } };
 ver("Agente: la app ve solo tres ajustes", js(reglas(act)) === js({ encendido: false, houston_activo: true, por_plantilla: act.por_plantilla }) && js(reglas(null)) === js({ encendido: false, houston_activo: true, por_plantilla: {} }), reglas(act));
 ver("Agente: cambiar un tipo de respuesta conserva los demás", js(cambios({ por_plantilla: { "/precios": "sugerir", "/pago": "apagado" } }, act)) === js({ por_plantilla: { "/info": "sugerir", "/pago": "apagado", "/precios": "sugerir" } }), cambios({ por_plantilla: { "/precios": "sugerir" } }, act));
 ver("Agente: enciende y apaga", js(cambios({ encendido: true }, act)) === js({ encendido: true }) && js(cambios({ encendido: false }, act)) === js({ encendido: false }));
-ver("Agente: rechaza el modo automático en todos los tipos", [...COMANDOS].every((k) => cambios({ por_plantilla: { [k]: "automatico" } }, act) === null) && COMANDOS.size === 14);
+const solas = [...COMANDOS].filter((k) => cambios({ por_plantilla: { [k]: "automatico" } }, act) !== null);
+ver("Agente: lo que compromete una reserva o dinero nunca puede quedar en automático", js(solas) === js(["/salas", "/precios", "/incluye", "/ubicacion", "/info", "/espacio", "/todo", "/robot", "/persona"]) && COMANDOS.size === 17 && cambios({ por_plantilla: { "/info": "automatico", "/pago": "automatico" } }, act) === null, solas);
+const conv = { marca: "cafe", contacto: "SV.1", lleva: "ia", motivo: null, procesando: false, escalo: null, razon: null, envios: ["e1"], reserva: null };
+ver("Agente: quién lleva cada conversación, sin campos de más", js(conversaciones({ activo: true, conversaciones: [{ ...conv, nombre: "Carla", telefono: "503", texto: "x" }] })) === js({ activo: true, conversaciones: [conv] }));
+const cr = { estado: "confirmada", sala: "Sala 2", inicio: "2027-01-02T16:00:00Z", fin: "2027-01-02T18:00:00Z" };
+ver("Agente: entrega la reserva sin datos de la persona", js(conversaciones({ conversaciones: [{ ...conv, reserva: { ...cr, nombre: "Carla", telefono: "503" } }] }).conversaciones[0].reserva) === js(cr) && conversaciones({ conversaciones: [{ ...conv, reserva: { sala: "Sala 2" } }] }).conversaciones[0].reserva === null);
+ver("Agente: si la base responde otra cosa, no inventa nada", js(conversaciones(null)) === js({ activo: false, conversaciones: [] }) && conversaciones({ activo: true, conversaciones: [{ contacto: "SV.1", lleva: "otro" }, null, { lleva: "ia" }] }).conversaciones.length === 0);
 ver("Agente: no deja pasar otros ajustes", js(cambios({ encendido: false, politica_publicada: true, funcion_url: "https://x.test", umbral: 0.5, espera_segundos: 0, token_prueba: "x" }, act)) === js({ encendido: false }) && cambios({ politica_publicada: true }, act) === null && cambios({ funcion_url: "x" }, act) === null);
 ver("Agente: rechaza valores y tipos raros", [{ encendido: "true" }, { encendido: null }, { por_plantilla: [] }, { por_plantilla: null }, { por_plantilla: { "/otra": "sugerir" } }, { por_plantilla: { "/info": ["sugerir"] } }, {}, null].every((x) => cambios(x, act) === null));
 ver("Agente: cierra una sugerencia solo con un estado válido", js(cierre({ mensaje_id: "w1", estado: "usada", texto: "x" })) === js({ mensaje_id: "w1", estado: "usada" }) && ["enviada", "nueva", "", undefined].every((estado) => cierre({ mensaje_id: "w1", estado }) === null) && cierre({ estado: "usada" }) === null && cierre({ mensaje_id: "", estado: "usada" }) === null);

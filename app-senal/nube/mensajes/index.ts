@@ -1,8 +1,8 @@
 // NAVE Señal · mensajes de WhatsApp. Atiende dos puertas: los avisos de Meta, que llegan firmados, y la app de NAVE, que trae su llave.
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
-import { cambios, cierre, reglas, sugerencias } from "./agente.ts";
-import { firmaValida, leer } from "./leer.ts";
-import { enviar, leerFoto, medio, type Numero, subir } from "./whatsapp.ts";
+import { cambios, cierre, conversaciones, reglas, sugerencias } from "./agente.ts";
+import { type Aviso, firmaValida, leer } from "./leer.ts";
+import { conexion, enviar, leerFoto, medio, type Numero, subir } from "./whatsapp.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
 const db = createClient(URL_BASE, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -26,17 +26,28 @@ async function verificar(req: Request) {
   return si ? new Response(q.get("hub.challenge") ?? "", { headers: { "Content-Type": "text/plain" } }) : new Response("Sin permiso", { status: 403 });
 }
 
+/// Deja constancia de lo que no se guardó. Si el registro falla, los mensajes siguen entrando igual.
+async function anotar(avisos: Aviso[], numeros: string[] = [], nuevos = 0) {
+  if (!avisos.length && numeros.length <= nuevos) return;
+  try { await operar("anotar", { avisos, numeros, nuevos }, "senal_avisos"); } catch (x) { console.error("registro", (x as Error).message.slice(0, 200)); }
+}
+
 async function recibir(req: Request) {
-  if (Number(req.headers.get("content-length") ?? 0) > 3_000_000) return new Response("Demasiado grande", { status: 413 });
+  if (Number(req.headers.get("content-length") ?? 0) > 3_000_000) { await anotar([{ tipo: "entrada", motivo: "demasiado_grande" }]); return new Response("Demasiado grande", { status: 413 }); }
   const b = new Uint8Array(await req.arrayBuffer()), { secreto } = await operar("claves");
-  if (!(await firmaValida(b, req.headers.get("x-hub-signature-256"), secreto ?? ""))) return new Response("Sin permiso", { status: 401 });
-  const { mensajes, cambios, estados } = leer(JSON.parse(new TextDecoder().decode(b)));
-  if (mensajes.length || cambios.length) await operar("recibir", { mensajes, cambios });
+  if (!(await firmaValida(b, req.headers.get("x-hub-signature-256"), secreto ?? ""))) { await anotar([{ tipo: "entrada", motivo: "firma_no_valida" }]); return new Response("Sin permiso", { status: 401 }); }
+  const { mensajes, cambios, estados, avisos } = leer(JSON.parse(new TextDecoder().decode(b)));
+  const { nuevos } = mensajes.length || cambios.length ? await operar("recibir", { mensajes, cambios }) : { nuevos: 0 };
   if (estados.length) {
     // El primer estado puede llegar antes de que la respuesta de la app quede anotada.
     const { faltan } = await operar("estados", { estados });
-    if (faltan.length) { await new Promise((r) => setTimeout(r, 1500)); await operar("estados", { estados: faltan }); }
+    if (faltan.length) {
+      await new Promise((r) => setTimeout(r, 1500));
+      // Es normal si el mensaje lo envió otra app o si su conversación se borró.
+      for (const _ of (await operar("estados", { estados: faltan })).faltan) avisos.push({ tipo: "estado", motivo: "sin_mensaje_guardado" });
+    }
   }
+  await anotar(avisos, mensajes.map((m) => m.numero_id), nuevos);
   return new Response("ok");
 }
 
@@ -50,6 +61,13 @@ async function atender(req: Request, llave: string) {
   switch (c.accion) {
     // «fotos» le dice a la app que este servicio ya sabe enviarlas.
     case "whatsapp_situacion": return responder({ ...(await operar("situacion")), aviso: AVISO, fotos: true });
+    // Se lo pregunta a Meta, porque un número desconectado no da ningún error: solo dejan de llegar mensajes.
+    case "whatsapp_conexion": {
+      const n = await numero(); if (!n) return APAGADO();
+      const conectado = await conexion(n, GRAPH, VERSION);
+      const corte = conectado === false ? await operar("ultimo_corte", {}, "senal_avisos").catch(() => null) : null;
+      return responder({ conectado, desde: corte?.fecha ?? null, motivo: corte?.motivo ?? null });
+    }
     case "whatsapp_guardar": {
       if (!["cafe", "systems"].includes(c.marca) || !/^\d+$/.test(c.numero_id ?? "") || !/^\d+$/.test(c.cuenta_id ?? "") || !c.token) return responder({ error: "Faltan datos del número." }, 400);
       return responder({ ...(await operar("guardar_numero", { marca: c.marca, numero_id: c.numero_id, cuenta_id: c.cuenta_id, numero: c.numero, nombre: c.nombre, token: c.token, secreto: c.secreto })), aviso: AVISO });
@@ -83,6 +101,7 @@ async function atender(req: Request, llave: string) {
       const d = cierre(c); if (!d) return responder({ error: "La sugerencia llegó incompleta." }, 400);
       return responder(await operar("cerrar_sugerencia", d, "senal_agente"));
     }
+    case "whatsapp_conversaciones": return responder(conversaciones(await operar("conversaciones", {}, "senal_agente")));
     case "whatsapp_agente": return responder(reglas(await operar("reglas", {}, "senal_agente")));
     case "whatsapp_agente_cambiar": {
       const d = cambios(c, await operar("reglas", {}, "senal_agente")); if (!d) return responder({ error: "Ese cambio no está permitido." }, 400);

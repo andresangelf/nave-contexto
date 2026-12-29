@@ -3,11 +3,15 @@ export type Adjunto = { clase: string; url?: string; nombre?: string; referencia
 export type Mensaje = { id: string; numero_id: string; contacto: string; telefono: string | null; nombre: string | null; autor: "cliente" | "telefono" | "otro"; texto: string; adjuntos: Adjunto[]; fecha: string; estado: string | null };
 export type Cambio = { id: string; texto?: string; retirado?: boolean };
 export type Estado = { id: string; estado: string; error: string | null };
+/// Algo que llegó y no se guarda como mensaje. Lleva solo palabras clave de Meta, nunca contenido, nombres ni teléfonos.
+export type Aviso = { tipo: string; motivo: string };
 
 const MEDIOS: Record<string, string> = { image: "imagen", sticker: "imagen", video: "video", audio: "audio", voice: "audio", document: "archivo" };
 const ESTADOS: Record<string, string> = { sent: "enviado", delivered: "entregado", read: "leido", played: "leido", failed: "fallido" };
 const fecha = (s: unknown) => new Date((Number(s) || Date.now() / 1000) * 1000).toISOString();
 const texto = (x: unknown) => (typeof x === "string" ? x : "");
+/// Una palabra clave de Meta. Lo que tenga espacios, números u otros signos se anota como «otro», para que no se cuele un dato personal.
+export const clave = (x: unknown) => (typeof x === "string" && /^[A-Za-z_]{1,40}$/.test(x) ? x.toLowerCase() : "otro");
 
 function contenido(m: any): { texto: string; adjuntos: Adjunto[] } {
   const t = m.type as string, c = m[t] ?? {};
@@ -22,35 +26,42 @@ function contenido(m: any): { texto: string; adjuntos: Adjunto[] } {
   return { texto: "", adjuntos: [{ clase: "otro" }] };
 }
 
-export function leer(cuerpo: any): { mensajes: Mensaje[]; cambios: Cambio[]; estados: Estado[] } {
-  const mensajes: Mensaje[] = [], cambios: Cambio[] = [], estados: Estado[] = [];
-  if (cuerpo?.object !== "whatsapp_business_account") return { mensajes, cambios, estados };
+export function leer(cuerpo: any): { mensajes: Mensaje[]; cambios: Cambio[]; estados: Estado[]; avisos: Aviso[] } {
+  const mensajes: Mensaje[] = [], cambios: Cambio[] = [], estados: Estado[] = [], avisos: Aviso[] = [];
+  const anotar = (tipo: unknown, motivo: string) => { avisos.push({ tipo: clave(tipo), motivo }); };
+  if (cuerpo?.object !== "whatsapp_business_account") { anotar(cuerpo?.object, "otro_producto"); return { mensajes, cambios, estados, avisos }; }
   for (const e of cuerpo.entry ?? []) for (const ch of e?.changes ?? []) {
     const v = ch?.value ?? {}, numero = String(v.metadata?.phone_number_id ?? "");
-    if (!numero) continue;
+    // Los avisos de la cuenta, como una desconexión, no traen mensajes: se anota qué pasó y por qué.
+    if (!v.messages?.length && !v.message_echoes?.length && !v.statuses?.length) {
+      const d = v.disconnection_info, que = [v.event, d?.reason, d?.initiated_by].filter(Boolean).map(clave).join(" ");
+      anotar(ch?.field, que || "sin_mensajes"); continue;
+    }
+    if (!numero) { anotar(ch?.field, "sin_numero"); continue; }
     const gente = (v.contacts ?? []) as any[];
     for (const m of v.messages ?? []) {
-      if (!m?.id || m.type === "system") continue;
+      if (!m?.id) { anotar(m?.type, "sin_identificador"); continue; }
+      if (m.type === "system") { anotar(m.system?.type, "del_sistema"); continue; }
       const tel = m.from ? String(m.from) : null, uid = m.from_user_id ? String(m.from_user_id) : null;
-      if (!tel && !uid) continue;
+      if (!tel && !uid) { anotar(m.type, "sin_remitente"); continue; }
       const p = gente.find((x) => (uid && x?.user_id === uid) || (tel && x?.wa_id === tel)) ?? (gente.length === 1 ? gente[0] : null);
       mensajes.push({ id: String(m.id), numero_id: numero, contacto: uid ?? tel!, telefono: tel, nombre: p?.profile?.name ?? (p?.profile?.username ? `@${p.profile.username}` : null), autor: "cliente", ...contenido(m), fecha: fecha(m.timestamp), estado: null });
     }
     // Lo que NAVE respondió por otro medio: el celular o, si está habilitado, otra app conectada al número.
     for (const m of v.message_echoes ?? []) {
-      if (!m?.id) continue;
-      if (m.type === "revoke") { const o = m.revoke?.original_message_id; if (o) cambios.push({ id: String(o), texto: "Mensaje eliminado", retirado: true }); continue; }
-      if (m.type === "edit") { const o = m.edit?.original_message_id, n = m.edit?.message; if (o && n) cambios.push({ id: String(o), texto: contenido(n).texto }); continue; }
+      if (!m?.id) { anotar(m?.type, "eco_sin_identificador"); continue; }
+      if (m.type === "revoke") { const o = m.revoke?.original_message_id; if (o) cambios.push({ id: String(o), texto: "Mensaje eliminado", retirado: true }); else anotar(m.type, "cambio_incompleto"); continue; }
+      if (m.type === "edit") { const o = m.edit?.original_message_id, n = m.edit?.message; if (o && n) cambios.push({ id: String(o), texto: contenido(n).texto }); else anotar(m.type, "cambio_incompleto"); continue; }
       const tel = m.to ? String(m.to) : null, uid = m.to_user_id ? String(m.to_user_id) : null;
-      if (!tel && !uid) continue;
+      if (!tel && !uid) { anotar(m.type, "sin_destinatario"); continue; }
       mensajes.push({ id: String(m.id), numero_id: numero, contacto: uid ?? tel!, telefono: tel, nombre: null, autor: ch.field === "smb_message_echoes" ? "telefono" : "otro", ...contenido(m), fecha: fecha(m.timestamp), estado: "enviado" });
     }
     for (const s of v.statuses ?? []) {
-      const estado = ESTADOS[s?.status]; if (!s?.id || !estado) continue;
+      const estado = ESTADOS[s?.status]; if (!s?.id || !estado) { anotar(s?.status, estado ? "estado_sin_identificador" : "estado_desconocido"); continue; }
       const x = s.errors?.[0]; estados.push({ id: String(s.id), estado, error: estado === "fallido" ? texto(x?.error_data?.details) || texto(x?.title) || "WhatsApp no entregó el mensaje." : null });
     }
   }
-  return { mensajes, cambios, estados };
+  return { mensajes, cambios, estados, avisos };
 }
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
