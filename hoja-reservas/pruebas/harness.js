@@ -14,13 +14,13 @@ function mk(){
   getRange(r,c,nr=1,nc=1){return{
    getValues(){return cells.slice(r-2,r-2+nr).map(row=>row.slice(c-1,c-1+nc).map((x,k)=>{const col=c-1+k;if((col==2||col==3)&&x!==''&&typeof x!=='string')return new Date(1899,11,30,3,3);return x;}))},
    getDisplayValues(){return cells.slice(r-2,r-2+nr).map(row=>row.slice(c-1,c-1+nc).map((x,k)=>{const col=c-1+k;if((col==2||col==3)&&x!==''&&typeof x!=='string'){const m=Math.round(x*1440),H=Math.floor(m/60),mi=m%60;return (H%12||12)+':'+String(mi).padStart(2,'0')+' '+(H<12?'AM':'PM');}return String(x)}))},
-   setValue(x){writes++;cells[r-2][c-1]=x}, setValues(a){writes++;a.forEach((row,i)=>row.forEach((x,j)=>cells[r-2+i][c-1+j]=x))}, setNote(){}
-  }}, getMaxRows(){return 1000}};
+   setValue(x){writes++;cells[r-2][c-1]=x}, setValues(a){writes++;a.forEach((row,i)=>row.forEach((x,j)=>cells[r-2+i][c-1+j]=x))}, setNote(){}, getFormula(){return g.__formula||''}, setFormula(f){g.__formula=f;g.__formulaSet=(g.__formulaSet||0)+1}, copyTo(){g.__copied=(g.__copied||0)+1}
+  }}, getMaxRows(){return 1000}, setColumnWidth(c,w){g.__width=[c,w]}};
  const g={
   Utilities:{formatDate:fmt,parseDate:(s,z,p)=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d,6,0,0))},getUuid:()=>'x'},
-  SpreadsheetApp:{getActive:()=>({getSpreadsheetTimeZone:()=>tz,setSpreadsheetTimeZone:t=>tz=t,getSheetByName:()=>sheet,toast:(m)=>g.__toast=m}),getUi:()=>({})},
+  SpreadsheetApp:{CopyPasteType:{PASTE_FORMULA:1},getActive:()=>({getSpreadsheetTimeZone:()=>tz,setSpreadsheetTimeZone:t=>tz=t,getSheetByName:()=>sheet,toast:(m)=>g.__toast=m}),getUi:()=>({})},
   LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},
-  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},
+  PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k],setProperty:(k,v)=>props[k]=v})},
   UrlFetchApp:{fetch:(u,o)=>{const body=JSON.parse(o.payload);calls.push(body);const r=g.__server(body);return{getResponseCode:()=>200,getContentText:()=>JSON.stringify(r)}}},
   ScriptApp:{}, HtmlService:{}, Date, Math, JSON, Number, String, Object, Intl, console, Error
  };

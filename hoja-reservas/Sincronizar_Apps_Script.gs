@@ -1,5 +1,5 @@
 /**
- * NAVE Café · Reservas de salas · Sincronización con Supabase  (v2)
+ * NAVE Café · Reservas de salas · Sincronización con Supabase  (v3)
  *
  * Se pega en la hoja: Extensiones > Apps Script. Ver INSTRUCCIONES.md.
  * La hoja NO guarda ninguna llave de Supabase. Habla con la función
@@ -96,12 +96,45 @@ function sincronizar() {
     var ss = SpreadsheetApp.getActive();
     if (ss.getSpreadsheetTimeZone() !== ZONA) ss.setSpreadsheetTimeZone(ZONA);
     var sh = ss.getSheetByName(HOJA);
+    migrar_(sh);
     var est = leer_(sh);
     subir_(sh, est);
     bajar_(sh, est);
   } catch (e) {
     SpreadsheetApp.getActive().toast(String(e.message || e), 'NAVE · Sincronización', 8);
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- ajustes de versión (corren una sola vez por versión) ---------- */
+
+var VERSION = '3';
+function migrar_(sh) {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('VERSION') === VERSION) return;
+  sh.setColumnWidth(C.ESTADO + 1, 120);                       // «Confirmada» ya no se parte en dos líneas
+  var f = sh.getRange(2, C.AVISO + 1).getFormula();
+  if (f && f.indexOf('AND(I2="Confirmada"') >= 0) {            // Estado vacío cuenta como Confirmada en el aviso de choque
+    sh.getRange(2, C.AVISO + 1).setFormula(f.replace('AND(I2="Confirmada"', 'AND(OR(I2="Confirmada",I2="")'));
+    sh.getRange(2, C.AVISO + 1).copyTo(sh.getRange(3, C.AVISO + 1, FILAS - 2, 1), SpreadsheetApp.CopyPasteType.PASTE_FORMULA, false);
+  }
+  props.setProperty('VERSION', VERSION);
+}
+
+// Motivos de Supabase -> frase clara para la columna Sincronización
+function motivo_(m, sala) {
+  m = String(m || '').toLowerCase().trim();
+  var mapa = {
+    'ocupada': 'No se guardó: ' + sala + ' ya está reservada en ese horario',
+    'más personas que la capacidad': 'No se guardó: son más personas de las que caben en ' + sala,
+    'falta el nombre': 'No se guardó: falta el nombre',
+    'sala desconocida': 'No se guardó: esa sala no existe',
+    'cerrado ese día': 'No se guardó: ese día NAVE Café está cerrado',
+    'fuera de horario': 'No se guardó: está fuera del horario de NAVE Café',
+    'fecha pasada': 'No se guardó: esa fecha ya pasó',
+    'horario inválido': 'No se guardó: el horario no es válido (bloques de media hora)',
+    'datos inválidos': 'No se guardó: hay datos que no se entienden'
+  };
+  return mapa[m] || ('No se guardó: ' + (m || 'motivo desconocido'));
 }
 
 /* ---------- lectura en bloque ---------- */
@@ -162,6 +195,10 @@ function subir_(sh, est) {
     var fecha = f[C.FECHA], sala = f[C.SALA], pers = f[C.PERS], nombre = f[C.NOMBRE];
     var estado = f[C.ESTADO], id = f[C.ID], sync = String(f[C.SYNC] || '');
     if (!fecha || !sala) continue;
+    if (!estado) {                                   // Estado vacío = Confirmada
+      estado = 'Confirmada'; f[C.ESTADO] = estado;
+      sh.getRange(i + 2, C.ESTADO + 1).setValue(estado);
+    }
     if (sala === 'Hangar') {
       if (sync !== 'Solo en la hoja (Hangar)') marcar_(sh, est, i, 'Solo en la hoja (Hangar)');
       continue;
@@ -186,12 +223,12 @@ function subir_(sh, est) {
         if (r.total != null) sh.getRange(i + 2, C.TOTAL + 1).setValue(r.total);
         marcar_(sh, est, i, '✓ Guardada ' + hora_(new Date()), r.id);
       } else {
-        marcar_(sh, est, i, '✗ ' + ((r && r.motivo) || 'No se pudo guardar'));
+        marcar_(sh, est, i, '✗ ' + motivo_(r && r.motivo, sala));
       }
     } else if (estado === 'Cancelada' && sync.indexOf('Cancelada') < 0) {
       var c = llamar_({ accion: 'cancelar', datos: { id: id } });
       if (c && c.ok) marcar_(sh, est, i, '✓ Cancelada ' + hora_(new Date()));
-      else { est.pendientes[id] = true; marcar_(sh, est, i, '✗ ' + ((c && c.motivo) || 'No se pudo cancelar')); }
+      else { est.pendientes[id] = true; marcar_(sh, est, i, '✗ No se canceló: ' + String((c && c.motivo) || 'error desconocido')); }
     }
   }
 }

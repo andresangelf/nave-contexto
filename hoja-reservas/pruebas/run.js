@@ -6,6 +6,7 @@ const fr=(h,m=0)=>(h*60+m)/1440;
 
 // Escenario completo
 let {g,cells,calls,writes,resetWrites}=mk();
+g.__formula='=IF(A2="","",IF(AND(I2="Confirmada",COUNTIFS(x)>1),"⚠",""))';
 // fila0: Hangar manual; fila1: faltan datos; fila2: rechazada (choque); fila3: vacía; fila4: reserva manual válida
 cells[0]=[d('2027-01-12'),'Hangar',fr(9),fr(12),'',50,'Evento',' ','Confirmada','','','','',''];
 cells[1]=[d('2027-01-13'),'Voyager',fr(9),'','',4,'',' ','Confirmada','','','','',''];
@@ -54,7 +55,7 @@ const n=Object.keys(store).length; g.sincronizar(); assert.equal(Object.keys(sto
 // fallo del servidor al reservar: queda ✗ y no pisa nada
 g.__server=(b)=>b.accion==='reservar'?{ok:false,motivo:'Esa sala ya está reservada en ese horario'}:{ok:true,reservas:Object.values(store)};
 cells[8]=[d('2027-01-22'),'Eagle',fr(9),fr(10),'',2,'Dani','5','Confirmada','','','','',''];
-g.sincronizar(); assert.equal(cells[8][12],'✗ Esa sala ya está reservada en ese horario'); assert.equal(cells[8][13],'');
+g.sincronizar(); assert.equal(cells[8][12],'✗ No se guardó: esa sala ya está reservada en ese horario'); assert.equal(cells[8][13],'');
 // teléfono sin '+' guardado como número: no es un cambio
 store['tel-1']={id:'tel-1',sala:'Garage',inicio:iso('2027-02-03',9,0),fin:iso('2027-02-03',10,0),personas:3,nombre:'Eva',telefono:'+50371000000',estado:'confirmada',origen:'agente',total:30};
 g.__server=(b)=>b.accion==='listar'?{ok:true,reservas:Object.values(store)}:{ok:true};
@@ -73,4 +74,12 @@ assert.equal(cells[rn][2],'9am'); assert.ok(cells[rn][12].startsWith('Hora no en
 assert.notEqual(cells.findIndex(r=>r[13]==='ag-2'),rn); // la fila con «9am» no se pisó
 cells[rn][2]=fr(9); g.__server=(b)=>{if(b.accion==='reservar'){store['n-9']={id:'n-9',sala:'Eagle',inicio:iso('2027-02-10',9,0),fin:iso('2027-02-10',10,30),personas:2,nombre:'Fer',telefono:'1',estado:'confirmada',origen:'equipo',total:25};return{ok:true,id:'n-9',total:25}}return{ok:true,reservas:Object.values(store)}};
 g.sincronizar(); assert.equal(cells[rn][13],'n-9');
+// v3: Estado vacío = Confirmada, motivo claro, migración una sola vez
+assert.deepEqual(g.__width,[9,120]); assert.equal(g.__formulaSet,1); assert.ok(g.__formula.includes('AND(OR(I2="Confirmada",I2="")'));
+g.sincronizar(); assert.equal(g.__formulaSet,1);
+const re=cells.findIndex((r,i)=>i>10&&r.every(x=>x===''));
+cells[re]=[d('2027-11-10'),'Voyager',fr(10),fr(12),'',3,'PRUEBA Choque','','','equipo','','','',''];
+g.__server=(b)=>b.accion==='reservar'?{ok:false,motivo:'ocupada'}:{ok:true,reservas:Object.values(store)};
+g.sincronizar();
+assert.equal(cells[re][8],'Confirmada'); assert.equal(cells[re][12],'✗ No se guardó: Voyager ya está reservada en ese horario');
 console.log('TODO OK');
