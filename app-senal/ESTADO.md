@@ -1,4 +1,4 @@
-# NAVE Señal: estado al 28 de diciembre de 2026, 9:22 p. m.
+# NAVE Señal: estado al 28 de diciembre de 2026, 9:52 p. m.
 
 Versión 1.1.1, abierta en la Mac de Ángel. La app de Meta se llama «Nave Señal» y ya está publicada.
 
@@ -18,6 +18,7 @@ La app ya publica en las cuentas reales de NAVE Café. La primera publicación s
 | Recibir WhatsApp de Café | Un mensaje real llegó a la nube a las 3:34 p. m. y Ángel lo vio en la app |
 | Responder WhatsApp desde la app | Dos respuestas enviadas a las 3:36 y 3:38 p. m., las dos leídas |
 | Ver lo que se responde desde el celular | Seis respuestas del celular llegaron a la nube desde las 5:13 p. m., con `smb_message_echoes` ya activo en Meta |
+| Respuestas guardadas de salas | Las 14 de `whatsapp/respuestas_rapidas_salas.md` están cargadas en Café, idénticas al archivo. Se eligen en Mensajes y se editan en Biblioteca, Textos |
 
 ## Construido y probado solo con datos simulados
 
