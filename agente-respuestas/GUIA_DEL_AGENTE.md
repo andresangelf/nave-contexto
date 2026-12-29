@@ -70,6 +70,11 @@ Información fija, sin compromisos:
 - **No hay otro descuento** (ni por 6 horas ni por otra cantidad) a menos que una persona lo indique. Combinaciones, descuentos especiales o convenios: **una persona.**
 - **El agente no calcula ni promete una cotización final.** Explica el descuento y deja que una persona cotice.
 
+## 5.1 Promoción de enero
+
+- **30 minutos extra en enero por toda reserva** de sala. Se puede mencionar como beneficio.
+- No calcules la hora final ni confirmes la reserva: una persona confirma disponibilidad, total y la hora de salida con los 30 minutos.
+
 ## 6. Pasar a una persona (siempre)
 
 El agente no responde y avisa a marketing cuando:
@@ -79,7 +84,7 @@ El agente no responde y avisa a marketing cuando:
 - Hay **queja**, enojo, un problema con un pago o dinero ya pagado.
 - Quieren **cambiar o cancelar** una reserva ya hecha.
 - Piden una sala por mes, un convenio o una tarifa que no está aquí.
-- Preguntan por la **promoción de lanzamiento** («un año de café») u otros beneficios.
+- Preguntan por la **promoción de lanzamiento** («un año de café») u otros beneficios distintos a la promoción de enero.
 - Preguntan por **menú, bebidas, pedidos** o disponibilidad del café: eso no se resuelve aquí.
 - Piden **audio, fotos o documentos**, o escriben en otro idioma.
 - Preguntan por Nave Systems, asesorías, Academy, Podcast o patrocinios.
