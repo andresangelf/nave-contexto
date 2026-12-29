@@ -216,6 +216,8 @@ do {
     ver("WhatsApp: llegan los mensajes con teléfono y nombre", carla?.usuario == "+50370000001" && carla?.sinLeer == 1 && b.de(.cafe).first { $0.nombre == "Diego" }?.sinLeer == 0)
     let ok = await b.responder(carla!.id, "Sí, hasta las 5"); await b.latido(forzar: true); let c = b.conversacion(carla!.id)!
     ver("WhatsApp: responde por la nube y no se duplica al leer", ok && c.mensajes.count == 2 && c.ultimo?.autor == .app && c.ultimo?.estado == .entregado, c.mensajes)
+    let lista = "¡Hola! ¿Nos compartes estos datos?\n\n• Fecha\n• *Sala*\n\nGracias."; await limpiar(); _ = await b.responder(carla!.id, lista); r = await registro()
+    ver("WhatsApp: conserva los saltos de línea y las negritas", opcion(r, "nube/whatsapp_responder", "texto") == lista && b.conversacion(carla!.id)?.ultimo?.texto == lista, r.map { $0["ruta"] ?? "" })
     await limpiar(); await b.borrar(c.id); r = await registro()
     ver("WhatsApp: borrar también borra de la nube", opcion(r, "nube/whatsapp_borrar", "contacto") == "SV.1" && b.conversacion(c.id) == nil)
     b.esperarEscritura(); let u = raiz.appendingPathComponent("mensajes.json"), perm = (try? FileManager.default.attributesOfItem(atPath: u.path)[.posixPermissions]) as? Int

@@ -1,10 +1,10 @@
-# NAVE Señal: estado al 28 de diciembre de 2026, 3:44 p. m.
+# NAVE Señal: estado al 28 de diciembre de 2026, 9:22 p. m.
 
-Versión 1.1.1, puesta en la Mac de Ángel. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.1.1, abierta en la Mac de Ángel. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
-La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió hoy a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. WhatsApp de Café ya recibe mensajes reales. Instagram sigue sin entregar mensajes: Meta rechazó la verificación del negocio, y lo más probable es que ese sea el primer paso que falta. También falta elegir la cuenta publicitaria.
+La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió hoy a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram sigue sin entregar mensajes: Meta rechazó la verificación del negocio, y lo más probable es que ese sea el primer paso que falta. También falta elegir la cuenta publicitaria.
 
 ## Funciona con las cuentas reales
 
@@ -16,14 +16,16 @@ La app ya publica en las cuentas reales de NAVE Café. La primera publicación s
 | Publicar a la hora desde la nube | Historia programada para las 12:30. Instagram la publicó a las 12:30:08 y Facebook a las 12:30:13 |
 | Leer mensajes de Facebook de Café | Llegaron 29 conversaciones |
 | Recibir WhatsApp de Café | Un mensaje real llegó a la nube a las 3:34 p. m. y Ángel lo vio en la app |
+| Responder WhatsApp desde la app | Dos respuestas enviadas a las 3:36 y 3:38 p. m., las dos leídas |
+| Ver lo que se responde desde el celular | Seis respuestas del celular llegaron a la nube desde las 5:13 p. m., con `smb_message_echoes` ya activo en Meta |
 
 ## Construido y probado solo con datos simulados
 
-Pasa 98 comprobaciones del motor, 61 de la ventana, 16 de la nube y 13 de la recepción de WhatsApp. Ninguna usa cuentas reales.
+Pasa 99 comprobaciones del motor, 61 de la ventana, 16 de la nube y 13 de la recepción de WhatsApp. Ninguna usa cuentas reales.
 
 - **Publicar post, carrusel, reel y texto.** Con la cuenta real solo se ha probado una historia.
 - **Volver a vincular una página.** En Ajustes, Cuentas, cada marca tiene su botón. **Renovar** pide otra vez el permiso y conserva lo programado. **Cambiar a esta** pasa la marca a otra página y mueve lo que Facebook tenía programado. La otra marca no se toca.
-- **Responder mensajes** de Facebook, Instagram y WhatsApp, con respuestas guardadas, archivo, búsqueda y avisos.
+- **Responder mensajes** de Facebook e Instagram, y las respuestas guardadas, el archivo, la búsqueda y los avisos.
 - **WhatsApp en segundos.** El primer mensaje real tardó casi un minuto en verse, porque la app revisaba la nube una vez por minuto. La versión 1.1.1 revisa cada 5 segundos con Mensajes a la vista y cada 15 con la app abierta en otra pantalla. Falta medirlo con un mensaje real.
 - **Aviso de Instagram vacío.** Si Meta entrega la lista vacía, la app lo dice en Mensajes y en Ajustes, con lo que probablemente falta. El aviso se quita solo cuando llega la primera conversación.
 - **Campañas.** Inversión, alcance, clics, costo por clic y conversaciones, por período y contra el anterior, con detalle por campaña.
@@ -32,11 +34,10 @@ Pasa 98 comprobaciones del motor, 61 de la ventana, 16 de la nube y 13 de la rec
 
 ## Depende de Ángel
 
-1. **Cerrar y abrir la app** para pasar a la versión 1.1.1. macOS volverá a preguntar si NAVE Señal puede usar sus claves guardadas. Escribe la contraseña de la Mac y elige **Permitir siempre**.
-2. **Elegir la cuenta publicitaria** de cada marca. Resultados la pide la primera vez.
-3. **Destrabar los mensajes de Instagram.** Volver a enviar la verificación del negocio «Nave Company» en Meta, con el nombre legal igual al del documento y un documento oficial que muestre el nombre y la dirección juntos. Después, pedir la revisión de `instagram_manage_messages`. El detalle está en la sección siguiente.
-4. **Activar `smb_message_echoes`.** En Meta for Developers, app «Nave Señal», WhatsApp, Configuración, campos del webhook. Hoy solo está activo `messages`, así que lo que se responde desde el celular no aparece en la app y esas conversaciones se ven sin responder. No registres el número en la API: saldría del celular.
-5. **Vincular un Instagram a la página de Systems**, si se va a usar. Después, **Volver a vincular** en Systems.
+1. **Elegir la cuenta publicitaria** de cada marca. Resultados la pide la primera vez.
+2. **Destrabar los mensajes de Instagram.** Volver a enviar la verificación del negocio «Nave Company» en Meta, con el nombre legal igual al del documento y un documento oficial que muestre el nombre y la dirección juntos. Después, pedir la revisión de `instagram_manage_messages`. El detalle está en la sección siguiente.
+3. **No registrar el 2501 5032 en la API.** Saldría del celular.
+4. **Vincular un Instagram a la página de Systems**, si se va a usar. Después, **Volver a vincular** en Systems.
 
 ## Mensajes de Instagram: qué pasa y qué falta
 
@@ -63,7 +64,7 @@ Mientras tanto, los mensajes de Instagram se responden desde Instagram o Meta Bu
 
 ## Puntos por confirmar
 
-- **Respuestas por Facebook y WhatsApp.** Facebook ya entrega conversaciones sin acceso avanzado. Todavía no se ha enviado una respuesta real desde la app. Si Meta la rechaza, `pages_messaging` y `whatsapp_business_messaging` se agregan a la misma revisión.
+- **Respuestas por Facebook.** Facebook ya entrega conversaciones sin acceso avanzado, pero todavía no se ha confirmado una respuesta real desde la app. Si Meta la rechaza, `pages_messaging` se agrega a la misma revisión.
 - **Responder después de 24 horas.** En Facebook e Instagram, Meta permite hasta 7 días con la función de agente humano, que también pide aprobación. Sin ella se responde dentro de las 24 horas.
 
 ## Pendiente
