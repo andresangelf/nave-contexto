@@ -25,6 +25,11 @@ for j in range(0,16):
         r=7.5*max(0,1-d)**1.3
         if r>0.8 and not (px>790 and 235<py<350): td.ellipse([px-r,py-r,px+r,py+r],fill=(239,164,65,128))
 img=Image.alpha_composite(img,tr)
+yy2,xx2=np.mgrid[0:H,0:W_].astype(np.float32)
+blob=np.clip(1-(((xx2-675)/110)**2+((yy2-1262)/125)**2),0,1)**0.45*1.0
+bl=Image.fromarray((blob*255).astype(np.uint8))
+dark=Image.new('RGBA',(W_,H),(4,19,28,255)); dark.putalpha(bl)
+img=Image.alpha_composite(img,dark)
 d=ImageDraw.Draw(img)
 CREMA='#FFF5EE'; AMB='#EFA441'
 lg=Image.open(T+'logo_claro.png').convert('RGBA'); lg=lg.resize((420,round(lg.height*420/lg.width)),Image.LANCZOS)
@@ -37,7 +42,7 @@ def sp(x,yy,t,font,fill,tr=4,right=False):
     for c in t: d.text((x,yy),c,font=font,fill=fill); x+=font.getlength(c)+tr
 sp(984,268,'SALAS',mono,CREMA,6,True)
 hf=ImageFont.truetype(T+'StanderdVF.ttf',128); hf.set_variation_by_axes([700])
-lines=['Tu próxima','reunión merece','una sala.']
+lines=['Tu próxima','misión merece','la mejor sala.']
 yb=1190
 for k,t in enumerate(lines):
     x=96
