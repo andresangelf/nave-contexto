@@ -87,8 +87,8 @@ No inventes esas respuestas: pregúntaselas.
 - Dónde seguir: `hangar-3d/README.md`, con las medidas, las capacidades y cómo cambiar las imágenes. El plano no se subió aquí; está en la Biblioteca del proyecto.
 
 ### 7. Sala Voyager en 3D
-- Hecho (29 dic): Voyager modelada con las dos fotos y el plano que mandó Ángel, solo en formato escuela, como pidió: 6 mesas con ruedas, que son las que ya tiene la sala, y 12 sillas naranjas como las suyas (en las fotos se ven 7). Son tres vistas (desde arriba, desde la entrada y desde el fondo) y todo junto en `Voyager_3D_imagenes.zip`.
-- Falta: el visto bueno de Ángel y medir el muro de la ventana. Las fotos dan 4.23 m y el plano, a escala, 3.86 m. Hoy se publica para 10 personas y en escuela caben 12.
+- Hecho (29 dic): Voyager modelada con las dos fotos y el plano que mandó Ángel, solo en formato escuela, como pidió. La versión que vale es la de 16 personas: 8 mesas con ruedas y 16 sillas naranjas como las de la sala, en tres vistas (desde arriba, desde la entrada y desde el fondo). También queda la primera, de 12 personas, más cómoda y con la pizarra.
+- Falta: el visto bueno de Ángel y medir el muro de la ventana. Las fotos dan 4.23 m y el plano, a escala, 3.86 m: con el ancho del plano no caben 16. En las fotos se ven 6 mesas y 7 sillas, así que para 16 faltarían 2 mesas y 9 sillas. Hoy se publica para 10 personas.
 - Dónde seguir: `voyager-3d/README.md`. El plano no se subió aquí; está en la Biblioteca del proyecto.
 
 ## Cómo seguir sin contexto

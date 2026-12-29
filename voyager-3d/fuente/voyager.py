@@ -1,9 +1,9 @@
-# Sala Voyager de NAVE Cafe en 3D, formato escuela. Uso: Blender -b --python voyager.py -- <alto|entrada|fondo|foto1|foto2> salida.png [w=1500 h=1000 s=64 e=0 ...]
+# Sala Voyager de NAVE Cafe en 3D, formato escuela. Uso: Blender -b --python voyager.py -- <alto|entrada|fondo|foto1|foto2> salida.png [pers=16|12 w=1500 h=1000 s=64 e=0 ...]
 # Largo y entrada: plano acotado. Ancho, alturas y muebles: medidos en las dos fotos (la escala sale de la loseta de 24 pulgadas de la alfombra).
 import bpy,sys,os,json,math,random,numpy as np
 from mathutils import Vector,Matrix
 AR=sys.argv[sys.argv.index('--')+1:]; VISTA,OUT=AR[:2]; OP=dict(a.split('=') for a in AR[2:]); AQ=os.path.dirname(os.path.abspath(__file__)); num=lambda k,d: float(OP.get(k,d)); ALTO=VISTA=='alto'; FOTO=VISTA.startswith('foto')
-J=json.load(open(AQ+'/distribucion.json')); LX,A0,A1=J['LX'],J['A0'],J['A1']; crema=lambda x: A0+(A1-A0)*x/LX; random.seed(7)
+PERS=OP.get('pers','16'); J=json.load(open(AQ+f'/distribucion_{PERS}.json')); LX,A0,A1=J['LX'],J['A0'],J['A1']; crema=lambda x: A0+(A1-A0)*x/LX; random.seed(7)
 Z0,PEND,TR=2.77,.0778,.075; cielo=lambda x: Z0+PEND*x                 # techo en la TV, pendiente hacia la ventana y moldura de madera
 HC=num('hc',.16); G=.14; AL=.905; XA=1.40; PN=-.17; BO=.72             # corte de muros bajos, grueso, fondo y ancho de la entrada, panel liso, borde del ladrillo
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
@@ -84,7 +84,7 @@ def pizarra(x,y,rz):
     bpy.context.view_layer.update(); V=Matrix.Translation((x,y,0))@Matrix.Rotation(rz,4,'Z')
     for o in P: o.matrix_world=V@o.matrix_world
 if FOTO: pizarra(.60,1.88,math.pi/2)
-else: pizarra(*J['pizarra'])
+elif J['pizarra']: pizarra(*J['pizarra'])
 # ---------- planta
 def hoja(L_,W_,cae):
     v=[];f=[];N=10
@@ -172,11 +172,13 @@ if ALTO:
     az,el,di=math.radians(num('az',-52)),math.radians(num('el',44)),num('di',14.7); t=Vector((num('tx',2.98),num('ty',1.62),num('tz',.55))); co.location=t+Vector((math.cos(az)*math.cos(el),math.sin(az)*math.cos(el),math.sin(el)))*di; co.rotation_euler=(t-co.location).to_track_quat('-Z','Y').to_euler(); cam.lens=num('lens',50)
 elif FOTO:                                                             # camaras calibradas de las dos fotos
     q=json.load(open(OP['calib'])); k=0 if VISTA=='foto1' else 9; f,cy_,C,rv,cx_=q[k],q[k+1],q[k+2:k+5],Vector(q[k+5:k+8]),q[28 if k==0 else 29]; Rm=Matrix.Rotation(rv.length,3,rv.normalized()); W,H=int(num('w',810)),int(num('h',1012)); M4=Matrix((Rm[0],-Rm[1],-Rm[2])).transposed().to_4x4(); M4.translation=Vector(C); co.matrix_world=M4; cam.sensor_fit='HORIZONTAL'; cam.sensor_width=36; cam.lens=f/1620*36; cam.shift_x=(810-cx_)/1620; cam.shift_y=(cy_-1012.5)/1620
-elif VISTA=='entrada': mira((num('cx',.16),num('cy',.60),num('cz',1.62)),num('yaw',24),num('pit',-9),num('f',800))      # donde termina el pasillo de la puerta
-else:                                                                  # un paso atras de la ventana, que no se dibuja, para que quepan las tres filas
-    mira((num('cx',7.68),num('cy',.55),num('cz',1.72)),num('yaw',159),num('pit',-9.5),num('f',1130)); bpy.context.view_layer.update()
+else:                                                                  # con 16 las dos camaras van un paso atras de su muro, que no se dibuja, para que quepan todas las filas
+    CA={('entrada','16'):(-.9,.6,1.70,26,-9,1060),('entrada','12'):(.16,.60,1.62,24,-9,800),('fondo','16'):(8.0,1.2,1.72,170,-11,1100),('fondo','12'):(7.68,.55,1.72,159,-9.5,1130)}[VISTA,PERS]
+    mira((num('cx',CA[0]),num('cy',CA[1]),num('cz',CA[2])),num('yaw',CA[3]),num('pit',CA[4]),num('f',CA[5])); bpy.context.view_layer.update()
     for o in bpy.data.objects:
-        if o.type in('MESH','CURVE') and min((o.matrix_world@Vector(c)).x for c in o.bound_box)>LX-.35: o.visible_camera=False
+        if o.type in('MESH','CURVE'):
+            X=[(o.matrix_world@Vector(c)).x for c in o.bound_box]
+            if (VISTA=='fondo' and min(X)>LX-.35) or (VISTA=='entrada' and co.location.x<0 and max(X)<.13): o.visible_camera=False
 # ---------- salida
 sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='METAL'; pr.get_devices()
 for d in pr.devices: d.use=d.type=='METAL'
