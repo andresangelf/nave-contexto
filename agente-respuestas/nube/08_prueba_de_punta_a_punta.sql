@@ -1,0 +1,4 @@
+-- Prueba de punta a punta del ciclo por la base (29 dic 2026). No deja nada: termina con una excepción que revierte todo y trae el reporte.
+-- Contactos inventados TEST-A (nuevo) y TEST-B (existente, con respuesta humana). Esperado: A nueva=true humano=false; B nueva=false humano=true hubo_nave=true.
+-- No llama a WhatsApp. Antes de correrlo, confirmar que no hay clientes reales con mensajes en los últimos 30 minutos que se tomen (se revierten igual).
+-- (Texto completo en el hilo «Dar calidez y automatizar respuestas de WhatsApp»; ver senal.agente_reglas.auto_desde.)

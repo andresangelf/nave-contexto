@@ -3,6 +3,7 @@
 alter table senal.agente_reglas add column if not exists auto_desde timestamptz;
 create or replace function public.senal_agente(accion text, datos jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column
 declare r jsonb; v_n int;
 begin
   case accion

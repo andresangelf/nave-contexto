@@ -47,6 +47,7 @@ grant all on senal.agente_reglas, senal.agente_plantillas, senal.agente_excluido
 
 create or replace function public.senal_agente(accion text, datos jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
+#variable_conflict use_column   -- el parámetro «accion» choca con la columna senal.sugerencias.accion
 declare r jsonb; v_n int;
 begin
   case accion
