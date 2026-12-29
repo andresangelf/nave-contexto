@@ -72,7 +72,7 @@ No inventes esas respuestas: pregúntaselas.
 - Dónde seguir: `app-senal/ESTADO.md`, `app-senal/README.md` y `app-senal/recursos/Guia de conexion.md`.
 
 ### 5. Historias de NAVE Café
-- Hecho (28 dic): 15 historias del martes 29 de diciembre al viernes 1 de enero y dos artes (cerrado y año nuevo), entregadas a Ángel. Están en `cafe-stories/fin-de-ano-2026/`, con notas, los datos que usa cada una y el código.
+- Hecho (28 dic): 15 historias del martes 29 de diciembre al viernes 1 de enero y dos artes (cerrado y año nuevo), entregadas a Ángel. Están en `cafe-stories/fin-de-ano-2026/`, con notas, los datos que usa cada una y el código. Cada video se llama `STORY_NÚMERO_FECHA_HORA.mp4`, como pidió Ángel el 29 de diciembre, y las horas están en `Horarios_de_publicacion.md`.
 - Falta: el visto bueno de Ángel y que confirme si la historia 03 se sube aquí, porque salen cuatro personas reconocibles.
 - Dónde seguir: `cafe-stories/fin-de-ano-2026/README.md`.
 
