@@ -4,11 +4,11 @@
 
 ## /presentacion · Antes de la primera respuesta
 
-¡Hola! Qué gusto saludarte. Soy el asistente de IA de NAVE Café y te ayudo con salas, precios y reservas. Si en algún momento prefieres hablar con una persona del equipo, solo pídemelo.
+¡Hola! Qué gusto saludarte. Soy el asistente de IA de NAVE Café y puedo ayudarte a elegir tu sala, darte precios y preparar tu cotización. Si en algún momento prefieres hablar con una persona del equipo, solo pídemelo.
 
 ## /info · Quiero más información
 
-¡Hola! Qué gusto saludarte. Soy el asistente de IA de NAVE Café. Somos una cafetería en la Colonia Escalón, con salas privadas para reuniones, estudio, talleres y eventos, y estoy aquí para ayudarte a encontrar el lugar ideal. Si en algún momento prefieres hablar con una persona del equipo, solo pídemelo.
+¡Hola! Qué gusto saludarte. Soy el asistente de IA de NAVE Café y puedo ayudarte a elegir tu sala, darte precios y preparar tu cotización. Si en algún momento prefieres hablar con una persona del equipo, solo pídemelo.
 
 ¿Qué te gustaría conocer? Respóndeme con el número:
 
@@ -17,7 +17,7 @@
 3. El café y el espacio
 4. Dirección y horario
 
-Si ya tienes una fecha en mente, cuéntame el día y cuántas personas son, y te recomiendo una sala.
+O, si ya tienes una fecha en mente, cuéntame qué día la necesitas y para cuántas personas, y te recomiendo la ideal.
 
 ## /salas · Primer contacto
 
