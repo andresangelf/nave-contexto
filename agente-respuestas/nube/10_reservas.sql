@@ -13,5 +13,6 @@
 -- ENCENDIDO el 29 dic 2026 a las 22:14:59 UTC por orden de Ángel (solo chats nuevos).
 -- APAGAR con una sola instrucción: update senal.agente_reglas set reservas_activas = false where id = 1;
 -- (para apagar TODO el agente: update senal.agente_reglas set houston_activo = true where id = 1;)
--- 29 dic 22:20 UTC: limite_por_hora subió de 2 a 6. Con 2, la tercera respuesta automática a la misma persona en una hora
--- (/info, /salas y luego la reserva) quedaba como sugerencia y el agente nunca llegaba a reservar. Volver: update senal.agente_reglas set limite_por_hora = 2 where id = 1;
+-- PENDIENTE (no aplicado): con limite_por_hora=2 la tercera respuesta automática a la misma persona en una hora
+-- (/info, /salas y luego la reserva) queda como sugerencia y el agente no llega a reservar. Propuesta: limite_por_hora = 6
+-- (update senal.agente_reglas set limite_por_hora = 6 where id = 1), a decidir por Ángel. Hoy sigue en 2.
