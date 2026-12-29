@@ -12,7 +12,9 @@ Solo lo que cambia respecto a la v3 publicada. Los avisos de privacidad van en e
 Los datos de la reserva se usan solo para gestionarla: identificar a quien reserva y emitir la factura (nombre, apellido, DUI, empresa u organización), confirmar y contactar (teléfono y correo), preparar el cobro en NAVE Café (forma de pago) y preparar la sala (distribución). [PENDIENTE Ángel: confirmar para qué se necesita el DUI. Si es solo para identificar, conviene decirlo así, y valorar si hace falta pedirlo en todas las reservas.]
 
 ## 4. «Qué se envía» (reemplaza la frase de la v3 sobre reservas)
-Para reservar, el servicio de OpenAI lee el texto que escribes, así que el nombre y los datos de la reserva que nos escribas llegan a OpenAI. [PENDIENTE de la ingeniería del agente, una de dos: A) «El número de DUI, el teléfono y el correo se reemplazan antes del envío.» o B) «Esto incluye tu DUI y tu correo.»] La reserva se guarda en nuestra base, no en OpenAI.
+Para reservar, el servicio de OpenAI lee el texto que escribes, así que el nombre, la empresa y los datos de la reserva que nos escribas llegan a OpenAI. Antes del envío se reemplazan tu número de DUI, tu teléfono, tu correo y cualquier número de tarjeta. Tu mensaje original sí queda guardado en nuestra base durante el plazo de las conversaciones de WhatsApp (180 días). Los números de tarjeta no se guardan como dato de la reserva. La reserva se guarda en nuestra base, no en OpenAI.
+
+(Comprobado con el hilo de reservas el 29 dic. La frase no dice que el DUI, el correo o la tarjeta «no se guarden»: el mensaje original los puede contener y queda 180 días. Por eso se pide no escribir tarjetas en el chat, ver punto 2.)
 
 ## 5. «Dónde se guardan» (ajustes)
 - Reservas en Supabase: se agregan los datos nuevos a lo que ya está; mismo plazo (12 meses después de la fecha de la reserva).
