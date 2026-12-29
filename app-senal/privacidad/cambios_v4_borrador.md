@@ -1,4 +1,4 @@
-# Política de NAVE Señal, v4 (BORRADOR, sin publicar)
+# Política de NAVE Señal, v4: PUBLICADA el 29 dic 2026, aprobada por Ángel. HTML en sitio_v4/. El DUI es para la factura y por seguridad ante uso indebido de las salas, y va también a la hoja de Google.
 
 Solo lo que cambia respecto a la v3 publicada. Los avisos de privacidad van en el perfil de WhatsApp, no en el mensaje de confirmación; la v3 no promete ningún aviso dentro del mensaje, así que no hay contradicción.
 
