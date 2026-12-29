@@ -1,5 +1,5 @@
 /**
- * NAVE Café · Reservas de salas · Sincronización con Supabase
+ * NAVE Café · Reservas de salas · Sincronización con Supabase  (v2)
  *
  * Se pega en la hoja: Extensiones > Apps Script. Ver INSTRUCCIONES.md.
  * La hoja NO guarda ninguna llave de Supabase. Habla con la función
@@ -9,13 +9,26 @@
  * Columnas de la pestaña Reservas:
  *  A Fecha  B Sala  C Desde  D Hasta  E Horas(fórmula)  F Personas  G Nombre
  *  H Teléfono  I Estado  J Origen  K Total  L Aviso(fórmula)  M Sincronización  N ID
+ *
+ * Reglas que cumple:
+ *  - Nunca pisa una fila que tenga algo escrito (Hangar, «Faltan datos», rechazadas):
+ *    las reservas nuevas del agente solo entran en filas vacías de verdad.
+ *  - Todo se calcula en la zona America/El_Salvador (también la de la hoja).
+ *  - Lee y escribe en bloque, y solo escribe si algo cambió.
+ *  - Una reserva ya guardada no se puede editar: si se cambia, se deshace y se avisa.
+ *  - Borra de la hoja lo que ya no existe en Supabase y lo que pasó 12 meses.
  */
 var URL_FUNCION = 'https://paiucfqvbgfdzdmcxhxj.supabase.co/functions/v1/hoja-reservas';
 var ZONA = 'America/El_Salvador';
 var HOJA = 'Reservas';
 var FILAS = 1000;          // la hoja se extiende hasta aquí
 var DIAS_ATRAS = 365;      // se compara con Supabase todo lo guardado (12 meses)
-var MESES_GUARDAR = 12;    // política de privacidad: se borra 12 meses después de la fecha
+var MESES_GUARDAR = 12;    // política de privacidad v3: se borra 12 meses después de la fecha
+var AVISO_CAMBIO = '⚠ Cambio no guardado. Para cambiarla, cancela y anota otra';
+
+// índices de columna (0-based)
+var C = { FECHA: 0, SALA: 1, DESDE: 2, HASTA: 3, HORAS: 4, PERS: 5, NOMBRE: 6, TEL: 7,
+          ESTADO: 8, ORIGEN: 9, TOTAL: 10, AVISO: 11, SYNC: 12, ID: 13 };
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('NAVE')
@@ -37,7 +50,10 @@ function prepararConexion() {
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   props.setProperty('HOJA_TOKEN', token);
   SpreadsheetApp.getActive().setSpreadsheetTimeZone(ZONA);
-  extenderFormulas_();
+  extenderFilas_();
+  var sh = SpreadsheetApp.getActive().getSheetByName(HOJA);
+  sh.getRange(1, C.HASTA + 1).setNote('En las reservas guardadas, «Hasta» ya incluye los 30 minutos extra de enero de 2027. No los sumes otra vez.');
+  sh.getRange(1, C.SYNC + 1).setNote('Una reserva ya guardada no se puede editar. Para cambiarla: cancélala y anota otra.');
   var html = HtmlService.createHtmlOutput(
     '<div style="font-family:Arial;font-size:13px;color:#012436">' +
     '<p><b>Copia este código y pégalo en Supabase</b> cuando Claude te lo pida (secreto HOJA_TOKEN). No lo compartas por chat ni lo pegues en la hoja.</p>' +
@@ -76,116 +92,225 @@ function sincronizar() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return;
   try {
-    var sh = SpreadsheetApp.getActive().getSheetByName(HOJA);
-    subir_(sh);
-    bajar_(sh);
+    var ss = SpreadsheetApp.getActive();
+    if (ss.getSpreadsheetTimeZone() !== ZONA) ss.setSpreadsheetTimeZone(ZONA);
+    var sh = ss.getSheetByName(HOJA);
+    var est = leer_(sh);
+    subir_(sh, est);
+    bajar_(sh, est);
   } catch (e) {
     SpreadsheetApp.getActive().toast(String(e.message || e), 'NAVE · Sincronización', 8);
   } finally { lock.releaseLock(); }
 }
 
-/** Reservas anotadas a mano -> Supabase; cancelaciones -> Supabase. */
-function subir_(sh) {
+/* ---------- lectura en bloque ---------- */
+
+function leer_(sh) {
   var n = FILAS - 1;
   var v = sh.getRange(2, 1, n, 14).getValues();
+  // C y D se leen como texto: las horas sueltas de Apps Script llegan con desfase de minutos
+  var disp = sh.getRange(2, C.DESDE + 1, n, 2).getDisplayValues();
   for (var i = 0; i < n; i++) {
-    var f = v[i], fila = i + 2;
-    var fecha = f[0], sala = f[1], desde = f[2], hasta = f[3], pers = f[5], nombre = f[6];
-    var estado = f[8], id = f[13], sync = String(f[12] || '');
+    v[i][C.DESDE] = minutos_(disp[i][0]);   // minutos desde medianoche, o null
+    v[i][C.HASTA] = minutos_(disp[i][1]);
+  }
+  return { v: v, sucio: {}, nuevas: {}, pendientes: {} };
+}
+
+// "9:00 AM" / "9:00 a. m." / "14:30" -> minutos (o null si está vacío o no se entiende)
+function minutos_(t) {
+  t = String(t || '').trim().toLowerCase();
+  var m = t.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(a|p)?/);
+  if (!m) return null;
+  var h = +m[1], mi = +m[2];
+  if (m[3] === 'p' && h < 12) h += 12;
+  if (m[3] === 'a' && h === 12) h = 0;
+  return h * 60 + mi;
+}
+
+function fechaTexto_(d) {
+  return (d instanceof Date) ? Utilities.formatDate(d, ZONA, 'yyyy-MM-dd') : '';
+}
+
+var COLS_DATOS = [C.FECHA, C.SALA, C.DESDE, C.HASTA, C.PERS, C.NOMBRE, C.TEL, C.ESTADO, C.ORIGEN, C.TOTAL, C.SYNC, C.ID];
+
+function filaVacia_(f) {
+  for (var k = 0; k < COLS_DATOS.length; k++) {
+    var x = f[COLS_DATOS[k]];
+    if (x !== '' && x !== null && x !== undefined) return false;
+  }
+  return true;
+}
+
+/* ---------- hoja -> Supabase ---------- */
+
+/** Reservas anotadas a mano -> Supabase; cancelaciones -> Supabase. Cada resultado se escribe al momento. */
+function subir_(sh, est) {
+  var v = est.v;
+  for (var i = 0; i < v.length; i++) {
+    var f = v[i];
+    var fecha = f[C.FECHA], sala = f[C.SALA], pers = f[C.PERS], nombre = f[C.NOMBRE];
+    var estado = f[C.ESTADO], id = f[C.ID], sync = String(f[C.SYNC] || '');
     if (!fecha || !sala) continue;
-    if (sala === 'Hangar') { if (sync !== 'Solo en la hoja (Hangar)') sh.getRange(fila, 13).setValue('Solo en la hoja (Hangar)'); continue; }
+    if (sala === 'Hangar') {
+      if (sync !== 'Solo en la hoja (Hangar)') marcar_(sh, est, i, 'Solo en la hoja (Hangar)');
+      continue;
+    }
     if (!id) {
       if (estado === 'Cancelada') continue;
-      if (!(fecha instanceof Date) || !(desde instanceof Date) || !(hasta instanceof Date) || !pers || !nombre) {
-        sh.getRange(fila, 13).setValue('Faltan datos para guardar'); continue;
+      var hIni = f[C.DESDE], hFin = f[C.HASTA];
+      if (!(fecha instanceof Date) || hIni === null || hFin === null || !pers || !nombre) {
+        marcar_(sh, est, i, 'Faltan datos para guardar'); continue;
       }
-      var hIni = horaDecimal_(desde), hFin = horaDecimal_(hasta);
-      if (hFin <= hIni) { sh.getRange(fila, 13).setValue('✗ Hasta debe ser después de Desde'); continue; }
+      if (hFin <= hIni) { marcar_(sh, est, i, '✗ Hasta debe ser después de Desde'); continue; }
       var r = llamar_({ accion: 'reservar', datos: {
-        fecha: Utilities.formatDate(fecha, ZONA, 'yyyy-MM-dd'), hora_inicio: hIni, horas: hFin - hIni,
-        sala: sala, personas: Number(pers), nombre: String(nombre), telefono: String(f[7] || ''), origen: 'equipo' } });
-      if (r.ok) {
-        sh.getRange(fila, 14).setValue(r.id);
-        if (r.total != null) sh.getRange(fila, 11).setValue(r.total);
-        sh.getRange(fila, 10).setValue('equipo');
-        sh.getRange(fila, 13).setValue('✓ Guardada ' + hora_(new Date()));
+        fecha: fechaTexto_(fecha), hora_inicio: hIni / 60, horas: (hFin - hIni) / 60,
+        sala: sala, personas: Number(pers), nombre: String(nombre), telefono: String(f[C.TEL] || ''), origen: 'equipo' } });
+      if (r && r.ok) {
+        f[C.ORIGEN] = 'equipo';
+        if (r.total != null) f[C.TOTAL] = r.total;
+        est.nuevas[r.id] = true;
+        // se guarda al instante: si algo falla después, esta reserva no se vuelve a enviar
+        sh.getRange(i + 2, C.ORIGEN + 1).setValue('equipo');
+        if (r.total != null) sh.getRange(i + 2, C.TOTAL + 1).setValue(r.total);
+        marcar_(sh, est, i, '✓ Guardada ' + hora_(new Date()), r.id);
       } else {
-        sh.getRange(fila, 13).setValue('✗ ' + (r.motivo || 'No se pudo guardar'));
+        marcar_(sh, est, i, '✗ ' + ((r && r.motivo) || 'No se pudo guardar'));
       }
     } else if (estado === 'Cancelada' && sync.indexOf('Cancelada') < 0) {
       var c = llamar_({ accion: 'cancelar', datos: { id: id } });
-      sh.getRange(fila, 13).setValue(c.ok ? '✓ Cancelada ' + hora_(new Date()) : '✗ ' + (c.motivo || 'No se pudo cancelar'));
+      if (c && c.ok) marcar_(sh, est, i, '✓ Cancelada ' + hora_(new Date()));
+      else { est.pendientes[id] = true; marcar_(sh, est, i, '✗ ' + ((c && c.motivo) || 'No se pudo cancelar')); }
     }
   }
 }
 
-/** Supabase -> hoja: reservas del agente y cambios. */
-function bajar_(sh) {
-  var desde = Utilities.formatDate(new Date(Date.now() - DIAS_ATRAS * 86400000), ZONA, 'yyyy-MM-dd');
-  var r = llamar_({ accion: 'listar', datos: { desde: desde } });
-  if (!r.ok) throw new Error(r.motivo || 'No se pudo leer Supabase');
-  var n = FILAS - 1;
-  limpiar_(sh, r.reservas || [], desde);
-  var ids = sh.getRange(2, 14, n, 1).getValues().map(function (x) { return x[0]; });
-  var libre = ids.indexOf('');
-  (r.reservas || []).forEach(function (b) {
-    var pos = ids.indexOf(b.id);
-    if (pos < 0) { pos = libre; if (pos < 0) return; ids[pos] = b.id; libre = ids.indexOf(''); }
-    var fila = pos + 2;
-    var ini = new Date(b.inicio), fin = new Date(b.fin);
-    var fecha = Utilities.formatDate(ini, ZONA, 'yyyy-MM-dd').split('-');
-    sh.getRange(fila, 1).setValue(new Date(+fecha[0], +fecha[1] - 1, +fecha[2]));
-    sh.getRange(fila, 2).setValue(b.sala);
-    sh.getRange(fila, 3).setValue(hora_(ini, true));
-    sh.getRange(fila, 4).setValue(hora_(fin, true));
-    sh.getRange(fila, 6).setValue(b.personas);
-    sh.getRange(fila, 7).setValue(b.nombre);
-    sh.getRange(fila, 8).setValue(b.telefono || '');
-    sh.getRange(fila, 9).setValue(b.estado === 'cancelada' ? 'Cancelada' : 'Confirmada');
-    sh.getRange(fila, 10).setValue(b.origen || '');
-    sh.getRange(fila, 11).setValue(b.total == null ? '' : b.total);
-    sh.getRange(fila, 13).setValue((b.estado === 'cancelada' ? '✓ Cancelada ' : '✓ Al día ') + hora_(new Date()));
-    sh.getRange(fila, 14).setValue(b.id);
-  });
+function marcar_(sh, est, i, texto, id) {
+  if (est.v[i][C.SYNC] !== texto) {
+    est.v[i][C.SYNC] = texto;
+    sh.getRange(i + 2, C.SYNC + 1).setValue(texto);
+  }
+  if (id !== undefined) { est.v[i][C.ID] = id; sh.getRange(i + 2, C.ID + 1).setValue(id); }
 }
 
-/** Borra de la hoja lo que ya no existe en Supabase y lo que pasó el plazo de 12 meses. */
-function limpiar_(sh, reservas, desde) {
-  var n = FILAS - 1;
+/* ---------- Supabase -> hoja ---------- */
+
+function bajar_(sh, est) {
+  var desde = Utilities.formatDate(new Date(Date.now() - DIAS_ATRAS * 86400000), ZONA, 'yyyy-MM-dd');
+  var r = llamar_({ accion: 'listar', datos: { desde: desde } });
+  if (!r || !r.ok) throw new Error((r && r.motivo) || 'No se pudo leer Supabase');
+  var v = est.v;
+  var reservas = r.reservas || [];
+
+  // 1) limpieza: borradas en Supabase y vencidas (12 meses)
   var existe = {};
   reservas.forEach(function (b) { existe[b.id] = true; });
   var corte = new Date(); corte.setMonth(corte.getMonth() - MESES_GUARDAR);
-  var ventana = new Date(desde + 'T00:00:00');
-  var datos = sh.getRange(2, 1, n, 14).getValues();
-  for (var i = 0; i < n; i++) {
-    var fecha = datos[i][0], id = datos[i][13];
-    if (!fecha || !(fecha instanceof Date)) continue;
-    var vencida = fecha < corte;
-    var borradaEnSupabase = id && fecha >= ventana && !existe[id];
-    if (vencida || borradaEnSupabase) {
-      var fila = i + 2;
-      sh.getRange(fila, 1, 1, 4).clearContent();
-      sh.getRange(fila, 6, 1, 6).clearContent();   // F..K
-      sh.getRange(fila, 13, 1, 2).clearContent();  // M..N
+  var ventana = Utilities.parseDate(desde, ZONA, 'yyyy-MM-dd');
+  var porId = {};
+  for (var i = 0; i < v.length; i++) {
+    var fecha = v[i][C.FECHA], id = v[i][C.ID];
+    if (fecha instanceof Date) {
+      var vencida = fecha < corte;
+      var borrada = id && fecha >= ventana && !existe[id];
+      if (vencida || borrada) { vaciar_(v[i]); est.sucio[i] = true; continue; }
     }
+    if (id) porId[id] = i;
   }
+
+  // 2) altas y cambios
+  var libres = [];
+  for (var j = 0; j < v.length; j++) if (filaVacia_(v[j])) libres.push(j);
+  var sig = 0;
+
+  reservas.forEach(function (b) {
+    var ini = new Date(b.inicio), fin = new Date(b.fin);
+    var sup = {
+      fecha: Utilities.formatDate(ini, ZONA, 'yyyy-MM-dd'),
+      desde: minutos_(Utilities.formatDate(ini, ZONA, 'H:mm')),
+      hasta: minutos_(Utilities.formatDate(fin, ZONA, 'H:mm')),
+      sala: b.sala, personas: b.personas, nombre: b.nombre, telefono: b.telefono || '',
+      estado: b.estado === 'cancelada' ? 'Cancelada' : 'Confirmada'
+    };
+    var pos = porId[b.id];
+    if (pos === undefined) {                      // reserva nueva (la tomó el agente): solo en una fila vacía de verdad
+      if (sig >= libres.length) return;
+      pos = libres[sig++];
+      escribir_(v[pos], sup, b);
+      est.sucio[pos] = true;
+      return;
+    }
+    if (est.pendientes[b.id]) return;             // cancelación sin confirmar: no se toca
+    var f = v[pos];
+    var mismosDatos = fechaTexto_(f[C.FECHA]) === sup.fecha && f[C.DESDE] === sup.desde && f[C.HASTA] === sup.hasta &&
+      f[C.SALA] === sup.sala && Number(f[C.PERS]) === Number(sup.personas) &&
+      String(f[C.NOMBRE]).trim() === String(sup.nombre).trim() && String(f[C.TEL] || '') === String(sup.telefono);
+    if (est.nuevas[b.id]) {                        // recién creada desde la hoja: se toma lo que guardó Supabase (p. ej. 30 min extra)
+      if (!mismosDatos || f[C.ESTADO] !== sup.estado) { escribir_(f, sup, b); est.sucio[pos] = true; }
+      return;
+    }
+    if (mismosDatos && f[C.ESTADO] === sup.estado) {   // al día: solo refresca total, origen y la nota
+      var tot = b.total == null ? '' : b.total, ori = b.origen || '';
+      var nota = (sup.estado === 'Cancelada' ? '✓ Cancelada ' : '✓ Al día ') + hora_(new Date());
+      var s = String(f[C.SYNC]);
+      var cambia = String(f[C.TOTAL]) !== String(tot) || f[C.ORIGEN] !== ori;
+      if (cambia) { f[C.TOTAL] = tot; f[C.ORIGEN] = ori; est.sucio[pos] = true; }
+      if (s.indexOf('✓') !== 0 && s.indexOf('⚠') !== 0) { f[C.SYNC] = nota; est.sucio[pos] = true; }
+      return;
+    }
+    // La fila no coincide con Supabase. Manda Supabase. Si solo cambió el estado a Cancelada (la cancelaron allá), se acepta sin aviso;
+    // si no, alguien editó la reserva en la hoja: se deshace y se avisa.
+    var soloCancelada = mismosDatos && sup.estado === 'Cancelada';
+    escribir_(f, sup, b);
+    if (!soloCancelada) f[C.SYNC] = AVISO_CAMBIO + ' (' + hora_(new Date()) + ')';
+    est.sucio[pos] = true;
+  });
+
+  volcar_(sh, est);
 }
 
-// hora como fracción de día (para que la celda se vea 9:00 AM)
-function hora_(d, comoFraccion) {
-  if (!comoFraccion) return Utilities.formatDate(d, ZONA, 'h:mm a');
-  var p = Utilities.formatDate(d, ZONA, 'H:m').split(':');
-  return (+p[0] * 60 + +p[1]) / 1440;
-}
-// hora de una celda de tiempo, en horas decimales (14.5 = 2:30 p. m.)
-function horaDecimal_(d) {
-  var z = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
-  var p = Utilities.formatDate(d, z, 'H:m').split(':');
-  return +p[0] + (+p[1]) / 60;
+function vaciar_(f) {
+  COLS_DATOS.forEach(function (k) { f[k] = ''; });
 }
 
-/** Deja fórmulas, formato y listas de la pestaña Reservas hasta la fila 1000. */
-function extenderFormulas_() {
+function escribir_(f, sup, b) {
+  f[C.FECHA] = Utilities.parseDate(sup.fecha, ZONA, 'yyyy-MM-dd');
+  f[C.SALA] = sup.sala;
+  f[C.DESDE] = sup.desde;
+  f[C.HASTA] = sup.hasta;
+  f[C.PERS] = sup.personas;
+  f[C.NOMBRE] = sup.nombre;
+  f[C.TEL] = sup.telefono;
+  f[C.ESTADO] = sup.estado;
+  f[C.ORIGEN] = b.origen || '';
+  f[C.TOTAL] = b.total == null ? '' : b.total;
+  f[C.ID] = b.id;
+  f[C.SYNC] = (sup.estado === 'Cancelada' ? '✓ Cancelada ' : '✓ Al día ') + hora_(new Date());
+}
+
+/** Escribe en bloque y solo si algo cambió. Las fórmulas (E y L) no se tocan. */
+function volcar_(sh, est) {
+  var filas = Object.keys(est.sucio).map(Number).sort(function (a, b) { return a - b; });
+  if (!filas.length) return;
+  var v = est.v;
+  var fr = function (min) { return (min === null || min === '') ? '' : min / 1440; };
+  var p = filas[0], q = filas[filas.length - 1], k = q - p + 1;
+  var a = [], b = [], c = [];
+  for (var i = p; i <= q; i++) {
+    var f = v[i];
+    a.push([f[C.FECHA], f[C.SALA], fr(f[C.DESDE]), fr(f[C.HASTA])]);                      // A..D
+    b.push([f[C.PERS], f[C.NOMBRE], f[C.TEL], f[C.ESTADO], f[C.ORIGEN], f[C.TOTAL]]);     // F..K
+    c.push([f[C.SYNC], f[C.ID]]);                                                         // M..N
+  }
+  sh.getRange(p + 2, 1, k, 4).setValues(a);
+  sh.getRange(p + 2, 6, k, 6).setValues(b);
+  sh.getRange(p + 2, 13, k, 2).setValues(c);
+}
+
+function hora_(d) { return Utilities.formatDate(d, ZONA, 'h:mm a'); }
+
+/** Deja la pestaña con FILAS filas, con el mismo formato, listas y fórmulas que la fila 250. */
+function extenderFilas_() {
   var sh = SpreadsheetApp.getActive().getSheetByName(HOJA);
   var actual = sh.getMaxRows();
   if (actual < FILAS) sh.insertRowsAfter(actual, FILAS - actual);
