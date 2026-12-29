@@ -7,7 +7,7 @@ import type { Datos } from "./datos.ts";
 export type Libre = { sala: string; tarifa: number; capacidad: number };
 export type Reservas = (accion: string, datos: Record<string, unknown>) => Promise<any>;
 export type Paso =
-  | { tipo: "texto"; texto: string; fotos?: string[] }
+  | { tipo: "texto"; texto: string; fotos?: string[]; duiIntentos?: number }
   | { tipo: "avisar"; razon: string }
   | { tipo: "reservada"; campos: Record<string, string>; sala: string; distribucion: string };
 
@@ -54,7 +54,7 @@ async function otraHora(reservas: Reservas, b: { fecha: string; hora: number; ho
   return null;
 }
 
-export async function pasoReserva(a: { c: Record<string, string>; config?: Record<string, string[]> | null; plantillas: Record<string, string>; reservas: Reservas; contacto: string; telefono: string | null; numeroId: string; extra?: Datos }): Promise<Paso | null> {
+export async function pasoReserva(a: { c: Record<string, string>; config?: Record<string, string[]> | null; plantillas: Record<string, string>; reservas: Reservas; contacto: string; telefono: string | null; numeroId: string; extra?: Datos; duiIntentos?: number }): Promise<Paso | null> {
   const { c } = a, b = datosBase(c);
   if (!b) { const t = pedirFaltantes(c, true); return t ? { tipo: "texto", texto: t } : null; }
   if (b.personas > 10) return { tipo: "avisar", razon: "Son más de 10 personas: respóndele tú." };
@@ -83,7 +83,10 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
     const pide = falta.length === 5
       ? `¡Perfecto! Sala ${chosen.sala} en formato ${NOMBRE_DIST[dist]}. Para dejar tu reserva lista necesito:\n\n1. Nombre y apellido\n2. Número de DUI (lo pedimos para la factura y por seguridad ante un uso indebido de las salas)\n3. Correo electrónico\n4. Empresa u organización (o «a título personal»)\n5. Cómo pagarás: tarjeta o efectivo (siempre en el local)\n\nTu teléfono ya lo tenemos por este WhatsApp. Puedes mandármelos todos juntos.`
       : `¡Gracias! Para dejar tu reserva lista solo me ${falta.length > 1 ? "faltan" : "falta"} ${unirLista(falta)}.`;
-    return { tipo: "texto", texto: pide };
+    // Pedirle el DUI una y otra vez a quien no lo tiene (o lo escribe mal) no ayuda: a la tercera sigue una persona.
+    const intentos = dui ? 0 : (a.duiIntentos ?? 0) + 1;
+    if (intentos > 2) return { tipo: "avisar", razon: "Quiso reservar y no se logró leer un DUI válido: respóndele tú." };
+    return { tipo: "texto", texto: pide, duiIntentos: intentos };
   }
   const rv = await a.reservas("reservar", { sala: chosen.sala, fecha: b.fecha, hora_inicio: b.hora, horas: b.horas, personas: b.personas, nombre, telefono: a.telefono, contacto: a.contacto, numero_id: a.numeroId, distribucion: dist, dui, correo, empresa, metodo_pago: metodo });
   if (!rv?.ok) {

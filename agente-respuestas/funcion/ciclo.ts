@@ -6,6 +6,7 @@ import { cotizar, SALAS } from "./cotizar.ts";
 import { pedirFaltantes } from "./pedir.ts";
 import { pasoReserva, type Paso } from "./recorrido.ts";
 import { extraer } from "./datos.ts";
+import { mismaReserva, paraGuardar, unirCampos } from "./memoria.ts";
 import type { PedirModelo } from "./openai.ts";
 
 type Rpc = (accion: string, datos?: Record<string, unknown>) => Promise<any>;
@@ -17,6 +18,7 @@ export type Deps = {
   uuid: () => string;
   vigente?: (mensajeId: string) => Promise<boolean>;
   reservas?: (accion: string, datos: Record<string, unknown>) => Promise<any>;
+  avance?: (accion: string, datos: Record<string, unknown>) => Promise<any>; // public.senal_avance: la reserva a medias y lo que envió el agente
   ahora?: () => Date;   // justo antes de enviar: ¿sigue siendo el último mensaje del chat?
 };
 
@@ -43,6 +45,8 @@ export async function ciclo(d: Deps) {
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
     const pidePersona = r?.intencion === "persona" && !p.adjuntos;
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
+    // Preguntar por una sala para un día concreto también es el recorrido: se le muestran las libres con el total.
+    if (r && reglas.reservas_activas === true && r.intencion === "cotizacion" && !r.necesita_humano) { r.intencion = "reserva"; r.plantilla = "/salas"; }
     // Quiso reservar pero el modelo no armó la cotización (día cerrado, Hangar, etc.): lo atiende una persona, nunca se contesta otra cosa.
     if (r?.plantilla === "/cotizacion") {
       const c = r.campos, q = cotizar(c.sala ?? "", c.horas ?? "", c.personas ?? "");
@@ -57,7 +61,15 @@ export async function ciclo(d: Deps) {
       const n0 = sonda.accion === "automatico" ? await d.mensajes("numero", { marca: p.marca }) : null;
       if (n0) {
         if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "nada", razon: "Alguien escribió en el chat mientras tanto.", texto: "" }); continue; }
-        paso = await pasoReserva({ c: r.campos, config: reglas.distribuciones, plantillas, reservas: d.reservas, contacto: p.contacto, telefono: p.telefono, numeroId: n0.numero_id, extra: extraer(p.mensajes ?? []) });
+        // El modelo solo ve los últimos 6 mensajes: lo que ya había dicho de esta reserva se une con lo de ahora.
+        const quien = { numero_id: n0.numero_id, contacto: p.contacto };
+        const av = d.avance ? await d.avance("leer", quien) : null;
+        if (av?.hecha && mismaReserva(av.ultima, r.campos)) { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: "La reserva SÍ quedó guardada y volvió a escribir sobre ella: respóndele tú.", texto: "" }); continue; }
+        if (av?.existe && !av.hecha) r.campos = unirCampos(av.campos, r.campos);
+        paso = await pasoReserva({ duiIntentos: av?.existe && !av.hecha ? Number(av.dui_intentos) || 0 : 0, c: r.campos, config: reglas.distribuciones, plantillas, reservas: d.reservas, contacto: p.contacto, telefono: p.telefono, numeroId: n0.numero_id, extra: extraer(p.mensajes ?? []) });
+        const hecha = paso?.tipo === "reservada";
+        // Si no se puede guardar el avance, la reserva ya hecha igual se confirma.
+        if (d.avance) await d.avance("guardar", { ...quien, campos: hecha ? {} : paraGuardar(r.campos), ultima: hecha ? paraGuardar({ ...r.campos, nombre: "", empresa: "" }) : null, dui_intentos: paso?.tipo === "texto" ? paso.duiIntentos ?? 0 : 0, hecha }).catch((e) => console.error("agente avance", String((e as Error).message).slice(0, 120)));
         if (paso?.tipo === "avisar") { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: paso.razon, texto: "" }); continue; }
         if (paso) r.plantilla = "/reservada";
         if (paso?.tipo === "reservada") { reservada = true; r.campos = { ...r.campos, ...paso.campos }; }
@@ -82,6 +94,8 @@ export async function ciclo(d: Deps) {
     // Se vuelve a comprobar con la base: si el cliente siguió escribiendo o una persona respondió (celular o app) mientras el modelo pensaba, no se envía.
     if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ ...base, accion: pidePersona ? "avisar" : "nada", razon: pidePersona ? "Pidió una persona y el chat cambió mientras tanto: respóndele tú." : "Alguien escribió en el chat mientras tanto.", texto: "" }); await callar(); continue; }
     const envio = d.uuid();
+    // Se anota antes de enviar: así nunca se confunde con un mensaje escrito por una persona.
+    if (d.avance) await d.avance("envio_agente", { envio }).catch((e) => console.error("agente envio", String((e as Error).message).slice(0, 120)));
     const prep = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto, envio, adjuntos: [] });
     if (!prep?.nuevo) { await cerrar({ ...base, accion: "avisar", razon: `${reservada ? "La reserva SÍ quedó guardada. " : ""}El envío ya existía.`, texto }); continue; }
     const s = await d.enviar(n, prep.contacto, prep.telefono, texto);
@@ -92,12 +106,16 @@ export async function ciclo(d: Deps) {
       else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
       await callar();
       // Fotos de las salas que se acaban de ofrecer (maximo 3): una imagen por sala, con su nombre, capacidad y precio.
-      if (paso?.tipo === "texto" && paso.fotos?.length) for (const sala of paso.fotos) {
-        const url = FOTOS + SLUG[sala] + ".jpg", pie = pieFoto(sala);
-        const e2 = d.uuid(), p2 = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto: pie, envio: e2, adjuntos: [] });
-        if (!p2?.nuevo) continue;
-        const f = await d.enviar(n, p2.contacto, p2.telefono, pie, url);
-        await d.mensajes("cerrar_envio", { envio: e2, id: f.id, estado: f.id ? "enviado" : "fallido", error: f.error ?? null });
+      if (d.avance && paso?.tipo === "texto" && paso.fotos?.length) for (const sala of paso.fotos) {
+        // Una foto que falla no detiene las demás ni a los otros clientes. Sin registro no se envía: contaría como escrita por una persona.
+        try {
+          const url = FOTOS + SLUG[sala] + ".jpg", pie = pieFoto(sala), e2 = d.uuid();
+          await d.avance("envio_agente", { envio: e2, foto: true });
+          const p2 = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto: pie, envio: e2, adjuntos: [{ clase: "imagen" }] });
+          if (!p2?.nuevo) continue;
+          const f = await d.enviar(n, p2.contacto, p2.telefono, pie, url);
+          await d.mensajes("cerrar_envio", { envio: e2, id: f.id, estado: f.id ? "enviado" : "fallido", error: f.error ?? null });
+        } catch (e) { console.error("agente foto", String((e as Error).message).slice(0, 120)); }
       }
     }
     else await cerrar({ ...base, accion: "avisar", razon: `${reservada ? "La reserva SÍ quedó guardada. " : ""}No salió: ${s.error ?? "sin detalle"}`, texto });

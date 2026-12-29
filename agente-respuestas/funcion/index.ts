@@ -1,5 +1,5 @@
-// NAVE Señal · agente de respuestas. Edge Function `senal-agente`. BORRADOR: no está desplegada.
-// La llama pg_cron cada minuto (solo si el agente está encendido). Secretos: OPENAI_API_KEY (obligatorio), OPENAI_MODEL (opcional).
+// NAVE Señal · agente de respuestas. Edge Function `senal-agente`. Publicada.
+// La llama pg_cron cada 15 segundos (solo si el agente está encendido). Secretos: OPENAI_API_KEY (obligatorio), OPENAI_MODEL (opcional).
 // Se despliega SIN verificación de JWT (como senal-mensajes): es seguro por diseño, porque solo trabaja sobre mensajes que ya están
 // en la base, uno por uno, y con los candados de senal.agente_reglas. Nunca devuelve ni registra el texto de un cliente.
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
@@ -8,7 +8,7 @@ import { enviar } from "./enviar.ts";
 import { INSTRUCCIONES } from "./instrucciones.ts";
 import { modeloOpenAI } from "./openai.ts";
 import { limpiarSalida } from "./decidir.ts";
-import { armarConversacion } from "./minimizar.ts";
+import { armarConversacion, hoyTexto } from "./minimizar.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const GRAPH = "https://graph.facebook.com", VERSION = Deno.env.get("META_VERSION") ?? "v27.0";
@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
       const m = modeloOpenAI(llave, Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", INSTRUCCIONES, fetch, (u) => (uso = u));
       const t0 = Date.now();
       try {
-        const bruto = await m(armarConversacion(mensajes));
+        const bruto = await m(armarConversacion(mensajes, 6, hoyTexto(new Date())));
         return new Response(JSON.stringify({ modelo: Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", ms: Date.now() - t0, uso, propuesta: limpiarSalida(bruto) }), { headers: { "Content-Type": "application/json" } });
       } catch (e) { return new Response(JSON.stringify({ error: (e as Error).message.slice(0, 80) }), { status: 200 }); }
     }
@@ -41,6 +41,7 @@ Deno.serve(async (req) => {
     const modelo = llave ? modeloOpenAI(llave, Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", INSTRUCCIONES) : null;
     const r = await ciclo({ agente: rpc("senal_agente"), mensajes: rpc("senal_mensajes"), modelo, uuid: () => crypto.randomUUID(),
       reservas: async (accion, datos) => { const { data, error } = await db.rpc("senal_reservas", { accion, datos }); if (error) throw new Error(error.message); return data; },
+      avance: rpc("senal_avance"),
       vigente: async (id) => { const { data, error } = await db.rpc("senal_agente_vigente", { mid: id }); if (error) throw new Error(error.message); return data === true; },
       enviar: (n, contacto, telefono, texto, foto) => enviar(n, GRAPH, VERSION, contacto, telefono, texto, foto) });
     if (r.procesados) console.log("agente", JSON.stringify(r.informe)); // solo ids, acción y razón

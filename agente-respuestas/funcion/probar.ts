@@ -256,12 +256,27 @@ const res = (c: any = {}) => sal({ intencion: "reserva", plantilla: "/salas", ca
 const reg = (x: any = {}) => ({ reservas_activas: true, limite_por_hora: 16, por_plantilla: { ...TODO_AUTO, "/reservada": "automatico" }, ...x });
 const reservaron = (m: ReturnType<typeof montar>) => m.llamadas.filter((l) => l.puerta === "reservas" && l.accion === "reservar");
 const CON = { ...pendiente(), mensajes: [{ autor: "cliente", texto: "Hola" }, { autor: "nave", texto: "¡Hola!" }, { autor: "cliente", texto: "Marta Pérez, mi DUI es 12345678-4, correo marta@correo.com, a título personal, pago con tarjeta" }] };
-function montarFotos(fotos: { texto: string; foto?: string }[]) {
+function montarFotos(fotos: { texto: string; foto?: string }[], o: { fallaRegistro?: boolean; registros?: any[] } = {}) {
   const reg_ = { ...reglasBase, ...reg() };
   const agente = async (a: string) => (a === "reglas" ? reg_ : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [conv("x")] } : {});
   const mensajes = async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1", telefono: "0" } : {});
   const modelo = async () => res();
-  return { run: () => ciclo({ agente, mensajes, modelo, uuid: () => Math.random().toString(), vigente: async () => true, reservas: async (a: string) => (a === "libres" ? { ok: true, libres: LIB } : { ok: true }), enviar: async (_n: any, _c: string, _t: any, texto: string, foto?: string) => { if (foto) fotos.push({ texto, foto }); return { id: "w" }; } }) };
+  const avance = async (a: string, d: any) => { if (a === "envio_agente") { if (o.fallaRegistro) throw new Error("base"); o.registros?.push(d); } return {}; };
+  return { run: () => ciclo({ agente, mensajes, modelo, avance, uuid: () => Math.random().toString(), vigente: async () => true, reservas: async (a: string) => (a === "libres" ? { ok: true, libres: LIB } : { ok: true }), enviar: async (_n: any, _c: string, _t: any, texto: string, foto?: string) => { if (foto) fotos.push({ texto, foto }); return { id: "w" }; } }) };
+}
+// Una conversación entera: la base recuerda el avance y el modelo recibe solo los últimos 6 mensajes.
+function charla() {
+  let av: any = { existe: false }; const historia: { autor: string; texto: string }[] = [], enviados: string[] = [], reservas: any[] = [], cierres: any[] = [], prompts: string[] = [];
+  const turno = async (texto: string, campos: any, o: any = {}) => {
+    historia.push({ autor: "cliente", texto });
+    const agente = async (a: string, d: any) => (a === "reglas" ? { ...reglasBase, ...reg() } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [{ ...pendiente(), mensajes: historia.slice(-12), hubo_nave: historia.length > 1 }] } : (a === "resultado" && cierres.push(d), {}));
+    const mensajes = async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : { nuevo: true, contacto: "c1", telefono: "0" });
+    await ciclo({ agente, mensajes, modelo: async (e) => { prompts.push(e); return sal({ intencion: "reserva", plantilla: "/salas", campos, ...o }); }, uuid: () => Math.random().toString(), vigente: async () => true,
+      avance: async (a: string, d: any) => { if (a === "leer") return av; if (a === "guardar") av = { existe: true, ...d }; return { ok: true }; },
+      reservas: async (a: string, d: any) => { if (a === "libres") return { ok: true, libres: LIB }; reservas.push(d); return { ok: true, id: "r", total: 60 }; },
+      enviar: async (_n: any, _c: string, _t: any, t: string, foto?: string) => { if (!foto) { enviados.push(t); historia.push({ autor: "app", texto: t }); } return { id: "w" }; } });
+  };
+  return { turno, enviados, reservas, cierres, prompts, get avance() { return av; } };
 }
 const paso = async (campos: any, o: any = {}) => { const m = montar({ pend: campos.metodo_pago ? CON : (o.pend ?? conv("x")), salida: res(campos), reglas: reg(o.reglas), rv: o.rv ?? rvOk(), ...(o.m ?? {}) }); await m.run(); return m; };
 
@@ -328,6 +343,42 @@ test("fotos: con las opciones salen hasta 3 fotos de las salas (con nombre, capa
   const m2 = montarFotos(fotos); await m2.run();
   assert.equal(fotos.length, 3); assert.equal(fotos[0].foto, "https://raw.githubusercontent.com/andresangelf/nave-contexto/main/salas-whatsapp/artemis.jpg");
   assert.equal(fotos[0].texto, "Artemis · hasta 6 personas · $15 la hora"); assert.ok(fotos.every((f) => f.foto?.endsWith(".jpg")));
+  const regs: any[] = []; await montarFotos([], { registros: regs }).run();
+  assert.equal(regs.length, 4); assert.equal(regs.filter((x) => x.foto).length, 3);   // el texto y las 3 fotos quedan anotados como del agente
+  const nada: any[] = []; await montarFotos(nada, { fallaRegistro: true }).run(); assert.equal(nada.length, 0);   // sin registro no salen: parecerían de una persona
+});
+
+test("recorrido entero: recuerda día, hora y sala aunque el modelo ya no los vea, y reserva una sola vez", async () => {
+  const c = charla();
+  await c.turno("Sala el 5 de enero a las 9, 3 horas, 5 personas", base);
+  await c.turno("la 2", { sala: "Voyager" });
+  await c.turno("escuela", { distribucion: "escuela" });
+  await c.turno("Marta Pérez, DUI 12345678-4", { nombre: "Marta Pérez" });
+  assert.ok(/solo me faltan tu correo electrónico/.test(c.enviados.at(-1)!), c.enviados.at(-1));
+  await c.turno("marta@correo.com", {});
+  await c.turno("personal, con tarjeta", { empresa: "A título personal", metodo_pago: "tarjeta" });
+  assert.equal(c.reservas.length, 1); const d = c.reservas[0];
+  assert.deepEqual([d.sala, d.fecha, d.hora_inicio, d.horas, d.personas, d.distribucion, d.dui, d.correo], ["Voyager", "2027-01-05", 9, 3, 5, "escuela", "12345678-4", "marta@correo.com"]);
+  assert.ok(c.enviados.at(-1)!.includes("quedó confirmada: sala Voyager"));
+  assert.ok(!/12345678|marta@/.test(JSON.stringify(c.avance)), "el avance no guarda DUI ni correo");
+  assert.ok(c.prompts.every((p) => (p.match(/^(Cliente|NAVE): /gm) ?? []).length <= 6), "al modelo van 6 mensajes como máximo");
+  // Un «gracias» que el modelo lee como la misma reserva no la repite ni dice que la sala está ocupada.
+  const antes = c.enviados.length; await c.turno("Perfecto, gracias", { ...base, sala: "Voyager" });
+  assert.equal(c.reservas.length, 1); assert.equal(c.enviados.length, antes); assert.equal(c.cierres.at(-1).accion, "avisar");
+  // Otra reserva, otro día: empieza limpia.
+  await c.turno("Quiero otra el 6 a las 2, 1 hora, 4 personas", { fecha_iso: "2027-01-06", hora_decimal: "14", horas: "1", personas: "4" });
+  assert.ok(/miércoles 6 de enero/.test(c.enviados.at(-1)!) && c.reservas.length === 1, c.enviados.at(-1));
+});
+
+test("recorrido: si cambia la hora a medio camino, manda lo último; sin DUI válido, a la tercera sigue una persona", async () => {
+  const c = charla();
+  await c.turno("5 de enero 9, 3 horas, 5 personas", base); await c.turno("Voyager", { sala: "Voyager" });
+  await c.turno("mejor a las 10, escuela", { hora_decimal: "10", distribucion: "escuela" });
+  assert.equal(c.avance.campos.hora_decimal, "10"); assert.equal(c.avance.campos.fecha_iso, "2027-01-05");
+  await c.turno("Marta Pérez, DUI 12345678-9, marta@correo.com, personal, efectivo", { nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "efectivo" });
+  assert.ok(/solo me falta tu número de DUI/.test(c.enviados.at(-1)!), c.enviados.at(-1));
+  const n = c.enviados.length; await c.turno("ya te lo di", {});
+  assert.equal(c.enviados.length, n); assert.equal(c.cierres.at(-1).accion, "avisar"); assert.ok(/DUI/.test(c.cierres.at(-1).razon)); assert.equal(c.reservas.length, 0);
 });
 
 test("reserva paso 5: todo completo guarda (con distribución) y confirma con fecha y horario completos, sin privacidad ni «por N horas»", async () => {
@@ -382,3 +433,8 @@ test("reserva: cambiar o cancelar una reserva sigue yendo a una persona", async 
 });
 
 test("la plantilla /distribucion existe y no tiene corchetes salvo [sala]", () => { assert.ok(PL["/distribucion"].includes("[sala]") && (PL["/distribucion"].match(/\[[^\]]+\]/g) ?? []).length === 1); });
+
+test("«¿tienen sala el martes a las 9 y cuánto sale?» también muestra las salas libres con el total", async () => {
+  const m = montar({ pend: conv("x"), salida: sal({ intencion: "cotizacion", plantilla: "/cotizacion", campos: { ...base, sala: "" } }), reglas: reg(), rv: rvOk() }); await m.run();
+  assert.ok(/estas salas están libres/.test(m.enviados[0]) && /\$45 en total/.test(m.enviados[0]), m.enviados[0]); assert.equal(reservaron(m).length, 0);
+});
