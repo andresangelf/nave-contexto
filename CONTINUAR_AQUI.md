@@ -18,6 +18,7 @@
 - App de macOS para publicar en redes: carpeta `app-senal/` (código, servicio en la nube, guía de conexión y capturas).
 - Otras carpetas: `ig-systems/`, `contenido-systems/`, `liftoff-2027/`, `menu-figma/`, `marca/`, `lanzamiento/`, `mujeres-recap/`, `video-lanzamiento/`, `cafe-bienvenida/`, `cafe-stories/`.
 - Hangar en 3D, con medidas reales y capacidad por distribución: carpeta `hangar-3d/`.
+- Sala Voyager en 3D, en formato escuela con el mobiliario real: carpeta `voyager-3d/`.
 
 ## Decisiones vigentes de Ángel (ganan sobre notas viejas)
 
@@ -84,6 +85,11 @@ No inventes esas respuestas: pregúntaselas.
 - Hecho (29 dic): el Hangar modelado sobre el plano acotado que mandó Ángel (salas 7, 8 y 9 unidas) y tres distribuciones: cóctel, escuela y auditorio. Hay una carpeta por distribución con tres vistas (desde arriba, desde la entrada y desde el fondo) y todo junto en `Hangar_3D_imagenes.zip`.
 - Falta: el visto bueno de Ángel y que diga si se corrige la capacidad publicada.
 - Dónde seguir: `hangar-3d/README.md`, con las medidas, las capacidades y cómo cambiar las imágenes. El plano no se subió aquí; está en la Biblioteca del proyecto.
+
+### 7. Sala Voyager en 3D
+- Hecho (29 dic): Voyager modelada con las dos fotos y el plano que mandó Ángel, solo en formato escuela, como pidió: 6 mesas con ruedas, que son las que ya tiene la sala, y 12 sillas naranjas como las suyas (en las fotos se ven 7). Son tres vistas (desde arriba, desde la entrada y desde el fondo) y todo junto en `Voyager_3D_imagenes.zip`.
+- Falta: el visto bueno de Ángel y medir el muro de la ventana. Las fotos dan 4.23 m y el plano, a escala, 3.86 m. Hoy se publica para 10 personas y en escuela caben 12.
+- Dónde seguir: `voyager-3d/README.md`. El plano no se subió aquí; está en la Biblioteca del proyecto.
 
 ## Cómo seguir sin contexto
 
