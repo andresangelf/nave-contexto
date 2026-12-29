@@ -1,4 +1,4 @@
-# NAVE Señal: estado al 29 de diciembre de 2026, 12:05 p. m.
+# NAVE Señal: estado al 29 de diciembre de 2026, 12:25 p. m.
 
 Versión 1.2.0, puesta en la Mac de Ángel, que ya la abrió. La app de Meta se llama «Nave Señal» y ya está publicada.
 
@@ -6,15 +6,14 @@ Versión 1.2.0, puesta en la Mac de Ángel, que ya la abrió. La app de Meta se 
 
 La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió el 28 de diciembre a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram sigue sin entregar mensajes: Meta rechazó la verificación del negocio, y lo más probable es que ese sea el primer paso que falta. También falta elegir la cuenta publicitaria.
 
-## WhatsApp de Café, desconectado desde el 29 de diciembre
+## Corte de WhatsApp de Café, 29 de diciembre
 
-El último aviso con mensajes llegó a las 11:26 a. m. A las 11:40 a. m. una respuesta falló porque el número ya no estaba registrado en la nube de WhatsApp. Coincide con que Ángel apagó Meta Agent en el celular. Meta no documenta ese efecto, así que la causa es una deducción.
+Meta desconectó el número de la nube entre las 11:26 y las 11:40 a. m. Coincide con que Ángel apagó Meta Agent en el celular. Meta no documenta ese efecto, así que la causa es una deducción. Ángel lo reconectó, y a las 12:23 p. m. Meta ya lo daba por conectado, con el mismo ID, la misma cuenta y las dos apps suscritas. Falta ver entrar el primer mensaje después del corte.
 
-- El número sigue activo en el celular. La cuenta de WhatsApp está activa, y «Nave Señal» y «Nave Café Barista» siguen suscritas.
-- Se reconecta desde Meta, en «Nave Café Barista», WhatsApp, Paso 2, Agregar número de teléfono, con el celular a mano y la cuenta NAVE Café que ya existe. Meta Agent debe seguir apagado.
+- Si vuelve a pasar, se reconecta desde Meta, en «Nave Café Barista», WhatsApp, Paso 2, Agregar número de teléfono, con el celular a mano y la cuenta NAVE Café que ya existe. Meta Agent debe estar apagado.
 - No registrar ni dar de baja el número por la API.
-- Para comprobarlo: el número debe responder `platform_type: CLOUD_API` e `is_on_biz_app: true`. Desconectado responde `ON_PREMISE`.
-- Lo que llegue mientras tanto queda solo en el celular. La app todavía no avisa cuando Meta desconecta el número.
+- Para comprobarlo: conectado, el número responde `platform_type: CLOUD_API` e `is_on_biz_app: true`. Desconectado responde `ON_PREMISE`.
+- Lo que llegó durante el corte quedó solo en el celular. La app todavía no avisa cuando Meta desconecta el número.
 
 ## Funciona con las cuentas reales (comprobado el 28 de diciembre)
 
