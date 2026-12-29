@@ -1,6 +1,6 @@
 # Muebles del Garage (los ejecuta sala.py). Sala de las fotos: D['lounge']. Coctel y auditorio: muebles del Hangar. Posiciones y tamanos de la sala, a ojo con las fotos.
 rg=random.Random(11)
-Mcoral=mat('coral','dc5448',.36,spec=.45); Mtabl=mat('tablero','cfccc2',.13,ruido=(3.5,.05,6),coat=.4); Macero=mat('acero','8d8c88',.35,m=.8)
+Mcoral=mat('coral','c2432f',.36,spec=.45); Mtabl=mat('tablero','cfccc2',.13,ruido=(3.5,.05,6),coat=.4); Macero=mat('acero','8d8c88',.35,m=.8)
 def plastica(nm):                                                        # silla de una pieza del Hangar y su version alta
     z=np.load(f'{AQ}/{nm}.npz'); V,F_=z['v'],z['f']; me=bpy.data.meshes.new(nm); me.vertices.add(len(V)); me.vertices.foreach_set('co',V.ravel()); me.loops.add(F_.size); me.loops.foreach_set('vertex_index',F_.ravel()); me.polygons.add(len(F_)); me.polygons.foreach_set('loop_start',np.arange(0,F_.size,3)); me.update(calc_edges=True); me.validate()
     o=obj(nm,me,Mcoral); s=o.modifiers.new('s','SMOOTH'); s.factor=.5; s.iterations=int(num('it',4)); d=o.modifiers.new('d','DECIMATE'); d.ratio=num('dec',.12 if ALTO else .25)

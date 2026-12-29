@@ -49,7 +49,7 @@ for i in range(n_):
         hueco=k%2==1; p0,p1=a+u*s0,a+u*s1; h0,h1=alt(i,p0),alt(i,p1); zb=ALP if hueco else 0
         if zb<min(h0,h1):
             me=mesh('muro',[(p0.x,p0.y,zb),(p1.x,p1.y,zb),(p1.x,p1.y,h1),(p0.x,p0.y,h0)],[(0,1,2,3)]); con_uv(me,lambda c:((Vector((c.x,c.y))-a).dot(u)/mu+.013*i,c.z/mv)); obj('muro',me,m)
-            e0=EXT[i] if s0==0 else p0-nn*G; e1=EXT[(i+1)%n_] if s1==q else p1-nn*G; o_=-nn*.002; prisma('macizo',[p0+o_,p1+o_,e1,e0],zb,[h0,h1,h1,h0],Mcre if not GAR or J['muros'][i]!='porton' else m,Mtapa)
+            e0=EXT[i] if s0==0 else p0-nn*G; e1=EXT[(i+1)%n_] if s1==q else p1-nn*G; o_=-nn*.002; d_=i*.0008*ALTO; prisma('macizo',[p0+o_,p1+o_,e1,e0],zb,[h0+d_,h1+d_,h1+d_,h0+d_],Mcre if not GAR or J['muros'][i]!='porton' else m,Mtapa)
         if hueco and not zb<min(h0,h1): prisma('umbral',[p0,p1,p1-nn*G,p0-nn*G],-.004,.003,Mtapa)
     if tope and not (ALTO and i in J['bajos']):                             # porton: hojas, juntas, letreros y bloques de vidrio verde arriba
         L_=lambda *b_: caja(*b_[:-1],loc=(a.x,a.y,0),rz=rz,bisel=b_[-1])
