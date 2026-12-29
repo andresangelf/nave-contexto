@@ -91,4 +91,4 @@ Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_A
 
 ### NAVE Señal · política de privacidad (28 dic)
 - Publicada en Vercel (proyecto `nave-senal-privacidad`): https://nave-senal-privacidad-angel-b9fe.vercel.app/privacidad-senal/ y https://nave-senal-privacidad-angel-b9fe.vercel.app/eliminar-datos-senal/ (para los campos de Meta). Textos en `app-senal/privacidad/`.
-- Decisiones de Ángel: contacto marketing@nave.company, borrado a pedido en 30 días, conversaciones 180 días (WhatsApp en Supabase us-east-1 y Mac; FB/IG solo en Mac). Si cambia algo en la app, actualiza los textos y vuelve a desplegar.
+- Decisiones de Ángel: contacto marketing@nave.company, borrado a pedido en 30 días, conversaciones 180 días (WhatsApp en Supabase us-east-1 y Mac; FB/IG solo en Mac). 29 dic 2026: política v2 con uso de IA (OpenAI por API desde Supabase; Claude con ajuste de entrenamiento apagado, solo conversaciones posteriores). Si cambia algo en la app, actualiza los textos y vuelve a desplegar.
