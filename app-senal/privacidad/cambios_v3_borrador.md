@@ -23,10 +23,11 @@ Puedes pedir hablar con una persona del equipo en cualquier momento escribiendo 
 
 ## 7. En «Dónde se guardan y por cuánto tiempo», sección de la nube (agregar)
 - *Reservas de salas:* los datos descritos arriba se guardan en la nube y se borran **12 meses después de la fecha de la reserva** (PROPUESTA: Ángel decide el plazo). Las reservas canceladas se guardan hasta esa misma fecha para que el calendario no se confunda.
+- *Hoja de reservas en Google Drive:* las mismas reservas se copian a una hoja de cálculo en el Google Drive de NAVE, a la que solo accede el equipo autorizado, y se borran de ahí en el mismo plazo. Google actúa como proveedor técnico de NAVE (agregar a «Con quién se comparte»).
 
 ## 8. En «Tus derechos» (agregar)
 Si quieres que borremos una reserva tuya antes de ese plazo, escríbenos a marketing@nave.company. Al borrarla, la sala queda libre otra vez.
 
 ## Para decidir (Ángel)
 1. Plazo de las reservas: propuesta 12 meses después de la fecha reservada (sirve para facturas, quejas y repetir reservas). Alternativa más corta: 90 días.
-2. ¿Aviso corto al confirmar? Por ejemplo, «Soy el asistente de IA de NAVE Café; guardamos tu nombre y teléfono solo para esta reserva». Lo recomiendo.
+2. ¿Aviso corto al confirmar? Por ejemplo, «Soy el asistente de IA de NAVE Café. Guardamos tu nombre y teléfono para gestionar tu reserva, y los borramos 12 meses después de la fecha». Lo recomiendo; no uses «solo para esta reserva», porque contradice el plazo.
