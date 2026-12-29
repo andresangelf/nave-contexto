@@ -237,10 +237,12 @@ elif VISTA=='B': mira((-.49,7.91,1.55),-128.6,-7.4,1138,1620)
 else: mira((num('cx',-6.3),num('cy',7.75),num('cz',1.62)),num('yaw',-62),num('pit',-8),num('f',1000),1620)
 cam.clip_start=.02
 # ---------- salida
-sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='METAL'; pr.get_devices()
-for d in pr.devices: d.use=d.type=='METAL'
-cy=sc.cycles; cy.device='GPU'; cy.samples=int(num('s',64)); cy.use_adaptive_sampling=True; cy.adaptive_threshold=num('th',.02); cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=8; cy.diffuse_bounces=4; cy.glossy_bounces=4; cy.transparent_max_bounces=12; cy.transmission_bounces=6; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False
-sc.render.threads_mode='FIXED'; sc.render.threads=4; sc.render.use_persistent_data=False
+sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; GPU=sys.platform=='darwin'                       # Metal en la Mac, procesador en cualquier otra maquina
+if GPU:
+    pr.compute_device_type='METAL'; pr.get_devices()
+    for d in pr.devices: d.use=d.type=='METAL'
+cy=sc.cycles; cy.device='GPU' if GPU else 'CPU'; cy.samples=int(num('s',64)); cy.use_adaptive_sampling=True; cy.adaptive_threshold=num('th',.02); cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; cy.max_bounces=8; cy.diffuse_bounces=4; cy.glossy_bounces=4; cy.transparent_max_bounces=12; cy.transmission_bounces=6; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False
+sc.render.threads_mode='FIXED' if GPU else 'AUTO'; sc.render.threads=4 if GPU else sc.render.threads; sc.render.use_persistent_data=False
 sc.render.resolution_x,sc.render.resolution_y=W,H; sc.render.resolution_percentage=100; sc.view_settings.view_transform='AgX'; sc.view_settings.look=OP.get('look','AgX - Medium High Contrast').replace('_',' '); sc.view_settings.exposure=num('e',0)
 sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA' if ALTO else 'RGB'; sc.render.image_settings.color_depth='16'; sc.render.filepath=OUT
 if 'zona' in OP: z=[float(v) for v in OP['zona'].split(',')]; sc.render.use_border=True; sc.render.use_crop_to_border=True; sc.render.border_min_x,sc.render.border_max_x,sc.render.border_min_y,sc.render.border_max_y=z
