@@ -8,7 +8,7 @@ App de macOS para planear, programar y publicar en Facebook e Instagram, para NA
 - Revisa cada publicación contra los límites de cada red antes de programarla y ofrece el arreglo cuando puede.
 - Calendario por mes, semana, lista y cuadrícula. Arrastrar mueve una publicación. Respeta horarios y días cerrados.
 - Biblioteca de archivos, textos guardados, grupos de hashtags y plantillas.
-- Mensajes de WhatsApp, Facebook e Instagram en una sola bandeja, con respuesta, respuestas guardadas, archivo y avisos.
+- Mensajes de WhatsApp, Facebook e Instagram en una sola bandeja, con respuesta, respuestas guardadas (`/`), datos del chat (`@`), formato de WhatsApp, imágenes, archivo y avisos.
 - Resultados de campañas y redes por período, contra el período anterior, con exportación a CSV. Solo lee.
 - Cada marca se vuelve a vincular por separado, sin perder lo programado.
 - Actividad con enlaces, errores, números y exportación a CSV.
