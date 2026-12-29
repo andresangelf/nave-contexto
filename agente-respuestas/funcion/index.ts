@@ -1,0 +1,32 @@
+// NAVE Señal · agente de respuestas. Edge Function `senal-agente`. BORRADOR: no está desplegada.
+// La llama pg_cron cada minuto (solo si el agente está encendido). Secretos: OPENAI_API_KEY (obligatorio), OPENAI_MODEL (opcional).
+// Se despliega SIN verificación de JWT (como senal-mensajes): es seguro por diseño, porque solo trabaja sobre mensajes que ya están
+// en la base, uno por uno, y con los candados de senal.agente_reglas. Nunca devuelve ni registra el texto de un cliente.
+import { createClient } from "npm:@supabase/supabase-js@2.121.0";
+import { ciclo } from "./ciclo.ts";
+import { enviar } from "./enviar.ts";
+import { INSTRUCCIONES } from "./instrucciones.ts";
+import { modeloOpenAI } from "./openai.ts";
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const GRAPH = "https://graph.facebook.com", VERSION = Deno.env.get("META_VERSION") ?? "v27.0";
+const rpc = (puerta: string) => async (accion: string, datos: Record<string, unknown> = {}) => {
+  const { data, error } = await db.rpc(puerta, { accion, datos });
+  if (error) throw new Error(error.message);
+  return data;
+};
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return new Response("Solo POST", { status: 405 });
+  try {
+    const llave = Deno.env.get("OPENAI_API_KEY");
+    const modelo = llave ? modeloOpenAI(llave, Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", INSTRUCCIONES) : null;
+    const r = await ciclo({ agente: rpc("senal_agente"), mensajes: rpc("senal_mensajes"), modelo, uuid: () => crypto.randomUUID(),
+      enviar: (n, contacto, telefono, texto) => enviar(n, GRAPH, VERSION, contacto, telefono, texto) });
+    if (r.procesados) console.log("agente", JSON.stringify(r.informe)); // solo ids, acción y razón
+    return new Response(JSON.stringify({ procesados: r.procesados, motivo: (r as any).motivo ?? null }), { headers: { "Content-Type": "application/json" } });
+  } catch (x) {
+    console.error("agente", (x as Error).message.slice(0, 200));
+    return new Response(JSON.stringify({ error: "El servicio tuvo un problema." }), { status: 500, headers: { "Content-Type": "application/json" } });
+  }
+});
