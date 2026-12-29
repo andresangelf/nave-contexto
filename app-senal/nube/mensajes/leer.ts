@@ -13,6 +13,13 @@ const texto = (x: unknown) => (typeof x === "string" ? x : "");
 /// Una palabra clave de Meta. Lo que tenga espacios, números u otros signos se anota como «otro», para que no se cuele un dato personal.
 export const clave = (x: unknown) => (typeof x === "string" && /^[A-Za-z_]{1,40}$/.test(x) ? x.toLowerCase() : "otro");
 
+// Lo que Meta avisa sin entregar. 131060 es normal en el primer mensaje de alguien a un número que también está en el celular: ahí sí se puede leer.
+const SIN_CONTENIDO: Record<number, string> = { 131051: "no_admitido", 131052: "no_descargado", 131060: "no_disponible" };
+const razon = (m: any) => (Array.isArray(m?.errors) && m.errors.length ? SIN_CONTENIDO[Number(m.errors[0]?.code)] ?? "otro_codigo" : "sin_codigo");
+const FRASES: Record<string, string> = { no_disponible: "WhatsApp no le pasó este mensaje a la app. Léelo en el celular.", no_descargado: "WhatsApp no pudo entregar este archivo. Pídelo otra vez." };
+/// Los tipos que contenido() sabe leer. Los demás se guardan como un mensaje sin contenido y quedan anotados.
+const CONOCIDOS = new Set(["text", ...Object.keys(MEDIOS), "location", "button", "interactive", "reaction", "contacts", "order"]);
+
 function contenido(m: any): { texto: string; adjuntos: Adjunto[] } {
   const t = m.type as string, c = m[t] ?? {};
   if (t === "text") return { texto: texto(c.body), adjuntos: [] };
@@ -23,7 +30,8 @@ function contenido(m: any): { texto: string; adjuntos: Adjunto[] } {
   if (t === "reaction") return { texto: c.emoji ? `Reaccionó con ${c.emoji}` : "Quitó su reacción", adjuntos: [] };
   if (t === "contacts") return { texto: "Contacto compartido: " + (Array.isArray(c) ? c.map((x: any) => x?.name?.formatted_name).filter(Boolean).join(", ") : ""), adjuntos: [] };
   if (t === "order") return { texto: texto(c.text) || "Envió un pedido del catálogo", adjuntos: [] };
-  return { texto: "", adjuntos: [{ clase: "otro" }] };
+  // La app muestra el nombre tal cual. La clase «otro» quiere decir que no se sabe qué era: no es una foto ni un documento.
+  return { texto: "", adjuntos: [{ clase: "otro", nombre: FRASES[razon(m)] ?? "Este tipo de mensaje no llega a la app. Míralo en el celular." }] };
 }
 
 export function leer(cuerpo: any): { mensajes: Mensaje[]; cambios: Cambio[]; estados: Estado[]; avisos: Aviso[] } {
@@ -39,21 +47,33 @@ export function leer(cuerpo: any): { mensajes: Mensaje[]; cambios: Cambio[]; est
     }
     if (!numero) { anotar(ch?.field, "sin_numero"); continue; }
     const gente = (v.contacts ?? []) as any[];
+    // Alguien borró o corrigió un mensaje: se cambia el que ya estaba, no entra uno nuevo.
+    const cambio = (m: any): boolean => {
+      if (m.type !== "revoke" && m.type !== "edit") return false;
+      const o = m[m.type]?.original_message_id, n = m.edit?.message;
+      if (m.type === "revoke" && o) cambios.push({ id: String(o), texto: "Mensaje eliminado", retirado: true });
+      else if (o && n) cambios.push({ id: String(o), texto: contenido(n).texto });
+      else anotar(m.type, "cambio_incompleto");
+      return true;
+    };
+    const revisar = (m: any) => { if (!CONOCIDOS.has(m.type)) anotar(m.type, m.unsupported?.type ? `${razon(m)} ${clave(m.unsupported.type)}` : razon(m)); };
     for (const m of v.messages ?? []) {
       if (!m?.id) { anotar(m?.type, "sin_identificador"); continue; }
+      if (cambio(m)) continue;
       if (m.type === "system") { anotar(m.system?.type, "del_sistema"); continue; }
       const tel = m.from ? String(m.from) : null, uid = m.from_user_id ? String(m.from_user_id) : null;
       if (!tel && !uid) { anotar(m.type, "sin_remitente"); continue; }
+      revisar(m);
       const p = gente.find((x) => (uid && x?.user_id === uid) || (tel && x?.wa_id === tel)) ?? (gente.length === 1 ? gente[0] : null);
       mensajes.push({ id: String(m.id), numero_id: numero, contacto: uid ?? tel!, telefono: tel, nombre: p?.profile?.name ?? (p?.profile?.username ? `@${p.profile.username}` : null), autor: "cliente", ...contenido(m), fecha: fecha(m.timestamp), estado: null });
     }
     // Lo que NAVE respondió por otro medio: el celular o, si está habilitado, otra app conectada al número.
     for (const m of v.message_echoes ?? []) {
       if (!m?.id) { anotar(m?.type, "eco_sin_identificador"); continue; }
-      if (m.type === "revoke") { const o = m.revoke?.original_message_id; if (o) cambios.push({ id: String(o), texto: "Mensaje eliminado", retirado: true }); else anotar(m.type, "cambio_incompleto"); continue; }
-      if (m.type === "edit") { const o = m.edit?.original_message_id, n = m.edit?.message; if (o && n) cambios.push({ id: String(o), texto: contenido(n).texto }); else anotar(m.type, "cambio_incompleto"); continue; }
+      if (cambio(m)) continue;
       const tel = m.to ? String(m.to) : null, uid = m.to_user_id ? String(m.to_user_id) : null;
       if (!tel && !uid) { anotar(m.type, "sin_destinatario"); continue; }
+      revisar(m);
       mensajes.push({ id: String(m.id), numero_id: numero, contacto: uid ?? tel!, telefono: tel, nombre: null, autor: ch.field === "smb_message_echoes" ? "telefono" : "otro", ...contenido(m), fecha: fecha(m.timestamp), estado: "enviado" });
     }
     for (const s of v.statuses ?? []) {
