@@ -1,0 +1,8 @@
+-- 29 dic 2026: reservas hechas por el agente (NO activas con clientes todavía).
+-- Tabla senal.reservas: sin RLS-políticas ni permisos para anon/authenticated; solo service_role entra por public.senal_reservas().
+-- El candado contra encimes es una restricción EXCLUDE (sala + rango de tiempo), así que dos reservas simultáneas no pasan.
+-- Reglas en la función: sala válida (sin Hangar), capacidad, cerrado 24/25/31 dic y 1 ene, L-S 7:00-19:00, D 7:00-18:00,
+-- horas de 30 en 30 min, promoción de enero 2027 = se bloquean 30 min extra, descuento solo a 8/16/30 h.
+-- Acciones: 'libres' {fecha, hora_inicio, horas} y 'reservar' {sala, fecha, hora_inicio, horas, personas, nombre, telefono, contacto, numero_id}.
+-- Probado con una transacción revertida: reserva ok, encimada = ocupada, pegada = ok, extra de enero respetado, cerrado, capacidad y horario rechazados.
+-- La definición completa vive en Supabase (migración aplicada con execute_sql); si hace falta recrearla, pedirla a Claude.
