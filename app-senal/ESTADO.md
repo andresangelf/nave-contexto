@@ -8,7 +8,7 @@ La app ya publica en las cuentas reales de NAVE Café. La primera publicación s
 
 ## Corte de WhatsApp de Café, 29 de diciembre
 
-Meta desconectó el número de la nube entre las 11:26 y las 11:40 a. m. Coincide con que Ángel apagó Meta Agent en el celular. Meta no documenta ese efecto, así que la causa es una deducción. Ángel lo reconectó, y a las 12:23 p. m. Meta ya lo daba por conectado, con el mismo ID, la misma cuenta y las dos apps suscritas. Falta ver entrar el primer mensaje después del corte.
+Meta desconectó el número de la nube entre las 11:26 y las 11:40 a. m. Coincide con que Ángel apagó Meta Agent en el celular. Meta no documenta ese efecto, así que la causa es una deducción. Ángel lo reconectó, y a las 12:23 p. m. Meta ya lo daba por conectado, con el mismo ID, la misma cuenta y las dos apps suscritas. El primer mensaje de un cliente después del corte entró a las 12:23 p. m.
 
 - Si vuelve a pasar, se reconecta desde Meta, en «Nave Café Barista», WhatsApp, Paso 2, Agregar número de teléfono, con el celular a mano y la cuenta NAVE Café que ya existe. Meta Agent debe estar apagado.
 - No registrar ni dar de baja el número por la API.
