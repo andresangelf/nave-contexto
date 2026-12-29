@@ -21,6 +21,8 @@ Si esta guía contradice a otro documento (`respuestas_rapidas_salas.md`, `El_Pr
 
 ## 2. Qué puede responder el agente
 
+Responde a **cualquier chat nuevo**, venga o no de un anuncio.
+
 Información fija, sin compromisos:
 
 - Qué es NAVE Café, ubicación, parqueo y horario.
