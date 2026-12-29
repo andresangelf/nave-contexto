@@ -1,0 +1,53 @@
+// NAVE · OpenClaw para atender mensajes de salas de NAVE Café.
+// BORRADOR SIN ACTIVAR. Va en ~/.openclaw/openclaw.json de la Mac de Ángel, no se sube con claves.
+// Los valores «CAMBIAR» se reemplazan allí. Después: openclaw config validate && openclaw security audit
+// Basado en la guía «Hardened baselines» de OpenClaw (docs.openclaw.ai/gateway/security/hardened-baseline).
+{
+  gateway: {
+    mode: "local",
+    bind: "loopback",              // nunca 0.0.0.0: el puente corre en la misma Mac
+    port: 18789,
+    auth: { mode: "token", token: "CAMBIAR-por-un-token-largo-al-azar" },
+    http: {
+      endpoints: {
+        // El puente le pide cada borrador por aquí. Es acceso de dueño del Gateway: solo en loopback.
+        chatCompletions: { enabled: true },
+      },
+    },
+  },
+
+  // Cada conversación aparte, para que un cliente no vea contexto de otro.
+  session: { dmScope: "per-channel-peer" },
+
+  // El agente NO tiene herramientas: solo recibe texto y devuelve texto.
+  // Quien envía, programa o guarda es el puente, nunca el modelo.
+  tools: {
+    profile: "minimal",
+    deny: ["group:automation", "group:runtime", "group:fs", "group:web", "browser", "sessions_spawn", "sessions_send"],
+    fs: { workspaceOnly: true },
+    exec: { security: "deny", ask: "always" },
+    elevated: { enabled: false },
+    sessions: { visibility: "self" },
+    agentToAgent: { enabled: false },
+  },
+
+  // Sin hooks HTTP, sin canales: OpenClaw no se conecta a WhatsApp ni a ninguna red por su cuenta.
+  // (Su canal de WhatsApp entra como «dispositivo vinculado» con QR, no por la API oficial. No se usa.)
+  hooks: { enabled: false },
+  channels: {},
+
+  agents: {
+    defaults: {
+      // Modelo de OpenAI con LLAVE DE API de la cuenta de NAVE (no inicio de sesión de ChatGPT).
+      // Confirmar el nombre con: openclaw models list --provider openai
+      model: { primary: "openai/gpt-5.5" },
+    },
+    entries: {
+      salas: {
+        workspace: "~/.openclaw/workspace-salas",   // copiar aquí la carpeta workspace-salas de este repo
+        sandbox: { mode: "all", scope: "agent", workspaceAccess: "ro" },
+        tools: { allow: [], deny: ["exec", "process", "browser", "write", "edit", "apply_patch", "read"] },
+      },
+    },
+  },
+}
