@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { ciclo } from "./ciclo.ts";
 import { decidir, limpiarSalida } from "./decidir.ts";
 import { armarConversacion, quitarDatos } from "./minimizar.ts";
+import { cotizar } from "./cotizar.ts";
 import { parsearPlantillas } from "./plantillas.ts";
 
 const aqui = new URL(".", import.meta.url).pathname;
@@ -45,7 +46,7 @@ function montar(o: { reglas?: any; pend?: any; salida?: string | Error; llave?: 
 const resultado = (m: ReturnType<typeof montar>) => m.llamadas.find((l) => l.accion === "resultado")?.datos;
 
 test("plantillas: hay 14 y la semilla SQL coincide con el archivo", () => {
-  assert.equal(Object.keys(PL).length, 17);
+  assert.equal(Object.keys(PL).length, 18);
   const sql = readFileSync(aqui + "../nube/05_plantillas.sql", "utf8");
   for (const [k, v] of Object.entries(PL)) { assert.ok(sql.includes(k)); assert.ok(sql.includes(v.split("\n")[0])); }
 });
@@ -195,4 +196,33 @@ test("ningún texto promete reservar, cotizar o disponibilidad, y todos van de t
     if (!["/disponible", "/ocupada", "/confirmada", "/recordatorio", "/cancelada"].includes(k)) assert.ok(!/está disponible|ya está reservada|tu reserva está lista/i.test(v), k);
   }
   assert.ok(PL["/ubicacion"].includes("#242, Pasaje Los Pinos") && PL["/ubicacion"].includes("JiZHCxaq1mMkyEXA6"));
+});
+
+const conv = (t: string) => ({ ...pendiente(), mensajes: [{ autor: "cliente", texto: "Hola" }, { autor: "nave", texto: "¡Hola!" }, { autor: "cliente", texto: t }] });
+const cot = (c: any) => sal({ intencion: "cotizacion", plantilla: "/cotizacion", campos: { sala: "Voyager", fecha: "martes 5 de enero", hora_inicio: "9:00 a. m.", horas: "3", personas: "8", total: "999", ...c } });
+
+test("cotización: el total lo calcula el código (no el modelo) y solo sale como sugerencia", async () => {
+  const m = montar({ pend: conv("Voyager, martes 5 a las 9 por 3 horas, somos 8"), salida: cot({}) }); await m.run();
+  assert.equal(m.enviados.length, 0);
+  const r = resultado(m);
+  assert.equal(r.accion, "sugerir");
+  assert.ok(r.texto.includes("$60 ($20 por hora)") && !r.texto.includes("999") && !/\[[a-z]+\]/.test(r.texto), r.texto);
+});
+
+test("cotización: sin dato, sala inexistente o más gente que la capacidad piden los datos (/salas)", async () => {
+  for (const c of [{ horas: "" }, { sala: "Narnia" }, { personas: "12" }, { fecha: "" }, { sala: "Hangar" }]) {
+    const m = montar({ pend: conv("x"), salida: cot(c) }); await m.run();
+    assert.equal(resultado(m).plantilla, "/salas", JSON.stringify(c)); assert.ok(!m.enviados.some((t) => t.includes("Total estimado")));
+  }
+});
+
+test("cotizar: tarifas y descuentos de la guía, solo en 8, 16 y 30 horas", () => {
+  assert.equal(cotizar("Artemis", "2", "4")?.total, "30");
+  assert.equal(cotizar("Founders Room", "1.5", "6")?.total, "22.50");
+  assert.equal(cotizar("Garage", "8", "10")?.total, "216");
+  assert.equal(cotizar("Eagle", "16", "10")?.total, "340");
+  assert.equal(cotizar("Atlantis", "30", "2")?.total, "360");
+  assert.equal(cotizar("Voyager", "6", "5")?.total, "120"); // 6 horas: sin descuento
+  assert.equal(cotizar("Voyager", "3", "11"), null);
+  assert.equal(cotizar("Voyager", "0", "5"), null);
 });

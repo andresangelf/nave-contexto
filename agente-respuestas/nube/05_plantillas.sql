@@ -111,5 +111,15 @@ Si necesitas factura, envíanos estos datos y una persona del equipo la prepara:
 ¿Nos confirmas que vienes? Si necesitas cambiarla o cancelarla, avísanos por aquí.$nave$),
   ('/cancelada', $nave$Listo, [nombre]. Cancelamos tu reserva de la sala [sala] del [fecha], sin ningún costo.
 
-Cuando quieras reservar otra vez, escríbenos por aquí. ¡Te esperamos pronto!$nave$)
+Cuando quieras reservar otra vez, escríbenos por aquí. ¡Te esperamos pronto!$nave$),
+  ('/cotizacion', $nave$¡Gracias por los datos! Con gusto te comparto un estimado para tu reserva:
+
+• Sala: *[sala]*
+• Fecha: [fecha]
+• Inicio: [hora]
+• Duración: [horas] horas
+• Personas: [numero]
+• Total estimado: $[total] ([detalle])
+
+Una persona del equipo confirma la disponibilidad y te responde por aquí. En enero, tu reserva lleva 30 minutos extra. El pago se hace en NAVE Café, antes de entrar a la sala.$nave$)
 on conflict (comando) do update set texto = excluded.texto;

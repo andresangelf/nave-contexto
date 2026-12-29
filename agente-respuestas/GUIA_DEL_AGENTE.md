@@ -77,6 +77,13 @@ Información fija, sin compromisos:
 - **30 minutos extra en enero por toda reserva** de sala. Se puede mencionar como beneficio.
 - No calcules la hora final ni confirmes la reserva: una persona confirma disponibilidad, total y la hora de salida con los 30 minutos.
 
+## 5.2 Estimado de cotización (decisión de Ángel, 29 dic)
+
+- Con fecha, hora de inicio, duración y personas, el agente **sugiere** un estimado (`/cotizacion`). La cuenta la hace el código con las tarifas de la sección 3; el modelo no calcula. Descuento solo si la duración es exactamente 8, 16 o 30 horas (pago anticipado).
+- **Nunca sale solo**: una persona lo revisa, confirma disponibilidad y envía. No se calcula la hora final con los 30 minutos de enero.
+- Si falta un dato, la sala no existe, hay más personas que la capacidad o es el Hangar, el agente pide los datos o pasa a una persona.
+- Si alguien pide hablar con una persona, el agente le responde de inmediato (`/persona`), deja un aviso y no contesta más en ese chat.
+
 ## 6. Pasar a una persona (siempre)
 
 El agente no responde y avisa a marketing cuando:

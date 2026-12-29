@@ -15,7 +15,7 @@ export function parsearPlantillas(md: string): Map<string, string> {
 }
 
 // Cambia [campo] por su valor. Devuelve los campos que quedaron sin llenar (la app llena [nombre] al abrir la sugerencia).
-const CLAVES: Record<string, string> = { sala: "sala", fecha: "fecha", hora: "hora_inicio", total: "total", numero: "personas", "otra sala": "otra_sala", "otra hora": "otra_hora" };
+const CLAVES: Record<string, string> = { sala: "sala", fecha: "fecha", hora: "hora_inicio", total: "total", numero: "personas", horas: "horas", detalle: "detalle", "otra sala": "otra_sala", "otra hora": "otra_hora" };
 export function llenar(texto: string, campos: Record<string, string> = {}, nombre = ""): { texto: string; faltan: string[] } {
   const faltan = new Set<string>();
   let horas = 0; // «de [hora] a [hora]»: la primera es el inicio y la segunda el fin

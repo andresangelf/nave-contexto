@@ -2,6 +2,7 @@
 import { decidir, limpiarSalida, type Reglas } from "./decidir.ts";
 import { armarConversacion } from "./minimizar.ts";
 import { llenar } from "./plantillas.ts";
+import { cotizar } from "./cotizar.ts";
 import type { PedirModelo } from "./openai.ts";
 
 type Rpc = (accion: string, datos?: Record<string, unknown>) => Promise<any>;
@@ -32,6 +33,12 @@ export async function ciclo(d: Deps) {
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
     const pidePersona = r?.intencion === "persona" && !p.adjuntos;
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
+    // Cotización: el total lo calcula el código con las tarifas de la guía. Si falta un dato o algo no cuadra, se piden los datos (/salas).
+    if (r?.plantilla === "/cotizacion") {
+      const c = r.campos, q = cotizar(c.sala ?? "", c.horas ?? "", c.personas ?? "");
+      if (q && c.fecha && c.hora_inicio) r.campos = { ...c, sala: q.sala, horas: q.horas, total: q.total, detalle: q.detalle };
+      else r.plantilla = "/salas";
+    }
     const lleno = r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos) : { texto: "", faltan: [] as string[] };
     const dec = decidir(r, reglas, { adjuntos: p.adjuntos, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan });
     const base = { plantilla: r?.plantilla ?? "", intencion: r?.intencion ?? "", confianza: r?.confianza ?? 0 };
