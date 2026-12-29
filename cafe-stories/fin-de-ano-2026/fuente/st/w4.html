@@ -1,0 +1,45 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#num{position:absolute;left:84px;top:1216px;height:300px;width:900px;overflow:hidden;white-space:nowrap;font-weight:600;font-size:372px;line-height:300px;letter-spacing:0}
+.col{position:absolute;top:0;height:300px;overflow:visible}.col b{position:absolute;left:0;font-weight:600;white-space:nowrap}
+#per{left:96px;top:1524px;font-size:50px;line-height:64px}
+.pr{position:absolute;right:96px;text-align:right;white-space:nowrap}
+#de,#lh{font-size:31px}#de{top:1330px}#pv{top:1366px;height:130px;font:400 122px/130px Le;letter-spacing:-.03em;color:#EFA441}#lh{top:1528px}
+.ev{font:400 84px/86px Le;letter-spacing:-.03em;color:#EFA441}
+#nm{left:96px;top:1652px;font-size:33px}
+#r{left:96px;top:1478px;font-size:42px}#ic{left:96px;top:1552px;height:54px}#n{left:240px;top:1548px;font:400 62px/62px Le;letter-spacing:.01em}
+</style><script src=base.js></script><script src=logo.js></script>
+<svg width=0 height=0 style="position:absolute"><filter id=vb x="-5%" y="-60%" width="110%" height="220%"><feGaussianBlur id=gb stdDeviation="0 0"/></filter></svg>
+<div id=lg></div><div class="a m" style="right:93px;top:256px">Salas</div>
+<div id=t class="a t" style="left:93px;top:352px;font-size:124px;line-height:122px"></div>
+<div id=big><div id=num><div class=col id=c1></div><div class=col id=c0></div></div>
+<div id=per class="a s"></div><div id=de class="pr m">desde</div><div id=pv class=pr></div><div id=lh class="pr m">la hora</div>
+<div id=d2 class="pr m" style="top:1306px;font-size:31px">se cotiza</div><div class="pr ev" style="top:1346px"></div><div class="pr ev" style="top:1430px"></div></div>
+<div class=hr style="top:1626px"></div><div class="a m" id=nm></div>
+<div id=r class="a s"></div><div id=ic class=a></div><div id=n class=a></div>
+<script>
+const DUR=window.DUR=12.5,HOLD=10.4;
+window.KEY=t=>(t>=HOLD||(t>.4&&t<2.5)||(t>4&&t<5.5)||(t>7&&t<8.6))?'h'+(t<2.5?1:t<5.5?2:t<8.6?3:4):Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t').innerHTML=L('¿Cuántos son?');$('#per').innerHTML=L('personas o menos');
+$('#r').innerHTML=L('Reserva por WhatsApp o llamada');$('#ic').innerHTML=WA(54)+'<i style="display:inline-block;width:18px"></i>'+PH(54);$('#n').innerHTML=L('2501 5032');
+const NM=['Atlantis, Artemis y Founders Room','Voyager, Eagle y Garage','Hangar: auditorio, escuela o cóctel','Salas con TV, A/C, WiFi y pizarra'],PV=['$15','$20'];['por','evento'].forEach((s,i)=>$$('.ev')[i].innerHTML=L(s)); // el Hangar no lleva precio: se cotiza por evento
+$('#nm').innerHTML=NM.map(s=>`<div class=nl style="position:absolute;white-space:nowrap">${L(s)}</div>`).join('');
+$('#pv').innerHTML=PV.map(s=>`<div class=pl style="position:absolute;right:0">${L(s)}</div>`).join('');
+// columnas de digitos con el ancho real de cada cifra
+const cx=document.createElement('canvas').getContext('2d');let WD=null;
+const wd=()=>{cx.font='600 372px St';return[...'0123456789'].map(c=>cx.measureText(c).width*.985)};
+const LH=300,d10=x=>((x%10)+10)%10;
+const col=(e,r,min)=>{const a=Math.floor(r),k=r-a;let h='';
+ for(let j=-1;j<=2;j++){if(min!==undefined&&a+j<min)continue;h+=`<b style="top:${(j-k)*LH}px">${d10(a+j)}</b>`}
+ e.innerHTML=h;const w0=(min!==undefined&&a<min)?0:WD[d10(a)],w1=WD[d10(a+1)];return w0+(w1-w0)*k};
+const T=[3,6],D=.62,u=x=>[io((x-T[0]+D/2)/D),io((x-T[1]+D/2)/D)];
+const swap=(sel,t,S,O,di,dq)=>$$(sel).forEach((e,i)=>{const q=e.querySelector('.ln>span'),s=S[i],o=O[i];let y=(1-outE((t-s)/di))*118;
+ if(t>=o){const z=cl((t-o)/dq);y=-118*z*z}q.style.transform=`translate3d(0,${y}%,0)`;q.style.visibility=(t>=s&&t<o+dq)?'visible':'hidden'});
+window.seek=t=>{WD=wd();const[k1,k2]=u(t);
+ // unidades 6 -> 10 (7,8,9,0); decenas nada -> 1 -> 7
+ const w=col($('#c1'),k1+6*k2,1);$('#c1').style.left='0px';col($('#c0'),6+4*k1);$('#c0').style.left=w+'px';
+ const[a1,a2]=u(t+1/60),[b1,b2]=u(t-1/60);const v=Math.max(4*(a1-b1),(a1-b1)+6*(a2-b2))*LH*.24;
+ $('#gb').setAttribute('stdDeviation','0 '+v.toFixed(2));$('#num').style.filter=v>.4?'url(#vb)':'none';
+ reveal('#t',t,-.6);swap('.pl',t,[-1,3.02],[2.83,5.83],.5,.2);swap('.ev',t,[6.04,6.10],[99,99],.5,.2);swap('.nl',t,[-1,3.1,6.1,9.1],[2.83,5.83,8.78,99],.55,.2);
+ $('#de').style.opacity=$('#lh').style.opacity=1-cl((t-5.83)/.18);$('#d2').style.opacity=cl((t-6.02)/.22);const q=cl((t-8.72)/.26);$('#big').style.opacity=1-q;$('#big').style.transform=`translate3d(0,${-34*q*q}px,0)`;
+ reveal('#r',t,9.0,0,.6);reveal('#n',t,9.2,0,.6);const a=outC((t-9.14)/.35);$('#ic').style.opacity=a;$('#ic').style.transform=`translate3d(0,${(1-a)*18}px,0)`;};
+</script>

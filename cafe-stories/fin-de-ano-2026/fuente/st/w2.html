@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+.lb{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.lb i{position:absolute;left:0;width:2px;background:rgba(255,245,238,.55)}.lb b{position:absolute;left:-5px;width:12px;height:12px;border-radius:6px;background:#FFF5EE}
+.lb span{position:absolute;font:500 30px/36px Le;letter-spacing:.07em;text-transform:uppercase;color:#FFF5EE;text-shadow:0 0 18px rgba(1,26,40,.95),0 0 6px rgba(1,26,40,.9)}
+#ar{position:absolute;left:92px;top:1494px;width:84px;height:84px}#ar svg{position:absolute;inset:0}
+#st{position:absolute;left:206px;top:1500px}.sl{position:absolute;white-space:nowrap;font-weight:500;font-size:56px;line-height:72px;letter-spacing:-.034em}
+#f{left:96px;top:1524px;font-size:50px;line-height:66px;letter-spacing:-.022em}
+#pn{position:absolute;left:0;top:0}
+</style><script src=base.js></script><script src=logo.js></script><script src=w2cam.js></script>
+<div id=lab></div><div id=pn></div>
+<div id=lg></div><div class="a m" style="right:93px;top:256px">Cómo llegar</div>
+<div id=t class="a t" style="left:93px;top:352px;font-size:122px;line-height:122px"></div>
+<div id=ar></div><div id=st></div><div id=f class="a s"></div>
+<div class=hr style="top:1626px"></div><div id=d class="a m" style="left:96px;top:1652px;font-size:33px"></div>
+<div id=cr class="a m" style="left:96px;top:1712px;font-size:19px;line-height:26px;opacity:.62">Mapa © colaboradores de OpenStreetMap</div>
+<script>
+const DUR=window.DUR=12.9,HOLD=9.9,B=.4959,T0=.016,TP=T0+16*B,TO=T0+17*B;window.KEY=t=>t>=HOLD?'h':Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t').innerHTML=L('A una cuadra del','Paseo Escalón.');$('#d').innerHTML=L('#242, Pasaje Los Pinos, Col. Escalón');$('#f').innerHTML=L('Parqueo interno. Hoy, hasta las 7:00 p. m.');
+// misma camara que s_w2.py
+const cam=t=>{const f=Math.min(CAM.length-1,Math.max(0,Math.round(t*30)));const[x,y,h0,p0,d]=CAM[f],h=h0*Math.PI/180,p=p0*Math.PI/180,ch=Math.cos(h),sh=Math.sin(h),cp=Math.cos(p),sp=Math.sin(p);
+ return{C:[x-d*cp*ch,y-d*cp*sh,d*sp],r:[sh,-ch,0],u:[sp*ch,sp*sh,cp],d:[cp*ch,cp*sh,-sp]}};
+const pj=(c,x,y,z=0)=>{const v=[x-c.C[0],y-c.C[1],z-c.C[2]],q=a=>v[0]*a[0]+v[1]*a[1]+v[2]*a[2],zc=q(c.d);return[CX+F*q(c.r)/zc,CY-F*q(c.u)/zc,zc]};
+// rotulos anclados al suelo: texto, x, y, altura del tallo en metros, lado, aparece, sale
+const LB=[['Desde Galerías',432,-136,17,'r',-1,1.5],['Fuentes<br>Beethoven',251.800,-90.800,24,'r',.15,1.85],['Paseo Escalón',150,-105,16,'r',1.25,2.95],['77 Av. Norte',67,-46,15,'l',3.35,5.95],['Pasaje Los Pinos',36,-9,19,'r',4.9,7.5]];
+$('#lab').innerHTML=LB.map(()=>'<div class=lb><i></i><b></b><span></span></div>').join('');const LE=$$('.lb');LE.forEach((e,i)=>e.querySelector('span').innerHTML=LB[i][0]);
+const S='fill="none" stroke="#E55C41" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"';
+const AR=[`<svg viewBox="0 0 84 84"><path ${S} d="M42 74V14M20 36L42 13L64 36"/></svg>`,`<svg viewBox="0 0 84 84"><path ${S} d="M20 74V46Q20 32 34 32H70M50 11L71 32L50 53"/></svg>`,`<svg viewBox="0 0 84 84"><path ${S} d="M64 74V46Q64 32 50 32H14M34 11L13 32L34 53"/></svg>`];
+$('#ar').innerHTML=AR.join('');const AE=$$('#ar svg');
+const ST=['Por Paseo Escalón, al poniente','Derecha en 77 Av. Norte','Izquierda en Pasaje Los Pinos'];$('#st').innerHTML=ST.map(s=>`<div class=sl>${L(s)}</div>`).join('');const SE=$$('.sl .ln>span');
+const IN=[-1,T0+6*B,T0+11*B],OUT=[T0+6*B-.17,T0+11*B-.17,TO-.05],BL=[null,[T0+6*B,T0+8.500*B],[T0+11*B,T0+12.500*B]];
+$('#pn').innerHTML=`<svg width="200" height="260" viewBox="-100 -190 200 260" style="position:absolute;left:-100px;top:-190px;overflow:visible"><g id=pg><path d="M-17 -72L0 0L17 -72Z" fill="#E55C41"/><circle cy="-128" r="62" fill="#E55C41"/><circle cy="-128" r="54" fill="#FFF5EE"/><g id=ps transform="translate(-41,-169)">${SYM('#E55C41',82)}</g></g></svg>`;
+window.seek=t=>{const c=cam(t);
+ LE.forEach((e,i)=>{const[,x,y,h,s,a,b]=LB[i];const p=pj(c,x,y),q=pj(c,x,y,h);let k=outC((t-a)/.45)*(1-cl((t-b)/.3));k*=cl((q[1]-640)/60)*cl((1400-p[1])/70)*cl((p[0]+10)/40)*cl((1090-p[0])/40);if(p[2]<20)k=0;
+  e.style.opacity=k.toFixed(3);e.style.visibility=k>0?'visible':'hidden';if(k<=0)return;const H=(p[1]-q[1])*outC((t-a)/.5);e.style.transform=`translate3d(${p[0].toFixed(2)}px,${p[1].toFixed(2)}px,0)`;
+  const[I,D,T]=[e.children[0],e.children[1],e.children[2]];I.style.height=H.toFixed(2)+'px';I.style.top=(-H).toFixed(2)+'px';D.style.top='-6px';T.style.top=(-H-4).toFixed(2)+'px';if(s=='l'){T.style.right='14px';T.style.left='auto'}else T.style.left='16px'});
+ reveal('#t',t,-.6);reveal('#d',t,-.6);reveal('#f',t,TO+.42,0,.6);
+ SE.forEach((e,i)=>{let y=(1-outE((t-IN[i])/.5))*118;if(t>=OUT[i]){const z=cl((t-OUT[i])/.17);y=-118*z*z}e.style.transform=`translate3d(0,${y.toFixed(3)}%,0)`;e.style.visibility=t>=IN[i]&&t<OUT[i]+.17?'visible':'hidden'});
+ AE.forEach((e,i)=>{let o=t>=IN[i]&&t<OUT[i]+.1?1:0;if(o&&BL[i]&&t<BL[i][1]){o=Math.floor((t-BL[i][0])/(B/2)+1e-6)%2?.22:1}e.style.opacity=o});
+ // pin: cae en el compas, rebota apenas y se abre en la fachada
+ const P=pj(c,0,-6.3),a=cl((t-(TP-.26))/.26),fall=a*a,w=t-TP,sq=w>0?1-.16*Math.exp(-w*9)*Math.cos(w*26):1;$('#pn').style.transform=`translate3d(${P[0].toFixed(2)}px,${P[1].toFixed(2)}px,0)`;$('#pn').style.opacity=t>=TO||t<TP-.26?0:cl(a*3);
+ $('#pg').setAttribute('transform',`translate(0,${(-(1-fall)*190).toFixed(2)}) scale(${(2-sq).toFixed(4)},${sq.toFixed(4)})`);
+ $('#cr').style.opacity=.62*(1-cl((t-TO)/.25));};
+</script>

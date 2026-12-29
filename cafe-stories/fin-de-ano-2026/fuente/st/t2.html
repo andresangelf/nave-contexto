@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+.q{left:92px;font-weight:600;font-size:124px;line-height:120px;letter-spacing:-.045em}.p{right:93px;font-family:Le;font-size:46px;line-height:52px;letter-spacing:.01em}
+#u,#d{position:absolute;inset:0}
+</style><script src=base.js></script><script src=logo.js></script><div id=lg></div><div class="a m" style="right:93px;top:256px">En barra</div>
+<div id=u><div class="a q" id=q1 style="top:346px"></div><div class="a p" id=p1 style="top:397px"></div></div>
+<div id=d><div class="a q" id=q2 style="top:1350px"></div><div class="a p" id=p2 style="top:1401px"></div></div>
+<div class=hr style="top:1626px"></div><div id=c class="a m" style="left:96px;top:1652px;font-size:33px"></div>
+<script>
+const DUR=window.DUR=10,HOLD=5.6;window.KEY=t=>t>=HOLD?'h':Math.round(t*30);$('#lg').innerHTML=LOGO();
+$('#q1').innerHTML=L('Espresso','si vas de paso.');$('#q2').innerHTML=L('Filtrado','si te quedas.');$('#p1').innerHTML=L('desde <span class=am>$2.00</span>');$('#p2').innerHTML=L('desde <span class=am>$4.25</span>');$('#c').innerHTML=L('Ven por el tuyo, hasta las 7:00 p. m.');
+const Ln=t=>{let a=1330;a=mix(a,620,io5((t-1.72)/.62));return mix(a,960,io5((t-3.72)/.62))};
+window.seek=t=>{const l=Ln(t);$('#u').style.clipPath=`inset(0 0 ${1920-l}px 0)`;$('#d').style.clipPath=`inset(${l}px 0 0 0)`;
+ reveal('#q1',t,-.6);reveal('#q2',t,-.4);reveal('#p1',t,-.3);reveal('#p2',t,-.2);reveal('#c',t,-.2)};
+</script>

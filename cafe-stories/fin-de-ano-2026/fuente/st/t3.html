@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#ck{left:90px;top:1478px;font:700 136px/136px Le;letter-spacing:-.05em}#pg{position:absolute;left:96px;top:1634px;height:6px;width:888px;background:#E55C41;transform-origin:0 50%}
+#n{left:240px;top:1548px;font:400 62px/62px Le;letter-spacing:.01em}
+</style><script src=base.js></script><script src=logo.js></script><div id=lg></div><div class="a m" style="right:93px;top:256px">Salas</div>
+<div id=t class="a t" style="left:93px;top:352px;font-size:118px;line-height:118px"></div>
+<div id=ck class=a>0:00</div>
+<div id=r class="a s" style="left:96px;top:1478px;font-size:42px"></div><div id=ic class=a style="left:96px;top:1552px;height:54px"></div><div id=n class=a></div>
+<div class=hr style="top:1636px"></div><div id=pg></div><div id=d class="a m" style="left:96px;top:1662px;font-size:33px"></div>
+<script>
+const DUR=window.DUR=11.5,HOLD=9.6;window.KEY=t=>t>=HOLD?'h':Math.round(t*30);$('#lg').innerHTML=LOGO();
+$('#t').innerHTML=L('Una hora de sala,','desde $15.');$('#r').innerHTML=L('Reserva por WhatsApp o llamada');$('#ic').innerHTML=WA(54)+'<i style="display:inline-block;width:18px"></i>'+PH(54);$('#n').innerHTML=L('2501 5032');$('#d').innerHTML=L('Agua y café incluidos');
+window.seek=t=>{const k=cl(t/8),m=Math.round(k*60);$('#ck').textContent=m>=60?'1:00':'0:'+String(m).padStart(2,'0');
+ $('#pg').style.transform=`scaleX(${k})`;$('#pg').style.opacity=1-cl((t-8.35)/.3);
+ reveal('#t',t,-.6,.1,.7);reveal('#d',t,-.6);
+ const q=cl((t-8.2)/.22);$('#ck').style.opacity=1-q;$('#ck').style.transform=`translate3d(0,${-26*q*q}px,0)`;
+ reveal('#r',t,8.42,0,.6);reveal('#n',t,8.62,0,.6);const a=outC((t-8.56)/.35);$('#ic').style.opacity=a;$('#ic').style.transform=`translate3d(0,${(1-a)*18}px,0)`};
+</script>

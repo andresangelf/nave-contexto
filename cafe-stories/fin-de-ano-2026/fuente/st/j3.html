@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#t{left:92px;top:350px;font-size:136px;line-height:130px;letter-spacing:-.046em}
+#s{left:94px;top:1514px;font-size:55px;line-height:74px;font-weight:500;letter-spacing:-.034em}#d{left:96px;top:1652px;font-size:33px}
+</style><script src=base.js></script><script src=logo.js></script>
+<div id=lg></div><div class="a m" style="right:93px;top:256px">31 de diciembre</div><div id=t class="a t"></div>
+<div id=s class="a"></div><div class=hr style="top:1626px"></div><div id=d class="a m"></div>
+<script>
+const DUR=window.DUR=11.4,D=3.985,HOLD=6.2;window.KEY=t=>t>=HOLD?'h':t>1&&t<D-.1?'p':Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t').innerHTML=L('Esta noche,','brinda con café.');$('#s').innerHTML=L('Te servimos el próximo el 2 de enero.');$('#d').innerHTML=L('Cerrado 31 de diciembre y 1 de enero');
+window.seek=t=>{reveal('#t',t,-.6);reveal('#s',t,D+.6);reveal('#d',t,-.6)};
+</script>

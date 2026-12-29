@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+.r{position:absolute;left:96px;width:888px;height:92px}.r .x{position:absolute;left:0;top:0;font-weight:600;font-size:62px;line-height:80px;letter-spacing:-.035em;white-space:nowrap}.r .y{position:absolute;right:0;top:0;font:400 58px/80px Le;letter-spacing:.0em;color:#EFA441;white-space:nowrap}
+</style><script src=base.js></script><script src=logo.js></script><div id=lg></div><div class="a m" style="right:93px;top:256px">Postres</div>
+<div id=t class="a t" style="left:93px;top:352px;font-size:124px;line-height:122px"></div>
+<div class=r id=r0 style="top:1318px"></div><div class=r id=r1 style="top:1410px"></div><div class=r id=r2 style="top:1502px"></div>
+<div class=hr style="top:1614px"></div><div id=d class="a m" style="left:96px;top:1640px;font-size:33px"></div>
+<script>
+const DUR=window.DUR=9.5,HOLD=6.2;window.KEY=t=>t>=HOLD?'h':Math.round(t*30);$('#lg').innerHTML=LOGO();$('#t').innerHTML=L('A las 4:00','toca postre.');$('#d').innerHTML=L('Para acompañar: café desde $2.00');
+[['Cheesecake','$4.50'],['Pie de higo','$4.25'],['Pastel de zanahoria','$4.25']].forEach(([a,b],i)=>$('#r'+i).innerHTML=`<div class=x>${L(a)}</div><div class=y>${L(b)}</div>`);
+const T=[-.6,2.02,4.02];
+window.seek=t=>{reveal('#t',t,-.6,.1,.7);reveal('#d',t,.5);$('.hr').style.transform=`scaleX(${outE((t-.3)/.8)})`;
+ T.forEach((c,i)=>{reveal('#r'+i,t,c,.05,.55);let o=1;for(let j=i+1;j<3;j++)o=Math.min(o,1-.5*cl((t-T[j])/.25));o=mix(o,1,cl((t-5.6)/.4));$('#r'+i).style.opacity=o})};
+</script>

@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#s{left:96px;top:1524px;font-size:54px;line-height:70px;letter-spacing:-.022em}#h{transition:none}
+</style><script src=base.js></script><script src=logo.js></script><div id=lg></div>
+<div id=ck class="a m" style="right:93px;top:256px"></div>
+<div id=t class="a t" style="left:93px;top:352px;font-size:122px;line-height:122px"></div>
+<div id=s class="a s"></div><div class=hr style="top:1626px"></div><div id=d class="a m" style="left:96px;top:1652px;font-size:33px"></div>
+<script>
+const DUR=window.DUR=11.6,HOLD=7.4,TL=6.10;window.KEY=t=>t>=HOLD?'h':Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t').innerHTML=L('El último café','de 2026 es hoy.');$('#s').innerHTML=L('Abierto hasta las <b id=h style="font-weight:600">7:00 p. m.</b>');$('#d').innerHTML=L('#242, Pasaje Los Pinos, Col. Escalón');
+window.seek=t=>{const h=7+12*cl(t/TL),m=Math.min(19*60,Math.floor(h*60/10+1e-6)*10),H=Math.floor(m/60);
+ $('#ck').textContent=(H%12||12)+':'+String(m%60).padStart(2,'0')+(H<12?' a. m.':' p. m.');
+ const k=outC((t-TL)/.4),a=[255,245,238],b=[239,164,65];$('#h').style.color=`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`;
+ reveal('#t',t,-.6,.1,.7);reveal('#s',t,-.6);reveal('#d',t,-.6)};
+</script>

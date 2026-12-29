@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#t1,#t2{left:92px;top:346px;font-size:128px;line-height:122px;letter-spacing:-.046em}
+#p1{left:94px;top:1370px;font-size:64px;line-height:80px;font-weight:600;letter-spacing:-.036em}#pv{left:290px;top:1352px;font:400 104px/106px Le;letter-spacing:-.04em;color:#EFA441}#p2{left:492px;top:1370px;font-size:64px;line-height:80px;font-weight:600;letter-spacing:-.036em}
+#nm{left:96px;top:1652px;font-size:33px}
+#r{left:96px;top:1478px;font-size:42px}#ic{left:96px;top:1552px;height:54px}#n{left:240px;top:1548px;font:400 62px/62px Le;letter-spacing:.01em}
+</style><script src=base.js></script><script src=logo.js></script>
+<div id=lg></div><div class="a m" style="right:93px;top:256px">Salas</div><div id=t1 class="a t"></div><div id=t2 class="a t"></div>
+<div id=p1 class="a s"></div><div id=pv class="a"></div><div id=p2 class="a s"></div>
+<div class=hr style="top:1626px"></div><div id=nm class="a m"></div>
+<div id=r class="a s"></div><div id=ic class=a></div><div id=n class=a></div>
+<script>
+const DUR=window.DUR=12.4,D=4.5,HOLD=9.2;window.KEY=t=>t>=HOLD?'h':(t>.7&&t<D-.3)?'p':Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t1').innerHTML=L('Solo falta','la sala.');$('#t2').innerHTML=L('Apártala','para enero.');
+$('#p1').innerHTML=L('Desde');$('#pv').innerHTML=L('$15');$('#p2').innerHTML=L('la hora');$('#nm').innerHTML=L('Con TV, A/C, WiFi y pizarra');
+$('#r').innerHTML=L('Reserva por WhatsApp o llamada');$('#ic').innerHTML=WA(54)+'<i style="display:inline-block;width:18px"></i>'+PH(54);$('#n').innerHTML=L('2501 5032');
+window.seek=t=>{reveal('#t1',t,-.6);conceal('#t1',t,D+.30,.05,.3);reveal('#t2',t,D+.62,.10,.6);
+ reveal('#p1',t,D+1.35,0,.6);reveal('#pv',t,D+1.42,0,.6);reveal('#p2',t,D+1.50,0,.6);reveal('#nm',t,-.6);
+ reveal('#r',t,D+2.05,0,.6);reveal('#n',t,D+2.22,0,.6);const a=outC((t-D-2.18)/.35);$('#ic').style.opacity=a;$('#ic').style.transform=`translate3d(0,${(1-a)*18}px,0)`;};
+</script>

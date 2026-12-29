@@ -1,0 +1,16 @@
+@font-face{font-family:St;src:url(fonts/StanderdVF.ttf);font-weight:100 900}
+@font-face{font-family:Le;src:url(fonts/LeniaMono-Regular.ttf);font-weight:400}
+@font-face{font-family:Le;src:url(fonts/LeniaMono-Medium.ttf);font-weight:500}
+@font-face{font-family:Le;src:url(fonts/LeniaMono-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Le;src:url(fonts/LeniaMono-Bold.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+body{font-family:St;color:#FFF5EE;-webkit-font-smoothing:antialiased;font-kerning:normal;text-rendering:geometricPrecision;position:relative}
+.a{position:absolute;white-space:nowrap}
+.t{font-weight:600;font-size:112px;line-height:112px;letter-spacing:-.042em}
+.s{font-weight:400;font-size:40px;line-height:52px;letter-spacing:-.018em}
+.m{font-family:Le;font-weight:400;font-size:31px;line-height:40px;letter-spacing:.075em;text-transform:uppercase}
+.ln{display:block;overflow:hidden;padding:.08em .06em .2em;margin:-.08em -.06em -.2em}
+.ln>span{display:block;will-change:transform}
+.am{color:#EFA441}.ig{color:#E55C41}
+.hr{position:absolute;left:96px;width:888px;height:2px;background:rgba(255,245,238,.42);transform-origin:0 50%}

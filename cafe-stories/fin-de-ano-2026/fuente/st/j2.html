@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#t{left:92px;top:350px;font-size:120px;line-height:117px}
+.w{position:absolute;left:94px;top:1504px;white-space:nowrap;font-size:76px;line-height:92px;font-weight:600;letter-spacing:-.04em}
+.nl{position:absolute;white-space:nowrap}#nm{left:96px;top:1652px;font-size:33px}
+#big{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#p1{left:94px;top:1240px;font-size:46px;line-height:60px}#p2{left:89px;top:1292px;font-size:150px;line-height:152px;font-weight:600;letter-spacing:-.05em}
+#r{left:96px;top:1478px;font-size:42px}#ic{left:96px;top:1552px;height:54px}#n{left:240px;top:1548px;font:400 62px/62px Le;letter-spacing:.01em}
+</style><script src=base.js></script><script src=logo.js></script>
+<div id=lg></div><div class="a m" style="right:93px;top:256px">Hangar</div><div id=t class="a t"></div>
+<div id=wd></div><div class=hr style="top:1626px"></div><div id=nm class="a m"></div>
+<div id=p1 class="a s"></div><div id=p2 class="a"></div>
+<div id=r class="a s"></div><div id=ic class=a></div><div id=n class=a></div>
+<script>
+const DUR=window.DUR=13.2,HOLD=10.6,X=8.113,E=[2.062,4.079,6.096];
+window.KEY=t=>t>=HOLD?'h':(t>.6&&t<E[0]-.3)?'a':(t>E[0]+.6&&t<E[1]-.3)?'b':(t>E[1]+.6&&t<E[2]-.3)?'c':(t>E[2]+.7&&t<X-.4)?'d':Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t').innerHTML=L('Tu primer evento','de 2027.');
+$('#wd').innerHTML=['Auditorio','Escuela','Cóctel','Como tú lo necesites.'].map(s=>`<div class=w>${L(s)}</div>`).join('');
+$('#nm').innerHTML=['Hasta 70 personas','Auditorio, escuela o cóctel'].map(s=>`<div class=nl>${L(s)}</div>`).join('');
+$('#p1').innerHTML=L('Hasta');$('#p2').innerHTML=L('70 personas');
+$('#r').innerHTML=L('Cotízalo por WhatsApp o llamada');$('#ic').innerHTML=WA(54)+'<i style="display:inline-block;width:18px"></i>'+PH(54);$('#n').innerHTML=L('2501 5032');
+const swap=(sel,t,S,O,di,dq)=>$$(sel).forEach((e,i)=>{const q=e.querySelector('.ln>span'),s=S[i],o=O[i];let y=(1-outE((t-s)/di))*118;
+ if(t>=o){const z=cl((t-o)/dq);y=-118*z*z}q.style.transform=`translate3d(0,${y}%,0)`;q.style.visibility=(t>=s&&t<o+dq)?'visible':'hidden'});
+window.seek=t=>{reveal('#t',t,-.6);
+ swap('.w',t,[-1,E[0]-.04,E[1]-.04,E[2]-.04],[E[0]-.24,E[1]-.24,E[2]-.24,X-.26],.5,.18);swap('.nl',t,[-1,X+.15],[X-.2,99],.55,.2);
+ reveal('#p1',t,X+.10,0,.6);reveal('#p2',t,X+.14,0,.6);
+ reveal('#r',t,X+.75,0,.6);reveal('#n',t,X+.92,0,.6);const a=outC((t-X-.88)/.35);$('#ic').style.opacity=a;$('#ic').style.transform=`translate3d(0,${(1-a)*18}px,0)`;};
+</script>

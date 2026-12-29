@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#ck{left:92px;top:1146px;font:700 178px/178px Le;letter-spacing:-.055em;height:190px}
+#ck span{display:inline-block}#am{font-weight:500;font-size:72px;letter-spacing:-.04em;margin-left:-.12em}
+#t{left:93px;top:1342px;font-size:126px;line-height:122px}#d{left:96px;top:1644px;font-size:30.5px;line-height:42px}
+</style><script src=base.js></script><script src=logo.js></script>
+<div id=ck class=a><span id=hm>6:59</span><span id=ss>:58</span><span id=am>a. m.</span></div>
+<div id=t class="a t"></div><div class=hr style="top:1622px"></div><div id=d class="a m"></div>
+<script>
+const DUR=window.DUR=10,HOLD=5.2;window.KEY=t=>t>=HOLD?'h':Math.round(t*30);
+$('#t').innerHTML=L('Se enciende','la barra.');$('#d').innerHTML=L('Hoy, martes 29, hasta las 7:00 p. m.','#242, Pasaje Los Pinos, Colonia Escalón');
+const w=()=>$('#ss').offsetWidth;const SW=w();
+window.seek=t=>{const s=Math.floor(t+1e-6);const v=s<1?['6:59',':58']:s<2?['6:59',':59']:['7:00',':00'];
+ $('#hm').textContent=v[0];$('#ss').textContent=v[1];
+ const k=io5((t-3)/.55);$('#ss').style.opacity=1-cl(k*1.6);$('#ss').style.marginRight=(-SW*k)+'px';
+ const on=t>=2?1:.86;$('#ck').style.opacity=on;
+ const a=outE((t-3.25)/.6);$('#am').style.opacity=a;$('#am').style.transform=`translate3d(${(1-a)*30}px,0,0)`;
+ reveal('#t',t,2.5,.12,.7);
+ $('.hr').style.transform=`scaleX(${outE((t-3.5)/.9)})`;reveal('#d',t,3.6,.12,.7)};
+</script>

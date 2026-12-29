@@ -30,6 +30,8 @@
 - Factura: cuatro datos: NRC, nombre, correo y teléfono.
 - Código de reserva con formato como NV4821.
 - Host también bloquea salas. No hay cerraduras electrónicas (no prometer PIN ni apertura). Montajes del Hangar: auditorio, escuela y cóctel, sin capacidad por montaje inventada.
+- Historias de NAVE Café (28 dic): nada interactivo por ahora (encuestas, quiz, preguntas). Todas invitan a venir, pedir o reservar.
+- NAVE Café reabre el sábado 2 de enero de 2027, y el 2501 5032 sigue vigente para WhatsApp y llamadas (28 dic).
 - Fuentes Standerd y Lenia Mono: Ángel dice que tienen licencia y pidió subirlas al repo público; ya se sirven en producción.
 
 ## Pendientes que solo Ángel puede resolver
@@ -68,6 +70,11 @@ No inventes esas respuestas: pregúntaselas.
 - Falta: elegir la cuenta publicitaria y destrabar los mensajes de Instagram: Meta rechazó la verificación del negocio «Nave Company» el 28 dic (el nombre legal no coincide con el documento y falta la dirección), hay que volver a enviarla y pedir la revisión de `instagram_manage_messages`. La solicitud no se ha enviado. Detalle y qué depende de Ángel en `app-senal/ESTADO.md`.
 - Decidido por Ángel: las conversaciones se guardan 180 días, en la Mac y en la nube. La política publicada dice lo mismo, así que no se cambia una sin la otra.
 - Dónde seguir: `app-senal/ESTADO.md`, `app-senal/README.md` y `app-senal/recursos/Guia de conexion.md`.
+
+### 5. Historias de NAVE Café
+- Hecho (28 dic): 15 historias del martes 29 de diciembre al viernes 1 de enero y dos artes (cerrado y año nuevo), entregadas a Ángel. Están en `cafe-stories/fin-de-ano-2026/`, con notas, los datos que usa cada una y el código.
+- Falta: el visto bueno de Ángel y que confirme si la historia 03 se sube aquí, porque salen cuatro personas reconocibles.
+- Dónde seguir: `cafe-stories/fin-de-ano-2026/README.md`.
 
 ## Cómo seguir sin contexto
 

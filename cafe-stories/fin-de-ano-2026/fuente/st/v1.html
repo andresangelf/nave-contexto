@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#t1,#t2{left:92px;top:346px;font-size:124px;line-height:120px;letter-spacing:-.046em}#d{left:96px;top:1652px;font-size:33px}
+</style><script src=base.js></script><script src=logo.js></script>
+<div id=lg></div><div id=c class="a m" style="right:93px;top:256px"></div><div id=t1 class="a t"></div><div id=t2 class="a t"></div>
+<div class=hr style="top:1626px"></div><div id=d class="a m"></div>
+<script>
+const DUR=window.DUR=11.5,D=4.10,HOLD=5.6;window.KEY=t=>t>=HOLD?'h':Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t1').innerHTML=L('Tienes 365 cafés','por delante.');$('#t2').innerHTML=L('El primero te lo','servimos mañana.');$('#d').innerHTML=L('Sábado 2 de enero, desde las 7:00 a. m.');
+window.seek=t=>{const u=cl((t-.45)/3.0),n=t>D+.12?1:1+Math.floor(364*Math.pow(u,1/.425)+1e-6);$('#c').textContent='Café '+n+' de 365';
+ reveal('#t1',t,-.6);conceal('#t1',t,D-.16,.04,.28);reveal('#t2',t,D+.12,.09,.6);reveal('#d',t,-.6)};
+</script>

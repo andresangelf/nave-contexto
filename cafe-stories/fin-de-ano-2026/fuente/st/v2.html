@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#t{left:92px;top:346px;font-size:128px;line-height:123px;letter-spacing:-.046em}
+#s{left:94px;top:1510px;font-size:60px;line-height:76px;font-weight:600;letter-spacing:-.036em;color:#012436}#d{left:96px;top:1652px;font-size:33px;color:#012436}.hr{background:#012436!important;opacity:.38}
+</style><script src=base.js></script><script src=logo.js></script>
+<div id=lg></div><div class="a m" style="right:93px;top:256px">1 de enero</div><div id=t class="a t"></div>
+<div id=s class="a"></div><div class=hr style="top:1626px"></div><div id=d class="a m"></div>
+<script>
+const DUR=window.DUR=11.4,D=4.02,HOLD=6.2;window.KEY=t=>t>=HOLD?'h':t>1&&t<D-.2?'p':Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t').innerHTML=L('Esa plática','pendiente','cabe en un café.');$('#s').innerHTML=L('Invita a alguien mañana.');$('#d').innerHTML=L('Sábado 2 de enero, desde las 7:00 a. m.');
+const q=$$('#t .ln>span');
+window.seek=t=>{q.forEach((e,i)=>{const t0=i<2?-.6+i*.09:D-.05,p=outE(cl((t-t0)/.6));e.style.transform=`translate3d(0,${(1-p)*118}%,0)`;e.style.visibility=t>=t0?'visible':'hidden'});reveal('#s',t,D+.7);reveal('#d',t,-.6)};
+</script>

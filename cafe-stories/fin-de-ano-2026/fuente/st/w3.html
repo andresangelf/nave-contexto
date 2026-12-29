@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf8><link rel=stylesheet href=base.css><style>
+#t{left:93px;top:352px;font-size:122px;line-height:120px}
+#w{position:absolute;left:93px;top:1512px;font-weight:500;font-size:60px;line-height:76px;letter-spacing:-.034em;white-space:nowrap}#w .ln{display:inline-block;vertical-align:top;margin-right:.10em}
+#p{left:90px;top:1478px;font:500 118px/118px Le;letter-spacing:-.045em}
+#d{left:96px;top:1652px;font-size:33px}
+</style><script src=base.js></script><script src=logo.js></script>
+<div id=lg></div><div class="a m" style="right:93px;top:256px">Filtrados</div><div id=t class="a t"></div>
+<div id=w></div><div id=p class="a am"></div><div class=hr style="top:1626px"></div><div id=d class="a m"></div>
+<script>
+const DUR=window.DUR=11.5,B=.5,T0=.043,C=[-9,T0+3*B,T0+6*B,T0+8*B],HOLD=5.4;window.KEY=t=>t>=HOLD?'h':Math.round(t*30);
+$('#lg').innerHTML=LOGO();$('#t').innerHTML=L('Pide tu filtrado','en Chemex.');$('#p').innerHTML=L('$4.75');$('#d').innerHTML=L('Ven hoy, hasta las 7:00 p. m.');
+$('#w').innerHTML=['Vidrio,','madera','y café.'].map(s=>L(s)).join(' ');const E=$$('#w .ln>span');
+window.seek=t=>{reveal('#t',t,-.6);reveal('#d',t,-.6);
+ // cada palabra entra con su detalle y salen juntas antes del golpe
+ E.forEach((e,i)=>{let y=(1-outE((t-C[i])/.4))*118;const n=C[3]-.10+i*.0;if(t>=n){const z=cl((t-n)/.10);y=-118*z*z}e.style.transform=`translate3d(0,${y.toFixed(3)}%,0)`;e.style.visibility=t>=C[i]&&t<C[3]?'visible':'hidden'});
+ reveal('#p',t,C[3],0,.5)};
+</script>
