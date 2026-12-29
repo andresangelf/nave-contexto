@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salas de NAVE Café</title><link rel="stylesheet" href="visor/visor.css"></head>
+<body>
+<header><h1>Salas de NAVE Café</h1><nav id="salas" aria-label="Sala"></nav></header>
+<main id="escena"><canvas id="lienzo" tabindex="0" aria-label="Sala en 3D"></canvas><div id="galeria" hidden></div>
+<div id="vistas" role="group" aria-label="Vista"><button data-v="arriba">Desde arriba</button><button data-v="entrada">Entrada</button><button data-v="fondo">Fondo</button><button data-v="renders">Renders</button></div>
+<p id="ayuda"></p><p id="aviso" role="status"></p></main>
+<footer><nav id="distribuciones" aria-label="Distribución"></nav><p id="ficha"></p></footer>
+<div id="grande" hidden><img alt=""></div>
+<script src="visor/salas.js"></script><script src="visor/visor.js"></script></body></html>
