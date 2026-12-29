@@ -10,3 +10,6 @@
 -- Interruptor del agente: senal.agente_reglas.reservas_activas (boolean, default false). Plantilla /reservada en senal.agente_plantillas
 -- (por_plantilla '/reservada' = 'automatico'; solo la usa el código después de guardar la reserva). Para encender: update senal.agente_reglas set reservas_activas = true where id = 1;
 -- Para apagar: = false. El agente reserva solo en chats nuevos, con todos los datos y nombre, y avisa a una persona si la base rechaza (ocupada, fuera de horario...).
+-- ENCENDIDO el 29 dic 2026 a las 22:14:59 UTC por orden de Ángel (solo chats nuevos).
+-- APAGAR con una sola instrucción: update senal.agente_reglas set reservas_activas = false where id = 1;
+-- (para apagar TODO el agente: update senal.agente_reglas set houston_activo = true where id = 1;)
