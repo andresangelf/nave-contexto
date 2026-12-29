@@ -13,6 +13,23 @@ if (ren) { ren.toneMapping = THREE.CustomToneMapping; ren.setPixelRatio(Math.min
 const cam = new THREE.PerspectiveCamera(50, 1, .03, 80), orb = new OrbitControls(cam, lienzo);
 orb.maxPolarAngle = 1.45; orb.minDistance = 3; orb.maxDistance = 26; orb.zoomToCursor = true;
 const fondoClaro = new THREE.Color('#e6ddcf'), fondoCuarto = new THREE.Color('#10131d');
+// desde arriba, lo que cuelga de un muro que da la espalda (cortinas, puertas) se quita junto con el muro
+const muros = { nm: { value: 0 }, ma: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, mv: { value: new Array(12).fill(0) } };
+function recorta(m) {
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, muros);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vMundo;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvMundo = ( modelMatrix * vec4( transformed, 1. ) ).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vMundo; uniform int nm; uniform vec4 ma[ 12 ]; uniform float mv[ 12 ];
+      void main() { if ( nm > 0 && vMundo.y > .06 ) { float cerca = 9.; bool quita = false; vec2 p = vec2( vMundo.x, -vMundo.z );
+        for ( int i = 0; i < 12; i ++ ) { if ( i >= nm ) break; vec2 q = ma[ i ].zw - ma[ i ].xy; float l = length( q ); vec2 u = q / l; float s = dot( p - ma[ i ].xy, u ), d = dot( p - ma[ i ].xy, vec2( -u.y, u.x ) );
+          if ( s > -.02 && s < l + .02 && abs( d ) < .16 ) { if ( mv[ i ] > .5 ) quita = true; else if ( abs( d ) < .03 ) cerca = 0.; } }
+        if ( quita && cerca > .5 ) discard; }`);
+  }; return m;
+}
+function espaldas() {
+  if (dentro()) { muros.nm.value = 0; return; } const P = actual.pol, s = Math.sign(P.reduce((r, [a, b], i) => { const [c, d] = P[(i + 1) % P.length]; return r + a * d - c * b; }, 0)); muros.nm.value = Math.min(12, P.length);
+  P.slice(0, 12).forEach(([a, b], i) => { let [c, d] = P[(i + 1) % P.length]; if (s < 0) [a, b, c, d] = [c, d, a, b]; muros.ma.value[i].set(a, b, c, d); muros.mv.value[i] = (cam.position.x - a) * -(d - b) + (-cam.position.z - b) * (c - a) < 0 ? 1 : 0; });
+}
 let actual = null, pedido = 0, pend = false;
 const cache = new Map(), llegan = new Map();
 const pinta = () => { if (!pend && ren) { pend = true; requestAnimationFrame(t => { pend = false; cuadro(t); }); } };
@@ -27,7 +44,7 @@ async function carga(id) {
   g.scene.updateMatrixWorld(true); const lotes = new Map(), mats = {};
   for (const [n, l] of Object.entries(d.luz)) {
     const t = new THREE.Texture(await imagen(l.img)); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.needsUpdate = true;
-    mats[n] = new THREE.MeshBasicMaterial({ map: t }); mats[n].color.setScalar(l.escala);
+    mats[n] = recorta(new THREE.MeshBasicMaterial({ map: t })); mats[n].color.setScalar(l.escala);
   }
   g.scene.traverse(o => {
     if (!o.isMesh) return;
@@ -35,12 +52,13 @@ async function carga(id) {
     const nm = o.material.name;
     if (nm.startsWith('LM')) { const m = new THREE.Mesh(o.geometry, mats[nm.split(/[ _]/)[1]]); m.applyMatrix4(o.matrixWorld); (nm.includes('exterior') ? ext : nm.endsWith('alto') ? alto : cuarto).add(m); return; }
     if (p.name.startsWith('MUEBLE')) { const k = o.geometry.uuid + o.material.uuid; if (!lotes.has(k)) lotes.set(k, { o, ms: [] }); lotes.get(k).ms.push(o.matrixWorld.clone()); return; }
-    const m = new THREE.Mesh(o.geometry, o.material); m.applyMatrix4(o.matrixWorld); if (o.material.transparent) { o.material.depthWrite = false; m.userData.vidrio = 1; } const ex = p.name.startsWith('EXT'); if (!ex && !o.material.name.startsWith('pantalla') && !m.userData.vidrio && !o.material.metalness) o.material.side = THREE.FrontSide; (ex ? ext : p.name.startsWith('ALTO') ? alto : cuarto).add(m);
+    const m = new THREE.Mesh(o.geometry, o.material); m.applyMatrix4(o.matrixWorld); if (o.material.transparent) { o.material.depthWrite = false; m.userData.vidrio = 1; } const ex = p.name.startsWith('EXT'); if (!ex && !o.material.userData.r) { recorta(o.material); o.material.userData.r = 1; } if (!ex && !o.material.name.startsWith('pantalla') && !m.userData.vidrio && !o.material.metalness) o.material.side = THREE.FrontSide; (ex ? ext : p.name.startsWith('ALTO') ? alto : cuarto).add(m);
   });
   for (const { o, ms } of lotes.values()) { const m = new THREE.InstancedMesh(o.geometry, o.material, ms.length); ms.forEach((x, i) => m.setMatrixAt(i, x)); m.frustumCulled = false; if (/hoja|pasto/i.test(o.material.name)) o.material.side = THREE.DoubleSide; muebles.add(m); }
   const caja = new THREE.Box2(); d.poligono.forEach(([x, y]) => caja.expandByPoint(new THREE.Vector2(x, y))); const c = caja.getCenter(new THREE.Vector2()), t = caja.getSize(new THREE.Vector2());
   // la luz de los muebles sale del propio cuarto ya iluminado
   const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cc = new THREE.CubeCamera(.05, 60, rt); cc.position.set(c.x, 1.25, -c.y); muebles.visible = false; esc.background = fondoCuarto; ren.clippingPlanes = []; cc.update(ren, esc); muebles.visible = true;
+  if (est.sala.afuera) { const a = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 6, 48, 1, true), new THREE.MeshBasicMaterial({ color: '#a69d8f', side: THREE.BackSide })); a.position.set(c.x, 0, -c.y); ext.add(a); }      // lo que se ve por una puerta abierta
   const pm = new THREE.PMREMGenerator(ren); esc.environment = pm.fromCubemap(rt.texture).texture; rt.dispose(); pm.dispose();
   return { esc, ext, alto, c, t, corte: new THREE.Plane(new THREE.Vector3(0, -1, 0), d.corte), pol: d.poligono };
 }
@@ -56,7 +74,7 @@ function mira() { cam.rotation.set(ojo.pit, ojo.yaw, 0, 'YXZ'); }
 function encuadra() {
   if (!actual) return; const { c, t } = actual; ojo.va = null;
   if (dentro()) { const [x, y, hx, hy] = est.sala.ojo[est.vista]; cam.position.set(x, 1.6, -y); ojo.yaw = Math.atan2(-(hx - x), (hy - y)); ojo.pit = -.12; mira(); }
-  else { const r = Math.max(t.x, t.y * 1.15) * Math.max(1, 1.25 / cam.aspect); orb.target.set(c.x, .5, -c.y); const s = est.sala.giro ?? 1; cam.position.set(c.x + r * .62 * s, r * 1.12, -c.y + r * .95); orb.update(); }
+  else { const r = (Math.max(t.x, t.y * 1.15) + .9) * Math.max(1, 1.25 / cam.aspect); orb.target.set(c.x, .75, -c.y); const s = est.sala.giro ?? 1; cam.position.set(c.x + r * .62 * s, r * 1.12, -c.y + r * .95); orb.update(); }
   cam.updateMatrixWorld();
 }
 function talla() { if (!ren) return; const w = $('#escena').clientWidth, h = $('#escena').clientHeight; ren.setSize(w, h, false); cam.aspect = w / h; lente(); }
@@ -72,7 +90,7 @@ function cuadro(t) {
     if (ojo.va) { const dx = ojo.va.x - cam.position.x, dz = ojo.va.z - cam.position.z, q = Math.hypot(dx, dz), v = Math.min(q, 2.4 * dt); if (q < .02 || !mueve(cam.position.x + dx / q * v, cam.position.z + dz / q * v)) ojo.va = null; }
     sigue = f || l || g || ojo.va; mira();
   }
-  actual.ext.visible = actual.alto.visible = dentro(); actual.esc.background = dentro() ? fondoCuarto : fondoClaro; ren.clippingPlanes = dentro() ? [] : [actual.corte]; ren.toneMappingExposure = dentro() ? (est.sala.brillo ?? 1) : (est.sala.brilloArriba ?? 1.5); ren.render(actual.esc, cam); if (sigue) pinta();
+  actual.ext.visible = actual.alto.visible = dentro(); actual.esc.background = dentro() ? fondoCuarto : fondoClaro; espaldas(); ren.clippingPlanes = dentro() ? [] : [actual.corte]; ren.toneMappingExposure = dentro() ? (est.sala.brillo ?? 1) : (est.sala.brilloArriba ?? 1.5); ren.render(actual.esc, cam); if (sigue) pinta();
 }
 orb.addEventListener('change', pinta);
 let ini = null;

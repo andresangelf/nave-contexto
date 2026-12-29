@@ -20,7 +20,7 @@ canvas:active{cursor:grabbing}
 #aviso:empty,#ayuda:empty{display:none}
 #ficha{color:var(--gris)}#ficha b{color:var(--noche)}
 #galeria{position:absolute;inset:0;overflow:auto;padding:74px 20px 20px;background:#e6ddcf}
-#galeria:not([hidden]){display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-content:start}
+#galeria:not([hidden]){display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-content:start;grid-auto-rows:max-content;align-items:start}
 #galeria button{padding:0;border:0;border-radius:8px;overflow:hidden}
 #galeria img{display:block;width:100%;height:auto}
 #grande:not([hidden]){position:fixed;inset:0;background:#12182b;display:grid;place-items:center;cursor:zoom-out}
