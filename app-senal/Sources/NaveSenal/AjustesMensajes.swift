@@ -11,6 +11,7 @@ struct MensajesAjustes: View {
     @State private var sistema = ""
     var body: some View {
         let c = mesa.central, b = c.buzon, m = mesa.marca, ya = c.datos.whatsapp[m.rawValue]
+        if b.cortes[m] != nil, let ya { reconectar(ya) }
         Bloque(titulo: "Canales de \(m.nombre)") {
             VStack(spacing: 0) { Raya(); ForEach(Canal.allCases) { k in canal(k); Raya() } }
             Interruptor(titulo: "Avisar cuando llegue un mensaje", detalle: "También muestra en el ícono de la app cuántas conversaciones hay sin leer.", si: Binding(get: { c.preferencias.avisarMensajes }, set: { v in c.preferir { $0.avisarMensajes = v } }))
@@ -53,6 +54,22 @@ struct MensajesAjustes: View {
         }
     }
 
+    /// Los mismos pasos con los que se conectó la primera vez. El número nunca sale del celular.
+    private func reconectar(_ ya: CuentaWhatsApp) -> some View {
+        let b = mesa.central.buzon, m = mesa.marca
+        return Bloque(titulo: "Reconectar WhatsApp", detalle: "Meta desconectó el \(ya.numero) de la nube. En el celular sigue funcionando igual. Lo que llegue mientras tanto no aparece aquí después.") {
+            VStack(alignment: .leading, spacing: 28) {
+                Paso("1", "Abre la configuración en Meta", "Ten el celular a mano. En el paso 2 de esa página, presiona Agregar número de teléfono.") {
+                    Button("Abrir Meta") { NSWorkspace.shared.open(URL(string: m == .cafe ? "https://developers.facebook.com/apps/1966151797856511/use_cases/customize/wa-configurations-v2/?business_id=1932513604388128&use_case_enum=WHATSAPP_BUSINESS_MESSAGING" : "https://developers.facebook.com/apps/")!) }.buttonStyle(.primario)
+                }
+                Paso("2", "Elige la cuenta que ya existe", "Es \(ya.nombre), con el número \(ya.numero). No crees otra.") { EmptyView() }
+                Paso("3", "Confirma en el celular", "Toca Conectar en el mensaje de Facebook Business y sigue los pasos. Si te pide eliminar la cuenta o migrar el número, detente.") {
+                    Button(ocupado ? "Revisando" : "Ya lo reconecté") { ocupado = true; Task { await b.revisarConexion(); if b.cortes[m] != nil { mesa.central.decir("Meta todavía lo marca como desconectado. Puede tardar unos minutos.") }; ocupado = false } }.buttonStyle(.secundario).disabled(ocupado)
+                }
+            }
+        }
+    }
+
     private var permiso: String {
         let c = mesa.central
         if c.caja.leer("meta.sistema") != nil { return "La app usa el permiso permanente." }
@@ -61,7 +78,7 @@ struct MensajesAjustes: View {
     }
     private func canal(_ k: Canal) -> some View {
         let b = mesa.central.buzon, falta = k == .whatsapp && mesa.central.datos.whatsapp[mesa.marca.rawValue].map { $0.recibe != true } == true
-        let si = b.canales(mesa.marca).contains(k), p = b.problemas[k]
+        let si = b.canales(mesa.marca).contains(k), p = b.problemas[k] ?? (k == .whatsapp && b.cortes[mesa.marca] != nil ? "Meta desconectó el número. Los mensajes nuevos están solo en el celular." : nil)
         return HStack(alignment: .top, spacing: 16) {
             GlifoCanal(canal: k, lado: 20).accessibilityHidden(true).padding(.top, 1)
             VStack(alignment: .leading, spacing: 4) {

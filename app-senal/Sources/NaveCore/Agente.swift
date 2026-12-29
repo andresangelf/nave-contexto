@@ -1,25 +1,26 @@
 import Foundation
 
-/// El agente de la nube lee los mensajes nuevos de WhatsApp y propone respuestas. Desde la app nada se envía solo.
+/// El agente de la nube lee los mensajes nuevos de WhatsApp. Propone respuestas y, en conversaciones nuevas, envía solo la información fija que esté en automático.
 public struct AgenteRespuestas: Equatable, Sendable {
     public enum Modo: String, CaseIterable, Sendable { case apagado, sugerir, automatico
         public var nombre: String { ["apagado": "Apagado", "sugerir": "Sugerir", "automatico": "Automático"][rawValue]! }
     }
     public struct Tipo: Identifiable, Equatable, Sendable {
         public var comando: String, titulo: String
-        public var soloPersona: Bool          // compromete disponibilidad, dinero o una reserva: nunca podrá salir sola
+        public var soloPersona: Bool          // compromete disponibilidad, dinero o una reserva: nunca sale sola
         public var id: String { comando }
-        /// Los modos que se muestran. «Automático» está a la vista solo donde algún día podría usarse.
+        /// Los modos que se ofrecen. «Automático» existe solo para la información fija.
         public var modos: [Modo] { soloPersona ? [.apagado, .sugerir] : Modo.allCases }
     }
     public static let tipos: [Tipo] = [
         ("/salas", "Primer contacto", false), ("/precios", "Salas y precios", false), ("/incluye", "Qué incluye", false), ("/ubicacion", "Dirección y horario", false),
         ("/info", "Quiero más información", false), ("/espacio", "El café y el espacio", false), ("/todo", "Las cuatro opciones", false),
+        ("/robot", "Pregunta si es un robot", false), ("/persona", "Pide hablar con una persona", false),
         ("/disponible", "Hay espacio", true), ("/ocupada", "No hay espacio", true), ("/confirmada", "Reserva lista", true), ("/pago", "Pago y factura", true),
-        ("/recordatorio", "Antes de la reserva", true), ("/cancelada", "Cancelación", true), ("/evento", "Espacio para eventos", true),
+        ("/recordatorio", "Antes de la reserva", true), ("/cancelada", "Cancelación", true), ("/evento", "Espacio para eventos", true), ("/cotizacion", "Estimado de cotización", true),
     ].map { Tipo(comando: $0.0, titulo: $0.1, soloPersona: $0.2) }
-    /// Falta confirmar los términos de WhatsApp sobre respuestas automáticas. La nube también las rechaza.
-    public static let permitidos: Set<Modo> = [.apagado, .sugerir]
+    /// La nube rechaza lo mismo que aquí: nada que comprometa una reserva o dinero puede quedar en automático.
+    public static func permite(_ comando: String, _ m: Modo) -> Bool { tipos.first { $0.comando == comando }?.modos.contains(m) ?? false }
 
     public var encendido: Bool
     public var modos: [String: Modo]
@@ -40,7 +41,48 @@ public struct Sugerencia: Identifiable, Equatable, Sendable {
     }
 }
 
+/// Quién lleva una conversación de WhatsApp, según la nube. Aquí no viajan nombres, teléfonos ni mensajes.
+public struct Atencion: Equatable, Sendable {
+    public struct Reserva: Equatable, Sendable {
+        public var hecha: Bool            // si no, está cancelada
+        public var sala: String?, inicio: Date, fin: Date?
+        public init(hecha: Bool = true, sala: String? = nil, inicio: Date, fin: Date? = nil) { self.hecha = hecha; self.sala = sala; self.inicio = inicio; self.fin = fin }
+    }
+    /// Por qué la lleva una persona.
+    public enum Motivo: String, Sendable { case escalo, respondio = "respondio_persona", anterior, excluida }
+    public var ia: Bool                   // el próximo mensaje de esta persona podría contestarse solo
+    public var motivo: Motivo?
+    public var escalo: Date?              // la IA la pasó a una persona y nadie ha respondido
+    public var razon: String
+    public var envios: Set<UUID>          // lo que la IA envió sola
+    public var reserva: Reserva?
+    public init(ia: Bool, motivo: Motivo? = nil, escalo: Date? = nil, razon: String = "", envios: Set<UUID> = [], reserva: Reserva? = nil) {
+        self.ia = ia; self.motivo = motivo; self.escalo = escalo; self.razon = razon; self.envios = envios; self.reserva = reserva
+    }
+}
+
+/// A quién le toca en una conversación.
+public enum Turno: Equatable, Sendable {
+    case escalada(Date, String)           // la IA la pasó a una persona y nadie ha respondido
+    case respondiendo                     // la IA está por contestar el último mensaje
+    case pendiente                        // falta que responda una persona
+    case ia                               // la lleva la IA y está al día
+    case persona                          // al día, sin la IA
+}
+
 extension Nube {
+    /// Si la IA contesta sola en este momento, y quién lleva cada conversación.
+    public func atenciones() async throws -> (activa: Bool, conversaciones: [String: Atencion]) {
+        let r = try await llamar("whatsapp_conversaciones"); var a: [String: Atencion] = [:]
+        for x in r["conversaciones"] as? [[String: Any]] ?? [] {
+            guard let c = x["contacto"] as? String, let quien = x["lleva"] as? String else { continue }
+            var v = Atencion(ia: quien == "ia", motivo: (x["motivo"] as? String).flatMap(Atencion.Motivo.init), escalo: Self.fecha(x["escalo"]), razon: x["razon"] as? String ?? "",
+                             envios: Set((x["envios"] as? [String] ?? []).compactMap(UUID.init)))
+            if let y = x["reserva"] as? [String: Any], let e = y["estado"] as? String, ["confirmada", "cancelada"].contains(e), let i = Self.fecha(y["inicio"]) { v.reserva = .init(hecha: e == "confirmada", sala: y["sala"] as? String, inicio: i, fin: Self.fecha(y["fin"])) }
+            a["whatsapp:\(c)"] = v
+        }
+        return (r["activo"] as? Bool ?? false, a)
+    }
     private func agente(_ r: [String: Any]) throws -> AgenteRespuestas {
         guard let si = r["encendido"] as? Bool else { throw ErrorNave("La nube no entregó los ajustes de las respuestas sugeridas.", reintentable: true) }
         return .init(encendido: si, modos: (r["por_plantilla"] as? [String: Any] ?? [:]).compactMapValues { ($0 as? String).flatMap(AgenteRespuestas.Modo.init) })

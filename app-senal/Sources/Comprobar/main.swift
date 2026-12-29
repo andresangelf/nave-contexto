@@ -287,17 +287,26 @@ do {
     ver("WhatsApp: una foto sale con el texto al pie, en un solo mensaje", conFoto && cuenta(r, "nube/whatsapp_responder") == 1 && opcion(r, "nube/whatsapp_responder", "texto") == "La *Sala 2*" && (opcion(r, "nube/whatsapp_responder", "imagen") ?? "").hasPrefix("/9j/") && w.ultimo?.adjuntos.first?.referencia?.hasPrefix("Mwamid") == true, w.ultimo as Any)
     let cuantos = w.mensajes.count; await b.latido(forzar: true); w = b.conversacion(carla!.id)!; ver("WhatsApp: la foto no se duplica al leer", w.mensajes.count == cuantos && w.ultimo?.adjuntos.count == 1, w.mensajes.count)
     await limpiar(); _ = await b.responder(carla!.id, String(repeating: "a", count: 1100), imagenes: [foto]); r = await registro(); ver("WhatsApp: un texto muy largo para el pie va aparte", cuenta(r, "nube/whatsapp_responder") == 2)
+    // Un corte de Meta no da error al leer. La app lo pregunta aparte.
+    var cortados: [String] = []; let antesAvisar = b.avisar; b.avisar = { t, _, _ in cortados.append(t) }
+    await limpiar(); await b.latido(); await b.latido(); r = await registro(); ver("Corte: no se pregunta en cada lectura", cuenta(r, "nube/whatsapp_conexion") == 0 && b.cortes.isEmpty)
+    await llega(["conectado": false]); await b.latido(forzar: true); ver("Corte: la app lo muestra y dice desde cuándo", b.cortes[.cafe]?.conectado == false && b.cortes[.cafe]?.desde != nil && b.problemas[.whatsapp] == nil, b.cortes)
+    await b.revisarConexion(); await b.revisarConexion(); ver("Corte: avisa una sola vez", cortados == ["WhatsApp de NAVE Café se desconectó"], cortados)
+    await fallar(["ruta": "whatsapp_conexion", "status": 500, "mensaje": "corte"]); await b.revisarConexion(); ver("Corte: si la nube no contesta, no se da por resuelto", b.cortes[.cafe] != nil)
+    await llega(["conectado": true]); await b.revisarConexion(); ver("Corte: al reconectar se quita y lo dice", b.cortes.isEmpty && central.toast?.texto == "WhatsApp de NAVE Café está conectado otra vez.", central.toast as Any)
+    await fallar(["ruta": "whatsapp_conexion", "status": 400, "mensaje": "Acción desconocida"]); await b.revisarConexion(); ver("Corte: con una nube sin actualizar no inventa un corte", b.cortes.isEmpty); b.avisar = antesAvisar
     // Respuestas sugeridas. Todo con mensajes inventados y contra el servicio de mentira.
     typealias A = AgenteRespuestas
     let id = carla!.id; func chat() -> Conversacion { b.conversacion(id)! }
     func escribe(_ n: String, _ t: String, _ mas: [String: Any] = [:]) async { await llega(["wa": "SV.1", "id": n, "texto": t].merging(mas) { $1 }); await b.latido(forzar: true) }
     await limpiar(); await b.latido(forzar: true); r = await registro()
     ver("Sugerencias: nacen apagadas y no se piden mientras lo estén", b.agente == A() && b.sugerencias.isEmpty && cuenta(r, "nube/whatsapp_agente") == 1 && cuenta(r, "nube/whatsapp_sugerencias") == 0, b.agente as Any)
-    ver("Sugerencias: 14 tipos, y siete no ofrecen el modo automático", A.tipos.count == 14 && Set(A.tipos.filter { !$0.modos.contains(.automatico) }.map(\.comando)) == ["/disponible", "/ocupada", "/confirmada", "/pago", "/recordatorio", "/cancelada", "/evento"] && !A.permitidos.contains(.automatico))
+    ver("IA: 17 tipos, y ocho no ofrecen el modo automático", A.tipos.count == 17 && Set(A.tipos.filter { !$0.modos.contains(.automatico) }.map(\.comando)) == ["/disponible", "/ocupada", "/confirmada", "/pago", "/recordatorio", "/cancelada", "/evento", "/cotizacion"] && !A.permite("/pago", .automatico) && A.permite("/info", .automatico) && !A.permite("/otra", .sugerir))
     await limpiar(); async let c1: Void = b.cambiarAgente(modos: ["/info": .sugerir]); async let c2: Void = b.cambiarAgente(modos: ["/precios": .sugerir]); async let c3: Void = b.cambiarAgente(modos: ["/pago": .sugerir]); _ = await (c1, c2, c3); await b.revisarAgente()
     ver("Sugerencias: tres cambios seguidos no se pisan", b.agente?.modos == ["/info": .sugerir, "/precios": .sugerir, "/pago": .sugerir] && b.agente?.encendido == false, b.agente as Any)
-    await limpiar(); await b.cambiarAgente(modos: ["/info": .automatico, "/pago": .automatico]); r = await registro(); ver("Sugerencias: el modo automático no sale de la app", b.agente?.modo("/info") == .sugerir && r.allSatisfy { !"\($0)".contains("automatico") })
-    do { _ = try await Nube(url: M, llave: String(repeating: "k", count: 40)).cambiarAgente(encendido: nil, modos: ["/info": .automatico]); ver("Sugerencias: la nube también lo rechaza", false) } catch { ver("Sugerencias: la nube también lo rechaza", ErrorNave.de(error).mensaje == "Ese cambio no está permitido.", error) }
+    await limpiar(); await b.cambiarAgente(modos: ["/info": .automatico, "/pago": .automatico]); r = await registro(); ver("IA: la información fija puede quedar en automático y el pago no", b.agente?.modo("/info") == .automatico && b.agente?.modo("/pago") == .sugerir && r.allSatisfy { let x = "\($0)"; return !x.contains("pago") || !x.contains("automatico") }, b.agente as Any)
+    do { _ = try await Nube(url: M, llave: String(repeating: "k", count: 40)).cambiarAgente(encendido: nil, modos: ["/pago": .automatico]); ver("IA: la nube también rechaza un pago en automático", false) } catch { ver("IA: la nube también rechaza un pago en automático", ErrorNave.de(error).mensaje == "Ese cambio no está permitido.", error) }
+    await b.cambiarAgente(modos: ["/info": .sugerir])
     await fallar(["ruta": "whatsapp_agente_cambiar", "status": 500, "mensaje": "corte"]); await b.cambiarAgente(encendido: true); ver("Sugerencias: si no se pudo encender, lo dice y se ve apagado", b.agente?.encendido == false && central.toast?.esError == true, b.agente as Any)
     // La conversación ya tiene respuesta después de ese mensaje.
     await limpiar(); await b.cambiarAgente(encendido: true); r = await registro(); let pedido = r.first { $0["ruta"] as? String == "nube/whatsapp_agente_cambiar" }?["o"] as? [String: Any] ?? [:]
@@ -319,6 +328,26 @@ do {
     ver("Sugerencias: descartar la quita y, sin conexión, avisa a la nube después", fuera && opcion(r, "nube/whatsapp_cerrar_sugerencia", "estado") == "descartada" && b.sugerencia(chat()) == nil && !b.sugerencias.contains(s3))
     await escribe("wamid.13", "Gracias", ["propuesta": "Con gusto."]); let antes13 = b.sugerencia(chat()) != nil; try await Task.sleep(for: .milliseconds(20)); await escribe("wamid.14", "Con gusto, Carla", ["autor": "telefono"]); ver("Sugerencias: si alguien responde desde el celular, desaparece", antes13 && b.sugerencia(chat()) == nil)
     await b.cambiarAgente(encendido: false); await limpiar(); await b.latido(forzar: true); r = await registro(); ver("Sugerencias: al apagar se quitan todas y se dejan de pedir", b.agente?.encendido == false && b.sugerencias.isEmpty && cuenta(r, "nube/whatsapp_sugerencias") == 0)
+    // Quién lleva cada conversación.
+    func lleva(_ x: [String: Any], activo: Bool = true, vieja: Bool = false) async { await llega(["lleva": ["contacto": "SV.1"].merging(x) { $1 }, "activo": activo, "vieja": vieja]); await b.latido(forzar: true) }
+    ver("IA: sin datos de la nube no afirma quién la lleva", b.atencion(chat()) == nil && b.iaActiva == false && b.turno(chat()) == .persona, b.turno(chat()))
+    await escribe("wamid.60", "¿Dónde están?"); ver("IA: un mensaje sin respuesta se ve pendiente", b.turno(chat()) == .pendiente)
+    await lleva(["lleva": "ia"]); ver("IA: si la lleva, dice que está respondiendo", b.turno(chat()) == .respondiendo && b.iaActiva == true, b.turno(chat()))
+    await lleva(["lleva": "ia"], activo: false); ver("IA: con lo automático apagado, queda pendiente", b.turno(chat()) == .pendiente && b.iaActiva == false)
+    let suyo = UUID(); await llega(["wa": "SV.1", "id": "wamid.61", "texto": "Estamos en San Benito.", "autor": "app", "envio": suyo.uuidString.lowercased()]); await lleva(["lleva": "ia", "envios": [suyo.uuidString.lowercased()]])
+    ver("IA: al contestar, la sigue llevando y se sabe cuál mensaje es suyo", b.turno(chat()) == .ia && b.esDeIA(chat().ultimo!, chat()) && chat().mensajes.filter { b.esDeIA($0, chat()) }.count == 1, b.turno(chat()))
+    await lleva(["lleva": "persona", "motivo": "escalo", "escalo": "2026-12-29T21:20:05.447461+00:00", "razon": "Pide un descuento.", "envios": [suyo.uuidString.lowercased()]])
+    if case let .escalada(d, z) = b.turno(chat()) { ver("IA: avisa que la pasó a una persona, con la hora y el porqué", z == "Pide un descuento." && abs(d.timeIntervalSince1970 - 1798579205.447) < 0.01, d.timeIntervalSince1970) } else { ver("IA: avisa que la pasó a una persona, con la hora y el porqué", false, b.turno(chat())) }
+    await escribe("wamid.62", "¿Hola?"); if case .escalada = b.turno(chat()) { ver("IA: sigue pidiendo una persona aunque el cliente insista", true) } else { ver("IA: sigue pidiendo una persona aunque el cliente insista", false) }
+    await limpiar(); _ = await b.responder(id, "Hola, soy Ángel."); await llega(["lleva": ["contacto": "SV.1", "lleva": "persona", "motivo": "respondio_persona"]]); try? await Task.sleep(for: .milliseconds(20)); await b.latido(); r = await registro()
+    ver("IA: al responder una persona se vuelve a preguntar quién la lleva", cuenta(r, "nube/whatsapp_conversaciones") == 1 && b.turno(chat()) == .persona && b.atencion(chat())?.motivo == .respondio, b.turno(chat()))
+    await escribe("wamid.63", "¿Y el sábado?"); await lleva(["lleva": "persona", "motivo": "respondio_persona"]); ver("IA: si la lleva una persona, lo nuevo queda pendiente", b.turno(chat()) == .pendiente)
+    await llega(["wa": "SV.9", "id": "wamid.90", "texto": "Hola", "hace": 240]); await llega(["lleva": ["contacto": "SV.9", "lleva": "ia"]]); await b.latido(forzar: true); ver("IA: si no contesta en tres minutos, deja de decir que está respondiendo", b.conversacion("whatsapp:SV.9").map(b.turno) == .pendiente)
+    await lleva(["lleva": "ia", "reserva": ["estado": "confirmada", "sala": "Atlantis", "inicio": "2027-01-02T16:00:00+00:00", "fin": "2027-01-02T18:00:00+00:00"]]); let res = b.atencion(chat())?.reserva
+    ver("IA: trae la reserva hecha", res?.hecha == true && res?.sala == "Atlantis" && res?.fin.map { $0.timeIntervalSince(res!.inicio) } == 7200, res as Any)
+    await lleva(["lleva": "ia", "reserva": ["estado": "apartada", "inicio": "2027-01-02T16:00:00+00:00"]]); ver("IA: un estado de reserva que no conoce no se muestra", b.atencion(chat()) != nil && b.atencion(chat())?.reserva == nil)
+    await lleva(["lleva": "ia"], vieja: true); ver("IA: un fallo pasajero no borra lo que ya se sabía", b.atencion(chat())?.ia == true)
+    await lleva(["lleva": "ia"]); await b.borrar("whatsapp:SV.9")
     b.borradores = [:]
     await limpiar(); await b.borrar(c.id); r = await registro()
     ver("WhatsApp: borrar también borra de la nube", opcion(r, "nube/whatsapp_borrar", "contacto") == "SV.1" && b.conversacion(c.id) == nil)

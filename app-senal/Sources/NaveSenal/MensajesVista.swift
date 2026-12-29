@@ -55,6 +55,13 @@ private struct ListaMensajes: View {
                     MenuPildora(titulo: mesa.cuales.rawValue) { ForEach(Mesa.Cuales.allCases, id: \.self) { x in Button(x.rawValue) { mesa.cuales = x } } }
                 }
             }.padding(.leading, 32).padding(.trailing, 20).padding(.top, 26).padding(.bottom, 16)
+            if let x = b.cortes[mesa.marca] {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("WhatsApp está desconectado").font(Letra.std(16, 600)).foregroundStyle(Tono.alerta)
+                    Text("Meta cortó la conexión\(x.desde.map { " \(Self.momento($0, mesa.central.ahora()))" } ?? "")".conPunto + " Los mensajes nuevos están solo en el celular. Responde desde ahí mientras lo reconectas.").font(Letra.std(14)).foregroundStyle(Tono.tinta).fixedSize(horizontal: false, vertical: true)
+                    Button("Cómo reconectarlo") { mesa.ajustes = .mensajes; mesa.seccion = .ajustes }.buttonStyle(.texto)
+                }.padding(.leading, 32).padding(.trailing, 20).padding(.bottom, 16)
+            }
             ForEach(Canal.allCases.filter { b.problemas[$0] != nil }) { k in
                 Text("\(k.nombre) no se está leyendo. \(b.problemas[k]!)").font(Letra.std(14)).foregroundStyle(Tono.alerta).fixedSize(horizontal: false, vertical: true).padding(.leading, 32).padding(.trailing, 20).padding(.bottom, 12)
             }
@@ -81,7 +88,7 @@ private struct ListaMensajes: View {
         }
     }
     private func fila(_ c: Conversacion) -> some View {
-        let si = mesa.conversacion == c.id, n = c.sinLeer, u = c.ultimo
+        let b = mesa.central.buzon, si = mesa.conversacion == c.id, n = c.sinLeer, u = c.ultimo, e = Etiqueta.de(c, b, mesa.central.ahora()), r = b.atencion(c)?.reserva.flatMap { $0.hecha && ($0.fin ?? $0.inicio) > mesa.central.ahora() ? $0 : nil }
         return Button { mesa.conversacion = c.id } label: {
             HStack(alignment: .top, spacing: 14) {
                 GlifoCanal(canal: c.canal, lado: 19).padding(.top, 2)
@@ -92,27 +99,32 @@ private struct ListaMensajes: View {
                         Text(Self.cuando(c.actualizada, mesa.central.ahora())).font(Letra.mono(13)).foregroundStyle(Tono.suave).lineLimit(1).fixedSize()
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text((u?.mio == true ? "NAVE: " : "") + (u?.resumen ?? "")).font(Letra.std(14, n > 0 ? 550 : 400)).foregroundStyle(n > 0 ? Tono.tinta : Tono.suave).lineLimit(2).multilineTextAlignment(.leading)
+                        Text((u.map { b.esDeIA($0, c) } == true ? "IA: " : (u?.mio == true ? "NAVE: " : "")) + (u?.resumen ?? "")).font(Letra.std(14, n > 0 ? 550 : 400)).foregroundStyle(n > 0 ? Tono.tinta : Tono.suave).lineLimit(2).multilineTextAlignment(.leading)
                         Spacer(minLength: 6)
                         if u?.estado == .fallido { Text("No salió").font(Letra.mono(13, "SemiBold")).foregroundStyle(Tono.alerta).fixedSize() }
                         else if n > 0 { Text("\(n)").font(Letra.mono(14, "Bold")).foregroundStyle(Tono.alerta) }
                     }
+                    if e != nil || r != nil { HStack(spacing: 18) { if let e { e }; if r != nil { Etiqueta(.reserva, "Reserva hecha") } }.padding(.top, 3) }
                 }
             }.padding(.leading, 32).padding(.trailing, 20).padding(.vertical, 14).background(si ? Tono.toque : .clear)
                 .overlay(alignment: .leading) { Rectangle().fill(si ? Tono.ignicion : .clear).frame(width: 3) }.tocable()
-        }.buttonStyle(.plain).accessibilityLabel("\(c.nombre), \(c.canal.nombre)\(n > 0 ? ", \(n) sin leer" : "")").accessibilityAddTraits(si ? .isSelected : [])
+        }.buttonStyle(.plain).accessibilityLabel("\(c.nombre), \(c.canal.nombre)\(n > 0 ? ", \(n) sin leer" : "")\(e.map { ", " + $0.texto.lowercased() } ?? "")\(r != nil ? ", reserva hecha" : "")").accessibilityAddTraits(si ? .isSelected : [])
             .contextMenu {
                 Button(n > 0 ? "Marcar como leída" : "Marcar sin leer") { n > 0 ? mesa.central.buzon.marcarLeida(c.id) : mesa.central.buzon.marcarSinLeer(c.id) }
                 Button(c.archivada ? "Sacar del archivo" : "Archivar") { mesa.archivar(c) }
             }
     }
+    static func momento(_ d: Date, _ hoy: Date) -> String { (Calendar.nave.isDate(d, inSameDayAs: hoy) ? "" : "el \(Formato.con("d 'de' MMMM", d)) ") + "a las \(Formato.hora(d))" }
     private func cabe(_ c: Conversacion) -> Bool {
         guard mesa.canal == nil || c.canal == mesa.canal else { return false }
         if !mesa.buscaMensajes.isEmpty { let q = mesa.buscaMensajes; return c.nombre.localizedStandardContains(q) || (c.usuario ?? "").localizedStandardContains(q) || c.mensajes.contains { $0.texto.localizedStandardContains(q) } }
         switch mesa.cuales {
         case .todas: return !c.archivada
         case .sinLeer: return !c.archivada && c.sinLeer > 0
-        case .sinResponder: return !c.archivada && c.sinResponder
+        case .sinResponder:
+            // La IA pudo despedirse al pasarla a una persona: sigue faltando que alguien responda.
+            if case .escalada = mesa.central.buzon.turno(c) { return !c.archivada }
+            return !c.archivada && c.sinResponder
         case .archivadas: return c.archivada
         }
     }
@@ -132,6 +144,80 @@ private struct ListaMensajes: View {
         if c.isDate(d, inSameDayAs: ahora) { return Formato.hora(d) }
         if c.isDate(d, inSameDayAs: ahora.mas(-1)) { return "Ayer" }
         return Formato.con(ahora.timeIntervalSince(d) < 6 * 86400 ? "EEEE" : "d MMM", d).replacingOccurrences(of: ".", with: "").capitalizado
+    }
+}
+
+// MARK: - Quién la lleva
+
+/// El estado de una conversación en pocas palabras. El punto acompaña al texto: se entiende sin distinguir colores.
+private struct Etiqueta: View {
+    enum Clase { case persona, sugerida, responde, falta, ia, reserva, alDia }
+    var clase: Clase, texto: String, tamano: CGFloat = 13
+    init(_ c: Clase, _ t: String, tamano: CGFloat = 13) { clase = c; texto = t; self.tamano = tamano }
+    var body: some View {
+        HStack(spacing: 7) {
+            // Encima de un hueco fijo, para que el símbolo no mueva el renglón.
+            Color.clear.frame(width: 10, height: 8).overlay {
+                switch clase {
+                case .reserva: Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Self.ia)
+                case .responde: Circle().strokeBorder(Self.ia, lineWidth: 1.5).frame(width: 8, height: 8)
+                default: Circle().fill(color).frame(width: 8, height: 8)
+                }
+            }.accessibilityHidden(true)
+            Text(texto).font(Letra.std(tamano, 600)).foregroundStyle(clase == .persona ? Tono.alerta : Tono.tinta).lineLimit(1).fixedSize()
+        }
+    }
+    private var color: Color { switch clase { case .persona: Tono.ignicion; case .sugerida, .falta: Tono.ambar; case .alDia: Tono.acero; default: Self.ia } }
+    private static let ia = Color.par(Tono.petroleo, Tono.niebla)
+    /// Lo que se ve en la lista. No lleva etiqueta lo que está al día con una persona, ni lo que Meta ya no deja contestar.
+    @MainActor static func de(_ c: Conversacion, _ b: Buzon, _ ahora: Date) -> Etiqueta? {
+        switch b.turno(c) {
+        case .escalada: Etiqueta(.persona, "Necesita una persona")
+        case .respondiendo: Etiqueta(.responde, "La IA está respondiendo")
+        case .pendiente: c.ventana(ahora) == .cerrada ? nil : b.sugerencia(c)?.paraPersona == false ? Etiqueta(.sugerida, "Falta responder, hay sugerencia") : Etiqueta(.falta, "Falta responder")
+        case .ia: Etiqueta(.ia, "La lleva la IA")
+        case .persona: nil
+        }
+    }
+}
+
+/// Dentro de la conversación: quién la lleva, qué falta y la reserva si ya se hizo.
+private struct QuienLleva: View {
+    @Environment(Mesa.self) var mesa
+    var c: Conversacion
+    var body: some View {
+        let x = lectura, r = mesa.central.buzon.atencion(c)?.reserva
+        if x != nil || r != nil {
+            VStack(alignment: .leading, spacing: 8) {
+                if let x { linea(x.0, x.1) }
+                if let r { linea(Etiqueta(r.hecha ? .reserva : .alDia, r.hecha ? "Reserva hecha" : "Reserva cancelada", tamano: 14), Self.cuando(r)) }
+            }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 32).padding(.vertical, 12).background(Tono.toque)
+            Raya()
+        }
+    }
+    private func linea(_ e: Etiqueta, _ t: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) { e; Text(t).font(Letra.std(14)).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true) }.accessibilityElement(children: .combine)
+    }
+    private var lectura: (Etiqueta, String)? {
+        let b = mesa.central.buzon, a = b.atencion(c), h = mesa.central.ahora(), activa = b.iaActiva == true
+        let sola = "Si respondes tú, deja de contestar sola aquí."
+        switch b.turno(c) {
+        case let .escalada(d, razon): return (Etiqueta(.persona, "Necesita una persona", tamano: 14), "La IA dejó de contestar \(ListaMensajes.momento(d, h))".conPunto + (razon.isEmpty ? "" : " \(razon)".conPunto))
+        case .respondiendo: return (Etiqueta(.responde, "La IA está respondiendo", tamano: 14), sola)
+        case .ia: return (Etiqueta(.ia, "La lleva la IA", tamano: 14), sola)
+        case .pendiente:
+            let u = "Escribió \(ListaMensajes.momento(c.ultimoDelCliente ?? h, h))".conPunto
+            if c.ventana(h) == .cerrada { return (Etiqueta(.alDia, "Quedó sin responder", tamano: 14), u) }
+            return (Etiqueta(.falta, "Falta responder", tamano: 14), a == nil || !activa ? u : u + (a?.ia == true ? " La IA no contestó este mensaje." : " La lleva una persona: la IA solo sugiere."))
+        case .persona:
+            guard let a else { return nil }
+            let t = !activa ? "La IA no está contestando sola en este momento." : (a.motivo == .excluida ? "La IA no contesta en esta conversación." : (a.motivo == .anterior ? "Empezó antes de las respuestas automáticas, así que la IA solo sugiere." : "Alguien de NAVE ya respondió aquí, así que la IA solo sugiere."))
+            return (Etiqueta(.alDia, "La lleva una persona", tamano: 14), t)
+        }
+    }
+    static func cuando(_ r: Atencion.Reserva) -> String {
+        let f = r.fin.map { Calendar.nave.isDate($0, inSameDayAs: r.inicio) ? ", de \(Formato.hora(r.inicio)) a \(Formato.hora($0))" : ", \(Formato.hora(r.inicio))" } ?? ", \(Formato.hora(r.inicio))"
+        return ([r.sala, Formato.con("EEEE d 'de' MMMM", r.inicio)].compactMap { $0 }.joined(separator: ", ") + f).conPunto
     }
 }
 
@@ -158,6 +244,7 @@ private struct Hilo: View {
                 }
             }.padding(.horizontal, 32).frame(height: 88)
             Raya()
+            QuienLleva(c: c)
             ScrollViewReader { s in
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -207,7 +294,7 @@ private struct Globo: View {
     }
     static let nuestro = Color.par(Tono.espacio, Tono.petroleo), suyo = Color.par(Tono.niebla.opacity(0.62), Tono.espacio)
     private var detalle: String {
-        let quien = m.autor == .telefono ? "Desde el celular" : (m.autor == .otro ? "Fuera de esta app" : nil)
+        let quien = mesa.central.buzon.esDeIA(m, c) ? "La envió la IA" : m.autor == .telefono ? "Desde el celular" : (m.autor == .otro ? "Fuera de esta app" : nil)
         return [quien, Formato.hora(m.fecha), m.autor == .app ? m.estado?.nombre : nil].compactMap { $0 }.joined(separator: ", ")
     }
 }
@@ -274,6 +361,8 @@ private struct Respuesta: View {
     @State private var enviando = false
     @State private var preparando = false
     @State private var caja = CajaRespuesta()
+    /// La franja de arriba ya dice que la IA la dejó para una persona.
+    private var escalada: Bool { if case .escalada = mesa.central.buzon.turno(c) { true } else { false } }
     var body: some View {
         let b = mesa.central.buzon, v = c.ventana(mesa.central.ahora()), fotos = b.imagenes[c.id] ?? []
         let texto = Binding<String>(get: { b.borradores[c.id] ?? "" }, set: { b.borradores[c.id] = $0 })
@@ -282,7 +371,7 @@ private struct Respuesta: View {
         VStack(alignment: .leading, spacing: 12) {
             aviso(v)
             if puede(v) {
-                if let x = b.sugerencia(c) {
+                if let x = b.sugerencia(c), !(x.paraPersona && escalada) {
                     let t = Atajos.preparar(x.texto, para: c, ahora: mesa.central.ahora())
                     Propuesta(s: x, texto: t, usar: { b.tomar(x, en: c.id, texto: t); caja.agregar(t) }, descartar: { Task { await b.descartar(x) } })
                 }

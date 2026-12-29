@@ -1,19 +1,27 @@
-# NAVE Señal: estado al 29 de diciembre de 2026, 1:05 p. m.
+# NAVE Señal: estado al 29 de diciembre de 2026, 4:00 p. m.
 
-Versión 1.3.0, puesta en la Mac de Ángel; entra al cerrar y volver a abrir la app. Agrega las respuestas sugeridas. Ángel pidió encenderlas a la 1:00 p. m.: las 14 están en «Sugerir» y ninguna sale sola. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.3.1. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
 La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió el 28 de diciembre a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram sigue sin entregar mensajes: Meta rechazó la verificación del negocio, y lo más probable es que ese sea el primer paso que falta. También falta elegir la cuenta publicitaria.
 
-## Corte de WhatsApp de Café, 29 de diciembre
+## Cortes de WhatsApp de Café, 29 de diciembre
 
-Meta desconectó el número de la nube entre las 11:26 y las 11:40 a. m. Coincide con que Ángel apagó Meta Agent en el celular. Meta no documenta ese efecto, así que la causa es una deducción. Ángel lo reconectó, y a las 12:23 p. m. Meta ya lo daba por conectado, con el mismo ID, la misma cuenta y las dos apps suscritas. El primer mensaje de un cliente después del corte entró a las 12:23 p. m.
+Meta desconectó el número de la nube dos veces.
 
-- Si vuelve a pasar, se reconecta desde Meta, en «Nave Café Barista», WhatsApp, Paso 2, Agregar número de teléfono, con el celular a mano y la cuenta NAVE Café que ya existe. Meta Agent debe estar apagado.
+| Corte | Reconectado | Qué coincidió |
+|---|---|---|
+| Entre las 11:26 y las 11:40 a. m. | 12:23 p. m. | Ángel apagó Meta Agent en el celular |
+| Entre las 3:00 y las 3:12 p. m. | A las 3:19 p. m. ya entraban mensajes | La app «Nave Café Barista» ya no aparece suscrita a la cuenta |
+
+Meta no dice la causa. Según su documentación, el número sale de la nube al cambiar de celular, reinstalar WhatsApp Business o volver a registrar el número, entre otras. Que esas coincidencias sean la causa es una deducción. Después de reconectar, la única app suscrita es «Nave Señal»: Houston no recibiría mensajes por «Nave Café Barista».
+
+- Si vuelve a pasar, la app lo avisa y trae los pasos en Ajustes, Mensajes y resultados. Se reconecta desde Meta, en «Nave Café Barista», WhatsApp, Paso 2, Agregar número de teléfono, con el celular a mano y la cuenta NAVE Café que ya existe. Meta Agent debe estar apagado.
 - No registrar ni dar de baja el número por la API.
 - Para comprobarlo: conectado, el número responde `platform_type: CLOUD_API` e `is_on_biz_app: true`. Desconectado responde `ON_PREMISE`.
-- Lo que llegó durante el corte quedó solo en el celular. La app todavía no avisa cuando Meta desconecta el número.
+- Lo que llegó durante los cortes quedó solo en el celular.
+- La tabla `senal.avisos` anota cada aviso de Meta que no se guarda como mensaje: tipo, motivo, hora y cuántas veces. Nunca contenido, nombres, teléfonos ni identificadores. Se borra a los 30 días.
 
 ## Funciona con las cuentas reales (comprobado el 28 de diciembre)
 
@@ -27,21 +35,29 @@ Meta desconectó el número de la nube entre las 11:26 y las 11:40 a. m. Coincid
 | Recibir WhatsApp de Café | Un mensaje real llegó a la nube a las 3:34 p. m. y Ángel lo vio en la app |
 | Responder WhatsApp desde la app | Dos respuestas enviadas a las 3:36 y 3:38 p. m., las dos leídas |
 | Ver lo que se responde desde el celular | Seis respuestas del celular llegaron a la nube desde las 5:13 p. m., con `smb_message_echoes` ya activo en Meta |
+| Respuestas de la IA | El 29 de diciembre, desde las 3:19 p. m., un cliente recibió dos respuestas automáticas y una sugerida que alguien usó. Las tres quedaron entregadas |
 | Respuestas guardadas de salas | Las 14 de `whatsapp/respuestas_rapidas_salas.md` están cargadas en Café, idénticas al archivo. Se eligen en Mensajes y se editan en Biblioteca, Textos |
 
 ## Construido y probado solo con datos simulados
 
-Pasa 149 comprobaciones del motor, 105 de la ventana, 16 de la nube y 27 de los mensajes de WhatsApp. Ninguna usa cuentas reales.
+Pasa 168 comprobaciones del motor, 109 de la ventana, 16 de la nube, 39 de los mensajes de WhatsApp y 13 del registro de avisos. Ninguna usa cuentas reales.
 
-- **Respuestas sugeridas, nuevas en la 1.3.0.** El agente de la nube (`agente-respuestas/`) propone una respuesta para el último mensaje de WhatsApp sin contestar.
+- **Quién lleva cada conversación, nuevo en la 1.3.1.** Se ve en la lista y en una franja dentro de la conversación.
+  - «La IA está respondiendo», «La lleva la IA», «Necesita una persona» con la hora y el porqué, «Falta responder» y si hay sugerencia. Dentro de la conversación también dice cuándo la lleva una persona.
+  - Los mensajes que la IA envió sola dicen «La envió la IA». Solo se marcan los que bajen con esta versión o después.
+  - «Reserva hecha» aparece con la sala, el día y la hora cuando la nube la entregue. Hoy no hay reservas ahí.
+  - Si la IA no contesta en tres minutos, el mensaje pasa a «Falta responder». El filtro «Sin responder» incluye las que la IA pasó a una persona.
+  - Los datos vienen de `senal_agente('conversaciones')`, por la acción `whatsapp_conversaciones`. No llevan nombres, teléfonos ni textos de mensajes.
+- **Aviso de WhatsApp desconectado, nuevo en la 1.3.1.** La app le pregunta a Meta cada 5 minutos, por la acción `whatsapp_conexion`. Si el número salió de la nube, manda una notificación, lo dice en Mensajes y trae los pasos para reconectarlo. No promete una causa.
+- **Respuestas con IA.** El agente de la nube (`agente-respuestas/`) propone una respuesta para el último mensaje de WhatsApp sin contestar o, en conversaciones nuevas, la envía.
   - En la conversación aparece el texto con **Usar** y **Descartar**. Usar lo pasa a la caja para editarlo, con el nombre del contacto ya puesto, y no envía nada. Si el agente escribió un borrador que no sale de las respuestas guardadas, lo advierte. Si prefirió dejarla para una persona, dice por qué.
   - La sugerencia se quita sola cuando alguien ya respondió. A la nube solo se le avisa si se usó, se editó o se descartó.
-  - En Ajustes, Respuestas sugeridas, hay un interruptor general y un modo por tipo de respuesta: Apagado o Sugerir. Encender pide confirmar, porque el texto de los mensajes va a OpenAI.
-  - Automático se ve en siete tipos, pero está bloqueado hasta confirmar los términos de WhatsApp. En `/disponible`, `/ocupada`, `/confirmada`, `/pago`, `/recordatorio`, `/cancelada` y `/evento` no aparece. La nube también lo rechaza.
-  - La app no toca `politica_publicada` ni `funcion_url`. El agente solo lee mensajes si el interruptor está encendido y `politica_publicada` está en verdadero. Las dos cosas quedaron activas el 29 de diciembre a la 1:00 p. m. Con apagar el interruptor basta para detenerlo.
-  - La app habla con `senal-mensajes` usando la llave de la Mac. La llave de servicio se queda en la nube. Acciones nuevas: `whatsapp_sugerencias`, `whatsapp_cerrar_sugerencia`, `whatsapp_agente` y `whatsapp_agente_cambiar`. Lo permitido está en `nube/mensajes/agente.ts`. Publicado el 29 de diciembre a las 12:59 p. m. (versión 5), igual a este repo.
-  - Los textos salen de las plantillas de la nube. Editar una respuesta en Biblioteca no cambia la sugerida.
-  - Falta ver una sugerencia con un mensaje real de punta a punta.
+  - En Ajustes, Respuestas con IA, hay un interruptor general y un modo por tipo de respuesta: Apagado, Sugerir o Automático. Encender y pasar a Automático piden confirmar. Con apagar el interruptor se detiene todo.
+  - Automático solo existe en `/salas`, `/precios`, `/incluye`, `/ubicacion`, `/info`, `/espacio`, `/todo`, `/robot` y `/persona`. En `/disponible`, `/ocupada`, `/confirmada`, `/pago`, `/recordatorio`, `/cancelada`, `/evento` y `/cotizacion` no aparece, y la nube lo rechaza.
+  - Contesta sola únicamente si la conversación empezó después de activarla y nadie de NAVE ha escrito ahí, con un límite de dos por hora y persona.
+  - La app no toca `politica_publicada` ni `funcion_url`.
+  - La app habla con `senal-mensajes` usando la llave de la Mac. La llave de servicio se queda en la nube. Lo permitido está en `nube/mensajes/agente.ts`.
+  - Los textos salen de las plantillas de la nube. Editar una respuesta en Biblioteca no cambia la de la IA.
 - **Caja de respuesta, nueva en la 1.2.0.**
   - `/` muestra las respuestas guardadas y escribe la elegida en la caja, para editarla antes de enviar. El comando completo con un espacio también funciona. `[nombre]` se llena con el nombre de quien escribió, y Tab pasa al siguiente dato por llenar.
   - `@` ofrece nombre, nombre completo, teléfono o usuario, y las fechas de hoy y mañana.

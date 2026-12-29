@@ -16,6 +16,9 @@ public final class Buzon {
     public private(set) var instagramVacio: [Marca: Bool?] = [:]
     @ObservationIgnored private var consultaNegocio: [Marca: Date] = [:]
     public private(set) var situacion: SituacionWhatsApp?
+    /// Marcas cuyo WhatsApp desconectó Meta, y desde cuándo si se sabe.
+    public private(set) var cortes: [Marca: ConexionWhatsApp] = [:]
+    @ObservationIgnored private var proximaConexion = Date.distantPast
     public var borradores: [String: String] = [:] {
         // Al vaciar la caja, la sugerencia que se había puesto ahí vuelve a ofrecerse.
         didSet { for k in enCaja.keys where (borradores[k] ?? "").isEmpty && !(oldValue[k] ?? "").isEmpty { enCaja[k] = nil } }
@@ -30,6 +33,12 @@ public final class Buzon {
     /// La sugerencia que está en cada caja, con el texto tal como se puso.
     public private(set) var enCaja: [String: EnCaja] = [:]
     public struct EnCaja: Equatable, Sendable { public var sugerencia: Sugerencia, texto: String }
+    /// Quién lleva cada conversación de WhatsApp. Vacío mientras la nube no lo diga: la app no supone nada.
+    public private(set) var atenciones: [String: Atencion] = [:]
+    /// Si la IA contesta sola en este momento. Nulo mientras no se sepa.
+    public private(set) var iaActiva: Bool?
+    @ObservationIgnored private var proximasAtenciones = Date.distantPast
+    @ObservationIgnored private var atencionesLeidas = Date.distantPast
     @ObservationIgnored private var cerradas: Set<String> = []
     @ObservationIgnored private var porCerrar: [String: Sugerencia.Cierre] = [:]
     @ObservationIgnored private var proximasReglas = Date.distantPast
@@ -143,6 +152,21 @@ public final class Buzon {
             }
         }
         await traerSugerencias(forzar)
+        await traerAtenciones(forzar)
+        if forzar || proximaConexion <= t { await revisarConexion() }
+    }
+
+    /// Le pregunta a Meta, por medio de la nube, si los números siguen conectados. Avisa una vez por corte.
+    public func revisarConexion() async {
+        for m in Marca.allCases {
+            guard canales(m).contains(.whatsapp) else { cortes[m] = nil; continue }
+            // Sin respuesta clara no se cambia lo que ya se sabía.
+            guard let x = try? await central.nube().conexionWhatsApp(m), let si = x.conectado else { continue }
+            if si { if cortes.removeValue(forKey: m) != nil { central.decir("WhatsApp de \(m.nombre) está conectado otra vez.") }; continue }
+            let nuevo = cortes[m] == nil; cortes[m] = x
+            if nuevo { avisar("WhatsApp de \(m.nombre) se desconectó", "Los mensajes nuevos llegan solo al celular. Abre NAVE Señal para ver cómo reconectarlo.", "whatsapp") }
+        }
+        proximaConexion = central.ahora().addingTimeInterval(cortes.isEmpty ? 300 : 60)
     }
 
     private func mensajero(_ m: Marca) throws -> MensajeroMeta {
@@ -218,6 +242,7 @@ public final class Buzon {
         let conocidos = Set(c.mensajes.map(\.id)), t = central.ahora()
         c.unir(ms)
         let nuevos = c.mensajes.filter { !$0.mio && !conocidos.contains($0.id) }
+        if !nuevos.isEmpty { proximasAtenciones = .distantPast }
         if primera {
             // Al conectar, solo queda pendiente lo de las últimas 24 horas que nadie respondió.
             let pend = c.sinResponder && (pendientes ?? 1) > 0 && t.timeIntervalSince(c.ultimoDelCliente ?? .distantPast) < 86400
@@ -299,6 +324,7 @@ public final class Buzon {
                 // Si la lectura llegó antes que la confirmación, el mensaje ya está: solo se corrige quién lo escribió.
                 if let j = x.mensajes.firstIndex(where: { $0.id == final }) { x.mensajes[j].autor = .app } else { x.mensajes.append(m); x.mensajes.sort { $0.fecha < $1.fecha } }
             }
+            proximasAtenciones = .distantPast      // al responder una persona, la IA deja de llevarla
             return true
         } catch {
             let e = ErrorNave.de(error)
@@ -354,6 +380,33 @@ public final class Buzon {
         guard let l = try? await central.nube().sugerencias().filter({ !cerradas.contains($0.mensaje) }), agente?.encendido == true, l != sugerencias else { return }
         sugerencias = l
     }
+    /// Pregunta quién lleva cada conversación. Una nube sin actualizar no lo sabe, y entonces no se muestra nada de la IA.
+    private func traerAtenciones(_ forzar: Bool) async {
+        guard central.nubeActiva, !central.datos.whatsapp.isEmpty else { olvidarAtenciones(); return }
+        let t = central.ahora()
+        guard forzar || proximasAtenciones <= t else { return }
+        proximasAtenciones = t.addingTimeInterval(agente?.encendido == true ? (atento ? 15 : 60) : 300)
+        do {
+            let r = try await central.nube().atenciones(); atencionesLeidas = central.ahora()
+            if r.activa != iaActiva { iaActiva = r.activa }; if r.conversaciones != atenciones { atenciones = r.conversaciones }
+        } catch {
+            // Tras diez minutos sin noticias se deja de afirmar quién la lleva.
+            if central.ahora().timeIntervalSince(atencionesLeidas) > 600 { olvidarAtenciones() }
+        }
+    }
+    private func olvidarAtenciones() { if iaActiva != nil { iaActiva = nil }; if !atenciones.isEmpty { atenciones = [:] } }
+    public func atencion(_ c: Conversacion) -> Atencion? { c.canal == .whatsapp ? atenciones[c.id] : nil }
+    /// A quién le toca. Si la IA no contestó en tres minutos, el mensaje queda pendiente de una persona.
+    public func turno(_ c: Conversacion) -> Turno {
+        let a = atencion(c), lleva = iaActiva == true && a?.ia == true
+        if let a, let e = a.escalo { return .escalada(e, a.razon) }
+        guard c.sinResponder, let u = c.ultimo else { return lleva ? .ia : .persona }
+        let t = revisado[.whatsapp] ?? central.ahora()
+        return lleva && enCaja[c.id] == nil && sugerencia(c) == nil && t.timeIntervalSince(u.fecha) < 180 ? .respondiendo : .pendiente
+    }
+    /// El mensaje lo escribió y lo envió la IA, sin que nadie lo revisara.
+    public func esDeIA(_ m: Mensaje, _ c: Conversacion) -> Bool { m.envio.map { atencion(c)?.envios.contains($0) == true } ?? false }
+
     public func revisarAgente() async {
         proximasReglas = central.ahora().addingTimeInterval(600)
         do { let a = try await central.nube().agente(); if !cambiandoAgente, a != agente { agente = a }; problemaAgente = nil }
@@ -362,7 +415,7 @@ public final class Buzon {
     /// Cambia el interruptor o el modo de algún tipo. Los cambios salen de uno en uno, para que dos clics seguidos no se pisen.
     public func cambiarAgente(encendido: Bool? = nil, modos: [String: AgenteRespuestas.Modo] = [:]) async {
         guard agente != nil else { return }
-        let modos = modos.filter { AgenteRespuestas.permitidos.contains($0.value) }
+        let modos = modos.filter { AgenteRespuestas.permite($0.key, $0.value) }; proximasAtenciones = .distantPast
         if let encendido { agente?.encendido = encendido; cambiosAgente.encendido = encendido }
         agente?.modos.merge(modos) { $1 }; cambiosAgente.modos.merge(modos) { $1 }
         guard !cambiandoAgente else { return }
@@ -420,6 +473,8 @@ public final class Buzon {
 
     /// Solo para datos de muestra y pruebas.
     public func cargar(_ c: [Conversacion], instagramVacio v: [Marca: Bool?] = [:]) { conversaciones = c; instagramVacio = v; guardar() }
+    public func cargar(cortes c: [Marca: ConexionWhatsApp]) { cortes = c }
     public func cargar(_ a: AgenteRespuestas?, _ s: [Sugerencia]) { agente = a; sugerencias = s; enCaja = [:]; cerradas = []; porCerrar = [:] }
-    public func borrarTodo() { cargar(nil, []); conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; instagramVacio = [:]; consultaNegocio = [:]; guardar() }
+    public func cargar(atenciones a: [String: Atencion], activa: Bool?) { atenciones = a; iaActiva = activa }
+    public func borrarTodo() { cargar(nil, []); olvidarAtenciones(); proximasAtenciones = .distantPast; conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; instagramVacio = [:]; consultaNegocio = [:]; cortes = [:]; proximaConexion = .distantPast; guardar() }
 }

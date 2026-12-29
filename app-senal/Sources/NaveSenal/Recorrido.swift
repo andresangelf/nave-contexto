@@ -160,11 +160,11 @@ let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(d
         let c = m.central, b = c.buzon, wa = "whatsapp:SV.1"
         func llega(_ o: [String: Any]) async { var r = URLRequest(url: URL(string: base + "/_llega")!); r.httpMethod = "POST"; r.httpBody = try? JSONSerialization.data(withJSONObject: o); _ = try? await URLSession.shared.data(for: r); await b.latido(forzar: true); await pausa(500) }
         c.preferir { $0.nubeURL = base; $0.nubeActiva = true }; await b.latido(forzar: true)
-        await clic("Ajustes"); await clic("Respuestas sugeridas"); await pausa(500); ver("El agente aparece apagado", b.agente?.encendido == false && buscar("Proponer respuestas") != nil); foto("33-agente-apagado")
-        await clic("Automático"); await pausa(400); ver("Automático no se puede elegir", b.agente?.modos.isEmpty == true)
-        await clic("Sugerir"); await pausa(500); ver("Cambia el modo de un tipo de respuesta", b.agente?.modos == ["/salas": .sugerir])
-        await clic("Sugerir las 14 respuestas"); await pausa(600); ver("Pone todas en Sugerir", b.agente?.modos.count == 14 && b.agente?.modos.values.allSatisfy { $0 == .sugerir } == true && b.agente?.encendido == false)
-        await clic("Proponer respuestas"); ver("Encender pide confirmar", m.confirmar != nil && b.agente?.encendido == false); foto("34-encender"); await clic("Encender"); await pausa(600); ver("Enciende las sugerencias", b.agente?.encendido == true); foto("35-agente-encendido")
+        await clic("Ajustes"); await clic("Respuestas con IA"); await pausa(500); ver("La IA aparece apagada", b.agente?.encendido == false && buscar("Usar la IA en WhatsApp") != nil); foto("33-agente-apagado")
+        await clic("Automático"); await pausa(400); ver("Automático pide confirmar", m.confirmar != nil && b.agente?.modos.isEmpty == true); foto("33-automatico"); await clic("Activar"); await pausa(500); ver("Activa una respuesta en automático", b.agente?.modos == ["/salas": .automatico])
+        await clic("Sugerir las que están apagadas"); await pausa(600); ver("Sugiere el resto sin tocar lo automático", b.agente?.modos.count == 17 && b.agente?.modos.values.filter { $0 == .sugerir }.count == 16 && b.agente?.modo("/salas") == .automatico && b.agente?.encendido == false)
+        await clic("Sugerir"); await pausa(500); ver("Volver a Sugerir no pide nada", m.confirmar == nil && b.agente?.modo("/salas") == .sugerir)
+        await clic("Usar la IA en WhatsApp"); ver("Encender pide confirmar", m.confirmar != nil && b.agente?.encendido == false); foto("34-encender"); await clic("Encender"); await pausa(600); ver("Enciende las sugerencias", b.agente?.encendido == true); foto("35-agente-encendido")
         await clic("Mensajes"); await clic("Carla"); b.borradores[wa] = ""
         await llega(["wa": "SV.1", "id": "wamid.50", "texto": "¿Cuánto cuestan las salas?", "propuesta": "¡Hola, [nombre]! La *Sala 2* es para [numero] personas.", "plantilla": "/precios"])
         ver("La sugerencia aparece en la conversación", buscar("Usar") != nil && b.conversacion(wa).flatMap(b.sugerencia)?.comando == "/precios"); foto("36-sugerida"); let n = b.conversacion(wa)!.mensajes.count
@@ -174,7 +174,11 @@ let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(d
         await escribir("6"); await clic("Enviar"); await pausa(1200); ver("Se envía cuando la persona pulsa Enviar", b.conversacion(wa)?.ultimo?.texto.hasSuffix("es para 6 personas.") == true && b.conversacion(wa)?.ultimo?.autor == .app && b.enCaja.isEmpty)
         await pausa(300); await llega(["wa": "SV.1", "id": "wamid.51", "texto": "¿Me hacen descuento?", "propuesta": "Con gusto lo revisamos."]); foto("38-borrador-propio")
         await clic("Descartar"); await pausa(500); ver("Descartar la quita y deja la caja vacía", b.conversacion(wa).flatMap(b.sugerencia) == nil && (b.borradores[wa] ?? "").isEmpty && b.conversacion(wa)?.ultimo?.id == "wamid.51")
-        await clic("Ajustes"); await clic("Respuestas sugeridas"); await clic("Proponer respuestas"); await pausa(600); ver("Apagar no pide nada y vale al momento", m.confirmar == nil && b.agente?.encendido == false)
+        // Quién la lleva, en la lista y dentro.
+        await llega(["lleva": ["contacto": "SV.1", "lleva": "persona", "motivo": "escalo", "escalo": ISO8601DateFormatter().string(from: Date()), "razon": "Pide un descuento."]]); ver("Se ve que necesita una persona", elementos(ventana).filter { nombre($0).lowercased().contains("necesita una persona") }.count >= 2); foto("39-necesita-persona")
+        m.cuales = .sinResponder; await pausa(400); ver("También sale en Sin responder", buscar("Carla") != nil); m.cuales = .todas
+        await llega(["lleva": ["contacto": "SV.1", "lleva": "ia"]]); ver("Se ve que la IA está respondiendo", b.conversacion(wa).map(b.turno) == .respondiendo); foto("40-ia-responde")
+        await clic("Ajustes"); await clic("Respuestas con IA"); await clic("Usar la IA en WhatsApp"); await pausa(600); ver("Apagar no pide nada y vale al momento", m.confirmar == nil && b.agente?.encendido == false)
         c.preferir { $0.nubeActiva = false }
     }
     static func vincular(_ m: Mesa) async {
@@ -228,7 +232,7 @@ let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(d
             await mensajes(m); await guardadas(m); await atajos(m); await sugeridas(m); await resultados(m)
             for (t, s) in [("Biblioteca", Seccion.biblioteca), ("Actividad", .actividad), ("Ajustes", .ajustes)] { await clic(t); ver("Abre \(t)", m.seccion == s); foto("05-\(t)") }
             await vincular(m)
-            for t in ["Mensajes y resultados", "Respuestas sugeridas", "Nube", "Horarios", "Fechas clave", "Avisos y apariencia", "Datos y respaldo", "Cuentas"] { let h = await clic(t); ver("Ajustes, \(t)", h); foto("06-\(t)") }
+            for t in ["Mensajes y resultados", "Respuestas con IA", "Nube", "Horarios", "Fechas clave", "Avisos y apariencia", "Datos y respaldo", "Cuentas"] { let h = await clic(t); ver("Ajustes, \(t)", h); foto("06-\(t)") }
             await clic("Fechas clave"); await clic(Formato.con("d 'de' MMMM 'de' yyyy", Date())); await pausa(600)
             ver("Abre el calendario de fecha", emergente() != nil); foto("08-fecha", emergente()); if emergente() == nil { print("  · ventanas:", NSApp.windows.map { "\(type(of: $0)) \($0.isVisible) \($0.frame.size)" }) }
             let otro = Calendar.nave.date(byAdding: .day, value: 1, to: Date())!; await clic(Formato.con("d 'de' MMMM", otro), en: emergente()); ver("Elige otro día", buscar(Formato.con("d 'de' MMMM 'de' yyyy", otro)) != nil)

@@ -37,9 +37,10 @@ public struct Mensaje: Codable, Hashable, Identifiable, Sendable {
     public var adjuntos: [Adjunto]
     public var estado: Estado?
     public var error: String?
+    public var envio: UUID?         // con qué envío de la nube salió; dice si lo escribió la IA
     public var mio: Bool { autor != .cliente }
-    public init(id: String, autor: Autor, texto: String, fecha: Date, adjuntos: [Adjunto] = [], estado: Estado? = nil, error: String? = nil) {
-        self.id = id; self.autor = autor; self.texto = texto; self.fecha = fecha; self.adjuntos = adjuntos; self.estado = estado; self.error = error
+    public init(id: String, autor: Autor, texto: String, fecha: Date, adjuntos: [Adjunto] = [], estado: Estado? = nil, error: String? = nil, envio: UUID? = nil) {
+        self.id = id; self.autor = autor; self.texto = texto; self.fecha = fecha; self.adjuntos = adjuntos; self.estado = estado; self.error = error; self.envio = envio
     }
     public var resumen: String { texto.isEmpty ? (adjuntos.first?.clase.nombre ?? "Mensaje sin texto") : texto.replacingOccurrences(of: "\n", with: " ") }
 }
@@ -90,7 +91,7 @@ public struct Conversacion: Codable, Hashable, Identifiable, Sendable {
             if var v = m[n.id] {
                 if v.autor == .cliente || n.autor != .otro { v.autor = n.autor }
                 v.texto = n.texto; v.fecha = n.fecha; if !n.adjuntos.isEmpty { v.adjuntos = n.adjuntos }
-                if let e = n.estado { v.estado = e }; if let e = n.error { v.error = e }
+                if let e = n.estado { v.estado = e }; if let e = n.error { v.error = e }; if let e = n.envio { v.envio = e }
                 m[n.id] = v
             } else { m[n.id] = n }
         }
@@ -190,7 +191,17 @@ public struct SituacionWhatsApp: Sendable, Equatable {
     public var fotos = false             // la nube ya sabe enviar fotos
 }
 
+/// Cómo ve Meta el número. Un corte no da ningún error al leer: solo dejan de llegar mensajes.
+public struct ConexionWhatsApp: Sendable, Equatable {
+    public var conectado: Bool?         // nulo si Meta no contestó
+    public var desde: Date?             // cuándo avisó Meta del corte
+    public init(conectado: Bool?, desde: Date? = nil) { self.conectado = conectado; self.desde = desde }
+}
+
 extension Nube {
+    public func conexionWhatsApp(_ m: Marca) async throws -> ConexionWhatsApp {
+        let r = try await llamar("whatsapp_conexion", ["marca": m.rawValue]); return .init(conectado: r["conectado"] as? Bool, desde: Self.fecha(r["desde"]))
+    }
     private func situacion(_ r: [String: Any]) -> SituacionWhatsApp {
         .init(aviso: r["aviso"] as? String ?? "", verificacion: r["verificacion"] as? String ?? "", conClave: r["con_clave"] as? Bool ?? false,
               marcas: (r["numeros"] as? [[String: Any]] ?? []).compactMap { ($0["marca"] as? String).flatMap(Marca.init) }, ultimo: Self.fecha(r["ultimo"]), fotos: r["fotos"] as? Bool ?? false)
@@ -210,8 +221,9 @@ extension Nube {
             guard let id = x["id"] as? String, let m = (x["marca"] as? String).flatMap(Marca.init), let c = x["contacto"] as? String, let f = Self.fecha(x["fecha"]),
                   let autor = (x["autor"] as? String).flatMap(Mensaje.Autor.init) else { return nil }
             let ad = (x["adjuntos"] as? [[String: Any]] ?? []).map { Adjunto(clase: ($0["clase"] as? String).flatMap(Adjunto.Clase.init) ?? .otro, url: $0["url"] as? String, nombre: $0["nombre"] as? String, referencia: $0["referencia"] as? String) }
-            return .init(marca: m, contacto: c, telefono: x["telefono"] as? String, nombre: x["nombre"] as? String, envio: (x["envio"] as? String).flatMap(UUID.init),
-                         mensaje: .init(id: id, autor: autor, texto: x["texto"] as? String ?? "", fecha: f, adjuntos: ad, estado: (x["estado"] as? String).flatMap(Mensaje.Estado.init), error: x["error"] as? String))
+            let envio = (x["envio"] as? String).flatMap(UUID.init)
+            return .init(marca: m, contacto: c, telefono: x["telefono"] as? String, nombre: x["nombre"] as? String, envio: envio,
+                         mensaje: .init(id: id, autor: autor, texto: x["texto"] as? String ?? "", fecha: f, adjuntos: ad, estado: (x["estado"] as? String).flatMap(Mensaje.Estado.init), error: x["error"] as? String, envio: envio))
         }
         return (a, Self.fecha(r["hasta"]), r["mas"] as? Bool ?? false)
     }

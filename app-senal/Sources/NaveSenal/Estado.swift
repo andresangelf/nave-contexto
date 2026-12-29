@@ -12,7 +12,7 @@ enum VistaCal: String, CaseIterable { case mes, semana, lista, cuadricula
     var nombre: String { self == .cuadricula ? "Cuadrícula" : rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
 }
 enum SeccionAjustes: String, CaseIterable { case cuentas, mensajes, agente, nube, horarios, fechas, app, datos
-    var nombre: String { ["cuentas": "Cuentas", "mensajes": "Mensajes y resultados", "agente": "Respuestas sugeridas", "nube": "Nube", "horarios": "Horarios", "fechas": "Fechas clave", "app": "Avisos y apariencia", "datos": "Datos y respaldo"][rawValue]! }
+    var nombre: String { ["cuentas": "Cuentas", "mensajes": "Mensajes y resultados", "agente": "Respuestas con IA", "nube": "Nube", "horarios": "Horarios", "fechas": "Fechas clave", "app": "Avisos y apariencia", "datos": "Datos y respaldo"][rawValue]! }
 }
 
 /// Lo que la persona tiene abierto en pantalla.
@@ -104,7 +104,7 @@ enum SeccionAjustes: String, CaseIterable { case cuentas, mensajes, agente, nube
         }
     }
     func abrir(_ id: String) {
-        guard let c = central.buzon.conversacion(id) else { return }
+        guard let c = central.buzon.conversacion(id) else { if id == "whatsapp" { cerrarEditor(); seccion = .mensajes }; return }
         cerrarEditor(); if marca != c.marca { marca = c.marca }
         canal = nil; cuales = .todas; buscaMensajes = ""; seccion = .mensajes; conversacion = id
     }
