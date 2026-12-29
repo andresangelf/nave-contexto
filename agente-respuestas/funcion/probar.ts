@@ -7,6 +7,7 @@ import { ciclo } from "./ciclo.ts";
 import { pedirFaltantes } from "./pedir.ts";
 import { decidir, limpiarSalida } from "./decidir.ts";
 import { armarConversacion, quitarDatos } from "./minimizar.ts";
+import { extraer } from "./datos.ts";
 import { cotizar } from "./cotizar.ts";
 import { parsearPlantillas } from "./plantillas.ts";
 
@@ -47,7 +48,7 @@ function montar(o: { vigente?: boolean; reglas?: any; pend?: any; salida?: strin
 const resultado = (m: ReturnType<typeof montar>) => m.llamadas.find((l) => l.accion === "resultado")?.datos;
 
 test("plantillas: hay 14 y la semilla SQL coincide con el archivo", () => {
-  assert.equal(Object.keys(PL).length, 19);
+  assert.equal(Object.keys(PL).length, 21);
   const sql = readFileSync(aqui + "../nube/05_plantillas.sql", "utf8");
   for (const [k, v] of Object.entries(PL)) { assert.ok(sql.includes(k)); assert.ok(sql.includes(v.split("\n")[0])); }
 });
@@ -248,83 +249,136 @@ test("justo antes de enviar se vuelve a comprobar: si alguien escribió mientras
   assert.ok(!m.llamadas.some((l) => l.accion === "preparar_envio"));
 });
 
-const res = (c: any = {}) => sal({ intencion: "reserva", plantilla: "/cotizacion", campos: { sala: "Voyager", fecha: "martes 5 de enero", hora_inicio: "9:00 a. m.", horas: "3", personas: "8", nombre: "Marta", fecha_iso: "2027-01-05", hora_decimal: "9", ...c } });
-const reg = (x: any = {}) => ({ reservas_activas: true, por_plantilla: { ...TODO_AUTO, "/reservada": "automatico" }, ...x });
+const LIB = [{ sala: "Eagle", tarifa: 25, capacidad: 10 }, { sala: "Garage", tarifa: 30, capacidad: 10 }, { sala: "Artemis", tarifa: 15, capacidad: 6 }, { sala: "Voyager", tarifa: 20, capacidad: 10 }];
+const rvOk = (libres = LIB, extra: any = {}) => (a: string, d: any) => (a === "libres" ? { ok: true, libres } : { ok: true, id: "r1", total: 60, ...extra });
+const base = { fecha_iso: "2027-01-05", hora_decimal: "9", horas: "3", personas: "5" };
+const res = (c: any = {}) => sal({ intencion: "reserva", plantilla: "/salas", campos: { ...base, ...c } });
+const reg = (x: any = {}) => ({ reservas_activas: true, limite_por_hora: 16, por_plantilla: { ...TODO_AUTO, "/reservada": "automatico" }, ...x });
 const reservaron = (m: ReturnType<typeof montar>) => m.llamadas.filter((l) => l.puerta === "reservas" && l.accion === "reservar");
+const CON = { ...pendiente(), mensajes: [{ autor: "cliente", texto: "Hola" }, { autor: "nave", texto: "¡Hola!" }, { autor: "cliente", texto: "Marta Pérez, mi DUI es 12345678-4, correo marta@correo.com, a título personal, pago con tarjeta" }] };
+function montarFotos(fotos: { texto: string; foto?: string }[]) {
+  const reg_ = { ...reglasBase, ...reg() };
+  const agente = async (a: string) => (a === "reglas" ? reg_ : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [conv("x")] } : {});
+  const mensajes = async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1", telefono: "0" } : {});
+  const modelo = async () => res();
+  return { run: () => ciclo({ agente, mensajes, modelo, uuid: () => Math.random().toString(), vigente: async () => true, reservas: async (a: string) => (a === "libres" ? { ok: true, libres: LIB } : { ok: true }), enviar: async (_n: any, _c: string, _t: any, texto: string, foto?: string) => { if (foto) fotos.push({ texto, foto }); return { id: "w" }; } }) };
+}
+const paso = async (campos: any, o: any = {}) => { const m = montar({ pend: campos.metodo_pago ? CON : (o.pend ?? conv("x")), salida: res(campos), reglas: reg(o.reglas), rv: o.rv ?? rvOk(), ...(o.m ?? {}) }); await m.run(); return m; };
 
-test("reservas: con el interruptor apagado no reserva y la cotización queda como sugerencia", async () => {
-  const m = montar({ pend: conv("Quiero reservar"), salida: res(), reglas: { por_plantilla: { ...TODO_AUTO, "/reservada": "automatico" } } }); await m.run();
-  assert.equal(reservaron(m).length, 0); assert.equal(m.enviados.length, 0); assert.equal(resultado(m).accion, "sugerir");
+test("reserva paso 1: faltan datos básicos, pide solo lo que falta con la fecha resuelta", async () => {
+  const m = await paso({ hora_decimal: "15", horas: "", personas: "5", fecha_iso: "2026-12-30" });
+  assert.ok(m.enviados[0].includes("Ya anoté el miércoles 30 de diciembre a las 3:00 p. m. para 5 personas") && m.enviados[0].includes("solo me falta cuántas horas la necesitas"), m.enviados[0]);
+  assert.equal(reservaron(m).length, 0);
 });
 
-test("reservas: encendido, chat nuevo y datos completos: guarda la reserva y confirma una sola vez", async () => {
-  const m = montar({ pend: conv("Quiero reservar Voyager"), salida: res(), reglas: reg() }); await m.run();
-  assert.equal(reservaron(m).length, 1);
-  const d = reservaron(m)[0].datos; assert.equal(d.fecha, "2027-01-05"); assert.equal(d.hora_inicio, "9"); assert.equal(d.nombre, "Marta"); assert.equal(d.personas, "8");
-  assert.equal(m.enviados.length, 1); assert.ok(m.enviados[0].includes("quedó confirmada") && m.enviados[0].includes("$60 ($20 por hora)") && m.enviados[0].includes("30 minutos extra") && !/\[[a-z ]+\]/.test(m.enviados[0]), m.enviados[0]);
-  assert.equal(resultado(m).accion, "automatico"); assert.equal(resultado(m).plantilla, "/reservada");
+test("reserva paso 2: sin sala elegida lista todas las libres donde caben, de la más ajustada a la más grande", async () => {
+  const m = await paso({}); const t = m.enviados[0]; console.log(t);
+  assert.ok(t.includes("martes 5 de enero, de 9:00 a. m. a 12:00 p. m.") && /1\. Artemis: hasta 6 personas, \$15 la hora \(\$45 en total\)\n2\. Voyager: hasta 10 personas, \$20/.test(t) && /\n4\. Garage/.test(t), t);
+  assert.equal(reservaron(m).length, 0); assert.equal(resultado(m).accion, "automatico");
 });
 
-test("reservas: sala ocupada u otro rechazo de la base: no se envía nada y se avisa a una persona", async () => {
-  const m = montar({ pend: conv("x"), salida: res(), reglas: reg(), rv: () => ({ ok: false, motivo: "ocupada" }) }); await m.run();
-  assert.equal(m.enviados.length, 0); assert.equal(resultado(m).accion, "avisar"); assert.ok(/no se pudo \(ocupada\)/.test(resultado(m).razon));
+test("reserva: con 8 personas no ofrece las salas de 6", async () => {
+  const m = await paso({ personas: "8" }); assert.ok(!m.enviados[0].includes("Artemis") && m.enviados[0].includes("Voyager"), m.enviados[0]);
 });
 
-test("reservas: chat que ya existía, Houston activo, falta de nombre o de fecha: no reserva", async () => {
-  for (const [pend, reglas, sala] of [[{ ...conv("x"), nueva: false }, reg(), res()], [conv("x"), reg({ houston_activo: true }), res()], [conv("x"), reg(), res({ nombre: "" })], [conv("x"), reg(), res({ fecha_iso: "5 de enero" })], [conv("x"), reg(), res({ sala: "Hangar" })], [{ ...conv("x"), humano: true }, reg(), res()]] as any[]) {
-    const m = montar({ pend, reglas, salida: sala }); await m.run();
-    assert.equal(reservaron(m).length, 0, JSON.stringify([pend.nueva, pend.humano, reglas.houston_activo, sala.slice(0,160)])); assert.ok(!m.enviados.some((t) => t.includes("quedó confirmada")));
+test("reserva paso 3: elegida la sala, ofrece la distribución (sin cóctel); «la de $20» se entiende por el modelo", async () => {
+  const m = await paso({ sala: "Voyager" }); const t = m.enviados[0]; console.log(t);
+  assert.ok(t.includes("sala Voyager") && /1\. Formato auditorio/.test(t) && /2\. Formato escuela/.test(t) && /3\. Formato reunión/.test(t) && !/cóctel/.test(t) && !/\[sala\]/.test(t), t);
+  assert.equal(reservaron(m).length, 0);
+});
+
+test("reserva: la distribución es configurable por sala (cóctel solo donde se permita, números reajustados)", async () => {
+  const m = await paso({ sala: "Voyager" }, { reglas: { distribuciones: { Voyager: ["escuela", "coctel"] } } });
+  assert.ok(/1\. Formato escuela/.test(m.enviados[0]) && /2\. Formato cóctel/.test(m.enviados[0]) && !/auditorio/.test(m.enviados[0]), m.enviados[0]);
+});
+
+test("reserva paso 4: con sala y distribución, pide todos los datos juntos, sin repetir lo que ya hay", async () => {
+  const m = await paso({ sala: "Voyager", distribucion: "escuela" }); const t = m.enviados[0]; console.log(t);
+  assert.ok(/formato escuela\. Para dejar tu reserva lista necesito:/.test(t) && /1\. Nombre y apellido\n2\. Número de DUI \(lo pedimos para la factura y por seguridad ante un uso indebido de las salas\)\n3\. Correo electrónico\n4\. Empresa u organización \(o «a título personal»\)\n5\. Cómo pagarás: tarjeta o efectivo \(siempre en el local\)/.test(t) && t.includes("Tu teléfono ya lo tenemos por este WhatsApp"), t);
+  assert.equal(reservaron(m).length, 0);
+});
+
+test("reserva: si ya dio algunos datos, pide solo los que faltan (DUI y correo los lee el código, no el modelo)", async () => {
+  const pend = { ...CON, mensajes: [{ autor: "cliente", texto: "Mi DUI 12345678-4 y mi correo marta@correo.com" }] };
+  const m = await paso({ sala: "Voyager", distribucion: "escuela", nombre: "Marta Pérez" }, { pend }); const t = m.enviados[0]; console.log(t);
+  assert.ok(/solo me faltan tu empresa u organización \(o «a título personal»\) y cómo pagarás: tarjeta o efectivo\./.test(t) && !/DUI|correo/.test(t), t);
+  assert.ok(!m.prompts.some((p) => /12345678|marta@correo/.test(p)), "el modelo no ve el DUI ni el correo"); assert.ok(m.prompts[0].includes("[dui]") && m.prompts[0].includes("[correo]"));
+  const sin = await paso({ sala: "Voyager", distribucion: "escuela", nombre: "Marta" }, { pend: CON });
+  assert.ok(/solo me falta tu nombre y apellido|solo me faltan tu nombre y apellido/.test(sin.enviados[0]) || /tu nombre y apellido/.test(sin.enviados[0]), sin.enviados[0]);
+});
+
+test("datos sensibles: DUI con dígito verificador, correo y tarjetas se tapan antes del modelo; un DUI inválido no se acepta", () => {
+  assert.equal(quitarDatos("DUI 12345678-4"), "DUI [dui]"); assert.equal(quitarDatos("mi tarjeta 4111 1111 1111 1111 ok"), "mi tarjeta [tarjeta] ok");
+  assert.equal(quitarDatos("a@b.com"), "[correo]");
+  assert.equal(extraer([{ autor: "cliente", texto: "dui 12345678-4 y Marta@Correo.com" }]).dui, "12345678-4");
+  assert.equal(extraer([{ autor: "cliente", texto: "dui 12345678-5" }]).dui, undefined);
+  assert.equal(extraer([{ autor: "cliente", texto: "mi dui 123456784" }]).dui, "12345678-4");
+  assert.equal(extraer([{ autor: "nave", texto: "12345678-4" }]).dui, undefined);
+});
+
+test("/dui: si preguntan para qué se pide el DUI, responde en una frase y sale solo", async () => {
+  const m = montar({ pend: conv("¿para qué piden el DUI?"), salida: sal({ intencion: "otro", plantilla: "/dui", confianza: 0.97 }), reglas: reg() }); await m.run();
+  assert.ok(m.enviados[0].startsWith("El DUI lo pedimos para emitir tu factura y por seguridad"), m.enviados[0]); assert.equal(resultado(m).accion, "automatico");
+});
+
+test("fotos: con las opciones salen hasta 3 fotos de las salas (con nombre, capacidad y precio); en los demás pasos no", async () => {
+  const fotos: { texto: string; foto?: string }[] = [];
+  const m = montar({ pend: conv("x"), salida: res(), reglas: reg(), rv: rvOk() });
+  const orig = m.run; void orig;
+  const m2 = montarFotos(fotos); await m2.run();
+  assert.equal(fotos.length, 3); assert.equal(fotos[0].foto, "https://raw.githubusercontent.com/andresangelf/nave-contexto/main/salas-whatsapp/artemis.jpg");
+  assert.equal(fotos[0].texto, "Artemis · hasta 6 personas · $15 la hora"); assert.ok(fotos.every((f) => f.foto?.endsWith(".jpg")));
+});
+
+test("reserva paso 5: todo completo guarda (con distribución) y confirma con fecha y horario completos, sin privacidad ni «por N horas»", async () => {
+  const m = await paso({ sala: "Voyager", distribucion: "escuela", nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "tarjeta" });
+  assert.equal(reservaron(m).length, 1); const d = reservaron(m)[0].datos; assert.equal(d.distribucion, "escuela"); assert.equal(d.sala, "Voyager"); assert.equal(d.nombre, "Marta Pérez"); assert.equal(d.dui, "12345678-4"); assert.equal(d.correo, "marta@correo.com"); assert.equal(d.empresa, "A título personal"); assert.equal(d.metodo_pago, "tarjeta");
+  const t = m.enviados[0]; console.log(t);
+  assert.ok(t.includes("quedó confirmada: sala Voyager en formato escuela, el martes 5 de enero, de 9:00 a. m. a 12:30 p. m. (incluye 30 minutos extra por ser enero), para 5 personas. Total: $60 ($20 por hora)."), t);
+  assert.ok(!/meses|guardamos|borramos|por 3 horas/.test(t) && !/\[[a-z ]+\]/.test(t), t); assert.equal(resultado(m).accion, "automatico");
+});
+
+test("reserva: sala elegida que ya no está libre → vuelve a mostrar las opciones", async () => {
+  const m = await paso({ sala: "Atlantis", distribucion: "escuela", nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "tarjeta" });
+  assert.ok(m.enviados[0].startsWith("La sala Atlantis no está libre en ese horario.") && m.enviados[0].includes("1. Artemis"), m.enviados[0]); assert.equal(reservaron(m).length, 0);
+});
+
+test("reserva: si otra persona la toma justo antes de confirmar, muestra las demás", async () => {
+  const m = await paso({ sala: "Artemis", distribucion: "escuela", nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "tarjeta" }, { rv: (a: string) => (a === "libres" ? { ok: true, libres: LIB } : { ok: false, motivo: "ocupada" }) });
+  assert.ok(m.enviados[0].startsWith("La sala Artemis se acaba de ocupar.") && !m.enviados[0].includes("1. Artemis") && m.enviados[0].includes("1. Voyager"), m.enviados[0]);
+});
+
+test("reserva: sin salas libres ofrece otra hora el mismo día; si no hay, avisa a una persona", async () => {
+  const hora = (h: number) => h === 9 ? [] : LIB;
+  const m = await paso({}, { rv: (a: string, d: any) => (a === "libres" ? { ok: true, libres: hora(Number(d.hora_inicio)) } : { ok: true }) });
+  assert.ok(/no tengo una sala libre para 5 personas\. Ese mismo día sí tengo libre a las 10:00 a\. m\./.test(m.enviados[0]), m.enviados[0]);
+  const n = await paso({}, { rv: (a: string) => (a === "libres" ? { ok: true, libres: [] } : { ok: true }) });
+  assert.equal(n.enviados.length, 0); assert.equal(resultado(n).accion, "avisar");
+});
+
+test("reserva: horario cerrado, más de 10 personas o rechazo de la base → una persona, sin enviar nada", async () => {
+  const a = await paso({}, { rv: () => ({ ok: false, motivo: "cerrado ese día" }) }); assert.equal(a.enviados.length, 0); assert.ok(/cerrado ese día/.test(resultado(a).razon));
+  const b = await paso({ personas: "12" }); assert.equal(b.enviados.length, 0); assert.equal(resultado(b).accion, "avisar");
+  const c = await paso({ sala: "Voyager", distribucion: "escuela", nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "tarjeta" }, { rv: (x: string) => (x === "libres" ? { ok: true, libres: LIB } : { ok: false, motivo: "fecha pasada" }) }); assert.equal(c.enviados.length, 0); assert.equal(resultado(c).accion, "avisar");
+});
+
+test("reserva: interruptor apagado, chat que ya existía o Houston activo → no reserva ni muestra el recorrido", async () => {
+  for (const [pend, reglas] of [[conv("x"), { reservas_activas: false }], [{ ...conv("x"), nueva: false }, {}], [conv("x"), { houston_activo: true }]] as any[]) {
+    const m = montar({ pend, reglas: reg(reglas), salida: res({ sala: "Voyager", distribucion: "escuela", nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "tarjeta" }), rv: rvOk() }); await m.run();
+    assert.equal(reservaron(m).length, 0); assert.ok(!m.enviados.some((t) => t.includes("quedó confirmada")));
   }
 });
 
-test("reservas: si alguien escribió justo antes, no reserva; si falla el envío, avisa que la reserva SÍ quedó", async () => {
-  const a = montar({ pend: conv("x"), salida: res(), reglas: reg(), vigente: false }); await a.run();
+test("reserva: si alguien escribió justo antes, no hace nada; si falla el envío, avisa que la reserva SÍ quedó", async () => {
+  const a = await paso({ sala: "Voyager", distribucion: "escuela", nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "tarjeta" }, { m: { vigente: false } });
   assert.equal(reservaron(a).length, 0); assert.equal(a.enviados.length, 0);
-  const b = montar({ pend: conv("x"), salida: res(), reglas: reg(), envioOk: false }); await b.run();
+  const b = await paso({ sala: "Voyager", distribucion: "escuela", nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "tarjeta" }, { m: { envioOk: false } });
   assert.equal(reservaron(b).length, 1); assert.equal(resultado(b).accion, "avisar"); assert.ok(/SÍ quedó guardada/.test(resultado(b).razon));
 });
 
-test("reservas: si quiso reservar pero el modelo no armó la cotización, pasa a una persona y no sale otra respuesta", async () => {
-  const m = montar({ pend: conv("x"), salida: sal({ intencion: "reserva", plantilla: "/ubicacion", campos: { nombre: "Juan", fecha_iso: "2026-12-31" }, confianza: 0.95 }), reglas: reg() }); await m.run();
-  assert.equal(m.enviados.length, 0); assert.equal(resultado(m).accion, "avisar"); assert.equal(reservaron(m).length, 0);
+test("reserva: cambiar o cancelar una reserva sigue yendo a una persona", async () => {
+  const m = montar({ pend: conv("x"), salida: sal({ intencion: "reserva", necesita_humano: true, motivo: "Quiere cambiar", campos: base }), reglas: reg(), rv: rvOk() }); await m.run();
+  assert.equal(m.enviados.length, 0); assert.equal(resultado(m).accion, "avisar");
 });
 
-test("recorrido completo de un cliente nuevo: /info, /salas y la reserva; con límite 2 la tercera se bloquea, con 6 sale", async () => {
-  const hola = montar({ pend: { ...pendiente("Hola"), autos_recientes: 0 }, salida: sal({ intencion: "info", plantilla: "/info", confianza: 0.99 }), reglas: reg() }); await hola.run();
-  assert.equal(resultado(hola).accion, "automatico");
-  const salas = montar({ pend: { ...conv("Quiero reservar una sala"), autos_recientes: 1 }, salida: sal({ intencion: "salas", plantilla: "/salas", confianza: 0.99 }), reglas: reg() }); await salas.run();
-  assert.equal(resultado(salas).accion, "automatico", "pedir los datos sale solo");
-  const tercera = (limite: number) => montar({ pend: { ...conv("Voyager, martes 5 a las 9, 3 horas, 8 personas, soy Marta"), autos_recientes: 2 }, salida: res(), reglas: reg({ limite_por_hora: limite }) });
-  const a = tercera(2); await a.run();
-  assert.equal(reservaron(a).length, 0, "con límite 2 la reserva no sale sola"); assert.equal(resultado(a).accion, "sugerir");
-  const b = tercera(6); await b.run();
-  assert.equal(reservaron(b).length, 1); assert.equal(resultado(b).accion, "automatico");
-});
-
-test("pide solo lo que falta, en una frase cálida armada en código", async () => {
-  const casos: [any, RegExp][] = [
-    [{ fecha: "mañana", hora_inicio: "3 p. m.", personas: "5" }, /Ya anoté mañana a las 3 p\. m\. para 5 personas\. Para dejar tu reserva lista solo me faltan cuántas horas la necesitas y tu nombre\. Con eso reviso que la sala esté libre y te la confirmo\./],
-    [{ sala: "Voyager", fecha: "el martes 5 de enero", hora_inicio: "9 a. m.", horas: "3", personas: "8" }, /Ya anoté la sala Voyager el martes 5 de enero a las 9 a\. m\. por 3 horas para 8 personas\. Para dejar tu reserva lista solo me falta tu nombre\. Con eso reviso que la sala esté libre y te la confirmo\./],
-    [{ personas: "4" }, /Ya anoté para 4 personas\. Para dejar tu reserva lista solo me faltan el día, la hora de inicio, cuántas horas la necesitas y tu nombre\./],
-  ];
-  for (const [campos, re] of casos) {
-    const m = montar({ pend: conv("x"), salida: sal({ intencion: "salas", plantilla: "/salas", campos, confianza: 0.99 }), reglas: reg() }); await m.run();
-    assert.equal(resultado(m).accion, "automatico"); assert.ok(re.test(m.enviados[0]), m.enviados[0]);
-    assert.ok(!m.enviados[0].includes("Fecha\n"), "no repite el /salas completo");
-  }
-  const vacio = montar({ pend: conv("x"), salida: sal({ intencion: "salas", plantilla: "/salas", campos: {}, confianza: 0.99 }), reglas: reg() }); await vacio.run();
-  assert.ok(vacio.enviados[0].includes("Nombre de quien reserva"), "sin datos: /salas completo");
-  const sinReserva = montar({ pend: conv("x"), salida: sal({ intencion: "salas", plantilla: "/salas", campos: { fecha: "mañana", personas: "5" }, confianza: 0.99 }), reglas: { por_plantilla: TODO_AUTO } }); await sinReserva.run();
-  assert.ok(/preparar tu cotización/.test(sinReserva.enviados[0]));
-});
-
-test("la confirmación sale de lo guardado: día de la semana, fecha y horario completos con el extra de enero", async () => {
-  const m = montar({ pend: conv("x"), salida: res(), reglas: reg() }); await m.run();
-  const t = m.enviados[0]; console.log(t.split("\n")[0]);
-  assert.ok(t.includes("el martes 5 de enero, de 9:00 a. m. a 12:30 p. m. (incluye 30 minutos extra por ser enero), por 3 horas"), t);
-});
-
-test("pedir lo que falta usa la fecha resuelta, no «mañana»", () => {
-  const t = pedirFaltantes({ fecha: "mañana", fecha_iso: "2026-12-30", hora_inicio: "3", hora_decimal: "15", personas: "5" }, true)!;
-  console.log(t); assert.ok(t.includes("el miércoles 30 de diciembre a las 3:00 p. m.") && !t.includes("mañana"), t);
-});
+test("la plantilla /distribucion existe y no tiene corchetes salvo [sala]", () => { assert.ok(PL["/distribucion"].includes("[sala]") && (PL["/distribucion"].match(/\[[^\]]+\]/g) ?? []).length === 1); });

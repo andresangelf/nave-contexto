@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     const r = await ciclo({ agente: rpc("senal_agente"), mensajes: rpc("senal_mensajes"), modelo, uuid: () => crypto.randomUUID(),
       reservas: async (accion, datos) => { const { data, error } = await db.rpc("senal_reservas", { accion, datos }); if (error) throw new Error(error.message); return data; },
       vigente: async (id) => { const { data, error } = await db.rpc("senal_agente_vigente", { mid: id }); if (error) throw new Error(error.message); return data === true; },
-      enviar: (n, contacto, telefono, texto) => enviar(n, GRAPH, VERSION, contacto, telefono, texto) });
+      enviar: (n, contacto, telefono, texto, foto) => enviar(n, GRAPH, VERSION, contacto, telefono, texto, foto) });
     if (r.procesados) console.log("agente", JSON.stringify(r.informe)); // solo ids, acción y razón
     return new Response(JSON.stringify({ procesados: r.procesados, motivo: (r as any).motivo ?? null }), { headers: { "Content-Type": "application/json" } });
   } catch (x) {

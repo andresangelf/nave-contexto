@@ -26,7 +26,7 @@ export async function enviar(n: Numero, base: string, version: string, contacto:
   let r: Response;
   try {
     r = await fetch(`${base}/${version}/${n.numero_id}/messages`, { method: "POST", headers: { Authorization: `Bearer ${n.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", ...destino, ...(foto ? { type: "image", image: { id: foto, ...(texto ? { caption: texto } : {}) } } : { type: "text", text: { preview_url: true, body: texto } }) }), signal: AbortSignal.timeout(25_000) });
+      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", ...destino, ...(foto ? { type: "image", image: { ...(foto.startsWith("http") ? { link: foto } : { id: foto }), ...(texto ? { caption: texto } : {}) } } : { type: "text", text: { preview_url: true, body: texto } }) }), signal: AbortSignal.timeout(25_000) });
   } catch { return { error: "WhatsApp no confirmó el envío. Revisa la conversación antes de repetirlo." }; }
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j?.error) return { error: motivo(j?.error, r.status).mensaje };

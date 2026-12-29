@@ -2,9 +2,10 @@
 import { decidir, limpiarSalida, type Reglas } from "./decidir.ts";
 import { armarConversacion, hoyTexto } from "./minimizar.ts";
 import { llenar } from "./plantillas.ts";
-import { cotizar } from "./cotizar.ts";
+import { cotizar, SALAS } from "./cotizar.ts";
 import { pedirFaltantes } from "./pedir.ts";
-import { diaLargo, hora12 } from "./fechas.ts";
+import { pasoReserva, type Paso } from "./recorrido.ts";
+import { extraer } from "./datos.ts";
 import type { PedirModelo } from "./openai.ts";
 
 type Rpc = (accion: string, datos?: Record<string, unknown>) => Promise<any>;
@@ -12,12 +13,16 @@ export type Deps = {
   agente: Rpc;                         // public.senal_agente
   mensajes: Rpc;                       // public.senal_mensajes (el mismo camino que usa la app para responder)
   modelo: PedirModelo | null;          // null = no hay llave de OpenAI cargada
-  enviar: (n: any, contacto: string, telefono: string | null, texto: string) => Promise<{ id?: string; error?: string }>;
+  enviar: (n: any, contacto: string, telefono: string | null, texto: string, foto?: string) => Promise<{ id?: string; error?: string }>;
   uuid: () => string;
   vigente?: (mensajeId: string) => Promise<boolean>;
   reservas?: (accion: string, datos: Record<string, unknown>) => Promise<any>;
   ahora?: () => Date;   // justo antes de enviar: ¿sigue siendo el último mensaje del chat?
 };
+
+const FOTOS = "https://raw.githubusercontent.com/andresangelf/nave-contexto/main/salas-whatsapp/";
+const SLUG: Record<string, string> = { Artemis: "artemis", Atlantis: "atlantis", "Founders Room": "founders", Voyager: "voyager", Eagle: "eagle", Garage: "garage" };
+const pieFoto = (sala: string) => { const s = Object.values(SALAS).find((x) => x.nombre === sala); return s ? `${s.nombre} · hasta ${s.capacidad} personas · $${s.tarifa} la hora` : sala; };
 
 export async function ciclo(d: Deps) {
   const reglas = (await d.agente("reglas")) as Reglas;
@@ -39,8 +44,6 @@ export async function ciclo(d: Deps) {
     const pidePersona = r?.intencion === "persona" && !p.adjuntos;
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
     // Quiso reservar pero el modelo no armó la cotización (día cerrado, Hangar, etc.): lo atiende una persona, nunca se contesta otra cosa.
-    if (r?.intencion === "reserva" && r.plantilla !== "/cotizacion" && !r.necesita_humano) { r.necesita_humano = true; r.motivo = "Quiso reservar y no se pudo armar la reserva: respóndele tú."; }
-    // Cotización: el total lo calcula el código con las tarifas de la guía. Si falta un dato o algo no cuadra, se piden los datos (/salas).
     if (r?.plantilla === "/cotizacion") {
       const c = r.campos, q = cotizar(c.sala ?? "", c.horas ?? "", c.personas ?? "");
       if (q && c.fecha && c.hora_inicio) r.campos = { ...c, sala: q.sala, horas: q.horas, total: q.total, detalle: q.detalle };
@@ -48,26 +51,24 @@ export async function ciclo(d: Deps) {
     }
     // Reservas (interruptor reservas_activas, apagado por defecto): solo en las mismas condiciones del envío automático.
     // La reserva se guarda en la base con candado contra choques y solo si se guarda sale /reservada.
-    let reservada = false;
-    if (reglas.reservas_activas === true && d.reservas && r?.intencion === "reserva" && r.plantilla === "/cotizacion") {
-      const c = r.campos;
+    let reservada = false, paso: Paso | null = null;
+    if (reglas.reservas_activas === true && d.reservas && r?.intencion === "reserva" && !r.necesita_humano) {
       const sonda = decidir({ ...r, plantilla: "/reservada" }, reglas, { adjuntos: p.adjuntos, adjuntoVacio: p.adjunto_vacio === true, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: [], conversacionNueva: p.nueva === true && p.humano !== true });
       const n0 = sonda.accion === "automatico" ? await d.mensajes("numero", { marca: p.marca }) : null;
-      const datosOk = /^\d{4}-\d{2}-\d{2}$/.test(c.fecha_iso ?? "") && /^\d{1,2}(\.5)?$/.test(c.hora_decimal ?? "") && (c.nombre ?? "").trim().length >= 2;
-      if (n0 && datosOk) {
+      if (n0) {
         if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "nada", razon: "Alguien escribió en el chat mientras tanto.", texto: "" }); continue; }
-        const rv = await d.reservas("reservar", { sala: c.sala, fecha: c.fecha_iso, hora_inicio: c.hora_decimal, horas: c.horas, personas: c.personas, nombre: c.nombre, telefono: p.telefono, contacto: p.contacto, numero_id: n0.numero_id });
-        if (!rv?.ok) { await cerrar({ plantilla: "/cotizacion", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: `Quiso reservar y no se pudo (${String(rv?.motivo ?? "error").slice(0, 60)}): respóndele tú.`, texto: "" }); continue; }
-        r.plantilla = "/reservada"; reservada = true;
-        const ini = Number(c.hora_decimal), enero = c.fecha_iso.startsWith("2027-01"), fin = ini + Number(c.horas) + (enero ? 0.5 : 0);
-        r.campos = { ...r.campos, fecha: diaLargo(c.fecha_iso) ?? c.fecha, hora_inicio: hora12(ini) ?? c.hora_inicio, hora_fin: (hora12(fin) ?? c.hora_fin ?? "") + (enero ? " (incluye 30 minutos extra por ser enero)" : "") };
+        paso = await pasoReserva({ c: r.campos, config: reglas.distribuciones, plantillas, reservas: d.reservas, contacto: p.contacto, telefono: p.telefono, numeroId: n0.numero_id, extra: extraer(p.mensajes ?? []) });
+        if (paso?.tipo === "avisar") { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: paso.razon, texto: "" }); continue; }
+        if (paso) r.plantilla = "/reservada";
+        if (paso?.tipo === "reservada") { reservada = true; r.campos = { ...r.campos, ...paso.campos }; }
       }
+      if (!paso && r.plantilla !== "/salas") r.plantilla = "/salas";
     }
-    const lleno = r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos, reservada ? (r.campos.nombre ?? "") : "") : { texto: "", faltan: [] as string[] };
+    const lleno = paso?.tipo === "texto" ? { texto: paso.texto, faltan: [] as string[] } : r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos, reservada ? (r.campos.nombre ?? "") : "") : { texto: "", faltan: [] as string[] };
     const dec = decidir(r, reglas, { adjuntos: p.adjuntos, adjuntoVacio: p.adjunto_vacio === true, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan, conversacionNueva: p.nueva === true && p.humano !== true });
     const base = { plantilla: r?.plantilla ?? "", intencion: r?.intencion ?? "", confianza: r?.confianza ?? 0 };
     // Si ya dio una parte de los datos, solo se le pide lo que falta (texto armado en código); si no dio nada, va /salas completo.
-    const pedido = r?.plantilla === "/salas" && !pidePersona ? pedirFaltantes(r.campos, reglas.reservas_activas === true) : null;
+    const pedido = !paso && r?.plantilla === "/salas" && !pidePersona ? pedirFaltantes(r.campos, reglas.reservas_activas === true) : null;
     let texto = pedido ?? (r?.plantilla ? lleno.texto : (r?.borrador ?? ""));
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
     const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
@@ -90,6 +91,14 @@ export async function ciclo(d: Deps) {
       if (pidePersona) await cerrar({ ...base, accion: "avisar", razon: "Pidió hablar con una persona. Ya se le dijo que alguien del equipo le escribe: respóndele tú.", texto: "", envio });
       else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
       await callar();
+      // Fotos de las salas que se acaban de ofrecer (maximo 3): una imagen por sala, con su nombre, capacidad y precio.
+      if (paso?.tipo === "texto" && paso.fotos?.length) for (const sala of paso.fotos) {
+        const url = FOTOS + SLUG[sala] + ".jpg", pie = pieFoto(sala);
+        const e2 = d.uuid(), p2 = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto: pie, envio: e2, adjuntos: [] });
+        if (!p2?.nuevo) continue;
+        const f = await d.enviar(n, p2.contacto, p2.telefono, pie, url);
+        await d.mensajes("cerrar_envio", { envio: e2, id: f.id, estado: f.id ? "enviado" : "fallido", error: f.error ?? null });
+      }
     }
     else await cerrar({ ...base, accion: "avisar", razon: `${reservada ? "La reserva SÍ quedó guardada. " : ""}No salió: ${s.error ?? "sin detalle"}`, texto });
   }

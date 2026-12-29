@@ -1,5 +1,7 @@
 // Lo que sale hacia OpenAI: solo texto, sin nombre, teléfono, correo ni identificador.
 export const quitarDatos = (t: unknown): string => String(t ?? "")
+  .replace(/(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)/g, "[tarjeta]")
+  .replace(/(?<!\d)\d{8}\s*-?\s*\d(?!\d)/g, "[dui]")
   .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, "[correo]")
   .replace(/\+?\d[\d\s().-]{6,}\d/g, "[número]")
   .replace(/https?:\/\/\S+/g, "[enlace]");

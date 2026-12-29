@@ -2,17 +2,17 @@
 // Resultado: { accion: 'nada'|'sugerir'|'automatico'|'avisar', razon }
 
 export type Propuesta = { intencion: string; plantilla: string; campos: Record<string, string>; borrador: string; necesita_humano: boolean; motivo: string; confianza: number };
-export type Reglas = { encendido: boolean; reservas_activas?: boolean; politica_publicada?: boolean; houston_activo?: boolean; umbral?: number; limite_por_hora?: number; por_plantilla?: Record<string, string> };
+export type Reglas = { encendido: boolean; reservas_activas?: boolean; politica_publicada?: boolean; houston_activo?: boolean; umbral?: number; limite_por_hora?: number; distribuciones?: Record<string, string[]> | null; por_plantilla?: Record<string, string> };
 export type Contexto = { adjuntos?: boolean; adjuntoVacio?: boolean; autosRecientes?: number; contactoBloqueado?: boolean; ventanaAbierta?: boolean; faltan?: string[]; conversacionNueva?: boolean };
 export type Decision = { accion: "nada" | "sugerir" | "automatico" | "avisar"; razon: string };
 
 // Estas respuestas comprometen a NAVE (disponibilidad, plata, reservas): NUNCA salen solas, diga lo que diga la base de datos.
 export const NUNCA_AUTO = new Set(["/disponible", "/ocupada", "/confirmada", "/pago", "/recordatorio", "/cancelada", "/evento", "/cotizacion"]);
 // Lo único que puede salir solo, y solo si la regla lo pone en «automatico»: información fija, sin compromisos.
-export const PUEDE_AUTO = new Set(["/info", "/ubicacion", "/incluye", "/precios", "/espacio", "/todo", "/salas", "/persona", "/robot", "/reservada"]);
+export const PUEDE_AUTO = new Set(["/info", "/ubicacion", "/incluye", "/precios", "/espacio", "/todo", "/salas", "/persona", "/robot", "/reservada", "/dui"]);
 // /reservada la pone el código solo después de guardar la reserva; el modelo no puede elegirla.
 export const PLANTILLAS_VALIDAS = new Set([...NUNCA_AUTO, ...PUEDE_AUTO].filter((x) => x !== "/reservada"));
-export const CAMPOS = ["sala", "fecha", "hora_inicio", "hora_fin", "personas", "total", "otra_sala", "otra_hora", "numero", "horas", "nombre", "fecha_iso", "hora_decimal"] as const;
+export const CAMPOS = ["sala", "fecha", "hora_inicio", "hora_fin", "personas", "total", "otra_sala", "otra_hora", "numero", "horas", "nombre", "fecha_iso", "hora_decimal", "distribucion", "empresa", "metodo_pago"] as const;
 
 export function limpiarSalida(x: string): Propuesta | null {
   const i = x.indexOf("{"), j = x.lastIndexOf("}");

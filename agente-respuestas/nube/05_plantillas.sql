@@ -122,9 +122,20 @@ Cuando quieras reservar otra vez, escríbenos por aquí. ¡Te esperamos pronto!$
 • Total estimado: $[total] ([detalle])
 
 Una persona del equipo confirma la disponibilidad y te responde por aquí. En enero, tu reserva lleva 30 minutos extra. El pago se hace en NAVE Café, antes de entrar a la sala.$nave$),
-  ('/reservada', $nave$¡Listo, [nombre]! Tu reserva quedó confirmada: sala [sala], el [fecha], de [hora] a [hora], por [horas] horas, para [numero] personas. Total: $[total] ([detalle]).
+  ('/distribucion', $nave$¿Qué tipo de distribución te gustaría para la sala [sala]?
 
-El pago es en persona, aquí en NAVE Café, antes de entrar, y cancelar no tiene ningún costo. Si necesitas cambiarla, o prefieres hablar con una persona del equipo, solo dímelo.
+Tenemos:
+
+1. Formato auditorio, perfecto para charlas, presentaciones y conferencias.
+2. Formato escuela, ideal para clases, talleres prácticos y sesiones de trabajo.
+3. Formato cóctel, especial para reuniones sociales y eventos para conocer y convivir en ambientes más cercanos.
+4. Formato reunión, pensado para juntas de equipo, entrevistas y conversaciones alrededor de una mesa.
+
+Responde con el número o con el nombre.$nave$),
+  ('/dui', $nave$El DUI lo pedimos para emitir tu factura y por seguridad, ante cualquier uso indebido de las salas. Cuando lo tengas a la mano, mándamelo junto con los demás datos y seguimos con tu reserva.$nave$),
+  ('/reservada', $nave$¡Listo, [nombre]! Tu reserva quedó confirmada: sala [sala] en [distribucion], el [fecha], de [hora] a [hora], para [numero] personas. Total: $[total] ([detalle]).
+
+El pago es en persona, aquí en NAVE Café, antes de entrar, con tarjeta o en efectivo, y cancelar no tiene ningún costo. Si necesitas cambiarla, o prefieres hablar con una persona del equipo, solo dímelo.
 
 Te esperamos en #242, Pasaje Los Pinos, Colonia Escalón. Ubicación: https://maps.app.goo.gl/JiZHCxaq1mMkyEXA6$nave$)
 on conflict (comando) do update set texto = excluded.texto;
