@@ -21,6 +21,8 @@ public struct Adjunto: Codable, Hashable, Sendable {
     public var referencia: String?      // en WhatsApp el archivo se pide a la nube con este dato
     /// La copia de una foto que salió de esta app.
     public var local: URL? { url.flatMap(URL.init).flatMap { $0.isFileURL && $0.standardizedFileURL.path.hasPrefix(FileManager.default.temporaryDirectory.standardizedFileURL.path) ? $0 : nil } }
+    /// Lo que se lee en la conversación. WhatsApp a veces avisa que llegó un mensaje sin entregar lo que dice: está en el celular, no en «la app original».
+    public func titulo(_ c: Canal) -> String { nombre ?? (clase == .otro && c == .whatsapp ? "WhatsApp no le pasó este mensaje a la app. Léelo en el celular." : clase.nombre) }
     public init(clase: Clase, url: String? = nil, nombre: String? = nil, referencia: String? = nil) { self.clase = clase; self.url = url; self.nombre = nombre; self.referencia = referencia }
 }
 
@@ -42,6 +44,7 @@ public struct Mensaje: Codable, Hashable, Identifiable, Sendable {
     public init(id: String, autor: Autor, texto: String, fecha: Date, adjuntos: [Adjunto] = [], estado: Estado? = nil, error: String? = nil, envio: UUID? = nil) {
         self.id = id; self.autor = autor; self.texto = texto; self.fecha = fecha; self.adjuntos = adjuntos; self.estado = estado; self.error = error; self.envio = envio
     }
+    public func resumen(_ c: Canal) -> String { texto.isEmpty && c == .whatsapp && adjuntos.first?.clase == .otro ? "Sin texto. Léelo en el celular" : resumen }
     public var resumen: String { texto.isEmpty ? (adjuntos.first?.clase.nombre ?? "Mensaje sin texto") : texto.replacingOccurrences(of: "\n", with: " ") }
 }
 

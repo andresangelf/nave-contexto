@@ -19,9 +19,10 @@ struct NaveSenalApp: App {
         do { a = try Almacen() } catch {
             let m = NSAlert(); m.messageText = "NAVE Señal no pudo abrir su carpeta"; m.informativeText = error.localizedDescription; m.runModal(); exit(1)
         }
-        let m = Mesa(central: Central(almacen: a, caja: Llavero()), demo: false)
+        let m = Mesa(central: Central(almacen: a, caja: Self.llavero()), demo: false)
         _mesa = State(initialValue: m); Delegado.sistema = Sistema(m)
     }
+    static func llavero() -> CajaSegura { guard let l = LlaveroFijo() else { return Llavero() }; l.preparar(); return l }
     var body: some Scene {
         Window("NAVE Señal", id: "principal") {
             Principal().environment(mesa).frame(minWidth: 1200, minHeight: 720).preferredColorScheme(mesa.esquema)
@@ -154,11 +155,33 @@ struct MenuBarra: View {
 }
 
 enum LineaDeComandos {
+    /// Ensaya las claves con datos inventados, aparte de las de verdad. Sirve para comprobar que dos versiones seguidas leen sin que macOS pregunte.
+    static func llaves(_ q: String) {
+        SecKeychainSetUserInteractionAllowed(false)
+        guard let l = LlaveroFijo(ensayo: true) else { print("✗ La app no trae la pieza"); exit(1) }
+        let viejo = Llavero(servicio: "com.nave.senal.ensayo"), a = "nube.llave", b = "meta.cafe"
+        var bien = true; func ver(_ n: String, _ si: Bool) { print(si ? "✓" : "✗", n); bien = bien && si }
+        switch q {
+        case "guardar": ver("Guarda", (try? l.guardar(a, "uno")) != nil); ver("Lee lo suyo", l.leer(a) == "uno")
+        case "leer": ver("Lee lo que guardó la versión anterior", l.leer(a) == "uno"); ver("Lo cambia", (try? l.guardar(a, "uno")) != nil)
+        case "heredar":
+            ver("Prepara un dato como los de antes", (try? viejo.guardar(b, "dos")) != nil); ver("Lo pasa a la pieza", l.leer(b) == "dos"); viejo.borrar(b)
+            ver("Queda en la pieza sin el anterior", LlaveroFijo(ensayo: true)?.leer(b) == "dos")
+        // Antes de esta, guarda «meta.systems» con otro programa: security add-generic-password -s com.nave.senal.ensayo -a meta.systems -w tres
+        case "ajena": let c = "meta.systems"
+            ver("Sin permiso responde vacío", l.leer(c) == nil); ver("Guarda la nueva sin tocar la vieja", (try? l.guardar(c, "cuatro")) != nil && LlaveroFijo(ensayo: true)?.leer(c) == "cuatro")
+            l.borrar(c); ver("Lo que se borra no reaparece", l.leer(c) == nil && LlaveroFijo(ensayo: true)?.leer(c) == nil)
+            ver("Se puede volver a guardar", (try? l.guardar(c, "cinco")) != nil && LlaveroFijo(ensayo: true)?.leer(c) == "cinco"); l.borrar(c)
+        case "borrar": for c in LlaveroFijo.conocidas { l.borrar(c) }; ver("Borra todo el ensayo", LlaveroFijo.conocidas.allSatisfy { LlaveroFijo(ensayo: true)?.leer($0) == nil })
+        default: print("Usa guardar, leer, heredar, ajena o borrar"); exit(1)
+        }
+        exit(bien ? 0 : 1)
+    }
     /// Vincula la nube y corre el ensayo con la misma app firmada que se va a usar. No publica nada.
     static func vincular(_ u: String) {
         Task { @MainActor in
             do {
-                let c = Central(almacen: try Almacen(), caja: Llavero())
+                let c = Central(almacen: try Almacen(), caja: NaveSenalApp.llavero())
                 guard await c.vincularNube(url: u, nombre: Host.current().localizedName ?? "Mac") else { print("✗ \(c.nubeEstado ?? "No se vinculó")"); exit(1) }
                 print("✓ Mac vinculada")
                 try await PruebaNube.correr(c) { print("✓ \($0)") }

@@ -254,7 +254,7 @@ public final class Buzon {
         // Si NAVE ya respondió después, no queda pendiente.
         if let r = c.mensajes.last(where: \.mio)?.fecha, r > u.fecha { c.leidaHasta = max(c.leidaHasta, u.fecha); return }
         if atento, abierta == c.id { c.leidaHasta = max(c.leidaHasta, u.fecha); return }
-        if central.preferencias.avisarMensajes, t.timeIntervalSince(u.fecha) < 3600 { avisar("\(c.nombre), por \(c.canal.nombre)", u.resumen, c.id) }
+        if central.preferencias.avisarMensajes, t.timeIntervalSince(u.fecha) < 3600 { avisar("\(c.nombre), por \(c.canal.nombre)", u.resumen(c.canal), c.id) }
     }
 
     // MARK: Responder

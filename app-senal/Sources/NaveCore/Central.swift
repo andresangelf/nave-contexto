@@ -43,6 +43,7 @@ public final class Central {
         self.almacen = almacen; self.caja = caja; self.hacerGraph = hacerGraph; self.hacerNube = hacerNube
         let l = almacen.leer()
         datos = l.datos ?? Semilla.datos()
+        if l.datos != nil, Semilla.ponerAlDia(&datos) { almacen.guardar(datos) }
         if let a = l.aviso { toast = Toast(texto: a, esError: true) }
         // Si la app se cerró a mitad de un envío local, ese envío vuelve a la cola: el motor comprueba si ya había salido.
         for i in datos.publicaciones.indices {
@@ -636,8 +637,27 @@ public enum Formato {
 
 /// Con qué arranca la app la primera vez. Son datos vigentes de NAVE, todos editables.
 public enum Semilla {
+    static let distribucion = TextoGuardado(nombre: "/distribucion · Cómo acomodar la sala", contenido: """
+        ¿Qué tipo de distribución te gustaría?
+
+        Tenemos:
+
+        1. *Formato auditorio*: perfecto para charlas, presentaciones y conferencias.
+        2. *Formato escuela*: ideal para clases, talleres prácticos y sesiones de trabajo.
+        3. *Formato cóctel*: especial para reuniones sociales y eventos para conocer y convivir en ambientes más cercanos.
+        """, clase: .respuesta, marca: .cafe)
+    /// Agrega una sola vez lo que trae cada versión. Si después se quita o se edita, no vuelve a aparecer.
+    static func ponerAlDia(_ d: inout Datos) -> Bool {
+        guard d.version < 2 else { return false }
+        d.version = 2
+        if let i = d.textos.lastIndex(where: { $0.clase == .respuesta && $0.marca == .cafe && $0.nombre.hasPrefix("/") }), !d.textos.contains(where: { $0.nombre.hasPrefix("/distribucion") }) {
+            d.textos.insert(distribucion, at: i + 1)
+        }
+        return true
+    }
     public static func datos() -> Datos {
         var d = Datos()
+        d.version = 2
         d.fechas = [
             .init(nombre: "Nochebuena", mes: 12, dia: 24, cerrado: true), .init(nombre: "Navidad", mes: 12, dia: 25, cerrado: true),
             .init(nombre: "Fin de año", mes: 12, dia: 31, cerrado: true), .init(nombre: "Año Nuevo", mes: 1, dia: 1, cerrado: true),

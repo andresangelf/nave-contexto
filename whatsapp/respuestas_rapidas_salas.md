@@ -97,6 +97,16 @@ Listo, [nombre]. Cancelamos tu reserva de la sala [sala] del [fecha], sin ningú
 
 Cuando quieras reservar otra vez, escríbenos por aquí. ¡Te esperamos pronto!
 
+## /distribucion · Cómo acomodar la sala
+
+¿Qué tipo de distribución te gustaría?
+
+Tenemos:
+
+1. *Formato auditorio*: perfecto para charlas, presentaciones y conferencias.
+2. *Formato escuela*: ideal para clases, talleres prácticos y sesiones de trabajo.
+3. *Formato cóctel*: especial para reuniones sociales y eventos para conocer y convivir en ambientes más cercanos.
+
 # Para quien solo pide información
 
 Recorrido: se envía /info. Según el número que responda la persona:

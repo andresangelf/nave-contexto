@@ -101,6 +101,8 @@ public struct Llavero: CajaSegura {
         guard SecItemCopyMatching(q as CFDictionary, &r) == errSecSuccess, let d = r as? Data else { return nil }
         return String(data: d, encoding: .utf8)
     }
+    /// Mira si hay algo guardado, sin leerlo. Esto no pide permiso.
+    func existe(_ c: String) -> Bool { SecItemCopyMatching(base(c) as CFDictionary, nil) == errSecSuccess }
     public func guardar(_ c: String, _ v: String) throws {
         let d = Data(v.utf8)
         var s = SecItemUpdate(base(c) as CFDictionary, [kSecValueData as String: d] as CFDictionary)

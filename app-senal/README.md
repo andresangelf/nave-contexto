@@ -37,11 +37,30 @@ Instagram no tiene programación propia en su API, por eso existe el servicio. V
 
 Necesita macOS 15 o posterior, las herramientas de línea de comandos de Xcode, Node 24 o posterior y las tipografías Standerd y Lenia Mono instaladas en la Mac.
 
+La primera vez en cada Mac se prepara la firma y la pieza que guarda las claves. Se corre una sola vez:
+
+```bash
+herramientas/llaves/preparar.sh
+```
+
+Después, para cada versión:
+
 ```bash
 ./construir.sh
 ```
 
-Deja `NAVE Señal.app` en la carpeta de arriba. Como la firma es local, cada versión nueva puede pedir permiso para leer el Llavero la primera vez que se abre.
+Deja `NAVE Señal.app` en la carpeta de arriba.
+
+### Por qué no pide contraseñas
+
+macOS recuerda a qué programa exacto le dio permiso para leer cada clave del Llavero. Sin un certificado de Apple, cada versión de la app es un programa distinto y vuelve a preguntar. Un certificado propio no lo cambia.
+
+Por eso las claves las guarda una pieza aparte, `com.nave.senal.llaves.xpc`, que va dentro de la app y no se vuelve a compilar. Para macOS siempre es el mismo programa. La pieza solo le responde a una app firmada con el certificado local de esta Mac.
+
+- `recursos/llaves` tiene la pieza y dos huellas. No va en el repo porque solo sirve en la Mac donde se creó. Si se pierde, hay una copia dentro de la app instalada, en `Contents/XPCServices`.
+- El certificado está en un llavero propio, `nave-senal-firma`. Su contraseña es aleatoria y está en el Llavero de inicio de sesión.
+- Repetir `preparar.sh` en la misma Mac crea otra pieza, y macOS preguntaría otra vez, una vez por cada clave.
+- `NaveSenal --llaves guardar`, y después `--llaves leer` con otra versión, lo comprueba con datos inventados.
 
 ## Probar
 

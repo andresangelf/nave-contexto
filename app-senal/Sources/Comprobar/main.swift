@@ -63,6 +63,28 @@ do {
     ver("Repetir cada mes desde el 31", m.count == 3 && m[1] == d("2027-02-28T09:00") && m[2] == d("2027-03-31T09:00"), m)
 }
 
+// MARK: Mensajes sin contenido
+do {
+    let viejo = Adjunto(clase: .otro), nuevo = Adjunto(clase: .otro, nombre: "Lo que diga la nube"), m = Mensaje(id: "x", autor: .cliente, texto: "", fecha: Date(), adjuntos: [viejo])
+    ver("Un mensaje de WhatsApp sin texto dice dónde leerlo", viejo.titulo(.whatsapp).contains("Léelo en el celular") && nuevo.titulo(.whatsapp) == "Lo que diga la nube" && m.resumen(.whatsapp) == "Sin texto. Léelo en el celular")
+    ver("En Instagram y Facebook y en los archivos no cambia", viejo.titulo(.instagram) == Adjunto.Clase.otro.nombre && m.resumen(.facebook) == m.resumen && Adjunto(clase: .archivo).titulo(.whatsapp) == "Archivo" && Mensaje(id: "y", autor: .cliente, texto: "Hola", fecha: Date(), adjuntos: [viejo]).resumen(.whatsapp) == "Hola")
+}
+
+// MARK: Lo que agrega cada versión
+do {
+    let r = FileManager.default.temporaryDirectory.appendingPathComponent("nave-prueba-\(UUID().uuidString)"), a = try Almacen(raiz: r); defer { try? FileManager.default.removeItem(at: r) }
+    var d = Datos(); d.textos = [.init(nombre: "Horario", contenido: "h", clase: .texto, marca: .cafe), .init(nombre: "/salas · Primer contacto", contenido: "s", clase: .respuesta, marca: .cafe), .init(nombre: "Mía", contenido: "m", clase: .respuesta, marca: .cafe)]
+    let ids = d.textos.map(\.id); a.guardar(d); a.esperarEscritura()
+    let c = Central(almacen: a, caja: CajaEnMemoria()), t = c.datos.textos
+    ver("Agrega /distribucion a las respuestas de Café sin mover ni cambiar las demás", t.count == 4 && t[2].nombre.hasPrefix("/distribucion") && t[2].clase == .respuesta && t[2].marca == .cafe && t.map(\.id).filter { ids.contains($0) } == ids, t.map(\.nombre))
+    ver("El texto queda completo, con tú y sin sangría", t[2].contenido.hasPrefix("¿Qué tipo de distribución te gustaría?\n\nTenemos:\n\n1. *Formato auditorio*") && t[2].contenido.components(separatedBy: "\n").count == 7 && !t[2].contenido.contains("le gustaría") && !t[2].contenido.contains("  "), t[2].contenido)
+    a.esperarEscritura(); ver("Se guarda y no se repite al abrir otra vez", Central(almacen: a, caja: CajaEnMemoria()).datos.textos.count == 4)
+    c.cambiar { $0.textos.removeAll { $0.nombre.hasPrefix("/distribucion") } }; try await Task.sleep(for: .seconds(1.5)); a.esperarEscritura()
+    ver("Si se quita, no vuelve a aparecer", Central(almacen: a, caja: CajaEnMemoria()).datos.textos.count == 3)
+    var x = Datos(); x.textos = [.init(nombre: "/distribucion", contenido: "la suya", clase: .respuesta, marca: .cafe)]; a.guardar(x); a.esperarEscritura()
+    ver("Si ya había una con ese comando, se respeta", Central(almacen: a, caja: CajaEnMemoria()).datos.textos.map(\.contenido) == ["la suya"])
+}
+
 // MARK: Medios
 let raiz = FileManager.default.temporaryDirectory.appendingPathComponent("nave-prueba-\(UUID().uuidString)")
 let almacen = try Almacen(raiz: raiz)

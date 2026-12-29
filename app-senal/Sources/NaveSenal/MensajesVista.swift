@@ -99,7 +99,7 @@ private struct ListaMensajes: View {
                         Text(Self.cuando(c.actualizada, mesa.central.ahora())).font(Letra.mono(13)).foregroundStyle(Tono.suave).lineLimit(1).fixedSize()
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text((u.map { b.esDeIA($0, c) } == true ? "IA: " : (u?.mio == true ? "NAVE: " : "")) + (u?.resumen ?? "")).font(Letra.std(14, n > 0 ? 550 : 400)).foregroundStyle(n > 0 ? Tono.tinta : Tono.suave).lineLimit(2).multilineTextAlignment(.leading)
+                        Text((u.map { b.esDeIA($0, c) } == true ? "IA: " : (u?.mio == true ? "NAVE: " : "")) + (u?.resumen(c.canal) ?? "")).font(Letra.std(14, n > 0 ? 550 : 400)).foregroundStyle(n > 0 ? Tono.tinta : Tono.suave).lineLimit(2).multilineTextAlignment(.leading)
                         Spacer(minLength: 6)
                         if u?.estado == .fallido { Text("No salió").font(Letra.mono(13, "SemiBold")).foregroundStyle(Tono.alerta).fixedSize() }
                         else if n > 0 { Text("\(n)").font(Letra.mono(14, "Bold")).foregroundStyle(Tono.alerta) }
@@ -278,7 +278,7 @@ private struct Globo: View {
     var body: some View {
         let mio = m.mio, falla = m.estado == .fallido
         VStack(alignment: mio ? .trailing : .leading, spacing: 6) {
-            ForEach(Array(m.adjuntos.enumerated()), id: \.offset) { _, a in AdjuntoVista(a: a, marca: c.marca, mio: mio) }
+            ForEach(Array(m.adjuntos.enumerated()), id: \.offset) { _, a in AdjuntoVista(a: a, marca: c.marca, canal: c.canal, mio: mio) }
             if !m.texto.isEmpty || m.adjuntos.isEmpty {
                 Text(m.texto.isEmpty ? AttributedString("Mensaje sin texto") : (c.canal == .whatsapp ? FormatoWhatsApp.vista(m.texto) : AttributedString(m.texto))).font(Letra.std(15)).lineSpacing(3).foregroundStyle(mio ? Tono.crema : Tono.tinta).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 15).padding(.vertical, 10).background(mio ? Self.nuestro.opacity(falla ? 0.55 : 1) : Self.suyo, in: RoundedRectangle(cornerRadius: 6))
@@ -303,7 +303,7 @@ private struct Globo: View {
 
 private struct AdjuntoVista: View {
     @Environment(Mesa.self) var mesa
-    var a: Adjunto, marca: Marca, mio: Bool
+    var a: Adjunto, marca: Marca, canal: Canal, mio: Bool
     @State private var imagen: NSImage?
     @State private var ocupado = false
     @State private var fallo = false
@@ -318,7 +318,7 @@ private struct AdjuntoVista: View {
                 }.buttonStyle(.plain).tocable().accessibilityLabel("Foto. Abrir")
             } else {
                 HStack(spacing: 12) {
-                    Text(a.nombre ?? a.clase.nombre).font(Letra.std(15, 500)).foregroundStyle(Tono.tinta).lineLimit(2)
+                    Text(a.titulo(canal)).font(Letra.std(15, 500)).foregroundStyle(Tono.tinta).lineLimit(2)
                     if a.clase != .otro, a.url != nil || a.referencia != nil { Button(ocupado ? "Abriendo" : (a.clase == .archivo ? "Guardar" : "Abrir"), action: abrir).buttonStyle(.texto).disabled(ocupado) }
                 }.padding(.horizontal, 15).padding(.vertical, 11).overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Tono.linea, lineWidth: 1))
             }
