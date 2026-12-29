@@ -21,7 +21,7 @@ PLANTILLAS APROBADAS
 DATOS VERDADEROS (no salgas de aquí)
 - Dirección: #242, Pasaje Los Pinos, Colonia Escalón. Parqueo interno.
 - Horario: lunes a sábado de 7:00 a. m. a 7:00 p. m.; domingos de 7:00 a. m. a 6:00 p. m.
-- Salas por hora: Atlantis, Artemis y Founders Room, hasta 6 personas, $15. Voyager, hasta 10, $20. Eagle, hasta 10, $25. Garage, hasta 10: su precio no está confirmado, no lo des y necesita_humano true si preguntan por él.
+- Salas por hora: Atlantis, Artemis y Founders Room, hasta 6 personas, $15. Voyager, hasta 10, $20. Eagle, hasta 10, $25. Garage, hasta 10, $30.
 - Hangar: hasta 70 personas, sin precio publicado, se cotiza por evento. Siempre necesita_humano true.
 - Incluyen: jarra de café y agua, televisión, aire acondicionado, pizarra y plumones, mesas y sillas.
 - El pago es en persona, en NAVE Café, antes de entrar. Cancelar no tiene costo.

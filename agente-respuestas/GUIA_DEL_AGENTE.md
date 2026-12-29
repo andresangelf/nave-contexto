@@ -46,7 +46,7 @@ Información fija, sin compromisos:
 | Founders Room | hasta 6 | $15 |
 | Voyager | hasta 10 | $20 |
 | Eagle | hasta 10 | $25 |
-| Garage | hasta 10 | **sin precio confirmado: no lo des** |
+| Garage | hasta 10 | $30 |
 
 - **Hangar:** hasta 70 personas. No tiene precio publicado: se cotiza por evento y **siempre lo cotiza una persona**.
 - Una cotización puntual con otro aforo no cambia estas capacidades: no la repitas a otros clientes.
@@ -78,7 +78,7 @@ El agente no responde y avisa a marketing cuando:
 - Preguntan si los precios **incluyen IVA** o piden **factura**: no se sabe. (Para factura hay una plantilla, pero la emite una persona.)
 - Hay **queja**, enojo, un problema con un pago o dinero ya pagado.
 - Quieren **cambiar o cancelar** una reserva ya hecha.
-- Piden **precio del Garage**, una sala por mes, un convenio o una tarifa que no está aquí.
+- Piden una sala por mes, un convenio o una tarifa que no está aquí.
 - Preguntan por la **promoción de lanzamiento** («un año de café») u otros beneficios.
 - Preguntan por **menú, bebidas, pedidos** o disponibilidad del café: eso no se resuelve aquí.
 - Piden **audio, fotos o documentos**, o escriben en otro idioma.
