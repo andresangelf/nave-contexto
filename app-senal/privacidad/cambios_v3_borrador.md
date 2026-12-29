@@ -1,4 +1,4 @@
-# Política de NAVE Señal, v3: BORRADOR (no publicado)
+# Política de NAVE Señal, v3: PUBLICADA el 29 dic 2026 (~21:40 UTC), aprobada por Ángel (plazo 12 meses). HTML publicado en sitio_v3/
 
 Solo lo que cambia respecto a la v2. Falta el visto bueno de Ángel y decidir el plazo de conservación.
 
@@ -31,3 +31,6 @@ Si quieres que borremos una reserva tuya antes de ese plazo, escríbenos a marke
 ## Para decidir (Ángel)
 1. Plazo de las reservas: propuesta 12 meses después de la fecha reservada (sirve para facturas, quejas y repetir reservas). Alternativa más corta: 90 días.
 2. ¿Aviso corto al confirmar? Por ejemplo, «Soy el asistente de IA de NAVE Café. Guardamos tu nombre y teléfono para gestionar tu reserva, y los borramos 12 meses después de la fecha». Lo recomiendo; no uses «solo para esta reserva», porque contradice el plazo.
+
+## Estado
+Publicada en https://nave-senal-privacidad-angel-b9fe.vercel.app/privacidad-senal/ y /eliminar-datos-senal/ (mismas direcciones). Borrado real: pg_cron «senal-reservas-borrado» diario borra reservas 12 meses después de su fecha. Falta: la hoja de Drive debe borrarse con el mismo plazo.
