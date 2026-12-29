@@ -67,7 +67,7 @@ Información fija, sin compromisos:
 
 - **Por bloques de horas**, en todas las salas, con **pago anticipado** y **horas no acumulables**: 8 horas, 10 %; 16 horas, 15 %; 30 horas, 20 %.
 - **ESI:** 10 % en salas para estudiantes, mostrando el carné al llegar.
-- Cualquier otro número de horas, combinación de descuentos, descuento especial o convenio: **una persona.**
+- **No hay otro descuento** (ni por 6 horas ni por otra cantidad) a menos que una persona lo indique. Combinaciones, descuentos especiales o convenios: **una persona.**
 - **El agente no calcula ni promete una cotización final.** Explica el descuento y deja que una persona cotice.
 
 ## 6. Pasar a una persona (siempre)
