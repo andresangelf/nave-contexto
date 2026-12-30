@@ -86,6 +86,14 @@ export async function ciclo(d: Deps) {
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
     const pidePersona = r?.intencion === "persona" && !p.adjuntos;
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
+    // Evento, Hangar o más de 10 personas: la primera vez se da el precio «desde», se piden los datos y el equipo queda avisado. Lo que siga lo atiende una persona.
+    const grupo = Number(String(r?.campos.personas ?? "").replace(/[^\d]/g, "")) > 10;
+    let evento = false;
+    if (r && !pidePersona && !r.necesita_humano && (r.intencion === "evento" || r.plantilla === "/evento" || (grupo && ["reserva", "cotizacion"].includes(r.intencion)))) {
+      const inicio = (plantillas["/evento"] ?? "").split("\n")[0].trim();
+      if (inicio && (p.mensajes ?? []).some((m: any) => m.autor !== "cliente" && String(m.texto ?? "").includes(inicio))) { r.necesita_humano = true; r.motivo = "Quiere un evento o el Hangar y ya se le pidieron los datos: respóndele tú."; }
+      else { r.intencion = "evento"; r.plantilla = "/evento"; evento = true; }
+    }
     // Preguntar por una sala para un día concreto también es el recorrido: se le muestran las libres con el total.
     if (r && reglas.reservas_activas === true && r.intencion === "cotizacion" && !r.necesita_humano) { r.intencion = "reserva"; r.plantilla = "/salas"; }
     // Quiso reservar pero el modelo no armó la cotización (día cerrado, Hangar, etc.): lo atiende una persona, nunca se contesta otra cosa.
@@ -147,6 +155,7 @@ export async function ciclo(d: Deps) {
     if (s.id) {
       // Si pidió a una persona, el equipo debe enterarse: queda como «avisar» (la app lo muestra) y sin texto para no reenviarlo.
       if (pidePersona) await cerrar({ ...base, accion: "avisar", razon: "Pidió hablar con una persona. Ya se le dijo que alguien del equipo le escribe: respóndele tú.", texto: "", envio });
+      else if (evento) await cerrar({ ...base, accion: "avisar", razon: "Quiere un evento o el Hangar. Ya se le dijo «desde $60 por hora» y se le pidieron los datos: prepara la cotización.", texto: "", envio });
       else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
       await callar();
       // Fotos de las salas que se acaban de ofrecer (maximo 3): una imagen por sala, con su nombre, capacidad y precio.

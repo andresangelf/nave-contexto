@@ -1,3 +1,5 @@
+> **30 de diciembre de 2026:** el calendario único es cafe.nave.company. La hoja es solo para consultar: si se anota una reserva nueva aquí, no se guarda y avisa que hay que anotarla en el sitio.
+
 # Hoja de reservas de salas · conexión con Supabase
 
 Hoja: «NAVE Café · Reservas de salas» (Drive de angel@nave.company).

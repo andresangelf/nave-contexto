@@ -21,7 +21,8 @@ Deno.serve(async (req) => {
   const accion = String(cuerpo.accion ?? "");
   if (!["listar", "reservar", "cancelar"].includes(accion)) return json({ ok: false, motivo: "Acción desconocida" }, 400);
   const datos = { ...(cuerpo.datos ?? {}) } as Record<string, unknown>;
-  if (accion === "reservar") datos.origen = "equipo";
+  // Desde el 30 de diciembre de 2026 el calendario único es cafe.nave.company. La hoja solo muestra; lo tomado por teléfono o en persona se anota en el sitio.
+  if (accion === "reservar") return json({ ok: false, motivo: "Anótala en cafe.nave.company. La hoja es solo para consultar." });
   const { data, error } = await db.rpc("senal_reservas", { accion, datos });
   if (error) { console.error("hoja-reservas", error.message.slice(0, 120)); return json({ ok: false, motivo: "El servicio tuvo un problema." }, 500); }
   return json(data);

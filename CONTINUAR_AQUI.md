@@ -27,7 +27,9 @@
 - ESI: muestran el carné al llegar; sin carné pagan completo (10% estudiantes).
 - Días cerrados 24, 25, 31 dic y 1 ene, cada año.
 - Hangar: 70 personas también en escuela y cóctel, por ahora (provisional).
-- Hangar (28 dic): ya NO cuesta $60 por hora; se cotiza únicamente por evento (uso, tiempo, convenio). Sin precio ni total en ningún material. Corregido en documentos, WhatsApp (whatsapp/respuestas_rapidas_salas.md) y web nueva. Pendiente de corregir a mano: sitio cafe.nave.company, Houston, catálogo de WhatsApp y Figma.
+- Hangar (30 dic, reemplaza lo del 28): el agente dice «desde $60 por hora, según el evento», con IVA incluido, pide los datos y se lo pasa al equipo. No se reserva directo ni se da un total. Pendiente: que el sitio cafe.nave.company diga «desde» en vez de $60 fijos (se cambia en su panel; la API no lo permite).
+- Calendario único (30 dic): cafe.nave.company. Lo que se toma por teléfono o en persona se anota allí. La hoja de reservas es solo para consultar y ya no acepta reservas nuevas.
+- Agente de WhatsApp (30 dic): contesta solo a clientes nuevos y a los chats que Ángel devuelva con «Devolver a la IA».
 - Menú: ya no van Órbita, Houston (bebida), pan con pollo, pupusa revuelta ni semita de piña. Pie de **higo**. Valen los precios del menú, no los del sitio.
 - Factura: cuatro datos: NRC, nombre, correo y teléfono.
 - Código de reserva con formato como NV4821.
