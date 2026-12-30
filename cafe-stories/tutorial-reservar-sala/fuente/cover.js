@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--font-render-hinting=none']});const p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('http://localhost:8099/');await p.evaluate(()=>window.go);
-await p.evaluate(()=>{seek(31.9);
+await p.evaluate(()=>{seekI(31.9);
 // portada: pase + título, dentro del recorte 3:4 de la cuadrícula
 [...document.querySelectorAll('.hl')].forEach(h=>h.style.visibility='hidden');document.querySelectorAll('.tap,.rip').forEach(e=>e.style.opacity=0);
 const st=document.getElementById('st');[...st.children].forEach(e=>{if(e.querySelector&&e.querySelector('.nd'))e.style.visibility='hidden'});

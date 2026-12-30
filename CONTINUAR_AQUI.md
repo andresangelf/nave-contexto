@@ -106,6 +106,6 @@ Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_A
 - Dirección corta de la política (29 dic): https://nave-privacidad.vercel.app/privacidad (alias del mismo proyecto Vercel `nave-senal-privacidad`, con una ruta `/privacidad` que reescribe a `/privacidad-senal/`). Las direcciones anteriores siguen abiertas porque están registradas en Meta. Página de eliminación: https://nave-privacidad.vercel.app/eliminar-datos-senal/.
 
 ### Tutorial para reservar una sala (30 dic)
-- Hecho: video vertical de 46 s en motion graphics, con las pantallas reales de cafe.nave.company y voz de ElevenLabs, en versión completa y ligera, con portada y textos. Están en la Biblioteca del proyecto, en `tutorial-reservar-sala/`; aquí van el guion, la portada, los textos y el código.
+- Hecho: video vertical de 57 s en motion graphics (versión 2, con entrada nueva y ritmo más pausado, como pidió Ángel), con las pantallas reales de cafe.nave.company y voz de ElevenLabs, en versión completa y ligera, con portada y textos. Están en la Biblioteca del proyecto, en `tutorial-reservar-sala/`; aquí van el guion, la portada, los textos y el código.
 - Falta: el visto bueno de Ángel y confirmar que la licencia de Epidemic Sound cubra las cuentas de NAVE.
 - Dónde seguir: `cafe-stories/tutorial-reservar-sala/README.md`.
