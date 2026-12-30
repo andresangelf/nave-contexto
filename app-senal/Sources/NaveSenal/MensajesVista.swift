@@ -188,10 +188,18 @@ private struct QuienLleva: View {
     var body: some View {
         let x = lectura, r = mesa.central.buzon.atencion(c)?.reserva
         if x != nil || r != nil {
-            VStack(alignment: .leading, spacing: 8) {
-                if let x { linea(x.0, x.1) }
-                if let r { linea(Etiqueta(r.hecha ? .reserva : .alDia, r.hecha ? "Reserva hecha" : "Reserva cancelada", tamano: 14), Self.cuando(r)) }
-            }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 32).padding(.vertical, 12).background(Tono.toque)
+            // La franja mide lo mismo con el botón y sin él, para que los mensajes no salten.
+            HStack(spacing: 20) {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let x { linea(x.0, x.1) }
+                    if let r { linea(Etiqueta(r.hecha ? .reserva : .alDia, r.hecha ? "Reserva hecha" : "Reserva cancelada", tamano: 14), Self.cuando(r)) }
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                if mesa.central.buzon.puedeDevolver(c) {
+                    let ocupado = mesa.central.buzon.devolviendo.contains(c.id)
+                    Button(ocupado ? "Devolviendo" : "Devolver a la IA") { Task { await mesa.central.buzon.devolverIA(c) } }.buttonStyle(.secundario).disabled(ocupado).fixedSize()
+                        .help("La IA contesta sola desde el próximo mensaje de esta persona.")
+                }
+            }.frame(maxWidth: .infinity, minHeight: mesa.central.buzon.sabeDevolver ? 38 : nil, alignment: .leading).padding(.horizontal, 32).padding(.vertical, 12).background(Tono.toque)
             Raya()
         }
     }
@@ -204,11 +212,11 @@ private struct QuienLleva: View {
         switch b.turno(c) {
         case let .escalada(d, razon): return (Etiqueta(.persona, "Necesita una persona", tamano: 14), "La IA dejó de contestar \(ListaMensajes.momento(d, h))".conPunto + (razon.isEmpty ? "" : " \(razon)".conPunto))
         case .respondiendo: return (Etiqueta(.responde, "La IA está respondiendo", tamano: 14), sola)
-        case .ia: return (Etiqueta(.ia, "La lleva la IA", tamano: 14), sola)
+        case .ia: return (Etiqueta(.ia, "La lleva la IA", tamano: 14), a?.devuelta.map { d in (c.ultimoDelCliente ?? .distantPast) <= d } == true ? "Contesta desde el próximo mensaje. " + sola : sola)
         case .pendiente:
             let u = "Escribió \(ListaMensajes.momento(c.ultimoDelCliente ?? h, h))".conPunto
             if c.ventana(h) == .cerrada { return (Etiqueta(.alDia, "Quedó sin responder", tamano: 14), u) }
-            return (Etiqueta(.falta, "Falta responder", tamano: 14), a == nil || !activa ? u : u + (a?.ia == true ? " La IA no contestó este mensaje." : " La lleva una persona: la IA solo sugiere."))
+            return (Etiqueta(.falta, "Falta responder", tamano: 14), a == nil || !activa ? u : u + (a?.ia != true ? " La lleva una persona: la IA solo sugiere." : a?.devuelta.map { d in (c.ultimoDelCliente ?? h) <= d } == true ? " La IA contesta desde el próximo. Si respondes tú, la conversación vuelve a ser tuya." : " La IA no contestó este mensaje."))
         case .persona:
             guard let a else { return nil }
             let t = !activa ? "La IA no está contestando sola en este momento." : (a.motivo == .excluida ? "La IA no contesta en esta conversación." : (a.motivo == .anterior ? "Empezó antes de las respuestas automáticas, así que la IA solo sugiere." : "Alguien de NAVE ya respondió aquí, así que la IA solo sugiere."))

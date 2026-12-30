@@ -1,5 +1,5 @@
 // Revisa cómo se leen los avisos de WhatsApp y las respuestas: deno run -A pruebas/probar-avisos.ts
-import { cambios, cierre, COMANDOS, conversaciones, reglas, sugerencias } from "../nube/mensajes/agente.ts";
+import { cambios, cierre, COMANDOS, conversaciones, reactivacion, reglas, sugerencias } from "../nube/mensajes/agente.ts";
 import { clave, firmaValida, leer } from "../nube/mensajes/leer.ts";
 import { conexion, enviar, leerFoto, medio, motivo, subir } from "../nube/mensajes/whatsapp.ts";
 let bien = 0, mal = 0;
@@ -66,11 +66,14 @@ ver("Agente: cambiar un tipo de respuesta conserva los demás", js(cambios({ por
 ver("Agente: enciende y apaga", js(cambios({ encendido: true }, act)) === js({ encendido: true }) && js(cambios({ encendido: false }, act)) === js({ encendido: false }));
 const solas = [...COMANDOS].filter((k) => cambios({ por_plantilla: { [k]: "automatico" } }, act) !== null);
 ver("Agente: lo que compromete una reserva o dinero nunca puede quedar en automático", js(solas) === js(["/salas", "/precios", "/incluye", "/ubicacion", "/info", "/espacio", "/todo", "/robot", "/persona"]) && COMANDOS.size === 17 && cambios({ por_plantilla: { "/info": "automatico", "/pago": "automatico" } }, act) === null, solas);
-const conv = { marca: "cafe", contacto: "SV.1", lleva: "ia", motivo: null, procesando: false, escalo: null, razon: null, envios: ["e1"], reserva: null };
-ver("Agente: quién lleva cada conversación, sin campos de más", js(conversaciones({ activo: true, conversaciones: [{ ...conv, nombre: "Carla", telefono: "503", texto: "x" }] })) === js({ activo: true, conversaciones: [conv] }));
+const conv = { marca: "cafe", contacto: "SV.1", lleva: "ia", motivo: null, procesando: false, escalo: null, razon: null, reactivada: null, envios: ["e1"], reserva: null };
+ver("Agente: quién lleva cada conversación, sin campos de más", js(conversaciones({ activo: true, conversaciones: [{ ...conv, nombre: "Carla", telefono: "503", texto: "x" }] })) === js({ activo: true, reactivable: false, conversaciones: [conv] }));
 const cr = { estado: "confirmada", sala: "Sala 2", inicio: "2027-01-02T16:00:00Z", fin: "2027-01-02T18:00:00Z" };
 ver("Agente: entrega la reserva sin datos de la persona", js(conversaciones({ conversaciones: [{ ...conv, reserva: { ...cr, nombre: "Carla", telefono: "503" } }] }).conversaciones[0].reserva) === js(cr) && conversaciones({ conversaciones: [{ ...conv, reserva: { sala: "Sala 2" } }] }).conversaciones[0].reserva === null);
-ver("Agente: si la base responde otra cosa, no inventa nada", js(conversaciones(null)) === js({ activo: false, conversaciones: [] }) && conversaciones({ activo: true, conversaciones: [{ contacto: "SV.1", lleva: "otro" }, null, { lleva: "ia" }] }).conversaciones.length === 0);
+ver("Agente: si la base responde otra cosa, no inventa nada", js(conversaciones(null)) === js({ activo: false, reactivable: false, conversaciones: [] }) && conversaciones({ activo: true, conversaciones: [{ contacto: "SV.1", lleva: "otro" }, null, { lleva: "ia" }] }).conversaciones.length === 0);
+const rea = { marca: "cafe", contacto: "SV.1", activa: true };
+ver("Agente: avisa que sabe devolver conversaciones, y desde cuándo", conversaciones({ reactivable: true }).reactivable === true && conversaciones({ reactivable: "si" }).reactivable === false && conversaciones({ conversaciones: [{ ...conv, reactivada: "2026-12-30T16:00:00Z" }] }).conversaciones[0].reactivada === "2026-12-30T16:00:00Z");
+ver("Agente: devuelve una conversación a la IA solo con los datos completos", js(reactivacion({ ...rea, accion: "x", politica_publicada: true })) === js(rea) && js(reactivacion({ ...rea, activa: false })) === js({ ...rea, activa: false }) && [{ ...rea, activa: "true" }, { ...rea, contacto: "" }, { ...rea, contacto: 5 }, { ...rea, contacto: "x".repeat(201) }, { ...rea, marca: "otra" }, {}, null].every((x) => reactivacion(x) === null));
 ver("Agente: no deja pasar otros ajustes", js(cambios({ encendido: false, politica_publicada: true, funcion_url: "https://x.test", umbral: 0.5, espera_segundos: 0, token_prueba: "x" }, act)) === js({ encendido: false }) && cambios({ politica_publicada: true }, act) === null && cambios({ funcion_url: "x" }, act) === null);
 ver("Agente: rechaza valores y tipos raros", [{ encendido: "true" }, { encendido: null }, { por_plantilla: [] }, { por_plantilla: null }, { por_plantilla: { "/otra": "sugerir" } }, { por_plantilla: { "/info": ["sugerir"] } }, {}, null].every((x) => cambios(x, act) === null));
 ver("Agente: cierra una sugerencia solo con un estado válido", js(cierre({ mensaje_id: "w1", estado: "usada", texto: "x" })) === js({ mensaje_id: "w1", estado: "usada" }) && ["enviada", "nueva", "", undefined].every((estado) => cierre({ mensaje_id: "w1", estado }) === null) && cierre({ estado: "usada" }) === null && cierre({ mensaje_id: "", estado: "usada" }) === null);

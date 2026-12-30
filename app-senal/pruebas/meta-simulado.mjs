@@ -1,6 +1,6 @@
 // Imita a Graph API para probar sin tocar cuentas reales. Aplica las reglas de la documentación v27.0.
 import http from "node:http";
-import { cambios, cierre, conversaciones, reglas, sugerencias } from "../nube/mensajes/agente.ts";   // las mismas reglas que corren en la nube
+import { cambios, cierre, conversaciones, reactivacion, reglas, sugerencias } from "../nube/mensajes/agente.ts";   // las mismas reglas que corren en la nube
 const PUERTO = Number(process.argv[2] ?? 8099);
 let n = 1000; const nuevo = () => String(++n);
 const C = new Map(), V = new Map(), F = new Map(), P = new Map(); let registro = [], fallas = [];
@@ -27,7 +27,7 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/_limpiar") { registro = []; fallas = []; return res.end("{}"); }
   if (u.pathname === "/_fallar") { fallas.push(JSON.parse(b.toString())); return res.end("{}"); }
   if (u.pathname === "/_llega") { llega(JSON.parse(b.toString())); return res.end("{}"); }
-  if (u.pathname.startsWith("/functions/v1/senal")) { const r = nube(req, JSON.parse(b.toString())); res.writeHead(r.status, { "Content-Type": "application/json" }); return res.end(JSON.stringify(r.cuerpo)); }
+  if (u.pathname.startsWith("/functions/v1/senal")) { const c = JSON.parse(b.toString()), e = fallas.findIndex((x) => x.ruta === c.accion && x.espera), t = e >= 0 ? fallas.splice(e, 1)[0].espera : 0, r = nube(req, c); if (t) await new Promise((l) => setTimeout(l, t)); res.writeHead(r.status, { "Content-Type": "application/json" }); return res.end(JSON.stringify(r.cuerpo)); }
   if (u.pathname.startsWith("/_foto/")) { res.setHeader("Content-Type", "image/jpeg"); return res.end(F.get(u.pathname.split("/")[2])?.bytes); }
   const r = await atender(req, u, b);
   res.writeHead(r.status, { "Content-Type": "application/json" }); res.end(JSON.stringify(r.cuerpo));
@@ -41,18 +41,23 @@ hilo("t_fb2", "messenger", { id: "P2", name: "Mario Cea" }, [["P2", "¿A qué ho
 hilo("t_fb3", "messenger", { id: "P3", name: "Ana Ruiz" }, [["P3", "Gracias", 60 * 24 * 9]]);
 hilo("t_ig1", "instagram", { id: "I1", username: "sofi.cafe" }, [["I1", "", 90, { attachments: { data: [{ image_data: { url: "https://ejemplo.test/a.jpg" } }] } }], ["I1", "Qué bonito lugar", 89]]);
 // El agente de respuestas, apagado como en la nube de verdad
-const A = { vieja: false, activo: false, conv: {}, encendido: false, houston_activo: true, politica_publicada: false, por_plantilla: {}, l: [{ mensaje_id: "wamid.1", accion: "sugerir", plantilla: "/precios", texto: "¡Hola, [nombre]! Tenemos *cuatro salas*. ¿Para qué día la necesitas?", razon: "Modo sugerir.", estado: "nueva" }] };
+const A = { vieja: false, activo: false, reactivable: true, conv: {}, encendido: false, houston_activo: true, politica_publicada: false, por_plantilla: {}, l: [{ mensaje_id: "wamid.1", accion: "sugerir", plantilla: "/precios", texto: "¡Hola, [nombre]! Tenemos *cuatro salas*. ¿Para qué día la necesitas?", razon: "Modo sugerir.", estado: "nueva" }] };
 function agente(c) {
   if (c.accion === "whatsapp_agente") return ok(reglas(A));
   if (c.accion === "whatsapp_agente_cambiar") { const d = cambios(c, A); if (!d) return { status: 400, cuerpo: { error: "Ese cambio no está permitido." } }; Object.assign(A, d); return ok(reglas(A)); }
-  if (c.accion === "whatsapp_conversaciones") return A.vieja ? { status: 400, cuerpo: { error: "Acción desconocida" } } : ok(conversaciones({ activo: A.activo, conversaciones: Object.values(A.conv) }));
+  if (c.accion === "whatsapp_conversaciones") return A.vieja ? { status: 400, cuerpo: { error: "Acción desconocida" } } : ok(conversaciones({ activo: A.activo, reactivable: A.reactivable, conversaciones: Object.values(A.conv) }));
+  if (c.accion === "whatsapp_reactivar_ia") {
+    const d = reactivacion(c), v = d && A.conv[d.contacto]; if (!v) return { status: 409, cuerpo: { error: "La nube no encontró esa conversación." } };
+    if (!d.activa) { A.conv[d.contacto] = v.antes ?? v; return ok({ ok: true, desde: null }); }
+    const desde = new Date().toISOString(); A.conv[d.contacto] = { ...v, lleva: "ia", motivo: null, escalo: null, razon: null, reactivada: desde, antes: v }; return ok({ ok: true, desde });
+  }
   if (c.accion === "whatsapp_sugerencias") return ok(sugerencias({ sugerencias: A.l.filter((x) => x.estado === "nueva") }));
   const d = cierre(c); if (!d) return { status: 400, cuerpo: { error: "La sugerencia llegó incompleta." } };
   const s = A.l.find((x) => x.mensaje_id === d.mensaje_id); if (s) s.estado = d.estado; return ok({ ok: true });
 }
 function llega(x) {
   if (x.conectado !== undefined) { W.conectado = x.conectado; return; }
-  if (x.lleva) { A.activo = x.activo ?? true; A.vieja = x.vieja ?? false; for (const l of [].concat(x.lleva)) A.conv[l.contacto] = { marca: "cafe", motivo: null, procesando: false, escalo: null, razon: null, envios: [], reserva: null, ...l }; return; }
+  if (x.lleva) { A.activo = x.activo ?? true; A.vieja = x.vieja ?? false; A.reactivable = x.reactivable ?? true; for (const l of [].concat(x.lleva)) A.conv[l.contacto] = { marca: "cafe", motivo: null, procesando: false, escalo: null, razon: null, envios: [], reserva: null, ...l }; return; }
   if (x.wa) { W.ms.push({ id: x.id, marca: "cafe", contacto: x.wa, telefono: null, nombre: null, autor: x.autor ?? "cliente", texto: x.texto, adjuntos: [], fecha: new Date(Date.now() - (x.hace ?? 0) * 1000).toISOString(), estado: null, envio: x.envio }); if (x.propuesta !== undefined) A.l.push({ mensaje_id: x.id, accion: x.accion ?? "sugerir", plantilla: x.plantilla ?? "", texto: x.propuesta, razon: x.razon ?? "", estado: "nueva" }); return; }
   const t = T.get(x.hilo); t.ms.push({ id: `${t.id}_m${t.ms.length}`, de: x.de ?? t.persona.id, texto: x.texto, cuando: hace(0) }); }
 const ultima = (t) => t.ms[t.ms.length - 1].cuando;
@@ -68,7 +73,7 @@ function nube(req, c) {
   if (c.accion === "whatsapp_conexion") return ok({ conectado: W.conectado, desde: W.conectado === false ? new Date(Date.now() - 300000).toISOString() : null, motivo: null });
   if (c.accion === "whatsapp_leer") return ok({ mensajes: W.ms, hasta: new Date(Date.now() - 120000).toISOString().replace("Z", "123+00:00"), mas: false });
   if (c.accion === "whatsapp_responder") { const id = "wamid." + nuevo(); W.ms.push({ id, marca: c.marca, contacto: c.contacto, telefono: null, nombre: null, autor: "app", texto: c.texto, adjuntos: c.imagen ? [{ clase: "imagen", referencia: "M" + id }] : [], fecha: new Date().toISOString(), estado: "entregado", envio: c.envio }); return ok({ id, estado: "enviado", ...(c.imagen ? { referencia: "M" + id } : {}) }); }
-  if (/^whatsapp_(agente|sugerencias|cerrar|conversaciones)/.test(c.accion)) return agente(c);
+  if (/^whatsapp_(agente|sugerencias|cerrar|conversaciones|reactivar)/.test(c.accion)) return agente(c);
   if (c.accion === "whatsapp_borrar") { W.ms = W.ms.filter((m) => m.contacto !== c.contacto); return ok({ borrados: 1 }); }
   return ok({ ok: true, hora: new Date().toISOString(), en_cola: 0, cuentas: [], trabajos: [] });
 }

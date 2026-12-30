@@ -108,6 +108,8 @@ import NaveCore
         ("mensajes-ia-responde", { m in atender(m); m.conversacion = "whatsapp:SV.5" }),
         ("mensajes-escalada", { m in atender(m); m.conversacion = "whatsapp:SV.6" }),
         ("mensajes-persona", { m in atender(m); m.conversacion = "whatsapp:SV.2" }),
+        ("mensajes-devuelta", { m in atender(m, devuelta: true); m.conversacion = "whatsapp:SV.2" }),
+        ("mensajes-devuelta-pendiente", { m in atender(m, devuelta: true); m.conversacion = "whatsapp:SV.1" }),
         ("mensajes-reserva", { m in atender(m); m.conversacion = "whatsapp:SV.7" }),
         ("mensajes-corte", { m in cortar(m); m.seccion = .mensajes; m.conversacion = "whatsapp:SV.1" }),
         ("ajustes-corte", { m in cortar(m); m.seccion = .ajustes; m.ajustes = .mensajes }),
@@ -178,7 +180,7 @@ import NaveCore
 
     static func sugerir(_ m: Mesa, _ s: Sugerencia) { let b = m.central.buzon; b.cargar(conversaciones(m.central.ahora())); b.cargar(.init(encendido: true), [s]); m.seccion = .mensajes; m.conversacion = "whatsapp:SV.1" }
     /// Una conversación en cada estado, con quién la lleva.
-    static func atender(_ m: Mesa) {
+    static func atender(_ m: Mesa, devuelta: Bool = false) {
         let b = m.central.buzon, h = m.central.ahora(), e = (0..<4).map { _ in UUID() }
         func hace(_ min: Double) -> Date { h.addingTimeInterval(-min * 60) }
         func conv(_ id: String, _ n: String, _ t: [(Mensaje.Autor, String, Double, UUID?)]) -> Conversacion {
@@ -194,7 +196,7 @@ import NaveCore
         let dia = Calendar.nave.date(bySettingHour: 10, minute: 0, second: 0, of: h.mas(4))!
         b.cargar(.init(encendido: true, modos: ["/info": .automatico]), [])
         b.cargar(atenciones: [
-            "whatsapp:SV.1": .init(ia: false, motivo: .respondio), "whatsapp:SV.2": .init(ia: false, motivo: .respondio),
+            "whatsapp:SV.1": .init(ia: devuelta, motivo: devuelta ? nil : .respondio, devuelta: devuelta ? h : nil), "whatsapp:SV.2": .init(ia: devuelta, motivo: devuelta ? nil : .respondio, devuelta: devuelta ? h : nil),
             "whatsapp:SV.4": .init(ia: true, envios: [e[0]]), "whatsapp:SV.5": .init(ia: true),
             "whatsapp:SV.6": .init(ia: false, motivo: .escalo, escalo: hace(13), razon: "Pidió hablar con una persona.", envios: [e[1], e[2]]),
             "whatsapp:SV.7": .init(ia: true, envios: [e[3]], reserva: .init(sala: "Atlantis", inicio: dia, fin: dia.addingTimeInterval(7200))),

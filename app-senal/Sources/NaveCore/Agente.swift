@@ -56,8 +56,9 @@ public struct Atencion: Equatable, Sendable {
     public var razon: String
     public var envios: Set<UUID>          // lo que la IA envió sola
     public var reserva: Reserva?
-    public init(ia: Bool, motivo: Motivo? = nil, escalo: Date? = nil, razon: String = "", envios: Set<UUID> = [], reserva: Reserva? = nil) {
-        self.ia = ia; self.motivo = motivo; self.escalo = escalo; self.razon = razon; self.envios = envios; self.reserva = reserva
+    public var devuelta: Date?            // cuándo se la devolvieron a la IA; solo contesta lo que llegue después
+    public init(ia: Bool, motivo: Motivo? = nil, escalo: Date? = nil, razon: String = "", envios: Set<UUID> = [], reserva: Reserva? = nil, devuelta: Date? = nil) {
+        self.devuelta = devuelta; self.ia = ia; self.motivo = motivo; self.escalo = escalo; self.razon = razon; self.envios = envios; self.reserva = reserva
     }
 }
 
@@ -71,17 +72,23 @@ public enum Turno: Equatable, Sendable {
 }
 
 extension Nube {
-    /// Si la IA contesta sola en este momento, y quién lleva cada conversación.
-    public func atenciones() async throws -> (activa: Bool, conversaciones: [String: Atencion]) {
+    /// Si la IA contesta sola en este momento, si la nube sabe devolverle conversaciones, y quién lleva cada una.
+    public func atenciones() async throws -> (activa: Bool, devolver: Bool, conversaciones: [String: Atencion]) {
         let r = try await llamar("whatsapp_conversaciones"); var a: [String: Atencion] = [:]
         for x in r["conversaciones"] as? [[String: Any]] ?? [] {
             guard let c = x["contacto"] as? String, let quien = x["lleva"] as? String else { continue }
             var v = Atencion(ia: quien == "ia", motivo: (x["motivo"] as? String).flatMap(Atencion.Motivo.init), escalo: Self.fecha(x["escalo"]), razon: x["razon"] as? String ?? "",
-                             envios: Set((x["envios"] as? [String] ?? []).compactMap(UUID.init)))
+                             envios: Set((x["envios"] as? [String] ?? []).compactMap(UUID.init)), devuelta: Self.fecha(x["reactivada"]))
             if let y = x["reserva"] as? [String: Any], let e = y["estado"] as? String, ["confirmada", "cancelada"].contains(e), let i = Self.fecha(y["inicio"]) { v.reserva = .init(hecha: e == "confirmada", sala: y["sala"] as? String, inicio: i, fin: Self.fecha(y["fin"])) }
             a["whatsapp:\(c)"] = v
         }
-        return (r["activo"] as? Bool ?? false, a)
+        return (r["activo"] as? Bool ?? false, r["reactivable"] as? Bool ?? false, a)
+    }
+    /// Le devuelve la conversación a la IA, o la deja como estaba. Entrega la hora desde la que la IA contesta.
+    public func devolverIA(_ m: Marca, contacto: String, _ si: Bool) async throws -> Date? {
+        let r = try await llamar("whatsapp_reactivar_ia", ["marca": m.rawValue, "contacto": contacto, "activa": si])
+        if si, Self.fecha(r["desde"]) == nil { throw ErrorNave("La nube no confirmó el cambio.", reintentable: true) }
+        return Self.fecha(r["desde"])
     }
     private func agente(_ r: [String: Any]) throws -> AgenteRespuestas {
         guard let si = r["encendido"] as? Bool else { throw ErrorNave("La nube no entregó los ajustes de las respuestas sugeridas.", reintentable: true) }

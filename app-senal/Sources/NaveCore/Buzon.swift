@@ -37,6 +37,10 @@ public final class Buzon {
     public private(set) var atenciones: [String: Atencion] = [:]
     /// Si la IA contesta sola en este momento. Nulo mientras no se sepa.
     public private(set) var iaActiva: Bool?
+    /// La nube ya sabe devolverle una conversación a la IA.
+    public private(set) var sabeDevolver = false
+    public private(set) var devolviendo: Set<String> = []
+    @ObservationIgnored private var cambiosIA = 0                     // una lectura que empezó antes de un cambio no lo pisa
     @ObservationIgnored private var proximasAtenciones = Date.distantPast
     @ObservationIgnored private var atencionesLeidas = Date.distantPast
     @ObservationIgnored private var cerradas: Set<String> = []
@@ -386,23 +390,40 @@ public final class Buzon {
         let t = central.ahora()
         guard forzar || proximasAtenciones <= t else { return }
         proximasAtenciones = t.addingTimeInterval(agente?.encendido == true ? (atento ? 15 : 60) : 300)
+        let v = cambiosIA
         do {
-            let r = try await central.nube().atenciones(); atencionesLeidas = central.ahora()
+            let r = try await central.nube().atenciones(); guard v == cambiosIA else { proximasAtenciones = .distantPast; return }
+            atencionesLeidas = central.ahora(); if r.devolver != sabeDevolver { sabeDevolver = r.devolver }
             if r.activa != iaActiva { iaActiva = r.activa }; if r.conversaciones != atenciones { atenciones = r.conversaciones }
         } catch {
             // Tras diez minutos sin noticias se deja de afirmar quién la lleva.
             if central.ahora().timeIntervalSince(atencionesLeidas) > 600 { olvidarAtenciones() }
         }
     }
-    private func olvidarAtenciones() { if iaActiva != nil { iaActiva = nil }; if !atenciones.isEmpty { atenciones = [:] } }
+    private func olvidarAtenciones() { if iaActiva != nil { iaActiva = nil }; if sabeDevolver { sabeDevolver = false }; if !atenciones.isEmpty { atenciones = [:] } }
     public func atencion(_ c: Conversacion) -> Atencion? { c.canal == .whatsapp ? atenciones[c.id] : nil }
     /// A quién le toca. Si la IA no contestó en tres minutos, el mensaje queda pendiente de una persona.
     public func turno(_ c: Conversacion) -> Turno {
         let a = atencion(c), lleva = iaActiva == true && a?.ia == true
         if let a, let e = a.escalo { return .escalada(e, a.razon) }
         guard c.sinResponder, let u = c.ultimo else { return lleva ? .ia : .persona }
+        if let d = a?.devuelta, u.fecha <= d { return .pendiente }      // llegó antes de devolvérsela: le toca a una persona
         let t = revisado[.whatsapp] ?? central.ahora()
         return lleva && enCaja[c.id] == nil && sugerencia(c) == nil && t.timeIntervalSince(u.fecha) < 180 ? .respondiendo : .pendiente
+    }
+    /// La lleva una persona y se le puede devolver a la IA.
+    public func puedeDevolver(_ c: Conversacion) -> Bool { iaActiva == true && sabeDevolver && atencion(c)?.ia == false }
+    /// Desde aquí la IA contesta lo que llegue. Lo que ya estaba sin responder sigue siendo de una persona.
+    public func devolverIA(_ c: Conversacion) async {
+        guard puedeDevolver(c), let antes = atencion(c), !devolviendo.contains(c.id) else { return }
+        if await cambiarIA(c, true, { d in Atencion(ia: true, envios: antes.envios, reserva: antes.reserva, devuelta: d) }) {
+            central.decir("La IA contesta desde el próximo mensaje.", deshacer: { [weak self] in Task { await self?.cambiarIA(c, false) { _ in antes } } })
+        }
+    }
+    @discardableResult private func cambiarIA(_ c: Conversacion, _ si: Bool, _ queda: (Date?) -> Atencion) async -> Bool {
+        devolviendo.insert(c.id); cambiosIA += 1; defer { devolviendo.remove(c.id); cambiosIA += 1; proximasAtenciones = .distantPast }
+        do { let d = try await central.nube().devolverIA(c.marca, contacto: c.remoto, si); atenciones[c.id] = queda(d); return true }
+        catch { central.decir("La conversación sigue como estaba. \(ErrorNave.de(error).mensaje)", error: true); return false }
     }
     /// El mensaje lo escribió y lo envió la IA, sin que nadie lo revisara.
     public func esDeIA(_ m: Mensaje, _ c: Conversacion) -> Bool { m.envio.map { atencion(c)?.envios.contains($0) == true } ?? false }
@@ -475,6 +496,6 @@ public final class Buzon {
     public func cargar(_ c: [Conversacion], instagramVacio v: [Marca: Bool?] = [:]) { conversaciones = c; instagramVacio = v; guardar() }
     public func cargar(cortes c: [Marca: ConexionWhatsApp]) { cortes = c }
     public func cargar(_ a: AgenteRespuestas?, _ s: [Sugerencia]) { agente = a; sugerencias = s; enCaja = [:]; cerradas = []; porCerrar = [:] }
-    public func cargar(atenciones a: [String: Atencion], activa: Bool?) { atenciones = a; iaActiva = activa }
+    public func cargar(atenciones a: [String: Atencion], activa: Bool?, devolver: Bool = true) { atenciones = a; iaActiva = activa; sabeDevolver = devolver }
     public func borrarTodo() { cargar(nil, []); olvidarAtenciones(); proximasAtenciones = .distantPast; conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; instagramVacio = [:]; consultaNegocio = [:]; cortes = [:]; proximaConexion = .distantPast; guardar() }
 }

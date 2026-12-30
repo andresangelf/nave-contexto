@@ -370,6 +370,27 @@ do {
     await lleva(["lleva": "ia", "reserva": ["estado": "apartada", "inicio": "2027-01-02T16:00:00+00:00"]]); ver("IA: un estado de reserva que no conoce no se muestra", b.atencion(chat()) != nil && b.atencion(chat())?.reserva == nil)
     await lleva(["lleva": "ia"], vieja: true); ver("IA: un fallo pasajero no borra lo que ya se sabía", b.atencion(chat())?.ia == true)
     await lleva(["lleva": "ia"]); await b.borrar("whatsapp:SV.9")
+    // Devolverle la conversación a la IA.
+    let dv = "nube/whatsapp_reactivar_ia"; func toca(_ t: Turno) -> Bool { b.turno(chat()) == t }
+    _ = await b.responder(id, "Listo, Carla."); await lleva(["lleva": "persona", "motivo": "respondio_persona", "envios": [suyo.uuidString.lowercased()]]); await limpiar(); central.toast = nil
+    let podia = b.puedeDevolver(chat()); await b.devolverIA(chat()); r = await registro()
+    ver("Devolver: la conversación pasa a la IA y lo dice", podia && toca(.ia) && b.atencion(chat())?.devuelta != nil && b.atencion(chat())?.motivo == nil && !b.puedeDevolver(chat()) && b.devolviendo.isEmpty && central.toast?.deshacer != nil && central.toast?.esError == false, b.turno(chat()))
+    ver("Devolver: la nube recibe cuál y nada más", opcion(r, dv, "marca") == "cafe" && opcion(r, dv, "contacto") == "SV.1" && opcion(r, dv, "activa") == "true" && cuenta(r, dv) == 1 && cuenta(r, "nube/whatsapp_responder") == 0, r.last as Any)
+    ver("Devolver: se sigue sabiendo qué escribió la IA antes", b.atencion(chat())?.envios == [suyo])
+    await b.latido(forzar: true); ver("Devolver: queda igual al volver a leer la nube", toca(.ia) && b.atencion(chat())?.devuelta != nil)
+    await escribe("wamid.64", "¿Y tienen parqueo?"); ver("Devolver: lo que llega después lo contesta la IA", toca(.respondiendo), b.turno(chat()))
+    central.toast?.deshacer?(); try? await Task.sleep(for: .milliseconds(200)); r = await registro(); ver("Devolver: deshacer la deja como estaba", opcion(r, dv, "activa") == "false" && b.atencion(chat())?.ia == false && b.atencion(chat())?.motivo == .respondio && toca(.pendiente), b.turno(chat()))
+    await b.latido(forzar: true); ver("Devolver: deshacer también vale al volver a leer", b.atencion(chat())?.motivo == .respondio && b.puedeDevolver(chat()))
+    await b.devolverIA(chat()); ver("Devolver: lo que estaba sin responder sigue pendiente de una persona", b.atencion(chat())?.ia == true && toca(.pendiente), b.turno(chat())); await b.latido(forzar: true); ver("Devolver: y sigue pendiente después de leer", toca(.pendiente))
+    await lleva(["lleva": "persona", "motivo": "escalo", "escalo": "2026-12-29T21:20:05+00:00", "razon": "Pide un descuento."]); await b.devolverIA(chat()); if case .escalada = b.turno(chat()) { ver("Devolver: quita el aviso de que necesita una persona", false) } else { ver("Devolver: quita el aviso de que necesita una persona", b.atencion(chat())?.escalo == nil && b.atencion(chat())?.razon == "") }
+    await lleva(["lleva": "persona", "motivo": "respondio_persona"]); await fallar(["ruta": "whatsapp_reactivar_ia", "status": 503, "mensaje": "corte"]); central.toast = nil; await b.devolverIA(chat())
+    ver("Devolver: si la nube falla, no cambia nada y avisa", b.atencion(chat())?.ia == false && b.atencion(chat())?.motivo == .respondio && central.toast?.esError == true && b.puedeDevolver(chat()), central.toast?.texto as Any)
+    await fallar(["ruta": "whatsapp_conversaciones", "espera": 400]); let lenta = Task { await b.latido(forzar: true) }; try? await Task.sleep(for: .milliseconds(150)); await b.devolverIA(chat()); let tras = b.atencion(chat())?.ia; await lenta.value
+    ver("Devolver: una lectura que venía en camino no lo revierte", tras == true && b.atencion(chat())?.ia == true)
+    await lleva(["lleva": "persona", "motivo": "respondio_persona"]); await limpiar(); let u1 = Task { await b.devolverIA(chat()) }, u2 = Task { await b.devolverIA(chat()) }; await u1.value; await u2.value; r = await registro(); ver("Devolver: dos clics cuentan como uno", cuenta(r, dv) == 1)
+    await lleva(["lleva": "persona", "motivo": "anterior"], activo: false); ver("Devolver: con la IA apagada no se ofrece", !b.puedeDevolver(chat()))
+    await llega(["lleva": ["contacto": "SV.1", "lleva": "persona", "motivo": "anterior"], "reactivable": false]); await b.latido(forzar: true); await limpiar(); await b.devolverIA(chat()); r = await registro(); ver("Devolver: con una nube sin actualizar no se ofrece ni se pide", b.iaActiva == true && !b.puedeDevolver(chat()) && cuenta(r, dv) == 0)
+    await lleva(["lleva": "ia"])
     b.borradores = [:]
     await limpiar(); await b.borrar(c.id); r = await registro()
     ver("WhatsApp: borrar también borra de la nube", opcion(r, "nube/whatsapp_borrar", "contacto") == "SV.1" && b.conversacion(c.id) == nil)
