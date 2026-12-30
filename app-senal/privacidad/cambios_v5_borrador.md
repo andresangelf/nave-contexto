@@ -1,4 +1,4 @@
-# Política de NAVE Señal, v5 (BORRADOR, sin publicar)
+# Política de NAVE Señal, v5: PUBLICADA el 30 dic 2026 (~16:25 UTC), aprobada por Ángel. HTML en sitio_v5/. La IA lee la conversación en curso, de las últimas 24 horas como máximo.
 
 Pedido de Ángel (30 dic): la IA lee todos los mensajes de la conversación en curso, nada con más de 24 horas.
 
