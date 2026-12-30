@@ -126,8 +126,8 @@ const cap=(ls,o)=>{const h=$(st,'hl');h.style.top=(o.y||312)+'px';h.style.fontSi
  U.push(t=>{const a=ls[0][0][1]-.1;h.style.visibility=t>a&&t<o.out+.6?'visible':'hidden';ws.forEach((w,k)=>{const u=E.x((t-w.t0+.08)/.62),z=E.io((t-o.out-k*.02)/.42);w.s.style.transform=`translateY(${mix(118,0,u)-z*125}%)`;if(w.i)w.i.style.transform=`scaleX(${E.io((t-w.t0+.14)/.42)}) scaleY(${1-z})`})})};
 const V=(ls,o)=>cap(ls.map(l=>l.map(([w,a,b])=>[w,a-S0,b])),{...o,out:o.out-S0});
 V([[['¿Necesitas',-.35]],[['una',.84],['sala?',1.08,1]]],{y:330,s:148,out:1.8});
-V([[['Así',2.1],['puedes',2.32]],[['reservarla',2.66],['en',3.14]],[['NAVE&nbsp;Café',3.24,1]]],{y:300,s:130,out:4.06});
-V([[['En',4.16],['tan',4.34],['solo',4.52]],[['cuatro',4.92],['pasos',5.34,1]]],{y:330,s:138,out:5.78});
+V([[['Así',2.1],['puedes',2.32]],[['reservarla',2.66],['en',3.14]],[['NAVE&nbsp;Café',3.24,1]]],{y:300,s:130,out:3.98});
+V([[['En',4.32],['tan',4.44],['solo',4.56]],[['cuatro',4.92],['pasos',5.34,1]]],{y:330,s:138,out:5.78});
 V([[['Sin',6.04],['llamadas.',6.2]],[['Sin',7.08],['crear',7.34],['cuenta.',7.56,1]]],{y:330,s:116,out:8.15});
 cap([[['Entra',6.75],['y',7.0],['dinos',7.1]],[['cuántos',7.25],['y',7.42],['cuándo',7.55,1]]],{out:13.55});
 cap([[['Mira',14.94],['las',15.18],['salas',15.3],['libres',15.62]],[['y',16.18],['el',16.28],['precio',16.42],['total',16.74,1]]],{c:C.ES,out:17.2});
