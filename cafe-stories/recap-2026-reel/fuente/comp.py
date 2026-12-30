@@ -14,7 +14,7 @@ VO={'L1':[2.0,3.28,5.50,5.76,6.68,7.76,9.14,10.55,11.32,13.65,14.64,15.88,17.34,
 c=None; END=0
 def setv(v):
     global c,END,SH
-    c=dict(zip(K,VO[v])); END=c['end']+2.9; SH=shots()
+    c=dict(zip(K,VO[v])); SH=shots(); END=SH_['fin']+5.0
 ss=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x)))
 eo=lambda x:1-(1-min(1,max(0,x)))**4
 ex=lambda x:1 if x>=1 else (0 if x<=0 else 1-2**(-10*x))
@@ -201,7 +201,7 @@ def s_esp(t,u,fi):
 def s_ent(t,u,fi):
     im=kb('6086',.48,.60-.05*u,1.12+.22*u,-.8+.8*u); return cap(im,t,[[('Y',c['ent'],0),('entraste',c['ent']+.1,0)],[('tú.',c['ent']+.72,1)]],100,1300,176,shade=.6)
 def s_plan(t,u,fi):
-    im=kb('46',.52+.05*u,.42,1.20+.06*u,.4); return cap(im,t,[[('Con',c['plan'],0),('un',c['plan']+.12,0)],[('plan.',c['plan']+.28,1)]],100,1330,160,shade=.6)
+    im=clip(US,4.35+(t-SH_['plan']),(40,760,480,853)); return cap(im,t,[[('Con',c['plan'],0),('un',c['plan']+.12,0)],[('plan.',c['plan']+.28,1)]],100,1330,160,shade=.6)
 def s_equi(t,u,fi):
     im=clip(US,11.2+(t-c['equi']+.2),(219,480,756,1344))if False else clip(US,8.05+(t-c['equi']+.2)*1.0,(170,712,676,1202)); return cap(im,t,[[('Con',c['equi'],0),('tu',c['equi']+.1,0)],[('equipo.',c['equi']+.22,1)]],100,1330,160,shade=.6)
 def s_sue(t,u,fi):
@@ -212,12 +212,12 @@ def s_sue(t,u,fi):
         if m.max()<.44 and y<760-.62*x: cv2.circle(l,(int(x*16+u*200),int(y*16)),int((1+2.2*b**4)*16),float(.4+.6*b)*(.7+.3*math.sin(t*9+i)),-1,cv2.LINE_AA,4)
     im=mix(im,CR,np.clip(l,0,1)*min(1,u*3)); return cap(im,t,[[('O',c['sue'],0),('únicamente',c['sue']+.1,0)],[('con',c['sue']+.9,0),('un',c['sue']+1.02,0)],[('sueño.',c['sue']+1.16,1)]],100,1220,142,shade=.55)
 def s_fue(t,u,fi):
-    k=int((t-SH_['fue'])/.27); T=[('40',.36,.42,1.45),('5701',.45,.5,1.1),('60',.5,.5,1.05),('6001',.30,.55,1.05),('BAR',0,0,0),('5731',.5,.5,1.12)][k%6]
+    k=int((t-SH_['fue'])/.27); T=[('6047',.45,.52,1.25),('5701',.45,.5,1.1),('60',.5,.5,1.05),('6001',.30,.55,1.05),('BAR',0,0,0),('5731',.5,.5,1.12)][k%6]
     im=clip(BI,16.0+(t-SH_['fue'])*.8,(1100,0,607,1080)) if T[0]=='BAR' else kb(T[0],T[1],T[2],T[3]+.04*((t-SH_['fue'])/.27%1))
     im=im*.80; 
     return cap(im,t,[[('Pero',c['fue'],0),('fuese',c['fue']+.13,0)],[('lo',c['fue']+.52,0),('que',c['fue']+.66,0)],[('fuese,',c['fue']+.84,1)]],100,760,176,shade=.4)
 def s_aqui(t,u,fi):
-    im=kb('40',.44,.40,1.28+.10*u,.5-.5*u); return cap(im,t,[[('aquí',c['aqui'],0)],[('encontraste',c['aqui']+.3,1)]],100,1330,150,shade=.6)
+    im=kb('hangar',.40+.03*u,.50,1.04+.12*u,.5-.5*u)*1.1; return cap(im,t,[[('aquí',c['aqui'],0)],[('encontraste',c['aqui']+.3,1)]],100,1330,150,shade=.6)
 def s_seg(t,u,fi):
     im=kb('6001',.42+.05*u,.52,1.04+.05*u); return cap(im,t,[[('y',c['seg'],0),('seguirás',c['seg']+.14,0)],[('encontrando',c['seg']+.78,1)]],100,1330,150,shade=.6)
 def s_cond(t,u,fi):
@@ -254,7 +254,7 @@ def s_tec(t,u,fi):
     return cap(im,t,[[('para',c['cons'],0),('construirlo.',c['cons']+.22,0)]],100,1500,122)
 def s_mon(t,u,fi):
     d=(c['desp']-.05-SH_['mon'])/7; k=min(6,int((t-SH_['mon'])/d)); v=((t-SH_['mon'])/d)%1
-    T=[('6086',.48,.58,1.3),('5731',.5,.52,1.2),('60',.52,.5,1.1),('SALA',),('40',.42,.36,1.5),('6047',.45,.55,1.5),('31',.6,.45,1.25)][k]
+    T=[('6086',.48,.58,1.3),('5731',.5,.52,1.2),('60',.52,.5,1.1),('SALA',),('hangar-2',.52,.55,1.1),('6047',.45,.55,1.5),('31',.6,.45,1.25)][k]
     im=clip(US,12.4+v*d,(330,712,676,1202)) if T[0]=='SALA' else kb(T[0],T[1],T[2],T[3]*(1+.10*v),(1-v)*(1.5 if k%2 else -1.5))
     im=im*(1.0+.5*max(0,1-v*4)); return cap(im,t,[[('Esto',c['esto'],0),('fue',c['esto']+.2,0)],[('tan',c['esto']+.44,0),('solo',c['esto']+.74,0)]],100,1300,164,shade=.6)
 def s_des(t,u,fi):
@@ -270,7 +270,12 @@ def s_27(t,u,fi):
 def s_orb(t,u,fi):
     im=sc3('D',(t-SH_['orb'])/(SH_['fin']-SH_['orb'])*99)*1.32
     im=mono(im,t,'NAVE CAFÉ TE DESEA',0,1325,34,CR,1 if t<c['no']-.12 else 0,c['nave']+.05,'c'); im=cap(im,t,[[('un',c['feliz']-.16,0),('feliz',c['feliz'],0)],[('año',c['feliz']+.46,0),('nuevo.',c['feliz']+.72,1)]],100,1400,150,c['no']-.15,align='c')
-    return cap(im,t,[[('¡No',c['no'],0),('te',c['no']+.16,0),('pierdas',c['no']+.32,0)],[('la',c['no']+.68,0),('órbita!',c['orb'],1)]],100,1390,146,align='c',shade=.45)
+    im=cap(im,t,[[('¡No',c['no'],0),('te',c['no']+.16,0),('pierdas',c['no']+.32,0)],[('la',c['no']+.68,0),('órbita!',c['orb'],1)]],100,1390,146,c['end']+.75,align='c',shade=.45)
+    q=float(np.clip((t-(SH_['fin']-1.9))/1.85,0,1))   # amanece desde el horizonte hasta la tarjeta crema
+    if q<=0: return im
+    Y,X=np.mgrid[0:H,0:W].astype(np.float32); d=np.hypot((X-W*.62)*.8,Y-1130)/1500; e=q**2.1*1.45
+    a=np.clip((e-d)/.55,0,1); a=(a*a*(3-2*a))[...,None]; h=np.clip((e+.30*min(1,q*3)-d)/.75,0,1)[...,None]**2
+    im=im*(1+.8*h)+np.float32([1,.46,.14])*h*.55*(1-a); return np.clip(im,0,1.3)*(1-a)+CR*a
 @functools.lru_cache(1)
 def logo():
     p='/tmp/logo_cafe.png'; return np.asarray(Image.open(p).convert('RGBA'),np.float32)/255
@@ -281,7 +286,7 @@ def s_fin(t,u,fi):
     m=np.zeros((H,W),np.uint8); cv2.ellipse(m,(W//2,860),(455,190),0,0,360,255,-1); m=cv2.GaussianBlur(m,(0,0),1)[...,None].astype(np.float32)/255; im=im*(1-m)+CR*m
     im[y:y+h,x:x+w]=im[y:y+h,x:x+w]*(1-a)+q[...,:3]*a
     im=mono(im,t,'NOS VEMOS EL 2 DE ENERO, 7:00 A. M.',0,1330,27,ES,1,SH_['fin']+.35,'c',ls=.08); return mono(im,t,'#242, PASAJE LOS PINOS, COLONIA ESCALÓN',0,1390,22,ES,.75,SH_['fin']+.6,'c',ls=.06)
-SH_={}; BAR=240/112; HIT=(36.52-11*BAR,36.52)
+SH_={}; BAR=(36.52-12.95)/9; HIT=(12.95,36.52)   # música a 91,6 PPM
 def shots():
     k=c; L=[('cont',0,s_cont),('punt',k['pero']-.18,s_punt),('v23',k['v23']-.42,s_23),('hou',k['hou']-.55,s_hou),('ign',k['ocho']-1.0,s_ign),('lis',k['abri']-.10,s_lis),('esp',k['prog']-.28,s_esp),('ent',k['ent']-.25,s_ent),('plan',k['plan']-.22,s_plan),('equi',k['equi']-.2,s_equi),('sue',k['sue']-.2,s_sue),('fue',k['fue']-.12,s_fue),('aqui',k['aqui']-.12,s_aqui),('seg',k['seg']-.12,s_seg),('cond',k['cond']-.12,s_cond),('esp2',k['taza']-.35,s_esp2),('taza',k['taza']+.42,s_taza),('tec',k['tec']-.18,s_tec),('mon',k['esto']-.25,s_mon),('des',k['desp']-.12,s_des),('v27',k['estas']-.15,s_27),('orb',k['nave']-.35,s_orb),('fin',HIT[1]+4*BAR,s_fin)]
     SH_.clear(); SH_.update({a:b for a,b,_ in L}); return L

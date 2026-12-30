@@ -1,4 +1,4 @@
-# Mezcla: voz, música (Helios Ignites, 112 BPM) cortada a compás y efectos
+# Mezcla: voz, música (Bring Them Home, de Hampus Naeselius, 90 PPM en sol mayor) y efectos
 import numpy as np,subprocess,json,sys
 from scipy.signal import butter,sosfilt,sosfiltfilt
 import comp as C
@@ -14,15 +14,18 @@ def add(bus,x,t,g=0,fi=0,fo=0,pan=0):
     n=min(len(x),N-i); 
     if n>0: bus[i:i+n]+=x[:n]*db(g)*np.array([1-max(0,pan),1+min(0,pan)])
 z=lambda:np.zeros((N,2),np.float32)
-M,S,V=z(),z(),z(); m=ld('music.mp3'); cut=lambda x,a,b:x[int(a*SR):int(b*SR)]
-h1,h2=C.HIT; B=C.BAR; m1=8*B; m2=28*B; e=.02
-# golpe exacto de cada entrada: máximo de subida cerca del compás
+M,S,V=z(),z(),z(); cut=lambda x,a,b:x[int(a*SR):int(b*SR)]
+h1,h2=C.HIT; B=C.BAR; R=(8/3)/B
+def ldm(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',A+f,'-af',f'rubberband=tempo={R:.6f}:transients=smooth:pitchq=quality','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).copy()
+m=ldm('bth.mp3')
+# 1) del segundo 24 al 61 de la pista, seguido: piano y cuerdas, y el tema entra en la ignición
+# 2) los cuatro últimos compases y el acorde final de verdad, que cae con el logo y se apaga solo
 def onset(t):
     y=np.abs(cut(m,t-.25,t+.25)).max(1); w=int(.004*SR); q=np.array([y[i:i+w].max() for i in range(0,len(y)-w,w)]); d=np.diff(np.log(q+1e-3)); d=np.convolve(d,np.ones(4),'same'); return t-.25+(np.argmax(d)+1)*w/SR
-o1=onset(m1); o2=m2; print('entradas',m1,o1,m2,o2)
-add(M,cut(m,0,6.4),0,6,0,3.2); add(M,cut(m,o1-h1+3.6,o1-.03),3.6,17,2.6,.05)
-add(M,cut(m,o1-.03,o1+(h2-h1)-B/4),h1-.03,0,.01,.18)
-add(M,cut(m,o2-.03,o2+4*B),h2-.03,1.5,.01,.08); add(M,cut(m,45*B-.02,45*B+4.2),h2+4*B-.02,3,.02,2.4)
+s1=37.333/R; s2=133.333/R; o1,o2,o3=[onset(x/R) for x in(37.333,133.333,144.0)]; print('tempo',R,'golpes',s1,o1,s2,o2,144/R,o3)
+F=C.SH_['fin']
+add(M,cut(m,s1-h1,s1+(h2-h1)+.03),0,3.0,.25,.10)
+add(M,cut(m,s2-.05,s2+(END-h2)),h2-.05,2.0,.03,2.6)
 # cresta inversa antes de cada entrada
 boom,wh,rk,neon,proj,sc,es=[ld(x+'.mp3') for x in('boom','whoosh','rock','neon','proj','scis','espr')]
 pk=lambda x:np.argmax(np.abs(x).max(1))/SR
@@ -68,9 +71,9 @@ add(V,(v[:,None]+wet).astype(np.float32),0)
 # la música se aparta de la voz
 e=np.abs(V).max(1); a=np.zeros(N,np.float32); s=sosfiltfilt(butter(1,2.2,fs=SR,output='sos'),(e>db(-34)).astype(np.float32)).clip(0,1); s=np.clip(s*1.5,0,1)
 duck=(10**(-7.5*s/20))[:,None]; mid=sosfiltfilt(butter(2,[350,4500],'band',fs=SR,output='sos'),M,axis=0)*(s[:,None]*.30)
-X=V+(M-mid)*duck*db(-4)+S*(10**(-2.5*s/20))[:,None]
-f=int(.6*SR); X[-f:]*=np.linspace(1,0,f)[:,None]
-for n,b in(('voz',V),('musica',M*duck*db(-4)),('sfx',S)): 
+X=V+(M-mid)*duck*db(-2)+S*(10**(-2.5*s/20))[:,None]
+f=int(.25*SR); X[-f:]*=np.linspace(1,0,f)[:,None]
+for n,b in(('voz',V),('musica',M*duck*db(-2)),('sfx',S)): 
     print(n,[round(20*np.log10(np.sqrt((b[int(i*SR):int((i+3)*SR)]**2).mean())+1e-6)) for i in range(0,int(END),3)])
 X.astype(np.float32).tofile('/tmp/x.f32')
 io=['ffmpeg','-hide_banner','-y','-f','f32le','-ar','48000','-ac','2','-i','/tmp/x.f32']
