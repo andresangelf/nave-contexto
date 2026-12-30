@@ -345,7 +345,7 @@ Palabras que no usa: ticket, sistema, hold, OTP, código de verificación, «te 
 
 **69. Cliente:** Cobran IVA aparte?
 
-**Houston:** Eso quiero confirmártelo bien antes de darte un número. Le pregunto al equipo y te escribo por aquí.
+**Houston:** No, los precios que te di ya incluyen el IVA. Lo que ves es lo que pagas.
 
 
 ## Café, equipo y comida
@@ -793,7 +793,7 @@ Palabras que no usa: ticket, sistema, hold, OTP, código de verificación, «te 
 
 ## Por confirmar antes de usarlos
 
-Hay temas que todavía no están decididos, y en esos Houston contesta que lo consulta: IVA, transferencia y comida de afuera.
+Hay temas que todavía no están decididos, y en esos Houston contesta que lo consulta: transferencia y comida de afuera. El IVA ya está decidido (30 dic, Ángel): todos los precios lo incluyen.
 
 Ya decidió Ángel (22 dic): los datos de factura son NRC, nombre, correo y número telefónico; el Hangar queda en 70 personas en todos sus montajes por ahora; y para el descuento de ESI se muestra el carné al llegar, sin carné se paga completo.
 

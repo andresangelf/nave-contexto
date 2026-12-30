@@ -15,7 +15,7 @@ Con eso te confirmamos qué salas están disponibles.
 
 ## /precios · Salas y precios
 
-Estas son nuestras salas y su precio por hora:
+Estas son nuestras salas y su precio por hora (IVA incluido):
 
 • *Eagle*: hasta 10 personas, $25
 • *Voyager*: hasta 10 personas, $20
@@ -152,7 +152,7 @@ Para tomarte un café no necesitas reservar. ¿Te compartimos la ubicación o pr
 
 ¡Con gusto te contamos todo!
 
-*Salas por hora*
+*Salas por hora (IVA incluido)*
 • Hasta 6 personas: Atlantis, Artemis y Founders Room, $15
 • Hasta 10 personas: Voyager $20, Eagle $25 y Garage $30
 
