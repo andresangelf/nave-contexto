@@ -45,6 +45,7 @@ svg{position:absolute;left:0;top:0;overflow:visible}
 .bk svg,.row svg,.np svg,.chip svg{position:static}
 .row{position:absolute;left:80px;width:920px;height:196px;border-radius:20px;display:flex;align-items:center;padding:0 48px;gap:36px;font-size:66px;font-weight:620;letter-spacing:-.035em;white-space:nowrap}
 .np{position:absolute;left:0;top:0;width:860px;height:300px;margin:-150px 0 0 -430px;border-radius:24px;background:#E55C41;color:#FFF5EE;display:flex;align-items:center;justify-content:center;gap:40px;box-shadow:0 40px 70px -24px rgba(0,10,16,.6)}
+.yr{display:flex;font-size:372px;font-weight:640;letter-spacing:-.06em;line-height:1}.yr s{text-decoration:none;display:block;height:1.12em;clip-path:inset(0 -.1em)}.yr s i{display:block;font-style:normal;height:1.12em;line-height:1.12}
 .chip{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;display:flex;align-items:center;font-weight:620;letter-spacing:-.035em}
 </style></head><body><div id="st" ></div>
 <script>
@@ -65,9 +66,9 @@ const orbit=(p,col,cx,cy,rx,ry,rot,sp,ph,t0=0,t1=99)=>{const s=$(p,'');s.innerHT
 orbit(b1,C.AC,540,1010,760,300,-16,.5,0,-.6);orbit(b1,C.AC,540,1010,900,420,-16,-.32,2,-.4);
 // === gancho: una foto que se parte en dos caminos ===
 const hk=$(st,'ly');hk.style.perspective='2000px';const hw=$(hk,'ab');hw.style.transformStyle='preserve-3d';
-const HF=[0,1].map(i=>{const h=$(hw,'hf');h.style.left=(i?0:-460)+'px';h.style.top='-360px';const f=$(h,'');f.innerHTML=`<div class="ph0" style="position:absolute;left:${i?-460:0}px;top:0;width:920px;height:720px;background:url(/img/Voyager_web_1_portada_editada.jpg) center/cover"></div>`;const b=$(h,'bk');b.style.background=i?C.CR:C.IG;b.style.color=i?C.ES:C.CR;b.innerHTML=(i?MSG(190,C.IG,8):WEB(190,C.CR,8))+`<div style="margin-top:44px">${i?'Por<br>WhatsApp':'En la<br>web'}</div>`;return{h,f,p:f.querySelector('.ph0')}});
-U.push(t=>{hk.style.visibility=t<5.4?'visible':'hidden';const a=E.x((t+.35)/.9),sp=E.io((t-2.12)/.6);hw.style.transform=`translate(540px,${1062+Math.sin(t*1.2)*5}px) scale(${mix(.7,1,a)}) rotateX(${mix(14,0,a)}deg) rotateZ(${mix(-6,mix(-2.5,0,sp),a)}deg)`;
- HF.forEach((o,i)=>{const d=i?1:-1,u=E.io((t-2.62-i*.16)/.85),g=16*sp;o.h.style.transform=`translate3d(${d*g}px,0,${Math.sin(Math.PI*u)*160}px) rotateY(${d*180*u}deg)`;o.f.style.borderRadius=i?`${18*sp}px 18px 18px ${18*sp}px`:`18px ${18*sp}px ${18*sp}px 18px`;o.p.style.transform=`scale(${1.04+t*.012})`;o.p.style.transformOrigin=i?'50% 50%':'50% 50%'})});
+const HF=[0,1].map(i=>{const h=$(hw,'hf');h.style.left=(i?0:-460)+'px';h.style.top='-360px';const f=$(h,'');f.innerHTML=`<div class="ph0" style="position:absolute;left:${i?-460:0}px;top:0;width:920px;height:720px;background:url(/img/Voyager_web_1_portada_editada.jpg) center/cover"></div>`;const b=$(h,'bk');b.style.background=i?C.CR:C.IG;b.style.color=i?C.ES:C.CR;b.innerHTML=`<div class="yr">${i?'<s><i>2</i></s><s><i>6</i><i style="color:'+C.IG+'">7</i></s>':'<s><i>2</i></s><s><i>0</i></s>'}</div>`;return{h,f,p:f.querySelector('.ph0')}});const rl=[...HF[1].h.querySelectorAll('.yr s:last-child i')];U.push(t=>{const u=E.s((t-2.8)/.75);rl.forEach(e=>e.style.transform=`translateY(${-100*u}%)`)});
+U.push(t=>{hk.style.visibility=t<5.4?'visible':'hidden';const a=E.x((t+.35)/.9),sp=E.io((t-1.3)/.6);hw.style.transform=`translate(540px,${1062+Math.sin(t*1.2)*5}px) scale(${mix(.7,1,a)}) rotateX(${mix(14,0,a)}deg) rotateZ(${mix(-6,mix(-2.5,0,sp),a)}deg)`;
+ HF.forEach((o,i)=>{const d=i?1:-1,u=E.io((t-1.72-i*.14)/.8),g=16*sp;o.h.style.transform=`translate3d(${d*g}px,0,${Math.sin(Math.PI*u)*160}px) rotateY(${d*180*u}deg)`;o.f.style.borderRadius=i?`${18*sp}px 18px 18px ${18*sp}px`:`18px ${18*sp}px ${18*sp}px 18px`;o.p.style.transform=`scale(${1.04+t*.012})`;o.p.style.transformOrigin=i?'50% 50%':'50% 50%'})});
 // === fondos ===
 const b2=bg(C.CR,C.ES,.13),b3=bg(C.IG,C.CR,.28),b4=bg(C.ES,C.CR,.16);
 orbit(b2,C.AC,540,1230,760,250,14,.5,1);orbit(b3,C.CR,540,1100,780,270,-16,.6,1,12.3);orbit(b4,C.AC,540,1230,760,250,-16,.5,3);
@@ -119,6 +120,8 @@ const ut='cafe.nave.company';const uc=$(st,'chip');uc.style.cssText+=`font-size:
 U.push(t=>{const n=Math.round(ut.length*cl((t-4.75)/1.7)),z=E.io((t-6.5)/.55),o=E.io((t-14.85)/.4);uc.style.visibility=t>4.6&&t<15.3?'visible':'hidden';uc.style.transform=`translate(${mix(31,80,z)}px,${mix(352,262,z)-o*360}px) scale(${mix(1,.36,z)})`;const [g,x,b]=uc.children;g.style.opacity=z;x.textContent=ut.slice(0,n);x.style.color=z>.35?C.CR:C.ES;b.style.opacity=(t*2.2%1)<.6&&t<6.6?1:0;b.style.display=t<6.62?'block':'none'});
 const wc=$(st,'chip',MSG(40,C.CR,12)+'<span style="margin-left:14px">WhatsApp 2501 5032</span>');wc.style.cssText+=`font-size:35px;background:${C.IG};color:${C.CR};padding:10px 24px 12px 18px;border-radius:12px`;
 U.push(t=>{const a=E.x((t-18.42)/.5),o=E.io((t-28.2)/.35);wc.style.visibility=t>18.42&&t<28.6?'visible':'hidden';wc.style.opacity=E.l((t-18.42)/.12);wc.style.transform=`translate(80px,${mix(212,262,a)-o*360}px)`});
+const yc=$(st,'chip','Reserva para 2027');yc.style.cssText+=`font-size:35px;background:${C.AM};color:${C.ES};padding:10px 22px 12px;border-radius:12px;left:auto;right:80px;transform-origin:100% 0`;
+U.push(t=>{const g=t<17,t0=g?6.95:18.55,t1=g?14.85:28.2,a=E.x((t-t0)/.5),o=E.io((t-t1)/.35);yc.style.visibility=t>t0&&t<t1+.4?'visible':'hidden';yc.style.opacity=E.l((t-t0)/.12);yc.style.transform=`translateY(${mix(212,262,a)-o*360}px)`});
 // === cierre ===
 const L5=$(st,'ly');L5.style.background=C.CR;const d5=$(L5,'dots');d5.style.backgroundImage=`radial-gradient(circle,${C.ES} 2.6px,transparent 3.3px)`;d5.style.opacity=.13;U.push(t=>d5.style.transform=`translate(${(t*7)%54}px,${-(t*11)%54}px)`);
 wipe(L5,28.1,800,1200,.8,C.IG);orbit(L5,C.AC,540,1285,640,210,-14,.55,1,30.3);orbit(L5,C.AC,540,1285,790,300,-14,-.35,3,30.5);
@@ -130,8 +133,9 @@ U.push(t=>{lg.style.clipPath=`inset(-10% ${mix(100,-2,E.io((t-30.45)/.9))}% -10%
 const cap=(ls,o)=>{const h=$(st,'hl');h.style.top=(o.y||312)+'px';h.style.fontSize=(o.s||90)+'px';h.style.color=o.c||C.CR;if(o.x)h.style.left=o.x+'px';const ws=[];ls.forEach(l=>{const L=$(h,'ln');l.forEach(([w,t0,b])=>{const W=$(L,'w'+(b?' b':''));let i;if(b){i=$(W,'','','i');i.style.background=o.b||C.IG}const s=$(W,'',w,'span');if(b)s.style.color=o.bc||C.CR;ws.push({t0,s,i})})});
  U.push(t=>{const a=ls[0][0][1]-.1;h.style.visibility=t>a&&t<o.out+.6?'visible':'hidden';ws.forEach((w,k)=>{const u=E.x((t-w.t0+.08)/.62),z=E.io((t-o.out-k*.02)/.42);w.s.style.transform=`translateY(${mix(118,0,u)-z*125}%)`;if(w.i)w.i.style.transform=`scaleX(${E.io((t-w.t0+.14)/.42)}) scaleY(${1-z})`})})};
 
-cap([[['¿Necesitas',-.35]],[['una',.98],['sala?',1.18,1]]],{y:290,s:140,out:2.0});
-cap([[['Resérvala',2.3]],[['como',2.86],['prefieras',3.1,1]]],{y:300,s:122,out:4.1});
+const ENE=location.search.includes('enero');
+cap([[['Ya',-.35],['puedes',-.2]],[['reservar',.8],['tu sala',1.32,1]]],{y:290,s:122,out:1.74});
+cap([[['para',2.12],[ENE?'este':'el',ENE?2.28:2.22]],[[ENE?'nuevo año':'próximo año',ENE?2.52:2.34,1]]],{y:290,s:136,out:4.1});
 const h2={y:350,s:86};
 cap([[['Mira',6.72],['las',6.88],['salas',7.02],['libres,',7.32]],[['con',7.96],['fotos',8.12],['y',8.6],['precio',8.76],['total',9.14,1]]],{...h2,c:C.ES,out:10.12});
 cap([[['Elige',10.4],['la',10.68],['tuya',10.8]],[['y',11.36],['confirma',11.5,1]]],{...h2,c:C.ES,out:12.0});
@@ -142,7 +146,8 @@ cap([[['Dinos',18.4],['qué',18.72],['día,',18.86]],[['a',19.38],['qué',19.5],
 cap([[['Elige',21.9],['tu',22.2],['sala',22.36]],[['y',23.5],['danos',23.62],['tus',23.98],['datos',24.14,1]]],{...h2,out:24.95});
 cap([[['Confirma',25.3]],[['con',25.9],['un',26.14],['sí',26.44,1]]],{...h2,out:28.1});
 cap([[['En',28.52],['la',28.62],['web',28.74]],[['o',29.22],['por',29.36],['WhatsApp',29.54,1]]],{c:C.ES,y:300,s:112,out:30.35});
-cap([[['Tu',30.72],['sala',30.86]],[['te',31.28],['espera.',31.5,1]]],{c:C.ES,y:300,s:112,out:99});
+cap([[['Empieza',30.5],['el',31.08],['año',31.24]],[['con',31.5],['tu',31.75],['sala lista',31.92,1]]],{c:C.ES,y:300,s:112,out:99});
+const nt=$(L5,'','Reserva con hasta 60 días de anticipación');nt.style.cssText=`position:absolute;left:80px;top:1092px;font:500 34px Lenia;letter-spacing:-.02em;white-space:nowrap;color:${C.ES}`;U.push(t=>{nt.style.clipPath=`inset(-10% ${mix(100,-2,E.io((t-30.0)/.7))}% -10% 0)`});
 // === dedo ===
 const rip=$(st,'rip'),tap=$(st,'tap');const TP=[{t:10.95,p:()=>[pTar[0],312,96]},{t:11.98,p:()=>[pCon,175,349]}];
 const PP=(k,t)=>{const [o,x,y]=TP[k].p();const a=o.at(t);return[a.x+x*a.s,a.y+y*a.s]};

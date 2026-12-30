@@ -1,4 +1,5 @@
-import numpy as np,subprocess,json
+import numpy as np,subprocess,json,sys
+ENE='enero' in sys.argv;OUT='mezcla_story'+('_enero' if ENE else '')+'.wav'
 from scipy.signal import butter,sosfilt,sosfiltfilt,fftconvolve
 SR=48000;DUR=33.5;N=int(DUR*SR);A='/tmp/au/';B=60/110*4;r=np.random.default_rng(3)
 def ld(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',A+f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).copy()
@@ -39,7 +40,7 @@ def tick(f=2400,d=.02):
     n=int(d*3*SR);t=np.arange(n)/SR;return (np.sin(2*np.pi*f*t)*.5+r.standard_normal(n)*.35)*np.exp(-t/d*3)
 def sub(d=.7,f0=95,f1=42):
     n=int(d*SR);t=np.arange(n)/SR;f=f1+(f0-f1)*np.exp(-t*14);return np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*5.5)
-at('light',.12,-15);at('hit',1.2,-14);at('light',2.4,-16);at('bub',2.95,-14,-.3);at('bub',3.12,-13,.3,1.12);at('hit',3.42,-12)
+at('light',.12,-15);at('hit',1.4,-15);at('light',1.7,-15);at('bub',2.1,-15,-.3);at('bub',2.24,-14,.3,1.12);at('sel',2.86,-11);at('hit',3.0,-9);at('glass',3.05,-15,.2)
 at('light',4.35,-14);at('hit',4.75,-9);add(S,sub(),2*B,-9)
 u='cafe.nave.company'
 for i in range(len(u)):add(S,tick(r.uniform(1900,2700)),4.75+(i+.5)/len(u)*1.7,-27+r.uniform(-2,1),pan=r.uniform(-.2,.2))
@@ -56,12 +57,17 @@ at('sel',26.47,-9);at('bub',26.5,-9,.2,1.35);at('glass',27.1,-13);at('pos',27.1,
 at('light',28.3,-13);at('hit',28.5,-10);at('light',28.75,-18,-.2);at('light',29.55,-18,.2)
 at('light',30.6,-16);at('glass',31.5,-18)
 # voz: Luisa, versión pausada, con aire entre frases
-v=ld('s1.mp3').mean(1);v=sosfilt(butter(2,75,'high',fs=SR,output='sos'),v);v=v+sosfilt(butter(2,[2500,6500],'band',fs=SR,output='sos'),v)*.2
-e=np.sqrt(sosfiltfilt(butter(2,12,fs=SR,output='sos'),v**2).clip(1e-9));th=db(-22);v=v*np.where(e>th,(th/e)**.45,1)*db(5)
-seg=[(.1,1.7,.1),(1.7,3.65,.3),(3.65,9.2,.65),(9.2,12.65,.9),(12.65,14.15,1.25),(14.15,16.5,1.2),(16.5,19.72,1.5),(19.72,20.99,1.9),(20.99,22.18,2.5),(22.18,24.0,3.0),(24.0,26.0,4.25),(26.0,27.59,4.55)]
+def voz(x):
+    v=sosfilt(butter(2,75,'high',fs=SR,output='sos'),x);v=v+sosfilt(butter(2,[2500,6500],'band',fs=SR,output='sos'),v)*.2
+    e=np.sqrt(sosfiltfilt(butter(2,12,fs=SR,output='sos'),v**2).clip(1e-9));th=db(-22);return v*np.where(e>th,(th/e)**.45,1)*db(5)
+k=.94;subprocess.run(['ffmpeg','-v','error','-y','-i',A+'s2.mp3','-af',f'atempo={k}','-ar',str(SR),A+'s2l.wav'])
+v1=voz(ld('s1.mp3').mean(1));v2=voz(ld('s2l.wav').mean(1)*db(-.7))
+# (toma, desde, hasta, entra en): s1 = voz de la v1, s2 = frases nuevas, un poco más pausadas
+ini=[(v2,11.05/k,12.75/k,.25),(v2,12.75/k,14.08/k,2.07)] if ENE else [(v2,0,1.47/k,.32),(v2,1.47/k,2.99/k,2.03)]
+seg=ini+[(v1,a,b,a+o) for a,b,o in[(3.65,9.2,.65),(9.2,12.65,.9),(12.65,14.15,1.25),(14.15,16.5,1.2),(16.5,19.72,1.5),(19.72,20.99,1.9),(20.99,22.18,2.5),(22.18,24.0,3.0),(24.0,26.0,4.25)]]+[(v2,8.5/k,10.95/k,30.45)]
 D=np.zeros(N,np.float32)
-for a,b,o in seg:
-    y=v[int(a*SR):int(b*SR)].copy();n=int(.02*SR);y[:n]*=np.linspace(0,1,n);y[-n:]*=np.linspace(1,0,n);i=int((a+o)*SR);D[i:i+len(y)]+=y
+for v,a,b,o in seg:
+    y=v[int(a*SR):int(b*SR)].copy();n=int(.02*SR);y[:n]*=np.linspace(0,1,n);y[-n:]*=np.linspace(1,0,n);i=int(o*SR);D[i:i+len(y)]+=y
 ir=r.standard_normal((int(.4*SR),2))*np.exp(-np.arange(int(.4*SR))/SR*14)[:,None];ir=sosfilt(butter(2,[300,4200],'band',fs=SR,output='sos'),ir,axis=0)
 wet=np.stack([fftconvolve(D,ir[:,i])[:N] for i in(0,1)],1);wet*=np.sqrt((D**2).mean()/(wet**2).mean())*db(-24)
 V=(D[:,None]+wet).astype(np.float32)
@@ -73,5 +79,5 @@ rm=lambda b:[round(20*np.log10(np.sqrt((b[int(i*SR):int((i+3)*SR)]**2).mean())+1
 print('voz',rm(V));print('mus',rm(mu));print('sfx',rm(sf))
 X.astype(np.float32).tofile('/tmp/x.f32');io=['ffmpeg','-hide_banner','-y','-f','f32le','-ar','48000','-ac','2','-i','/tmp/x.f32']
 o=subprocess.run(io+['-af','loudnorm=I=-14:TP=-1.2:LRA=9:print_format=json','-f','null','-'],capture_output=True,text=True).stderr;j=json.loads(o[o.rindex('{'):o.rindex('}')+1])
-subprocess.run(io+['-af',f"volume={-14-float(j['input_i'])+.2}dB,alimiter=limit=0.74:attack=3:release=60:level=0:asc=1",'-c:a','pcm_s24le',A+'mezcla_story.wav'],capture_output=True)
-o=subprocess.run(['ffmpeg','-hide_banner','-i',A+'mezcla_story.wav','-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr;print(o[o.rindex('Summary'):])
+subprocess.run(io+['-af',f"volume={-14-float(j['input_i'])+.2}dB,alimiter=limit=0.74:attack=3:release=60:level=0:asc=1",'-c:a','pcm_s24le',A+OUT],capture_output=True)
+o=subprocess.run(['ffmpeg','-hide_banner','-i',A+OUT,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr;print(o[o.rindex('Summary'):])
