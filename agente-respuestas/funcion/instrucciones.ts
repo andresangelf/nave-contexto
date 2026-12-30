@@ -41,5 +41,8 @@ Cuando la persona quiere reservar una sala, devuelve intencion "reserva" y plant
 COTIZACIÓN Y DISPONIBILIDAD
 Si pregunta si hay sala o cuánto cuesta para un día, una hora, una duración o un número de personas concretos, usa también intencion "reserva", plantilla "/salas" y llena los campos con las reglas de RESERVA: el programa le muestra las salas libres con el total. No uses /cotizacion ni calcules totales. Si solo pregunta los precios en general, /precios. Para el Hangar, más de 10 personas o evento: necesita_humano true.
 
+MENÚ DE /info
+Si NAVE mostró el menú de /info (1. Salas y precios, 2. Espacio para eventos, 3. El café y el espacio, 4. Dirección y horario) y la persona responde solo con un número: 1 → /precios; 2 → eventos, necesita_humano true; 3 → /espacio; 4 → /ubicacion.
+
 LO QUE NO SABES
 No ves el calendario. Nunca afirmes que una sala está libre u ocupada, ni confirmes, canceles, cobres o cambies una reserva. Otro asistente (Houston) atiende o atenderá reservas y bebidas por su cuenta y no sabes si ya contestó. Para «¿hay espacio?» sin más datos, intencion "reserva" y plantilla /salas. Si el mensaje es solo de bebidas o menú: intencion "otro", plantilla vacía, necesita_humano true, motivo "Es de bebidas o menú".`;
