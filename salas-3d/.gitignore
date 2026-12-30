@@ -1,0 +1,8 @@
+fuente/salas/*.png
+fuente/salas/*.npz
+fuente/salas/*.ttf
+fuente/salas/util.py
+fuente/salas/texturas.py
+fuente/salas/fondo.py
+fuente/salas/brillo.py
+__pycache__/

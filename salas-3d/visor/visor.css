@@ -1,0 +1,29 @@
+:root{--noche:#1b2440;--papel:#f3ece1;--linea:#d9cebd;--gris:#5d6275;--naranja:#c2562a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:var(--papel);color:var(--noche);font:16px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+header,footer{display:flex;align-items:center;gap:12px 28px;padding:12px 20px;flex-wrap:wrap}
+h1{font-size:17px;font-weight:700}
+nav,#vistas{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--linea);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--noche)}
+button[aria-pressed=true]{background:var(--noche);border-color:var(--noche);color:#fff}
+:focus-visible{outline:2px solid var(--naranja);outline-offset:2px}
+main{position:relative;flex:1;min-height:0;background:#e6ddcf}
+canvas{display:block;width:100%;height:100%;outline-offset:-3px;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#vistas{position:absolute;top:14px;left:20px}
+#vistas button{background:var(--papel)}
+#vistas button[aria-pressed=true]{background:var(--noche)}
+#ayuda{position:absolute;bottom:14px;left:20px;background:var(--papel);padding:6px 12px;border-radius:8px;font-size:14px;color:var(--gris);max-width:calc(100% - 40px)}
+#aviso{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;pointer-events:none}
+#aviso:empty,#ayuda:empty{display:none}
+#ficha{color:var(--gris)}#ficha b{color:var(--noche)}
+#galeria{position:absolute;inset:0;overflow:auto;padding:74px 20px 20px;background:#e6ddcf}
+#galeria:not([hidden]){display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-content:start;grid-auto-rows:max-content;align-items:start}
+#galeria button{padding:0;border:0;border-radius:8px;overflow:hidden}
+#galeria img{display:block;width:100%;height:auto}
+#grande:not([hidden]){position:fixed;inset:0;background:#12182b;display:grid;place-items:center;cursor:zoom-out}
+#grande img{max-width:100vw;max-height:100vh}
+[hidden]{display:none}
+@media(max-width:600px){header,footer{padding:10px 14px}#vistas{left:14px;top:10px}#vistas button{padding:6px 10px}#ayuda{left:14px}}
