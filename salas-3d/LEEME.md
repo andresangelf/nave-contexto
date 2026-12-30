@@ -5,7 +5,7 @@ Siete salas: Hangar, Voyager, Atlantis, Artemis, Founders, Eagle y Garage.
 ## Cómo abrirlo
 
 1. Descomprime la carpeta completa. No saques archivos sueltos: el visor los necesita juntos.
-2. Doble clic en `Abrir visor.html`. Abre en Chrome, Safari o Edge, sin internet.
+2. Doble clic en `Abrir visor.html`. Funciona sin internet. Probado en Chrome; en Safari y Edge debería abrir igual, pero no se ha probado.
 3. Arriba eliges la sala, abajo la distribución. Los cuatro botones cambian entre verla desde arriba, pararte en la entrada, pararte al fondo o ver los renders.
 
 Por dentro se camina con las flechas o con un clic en el piso, y se mira arrastrando. Los renders están también en la carpeta `renders/`, listos para usarse.

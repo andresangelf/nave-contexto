@@ -74,7 +74,7 @@ function mira() { cam.rotation.set(ojo.pit, ojo.yaw, 0, 'YXZ'); }
 function encuadra() {
   if (!actual) return; const { c, t } = actual; ojo.va = null;
   if (dentro()) { const [x, y, hx, hy] = est.sala.ojo[est.vista]; cam.position.set(x, 1.6, -y); ojo.yaw = Math.atan2(-(hx - x), (hy - y)); ojo.pit = -.12; mira(); }
-  else { const r = (Math.max(t.x, t.y * 1.15) + .9) * Math.max(1, 1.25 / cam.aspect); orb.target.set(c.x, .75, -c.y); const s = est.sala.giro ?? 1; cam.position.set(c.x + r * .62 * s, r * 1.12, -c.y + r * .95); orb.update(); }
+  else { const r = (Math.max(t.x, t.y * 1.15) + .9) * Math.max(1, 1.25 / cam.aspect); orb.target.set(c.x, .75, -c.y); const s = est.sala.giro ?? 1; cam.position.set(c.x + r * .62 * s, r * 1.12, -c.y + r * .95 * (est.sala.lado ?? 1)); orb.update(); }
   cam.updateMatrixWorld();
 }
 function talla() { if (!ren) return; const w = $('#escena').clientWidth, h = $('#escena').clientHeight; ren.setSize(w, h, false); cam.aspect = w / h; lente(); }

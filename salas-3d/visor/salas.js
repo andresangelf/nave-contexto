@@ -1,4 +1,5 @@
 // Catalogo del visor. Para sumar una sala: agrega aqui su ficha y su archivo en visor/datos/ (ver LEEME.md)
+// giro y lado: 1 o -1, desde que esquina se ve la sala desde arriba
 // ojo: puntos de vista por dentro, en metros sobre la planta: [x, y, hacia_x, hacia_y]
 window.NAVE_SALAS = [
   { id: 'hangar', nombre: 'Hangar', giro: -1, cenital: 3.2, brillo: 1.25, brilloArriba: 1.9, ojo: { entrada: [-6.9, 4.9, -1.5, 1.6], fondo: [-0.6, 7.7, -4.6, 1.2] },
@@ -25,7 +26,7 @@ window.NAVE_SALAS = [
       { id: 'artemis_reunion', nombre: 'Reunión', personas: '6 personas', detalle: '4 mesas juntas', renders: ['Artemis/Artemis_reunion_desde_arriba.jpg', 'Artemis/Artemis_reunion_desde_la_entrada.jpg', 'Artemis/Artemis_reunion_desde_el_fondo.jpg'] },
       { id: 'artemis_auditorio', nombre: 'Auditorio', personas: '12 personas', detalle: '12 sillas hacia la TV', renders: ['Artemis/Artemis_auditorio_desde_arriba.jpg', 'Artemis/Artemis_auditorio_desde_la_entrada.jpg', 'Artemis/Artemis_auditorio_desde_el_fondo.jpg'] },
     ] },
-  { id: 'founders', nombre: 'Founders', giro: 1, afuera: true, cenital: 5.5, brillo: 1.25, brilloArriba: 1.4, ojo: { entrada: [0.45, 2.6, 3.6, 0.8], fondo: [4.12, 1.4, 0.6, 0.9] },
+  { id: 'founders', nombre: 'Founders', giro: 1, lado: -1, afuera: true, cenital: 5.5, brillo: 1.25, brilloArriba: 1.4, ojo: { entrada: [1.15, 2.7, 3.5, 0.8], fondo: [4.12, 1.4, 0.6, 0.9] },
     distribuciones: [
       { id: 'founders_reunion', nombre: 'Reunión', personas: '6 personas', detalle: '4 mesas juntas, como en las fotos', renders: ['Founders/Founders_reunion_desde_arriba.jpg', 'Founders/Founders_reunion_desde_la_entrada.jpg', 'Founders/Founders_reunion_desde_el_fondo.jpg'] },
       { id: 'founders_escuela', nombre: 'Escuela', personas: '5 personas', detalle: '3 mesas en línea hacia la TV', renders: ['Founders/Founders_escuela_desde_arriba.jpg', 'Founders/Founders_escuela_desde_la_entrada.jpg', 'Founders/Founders_escuela_desde_el_fondo.jpg'] },
@@ -37,7 +38,7 @@ window.NAVE_SALAS = [
       { id: 'eagle_u', nombre: 'En U', personas: '8 personas', detalle: '4 mesas en U, como en el plano', renders: ['Eagle/Eagle_u_desde_arriba.jpg', 'Eagle/Eagle_u_desde_la_entrada.jpg', 'Eagle/Eagle_u_desde_el_fondo.jpg'] },
       { id: 'eagle_escuela', nombre: 'Escuela', personas: '12 personas', detalle: '6 mesas, dos sillas por mesa', renders: ['Eagle/Eagle_escuela_desde_arriba.jpg', 'Eagle/Eagle_escuela_desde_la_entrada.jpg', 'Eagle/Eagle_escuela_desde_el_fondo.jpg'] },
     ] },
-  { id: 'garage', nombre: 'Garage', giro: 1, afuera: true, cenital: 5.5, brillo: 1.25, brilloArriba: 1.4, ojo: { entrada: [4.9, 6.1, 1.0, 1.8], fondo: [5.0, 0.5, 1.4, 4.6] },
+  { id: 'garage', nombre: 'Garage', giro: 1, afuera: true, cenital: 5.5, brillo: 1.0, brilloArriba: 1.15, ojo: { entrada: [4.9, 6.1, 1.0, 1.8], fondo: [5.0, 0.5, 1.4, 4.6] },
     distribuciones: [
       { id: 'garage_sala', nombre: 'Sala', personas: 'Sofá, mesa baja y TV', detalle: 'Como en las fotos', renders: ['Garage/Garage_sala_desde_arriba.jpg', 'Garage/Garage_sala_desde_la_entrada.jpg', 'Garage/Garage_sala_desde_el_fondo.jpg'] },
       { id: 'garage_coctel', nombre: 'Cóctel', personas: '20 sentadas', detalle: '5 mesas altas y 20 sillas altas', renders: ['Garage/Garage_coctel_desde_arriba.jpg', 'Garage/Garage_coctel_desde_la_entrada.jpg', 'Garage/Garage_coctel_desde_el_fondo.jpg'] },
