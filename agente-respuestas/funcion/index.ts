@@ -2,7 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 import { ciclo } from "./ciclo.ts";
 import { enviar } from "./enviar.ts";
-import { enviarRed } from "./enviar_redes.ts";
+import { enviarRed, enviarRedTarjeta } from "./enviar_redes.ts";
 import { INSTRUCCIONES } from "./instrucciones.ts";
 import { modeloOpenAI } from "./openai.ts";
 import { limpiarSalida } from "./decidir.ts";
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     const r = await ciclo({ agente: rpc("senal_agente"), mensajes: rpc("senal_mensajes"), modelo, uuid: () => crypto.randomUUID(),
       sitio: sitio !== null, reservas: sitio ?? local,
       avance: rpc("senal_avance"),
-      redes: { rpc: rpc("senal_redes"), enviar: (token, cuentaId, contacto, texto) => enviarRed(token, GRAPH, VERSION, cuentaId, contacto, texto) },
+      redes: { rpc: rpc("senal_redes"), enviar: (token, cuentaId, contacto, texto) => enviarRed(token, GRAPH, VERSION, cuentaId, contacto, texto), tarjeta: (token, cuentaId, contacto, url, titulo, sub) => enviarRedTarjeta(token, GRAPH, VERSION, cuentaId, contacto, url, titulo, sub) },
       vigente: async (id) => { const { data, error } = await db.rpc("senal_agente_vigente", { mid: id }); if (error) throw new Error(error.message); return data === true; },
       enviar: (n, contacto, telefono, texto, foto) => enviar(n, GRAPH, VERSION, contacto, telefono, texto, foto) });
     if (r.procesados) console.log("agente", JSON.stringify(r.informe)); // solo ids, acción y razón

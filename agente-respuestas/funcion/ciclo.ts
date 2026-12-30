@@ -15,7 +15,7 @@ export type Deps = {
   mensajes: Rpc;                       // public.senal_mensajes (el mismo camino que usa la app para responder)
   modelo: PedirModelo | null;          // null = no hay llave de OpenAI cargada
   enviar: (n: any, contacto: string, telefono: string | null, texto: string, foto?: string) => Promise<{ id?: string; error?: string }>;
-  redes?: { rpc: Rpc; enviar: (token: string, cuentaId: string, contacto: string, texto: string) => Promise<{ id?: string; error?: string }> }; // Facebook e Instagram (senal_redes)
+  redes?: { rpc: Rpc; enviar: (token: string, cuentaId: string, contacto: string, texto: string) => Promise<{ id?: string; error?: string }>; tarjeta?: (token: string, cuentaId: string, contacto: string, url: string, titulo: string, subtitulo: string) => Promise<{ id?: string; error?: string }> }; // Facebook e Instagram (senal_redes)
   uuid: () => string;
   vigente?: (mensajeId: string) => Promise<boolean>;
   reservas?: (accion: string, datos: Record<string, unknown>) => Promise<any>;
@@ -45,7 +45,8 @@ export function agradecimiento(mensajes: { autor: string; texto: string }[]): bo
 /** ¿El último mensaje es un sí limpio al resumen? Solo cuenta si NAVE acababa de preguntar; cualquier palabra de más pasa por el modelo. */
 const SI = new Set(["si", "confirmo", "confirmado", "confirmada", "confirmar", "confirmala", "dale", "ok", "okey", "vale", "listo", "correcto", "perfecto", "acepto", "claro", "acuerdo", "reservala"]);
 const RELLENO = new Set(["por", "favor", "porfa", "gracias", "muchas", "de", "todo", "bien", "esta", "la", "reserva", "mi", "que", "asi", "excelente"]);
-const plano = (t: string) => String(t ?? "").replace(/\s+/g, " ").trim();
+export const sinNegritas = (t: string) => t.replace(/\*([^*\n]+)\*/g, "$1").replace(/WhatsApp no me dejó leer tu mensaje/g, "No pude leer tu mensaje").replace(/este WhatsApp/g, "este chat");
+const plano = (t: string) => String(t ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
 export function dijoSi(mensajes: { autor: string; texto: string }[], resumen?: string): boolean {
   const i = mensajes.map((m) => m.autor).lastIndexOf("cliente"), antes = mensajes[i - 1];
   if (i < 1 || antes.autor === "cliente") return false;
@@ -92,7 +93,8 @@ export async function ciclo(d: Deps) {
     // Facebook e Instagram: no dan un teléfono verificado (el sitio lo exige) y no se envían fotos: reservar lo atiende una persona,
     // pero la persona que escribió no se queda sin respuesta: se le dice que alguien del equipo sigue con ella.
     const red = p.canal === "facebook" || p.canal === "instagram";
-    const reservaRed = red && r?.intencion === "reserva" && !p.adjuntos;
+    // Con redes_reservas apagado (por defecto), reservar por Facebook o Instagram lo atiende una persona. Encendido, sigue el mismo recorrido que en WhatsApp.
+    const reservaRed = red && r?.intencion === "reserva" && !p.adjuntos && reglas.redes_reservas !== true;
     const pidePersona = (r?.intencion === "persona" && !p.adjuntos) || reservaRed;
     const razonP = reservaRed ? "Quiere reservar por Facebook o Instagram, sin teléfono verificado" : "Pidió hablar con una persona";
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
@@ -112,13 +114,14 @@ export async function ciclo(d: Deps) {
       if (q && c.fecha && c.hora_inicio) r.campos = { ...c, sala: q.sala, horas: q.horas, total: q.total, detalle: q.detalle };
       else r.plantilla = "/salas";
     }
-    if (red && r?.intencion === "reserva" && !pidePersona) { r.necesita_humano = true; r.motivo = "Quiere reservar por Facebook o Instagram, sin teléfono verificado: respóndele tú."; }
+    if (red && r?.intencion === "reserva" && !pidePersona && reglas.redes_reservas !== true) { r.necesita_humano = true; r.motivo = "Quiere reservar por Facebook o Instagram, sin teléfono verificado: respóndele tú."; }
     // Reservas (interruptor reservas_activas, apagado por defecto): solo en las mismas condiciones del envío automático.
     // La reserva se guarda en la base con candado contra choques y solo si se guarda sale /reservada.
     let reservada = false, paso: Paso | null = null;
     if (reglas.reservas_activas === true && d.reservas && r?.intencion === "reserva" && !r.necesita_humano && !pidePersona) {
       const sonda = decidir({ ...r, plantilla: "/reservada" }, reglas, { adjuntos: p.adjuntos, adjuntoVacio: p.adjunto_vacio === true, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: [], conversacionNueva: p.nueva === true && p.humano !== true });
-      const n0 = sonda.accion === "automatico" ? await d.mensajes("numero", { marca: p.marca }) : null;
+      const n00 = sonda.accion === "automatico" ? (red ? await d.redes?.rpc("numero", { marca: p.marca, canal: p.canal }) : await d.mensajes("numero", { marca: p.marca })) : null;
+      const n0 = n00 ? { ...n00, numero_id: n00.numero_id ?? n00.cuenta_id } : null;
       if (n0) {
         if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "nada", razon: "Alguien escribió en el chat mientras tanto.", texto: "" }); continue; }
         // El modelo solo ve los últimos 6 mensajes: lo que ya había dicho de esta reserva se une con lo de ahora.
@@ -126,7 +129,7 @@ export async function ciclo(d: Deps) {
         const av = d.avance ? await d.avance("leer", quien) : null;
         if (av?.hecha && mismaReserva(av.ultima, r.campos)) { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: "La reserva SÍ quedó guardada y volvió a escribir sobre ella: respóndele tú.", texto: "" }); continue; }
         if (av?.existe && !av.hecha) r.campos = unirCampos(av.campos, r.campos);
-        paso = await pasoReserva({ duiIntentos: av?.existe && !av.hecha ? Number(av.dui_intentos) || 0 : 0, c: r.campos, config: reglas.distribuciones, plantillas, reservas: d.reservas, contacto: p.contacto, telefono: p.telefono, numeroId: n0.numero_id, extra: extraer(p.mensajes ?? []), sitio: d.sitio === true, confirmado: (resumen) => dijoSi(p.mensajes ?? [], resumen) });
+        paso = await pasoReserva({ duiIntentos: av?.existe && !av.hecha ? Number(av.dui_intentos) || 0 : 0, c: r.campos, config: reglas.distribuciones, plantillas, reservas: d.reservas, contacto: p.contacto, telefono: red ? null : p.telefono, numeroId: n0.numero_id, canal: red ? p.canal : "whatsapp", extra: extraer(p.mensajes ?? []), sitio: d.sitio === true, confirmado: (resumen) => dijoSi(p.mensajes ?? [], resumen) });
         const hecha = paso?.tipo === "reservada";
         // Si no se puede guardar el avance, la reserva ya hecha igual se confirma.
         if (d.avance) await d.avance("guardar", { ...quien, campos: hecha ? {} : paraGuardar(r.campos), ultima: hecha ? { ...paraGuardar({ ...r.campos, nombre: "", empresa: "" }), ...(paso?.tipo === "reservada" && paso.sitio ? { referencia: paso.sitio.referencia, reserva_sitio: paso.sitio.id } : {}) } : null, dui_intentos: paso?.tipo === "texto" ? paso.duiIntentos ?? 0 : 0, hecha }).catch((e) => console.error("agente avance", String((e as Error).message).slice(0, 120)));
@@ -156,6 +159,8 @@ export async function ciclo(d: Deps) {
     if (!n) { await cerrar({ ...base, accion: "sugerir", razon: red ? "Facebook o Instagram no está activado para esta marca." : "WhatsApp no está activado para esta marca.", texto }); continue; }
     // Se vuelve a comprobar con la base: si el cliente siguió escribiendo o una persona respondió (celular o app) mientras el modelo pensaba, no se envía.
     if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ ...base, accion: pidePersona ? "avisar" : "nada", razon: pidePersona ? `${razonP} y el chat cambió mientras tanto: respóndele tú.` : "Alguien escribió en el chat mientras tanto.", texto: "" }); await callar(); continue; }
+    // Messenger e Instagram no muestran las negritas con asteriscos ni saben qué es «este WhatsApp»: lo único que cambia del texto.
+    if (red) texto = sinNegritas(texto);
     const envio = d.uuid();
     // Se anota antes de enviar: así nunca se confunde con un mensaje escrito por una persona.
     if (d.avance) await d.avance("envio_agente", { envio }).catch((e) => console.error("agente envio", String((e as Error).message).slice(0, 120)));
@@ -170,7 +175,17 @@ export async function ciclo(d: Deps) {
       else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
       await callar();
       // Fotos de las salas que se acaban de ofrecer (maximo 3): una imagen por sala, con su nombre, capacidad y precio.
-      if (d.avance && paso?.tipo === "texto" && paso.fotos?.length) for (const sala of paso.fotos) {
+      if (d.avance && red && d.redes?.tarjeta && paso?.tipo === "texto" && paso.fotos?.length) for (const sala of paso.fotos) {
+        try {
+          const url = FOTOS + RENDER[sala], pie = pieFoto(sala), e2 = d.uuid(), [titulo, ...resto] = pie.split(" · ");
+          await d.avance("envio_agente", { envio: e2, foto: true });
+          const p2 = await d.redes.rpc("preparar_envio", { marca: p.marca, canal: p.canal, contacto: p.contacto, texto: pie, envio: e2 });
+          if (!p2?.nuevo) continue;
+          const f = await d.redes.tarjeta(n.token, n.cuenta_id, p2.contacto, url, titulo, resto.join(" · "));
+          await d.redes.rpc("cerrar_envio", { envio: e2, id: f.id, estado: f.id ? "enviado" : "fallido", error: f.error ?? null });
+        } catch (e) { console.error("agente foto red", String((e as Error).message).slice(0, 120)); }
+      }
+      if (d.avance && !red && paso?.tipo === "texto" && paso.fotos?.length) for (const sala of paso.fotos) {
         // Una foto que falla no detiene las demás ni a los otros clientes. Sin registro no se envía: contaría como escrita por una persona.
         try {
           const url = FOTOS + RENDER[sala], pie = pieFoto(sala), e2 = d.uuid();

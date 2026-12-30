@@ -617,3 +617,31 @@ test("Instagram/Facebook: quiere reservar → se le avisa que sigue una persona,
 test("Instagram/Facebook: sin la conexión de redes, solo sugiere", async () => {
   const m = montarRed("facebook", salidaInfo, { redes: false }); await m.run(); assert.equal(m.enviados.length, 0); assert.equal(m.llam.find((l) => l.a === "resultado")!.d.accion, "sugerir");
 });
+
+// ---- Reservas por Facebook e Instagram (mismo recorrido que WhatsApp; cambia solo lo que la red obliga) ----
+test("redes: con redes_reservas el recorrido es el mismo; teléfono escrito (no verificado), sin asteriscos y renders como tarjetas", async () => {
+  const campos = { ...base, sala: "Voyager", distribucion: "escuela", nombre: "Marta Pérez", empresa: "A título personal", metodo_pago: "tarjeta" };
+  const MSG = [{ autor: "cliente", texto: "Hola" }, { autor: "nave", texto: "¡Hola!" }, { autor: "cliente", texto: "Marta Pérez, mi DUI es 12345678-4, correo marta@correo.com, a título personal, pago con tarjeta, mi teléfono es 7000 1234" }];
+  const correr = async (mensajes: any[], o: any = {}) => {
+    const s = sitioFalso(), enviados: string[] = [], tarjetas: any[] = [], res_: any[] = [], llam: any[] = [];
+    await ciclo({ sitio: true, agente: async (a: string, d: any) => (a === "reglas" ? { ...reglasBase, ...reg({ redes_reservas: o.flag !== false }) } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [{ ...CON, canal: o.canal ?? "facebook", telefono: null, mensajes }] } : (a === "resultado" && res_.push(d), {})),
+      mensajes: async () => { throw new Error("no debe usarse WhatsApp"); },
+      redes: { rpc: async (a: string, d: any = {}) => { llam.push({ a, d }); return a === "numero" ? { cuenta_id: "PAG", token: "T" } : a === "preparar_envio" ? { nuevo: true, contacto: "U1" } : {}; },
+        enviar: async (_t: string, _c: string, _u: string, texto: string) => { enviados.push(texto); return { id: "mid.1" }; },
+        tarjeta: async (_t: string, _c: string, _u: string, url: string, titulo: string, sub: string) => { tarjetas.push({ url, titulo, sub }); return { id: "mid.f" }; } },
+      modelo: async () => res(o.campos ?? campos), uuid: () => Math.random().toString(), vigente: async () => true, reservas: s.reservas,
+      avance: async (a: string) => (a === "leer" ? (o.nuevo ? { existe: false } : { existe: true, hecha: false, campos }) : { ok: true }), enviar: async () => ({ error: "no debe usarse WhatsApp" }) } as any);
+    return { s, enviados, tarjetas, res_, llam };
+  };
+  const a = await correr(MSG);
+  assert.equal(a.s.pedidos.some((p) => p.ruta.includes("hold")), false); assert.match(a.enviados[0], /Teléfono: 70001234/); assert.ok(!a.enviados[0].includes("*"), a.enviados[0]); assert.ok(a.enviados[0].endsWith(PREGUNTA_CONFIRMAR));
+  const b = await correr([...MSG, { autor: "nave", texto: a.enviados[0] }, { autor: "cliente", texto: "Sí, por favor" }]);
+  const co = b.s.pedidos.find((p) => p.ruta.includes("checkout"))!.cuerpo; assert.equal(co.channel, "MESSENGER"); assert.equal(co.billingDetails.phone, "70001234"); assert.match(co.notes, /Messenger\. Teléfono escrito por la persona, NO verificado/);
+  assert.match(b.enviados[0], /quedó confirmada/); assert.ok(!b.enviados[0].includes("*"));
+  const i = await correr([...MSG, { autor: "nave", texto: a.enviados[0] }, { autor: "cliente", texto: "sí" }], { canal: "instagram" }); assert.equal(i.s.pedidos.find((p) => p.ruta.includes("checkout"))!.cuerpo.channel, "INSTAGRAM");
+  // Sin sala elegida: lista las libres y manda hasta 3 renders como tarjetas.
+  const c = await correr([{ autor: "cliente", texto: "Hola" }, { autor: "nave", texto: "¡Hola!" }, { autor: "cliente", texto: "Quiero reservar el 5 de enero a las 9, 3 horas, 5 personas" }], { campos: base, nuevo: true });
+  assert.equal(c.tarjetas.length, 3); assert.match(c.tarjetas[0].url, /salas-3d\/renders\/.+\.jpg$/); assert.match(c.tarjetas[0].sub, /hasta \d+ personas/); assert.ok(c.llam.every((l) => l.d.canal === undefined || l.d.canal === "facebook"));
+  // Con el interruptor apagado sigue pasando a una persona.
+  const d = await correr(MSG, { flag: false }); assert.match(d.enviados[0], /aviso a una persona/); assert.equal(d.s.pedidos.length, 0);
+});

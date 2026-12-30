@@ -80,9 +80,9 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
 
     const loc = await o.local("reservar", d);
     if (!loc?.ok) return loc;
-    const cuerpo = { holdToken: ap.json.holdToken, spaceId: q.id, channel: "WHATSAPP", paymentMethodId: "pago-en-local", paymentMethodType: "PAY_ON_SITE",
+    const cuerpo = { holdToken: ap.json.holdToken, spaceId: q.id, channel: d.canal === "facebook" ? "MESSENGER" : d.canal === "instagram" ? "INSTAGRAM" : "WHATSAPP", paymentMethodId: "pago-en-local", paymentMethodType: "PAY_ON_SITE",
       billingDetails: { fullName: d.nombre, email: d.correo, phone: d.telefono }, idempotencyKey: `senal-${loc.id}`, agreeToRules: true,
-      notes: `WhatsApp. Formato ${d.distribucion}. Paga con ${d.metodo_pago}.${loc.fin_extra_min ? ` Promoción de enero: ${loc.fin_extra_min} minutos extra al final.` : ""}` };
+      notes: `${d.canal === "facebook" ? "Messenger" : d.canal === "instagram" ? "Instagram" : "WhatsApp"}.${d.telefono_verificado === false ? " Teléfono escrito por la persona, NO verificado." : ""} Formato ${d.distribucion}. Paga con ${d.metodo_pago}.${loc.fin_extra_min ? ` Promoción de enero: ${loc.fin_extra_min} minutos extra al final.` : ""}` };
     let co: Resp = { status: 0, json: null };
     // Misma idempotencyKey al reintentar: si la primera sí entró, devuelve la misma reserva.
     for (let i = 0; i < 2 && (co.status === 0 || co.status >= 500); i++) co = await llamar("POST", "/api/v1/bookings/checkout", cuerpo).catch(() => ({ status: 0, json: null }));

@@ -67,7 +67,7 @@ async function otraHora(reservas: Reservas, b: { fecha: string; hora: number; ho
   return null;
 }
 
-export async function pasoReserva(a: { c: Record<string, string>; config?: Record<string, string[]> | null; plantillas: Record<string, string>; reservas: Reservas; contacto: string; telefono: string | null; numeroId: string; extra?: Datos; duiIntentos?: number; sitio?: boolean; confirmado?: (resumen: string) => boolean }): Promise<Paso | null> {
+export async function pasoReserva(a: { c: Record<string, string>; config?: Record<string, string[]> | null; plantillas: Record<string, string>; reservas: Reservas; contacto: string; telefono: string | null; numeroId: string; canal?: string; extra?: Datos; duiIntentos?: number; sitio?: boolean; confirmado?: (resumen: string) => boolean }): Promise<Paso | null> {
   const { c } = a, b = datosBase(c);
   if (!b) { const t = pedirFaltantes(c, true); return t ? { tipo: "texto", texto: t } : null; }
   if (b.personas > 10) return { tipo: "avisar", razon: "Son más de 10 personas: respóndele tú." };
@@ -91,7 +91,9 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   const telefono = (a.telefono ?? "").trim() || (a.extra?.telefono ?? "");
   const nombre = (c.nombre ?? "").trim().split(/\s+/).filter((x) => x.length >= 2).length >= 2 ? (c.nombre ?? "").trim() : "";
   // El sitio exige el teléfono que entrega WhatsApp, nunca uno escrito por la persona.
-  if (a.sitio && !(a.telefono ?? "").trim()) return { tipo: "avisar", razon: "Quiso reservar y WhatsApp no entregó su teléfono: respóndele tú." };
+  // En Facebook e Instagram no hay teléfono verificado: se usa el que la persona escribe y se anota como no verificado.
+  const enRed = a.canal === "facebook" || a.canal === "instagram";
+  if (a.sitio && !enRed && !(a.telefono ?? "").trim()) return { tipo: "avisar", razon: "Quiso reservar y WhatsApp no entregó su teléfono: respóndele tú." };
   const falta: string[] = [];
   if (!nombre) falta.push("tu nombre y apellido");
   if (!dui) falta.push("tu número de DUI");
@@ -117,10 +119,10 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   if (a.sitio) {
     if (q?.detalle.includes("descuento")) return { tipo: "avisar", razon: `Quiso reservar ${b.horas} horas con descuento y el sitio cobra completo: respóndele tú.` };
     // Antes de reservar en el sitio, la persona ve todo junto y dice que sí. Si cambia algo, el resumen cambia y se vuelve a preguntar.
-    const resumen = `Revisa que todo esté bien:\n\n• Sala: *${chosen.sala}*, en formato ${NOMBRE_DIST[dist]}\n• Fecha: ${diaLargo(b.fecha)}\n• Hora: de ${hora12(b.hora)} a ${hora12(fin)}${enero ? " (incluye 30 minutos extra por ser enero)" : ""}\n• Personas: ${b.personas}\n• Total: $${q?.total} (${q?.detalle})\n• A nombre de: ${nombre}\n\nAl confirmar aceptas las normas de la sala: se paga en persona antes de entrar y se usa para reuniones, estudio, clases, talleres o charlas. Cancelar no tiene costo.\n\n${PREGUNTA_CONFIRMAR}`;
+    const resumen = `Revisa que todo esté bien:\n\n• Sala: *${chosen.sala}*, en formato ${NOMBRE_DIST[dist]}\n• Fecha: ${diaLargo(b.fecha)}\n• Hora: de ${hora12(b.hora)} a ${hora12(fin)}${enero ? " (incluye 30 minutos extra por ser enero)" : ""}\n• Personas: ${b.personas}\n• Total: $${q?.total} (${q?.detalle})\n• A nombre de: ${nombre}${enRed ? `\n• Teléfono: ${telefono} (el que me escribiste; revísalo, por ahí te contactamos)` : ""}\n\nAl confirmar aceptas las normas de la sala: se paga en persona antes de entrar y se usa para reuniones, estudio, clases, talleres o charlas. Cancelar no tiene costo.\n\n${PREGUNTA_CONFIRMAR}`;
     if (!a.confirmado?.(resumen)) return { tipo: "texto", texto: resumen };
   }
-  const rv = await a.reservas("reservar", { sala: chosen.sala, fecha: b.fecha, hora_inicio: b.hora, horas: b.horas, personas: b.personas, nombre, telefono, contacto: a.contacto, numero_id: a.numeroId, distribucion: dist, dui, correo, empresa, metodo_pago: metodo });
+  const rv = await a.reservas("reservar", { sala: chosen.sala, fecha: b.fecha, hora_inicio: b.hora, horas: b.horas, personas: b.personas, nombre, telefono, contacto: a.contacto, numero_id: a.numeroId, canal: a.canal ?? "whatsapp", telefono_verificado: !enRed, distribucion: dist, dui, correo, empresa, metodo_pago: metodo });
   if (!rv?.ok) {
     if (rv?.motivo !== "ocupada") return { tipo: "avisar", razon: `Quiso reservar y no se pudo (${String(rv?.motivo ?? "error").slice(0, 60)}): respóndele tú.` };
     const resto = fits.filter((s) => s.sala !== chosen.sala);
