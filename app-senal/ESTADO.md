@@ -1,6 +1,6 @@
-# NAVE Señal: estado al 30 de diciembre de 2026, 10:30 a. m.
+# NAVE Señal: estado al 30 de diciembre de 2026, 4:30 p. m.
 
-Versión 1.3.3, puesta en la Mac de Ángel el 30 de diciembre y abierta desde las 10:45 a. m. Agrega el botón **Devolver a la IA** en las conversaciones de WhatsApp que lleva una persona. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.3.4, puesta en la Mac de Ángel el 30 de diciembre por la tarde. Muestra en el calendario lo que se programa directo en la nube. La 1.3.3, del mismo día, agregó el botón **Devolver a la IA** en las conversaciones de WhatsApp que lleva una persona. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
@@ -42,6 +42,13 @@ Meta no dice la causa. Según su documentación, el número sale de la nube al c
 
 Pasa 190 comprobaciones del motor, 111 de la ventana, 16 de la nube, 46 de los avisos de WhatsApp, 13 del registro de avisos y 13 de cómo se guardan los mensajes. Ninguna usa cuentas reales.
 
+- **Lo programado directo en la nube aparece en el calendario, nuevo en la 1.3.4.** Puesta en la Mac de Ángel el 30 de diciembre, con 204 comprobaciones del motor. Con la nube real entró el reel recap, ya publicado, en Instagram y Facebook, como una sola publicación. Los 16 envíos en espera ya estaban en el calendario y no se duplicaron ni cambiaron. Falta ver con datos reales uno en espera, con la descarga de su archivo.
+  - Cada 5 minutos, al abrir la app y con **Actualizar** en Ajustes, Nube, la app pide la lista a `senal-lista`. Trae lo que espera y lo de los últimos 7 días. Lo recién programado tarda al menos dos minutos en aparecer.
+  - Lo mismo, a la misma hora y en dos redes, entra como una sola publicación. Conserva el identificador de cada envío: se puede mover y retirar desde la app, y no se crea otro.
+  - El video o la foto se baja a la Biblioteca mientras el envío espera. Lo que ya salió entra con su enlace, sin archivo.
+  - Si en la nube cambia la hora, el calendario la sigue. Si allá se retira, queda como borrador.
+  - Lo publicado en los últimos 7 días que se haya quitado del calendario antes de la 1.3.4 puede volver a aparecer una vez.
+  - `senal-lista` y `senal_listar()` están publicadas desde el 30 de diciembre, 4:14 p. m. Solo leen y piden la llave de la Mac. La función `senal`, que publica, no se tocó.
 - **Devolver una conversación a la IA, nuevo en la 1.3.3.** El botón está en la franja de la conversación, junto a quién la lleva.
   - La IA contesta desde el próximo mensaje de esa persona. Lo que ya estaba sin responder sigue en «Falta responder».
   - Sale un aviso con **Deshacer**. Si alguien de NAVE vuelve a escribir, la conversación pasa otra vez a la persona.

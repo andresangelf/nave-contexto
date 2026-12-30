@@ -95,4 +95,42 @@ public struct Paquete: Codable, Hashable, Sendable {
         }
         return q
     }
+    /// El camino de vuelta: arma la publicación a partir de lo que espera en la nube, una entrada por red. Los archivos se agregan después.
+    public static func desarmar(_ qs: [Paquete], marca: Marca, fecha: Date) -> Publicacion {
+        let tipo: Tipo
+        switch qs.first?.clase ?? .texto {
+        case .texto: tipo = .texto
+        case .carrusel: tipo = .carrusel
+        case .reel: tipo = .reel
+        case .historia: tipo = .historia
+        case .imagen, .video: tipo = .post
+        }
+        var p = Publicacion(marca: marca, tipo: tipo, texto: qs.first?.texto ?? "", redes: Set(qs.map(\.red)), fecha: fecha, estado: .programada)
+        if tipo == .post || tipo == .carrusel { p.proporcion = .original }      // el archivo ya viene recortado
+        func lista(_ s: String?) -> [String] { s.flatMap { try? JSONDecoder().decode([String].self, from: Data($0.utf8)) } ?? [] }
+        func mapa(_ s: String?) -> [String: String] { s.flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) } ?? [:] }
+        for q in qs {
+            if q.texto != p.texto { p.textosPropios[q.red.rawValue] = q.texto }
+            let o = q.parametros
+            switch q.red {
+            case .instagram:
+                p.instagram.colaboradores = lista(o["collaborators"])
+                p.instagram.ubicacionID = o["location_id"] ?? ""; p.instagram.ubicacionNombre = o["location_id"] == nil ? "" : "Lugar elegido"
+                let e = mapa(o["poll_attachment"])
+                p.instagram.encuestaA = e["option_a"] ?? ""; p.instagram.encuestaB = e["option_b"] ?? ""; p.instagram.encuestaLarga = o["is_poll_duration_extended"] == "true"
+                p.instagram.invitarAComentar = o["is_comment_prompt_used"] == "true"
+                p.instagram.hechoConIA = o["is_ai_generated"] == "true"
+                p.instagram.asociacionPagada = o["is_paid_partnership"] == "true"; p.instagram.patrocinadores = lista(o["branded_content_sponsor_ids"])
+                p.instagram.mostrarEnFeed = o["share_to_feed"] != "false"; p.instagram.nombreAudio = o["audio_name"] ?? ""
+                if let g = mapa(o["trial_params"])["graduation_strategy"] { p.instagram.reelPrueba = g == "MANUAL" ? .manual : .automatico }
+                p.instagram.primerComentario = q.primerComentario
+            case .facebook:
+                p.facebook.ubicacionID = o["place"] ?? ""; p.facebook.ubicacionNombre = o["place"] == nil ? "" : "Lugar elegido"
+                p.facebook.hechoConIA = o["is_ai_generated"] == "true"
+                p.facebook.titulo = q.titulo; p.facebook.enlace = q.enlace; p.facebook.primerComentario = q.primerComentario
+            case .linkedin, .tiktok: break
+            }
+        }
+        return p
+    }
 }
