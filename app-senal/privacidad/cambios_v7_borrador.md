@@ -1,4 +1,4 @@
-# Política de NAVE Señal, v7: BORRADOR (30 dic 2026), sin publicar. Necesita el sí de Ángel.
+# Política de NAVE Señal, v7: PUBLICADA el 30 dic 2026 a las 23:45:22 UTC, aprobada por Ángel. HTML en sitio_v7/. Reservas completas por Messenger e Instagram; teléfono escrito por la persona, sin verificar; se agrega el sitio cafe.nave.company (base en Supabase, borrado a 12 meses).
 
 Pedido de Ángel (30 dic): que la IA haga las reservas completas también por Facebook Messenger y, cuando se active, por Instagram. La v6 publicada dice lo contrario.
 
