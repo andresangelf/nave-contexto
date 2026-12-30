@@ -49,7 +49,7 @@ export async function ciclo(d: Deps) {
   for (const p of pendientes) {
     const cerrar = async (x: Record<string, unknown>) => { await d.agente("resultado", { mensaje_id: p.mensaje_id, ...x }); informe.push({ id: p.mensaje_id, accion: String(x.accion), razon: String(x.razon ?? "") }); };
     let r = null;
-    try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes, 6, hoyTexto((d.ahora ?? (() => new Date()))())))); }
+    try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes, Math.min(40, Math.max(1, Number((reglas as any).mensajes_modelo) || 6)), hoyTexto((d.ahora ?? (() => new Date()))())))); }
     catch (e) { await cerrar({ accion: "avisar", razon: `El modelo no respondió (${String((e as Error).message).slice(0, 40)}).` }); continue; }
 
     // Un «gracias» suelto después de confirmar la reserva no se contesta ni reinicia nada; cualquier otra cosa sigue su camino.

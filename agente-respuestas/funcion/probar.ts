@@ -465,3 +465,14 @@ test("agradecimiento(): calla solo ante cortesía pura; «gracias pero…» o un
   for (const x of ["gracias", "Muchas gracias!", "perfecto, gracias", "ok gracias 👍", "Genial, muchas gracias por todo", "Listo, gracias. Dios le bendiga"]) assert.equal(c(x), true, x);
   for (const x of ["gracias pero quiero cambiar la hora", "ok ¿y puedo llevar comida?", "gracias, ¿y el parqueo?", "perfecto, necesito otra sala", "ok pero somos 8", "gracias. mañana llevo un proyector", "ok", "👍"].filter((x) => x !== "ok" && x !== "👍")) assert.equal(c(x), false, x);
 });
+
+test("ventana al modelo: por defecto 6 mensajes; con mensajes_modelo=40 va toda la conversación (datos tapados)", async () => {
+  const largo = Array.from({ length: 14 }, (_, i) => ({ autor: i % 2 ? "nave" : "cliente", texto: `mensaje ${i + 1} correo a@b.com` }));
+  const corre = async (extra: any) => { const prompts: string[] = [];
+    const agente = async (a: string) => (a === "reglas" ? { ...reglasBase, ...reg(), ...extra } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [{ ...pendiente(), mensajes: largo }] } : {});
+    await ciclo({ agente, mensajes: async () => ({}), modelo: async (e: string) => { prompts.push(e); return res() as any; }, uuid: () => "u", vigente: async () => true, enviar: async () => ({ id: "w" }) });
+    return prompts[0]; };
+  const p6 = await corre({}), p40 = await corre({ mensajes_modelo: 40 });
+  assert.equal((p6.match(/^(Cliente|NAVE): /gm) ?? []).length, 6); assert.equal((p40.match(/^(Cliente|NAVE): /gm) ?? []).length, 14);
+  assert.ok(!/a@b\.com/.test(p40) && /\[correo\]/.test(p40));
+});
