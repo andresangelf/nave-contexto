@@ -52,6 +52,9 @@ export function dijoSi(mensajes: { autor: string; texto: string }[], resumen?: s
   return w.some((x) => SI.has(x)) && w.every((x) => SI.has(x) || RELLENO.has(x));
 }
 
+// Con el sitio conectado el agente sí ve las salas libres: el primer mensaje de reserva ya no promete que una persona confirma.
+export const SALAS_SITIO = "¡Con gusto te ayudo a reservar! Cuéntame:\n\n• Qué día\n• A qué hora y por cuánto tiempo\n• Cuántas personas serán\n\nCon eso te muestro las salas que están libres, con el total.";
+
 // Primer mensaje de alguien que WhatsApp avisó sin contenido y nunca completó: se le pide que lo repita, en vez de dejarlo sin respuesta.
 export const SIN_CONTENIDO = "¡Hola! Qué gusto saludarte. Soy el asistente de IA de NAVE Café. WhatsApp no me dejó leer tu mensaje. ¿Me lo escribes otra vez, por favor?\n\nPuedo ayudarte con las salas, los precios, la dirección y el horario. Si prefieres hablar con una persona del equipo, solo pídemelo.";
 
@@ -120,6 +123,7 @@ export async function ciclo(d: Deps) {
     // Si ya dio una parte de los datos, solo se le pide lo que falta (texto armado en código); si no dio nada, va /salas completo.
     const pedido = !paso && r?.plantilla === "/salas" && !pidePersona ? pedirFaltantes(r.campos, reglas.reservas_activas === true) : null;
     let texto = pedido ?? (r?.plantilla ? lleno.texto : (r?.borrador ?? ""));
+    if (d.sitio && reglas.reservas_activas === true && !paso && !pedido && r?.plantilla === "/salas") texto = SALAS_SITIO;
     if (ilegible) texto = SIN_CONTENIDO;
     if (paso?.tipo === "reservada" && paso.sitio) texto += `\n\nTu referencia es ${paso.sitio.referencia}.${paso.sitio.enlace ? ` Aquí puedes verla, cambiarla de hora o cancelarla: ${paso.sitio.enlace}` : ""}`;
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.

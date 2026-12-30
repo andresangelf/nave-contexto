@@ -29,5 +29,7 @@ Se enciende sola cuando existe el secreto `NAVE_CAFE_API_KEY` en Supabase (Edge 
 
 - **Salas libres:** se ofrece una sala solo si está libre en el sitio y en la hoja del equipo. Precio y capacidad salen del catálogo del sitio.
 - **Reserva:** la persona ve un resumen y tiene que decir que sí. Luego se comprueba la clave, se aparta en el sitio, se guarda en `senal.reservas` (la hoja) y se confirma. La persona recibe la referencia y el enlace para cambiarla o cancelarla.
-- **Pasa a una persona:** si el sitio no responde, rechaza la clave, cobra distinto de lo que se le dijo, la fecha está a más de 60 días, o la reserva lleva descuento por 8 horas o más (el sitio no lo aplica).
+- **Pasa a una persona:** si el sitio no responde, rechaza la clave, cobra distinto de lo que se le dijo, o la reserva lleva descuento por 8 horas o más (el sitio no lo aplica).
+- **Se contesta solo:** día cerrado, hora fuera del horario, hora que ya pasó, más de 60 días y menos de una hora.
+- **Publicación:** `index.ts` se publica con los módulos tomados del commit exacto que pasó las pruebas (raw.githubusercontent.com/…/<commit>/…).
 - **Pendiente:** lo que se cancela desde el enlace del sitio no se borra de la hoja, lo que se anota a mano en la hoja no bloquea el sitio, y el sitio no aparta los 30 minutos extra de enero (van en la nota de la reserva).

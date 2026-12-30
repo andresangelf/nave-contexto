@@ -46,12 +46,12 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
   const libres = async (d: Record<string, unknown>, fresco = false) => {
     const fecha = String(d.fecha), hora = Number(d.hora_inicio), horas = Number(d.horas);
     // El sitio ofrece reservar hasta 60 días adelante; la API no lo revisa.
-    if (Date.parse(`${fecha}T06:00:00Z`) > ahora().getTime() + 60 * DIA) return no("es para dentro de más de 60 días");
+    if (Date.parse(`${fecha}T06:00:00Z`) > ahora().getTime() + 60 * DIA) return { ...no("es para dentro de más de 60 días"), hasta: new Date(ahora().getTime() + 60 * DIA - 6 * 3600000).toISOString().slice(0, 10) };
     const L = await o.local("libres", d);
     if (!L?.ok) return L;
     const c = await catalogo(fecha, fresco);
     if (c.status !== 200) return no("el sitio de reservas no respondió");
-    if (c.json?.open === false) return no(`el sitio marca cerrado ese día${c.json.closedReason ? `: ${String(c.json.closedReason).slice(0, 30)}` : ""}`);
+    if (c.json?.open === false) return { cerrado: true, ...no(`el sitio marca cerrado ese día${c.json.closedReason ? `: ${String(c.json.closedReason).slice(0, 30)}` : ""}`) };
     const lista = (await Promise.all((L.libres as Libre[]).map(async (s) => { const q = await cupo(c.json, fecha, s.sala, hora, horas); return q ? [{ sala: s.sala, tarifa: q.tarifa || s.tarifa, capacidad: Math.min(s.capacidad, q.capacidad || s.capacidad) }] : []; }))).flat();
     return { ok: true, libres: lista, cat: c.json };
   };

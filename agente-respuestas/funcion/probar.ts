@@ -3,9 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ciclo, agradecimiento, dijoSi, SIN_CONTENIDO } from "./ciclo.ts";
+import { ciclo, agradecimiento, dijoSi, SALAS_SITIO, SIN_CONTENIDO } from "./ciclo.ts";
 import { conectarSitio } from "./sitio.ts";
-import { PREGUNTA_CONFIRMAR } from "./recorrido.ts";
+import { pasoReserva, PREGUNTA_CONFIRMAR } from "./recorrido.ts";
 import { pedirFaltantes } from "./pedir.ts";
 import { decidir, limpiarSalida } from "./decidir.ts";
 import { armarConversacion, quitarDatos } from "./minimizar.ts";
@@ -564,4 +564,17 @@ test("sitio: con todos los datos muestra el resumen; solo un sí limpio reserva;
   for (const t of ["no", "no, gracias", "¿sí?", "si puedo llevar comida", "gracias"]) assert.equal(dijoSi([...hilo, { autor: "cliente", texto: t }]), false, t);
   for (const t of ["Sí", "si confirmo", "Dale, gracias!", "ok", "De acuerdo", "Está bien, confirmo"]) assert.equal(dijoSi([...hilo, { autor: "cliente", texto: t }]), true, t);
   assert.equal(dijoSi([{ autor: "nave", texto: "¿Cuál te gustaría?" }, { autor: "cliente", texto: "sí" }]), false);
+});
+
+test("sitio: día cerrado, fuera de horario, más de 60 días, hora pasada o media hora se contestan solos; un fallo del sitio va a una persona", async () => {
+  const p = (c: any, o: any = {}) => pasoReserva({ c: { ...base, ...c }, plantillas: PL, reservas: sitioFalso(o).reservas, contacto: "c", telefono: "50370000000", numeroId: "n", sitio: true }) as any;
+  const L = (x: any) => ({ local: () => ({ ok: false, ...x }) });
+  assert.match((await p({}, { catalog: [200, CAT({ open: false, closedReason: "Feriado" })] })).texto, /martes 5 de enero estamos cerrados/);
+  assert.match((await p({ fecha_iso: "2027-12-25" })).texto, /hasta el domingo 28 de febrero/);
+  assert.match((await p({}, L({ motivo: "cerrado ese día" }))).texto, /estamos cerrados/);
+  assert.match((await p({}, L({ motivo: "fuera de horario", cierre: 18 }))).texto, /7:00 a. m. a 6:00 p. m., y/);
+  assert.match((await p({}, L({ motivo: "fecha pasada" }))).texto, /ya pasó/);
+  assert.match((await p({ horas: "0.5" })).texto, /desde una hora/);
+  assert.equal((await p({}, { catalog: [503, {}] })).tipo, "avisar");
+  assert.ok(!/persona del equipo/.test(SALAS_SITIO));
 });

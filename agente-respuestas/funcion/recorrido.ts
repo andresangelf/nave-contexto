@@ -48,6 +48,16 @@ export function distribucionTexto(plantilla: string, sala: string, permitidasDe:
   return lineas.join("\n");
 }
 
+/** Con el sitio conectado, un día cerrado o una hora que no se puede se contesta de una vez, sin esperar a una persona. Lo demás (sitio caído, clave) sí va a una persona. */
+export function pedirOtraFecha(L: any, b: { fecha: string; hora: number }): string {
+  const m = String(L?.motivo ?? "");
+  if (L?.hasta) return `Por ahora reservamos con hasta 60 días de anticipación, es decir, hasta el ${diaLargo(L.hasta)}. ¿Te sirve una fecha antes de ese día?`;
+  if (L?.cerrado || m === "cerrado ese día") return `El ${diaLargo(b.fecha)} estamos cerrados. ¿Qué otro día te sirve?`;
+  if (m === "fecha pasada") return `El ${diaLargo(b.fecha)} a las ${hora12(b.hora)} ya pasó. ¿Para qué día y a qué hora la necesitas?`;
+  if (m === "fuera de horario" && L.cierre) return `Ese día abrimos de 7:00 a. m. a ${hora12(Number(L.cierre))}, y tu reserva tiene que terminar antes del cierre. ¿A qué hora te gustaría empezar?`;
+  return "";
+}
+
 async function otraHora(reservas: Reservas, b: { fecha: string; hora: number; horas: number; personas: number }): Promise<number | null> {
   for (const dh of [1, -1, 2, -2, 3]) {
     const h = b.hora + dh; if (h < 7 || h >= 19) continue;
@@ -61,7 +71,10 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   const { c } = a, b = datosBase(c);
   if (!b) { const t = pedirFaltantes(c, true); return t ? { tipo: "texto", texto: t } : null; }
   if (b.personas > 10) return { tipo: "avisar", razon: "Son más de 10 personas: respóndele tú." };
+  if (a.sitio && b.horas < 1) return { tipo: "texto", texto: "Las salas se reservan desde una hora. ¿Te la busco por una hora o necesitas más tiempo?" };
   const L = await a.reservas("libres", { fecha: b.fecha, hora_inicio: b.hora, horas: b.horas });
+  const otra = a.sitio && !L?.ok ? pedirOtraFecha(L, b) : "";
+  if (otra) return { tipo: "texto", texto: otra };
   if (!L?.ok) return { tipo: "avisar", razon: `Quiso reservar y no se pudo (${String(L?.motivo ?? "error").slice(0, 60)}): respóndele tú.` };
   const fits = (L.libres as Libre[]).filter((s) => s.capacidad >= b.personas).sort((p, q) => p.capacidad - q.capacidad || p.tarifa - q.tarifa);
   if (!fits.length) {
