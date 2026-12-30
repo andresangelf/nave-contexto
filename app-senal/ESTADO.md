@@ -42,6 +42,13 @@ Meta no dice la causa. Según su documentación, el número sale de la nube al c
 
 Pasa 190 comprobaciones del motor, 111 de la ventana, 16 de la nube, 46 de los avisos de WhatsApp, 13 del registro de avisos y 13 de cómo se guardan los mensajes. Ninguna usa cuentas reales.
 
+- **Lo programado directo en la nube aparece en el calendario, nuevo en la 1.3.4.** Compilada el 30 de diciembre con 204 comprobaciones del motor. Todavía no está instalada en la Mac de Ángel.
+  - Cada 5 minutos, al abrir la app y con **Actualizar** en Ajustes, Nube, la app pide la lista a `senal-lista`. Trae lo que espera y lo de los últimos 7 días. Lo recién programado tarda al menos dos minutos en aparecer.
+  - Lo mismo, a la misma hora y en dos redes, entra como una sola publicación. Conserva el identificador de cada envío: se puede mover y retirar desde la app, y no se crea otro.
+  - El video o la foto se baja a la Biblioteca mientras el envío espera. Lo que ya salió entra con su enlace, sin archivo.
+  - Si en la nube cambia la hora, el calendario la sigue. Si allá se retira, queda como borrador.
+  - Lo publicado en los últimos 7 días que se haya quitado del calendario antes de la 1.3.4 puede volver a aparecer una vez.
+  - `senal-lista` y `senal_listar()` están publicadas desde el 30 de diciembre, 4:14 p. m. Solo leen y piden la llave de la Mac. La función `senal`, que publica, no se tocó.
 - **Devolver una conversación a la IA, nuevo en la 1.3.3.** El botón está en la franja de la conversación, junto a quién la lleva.
   - La IA contesta desde el próximo mensaje de esa persona. Lo que ya estaba sin responder sigue en «Falta responder».
   - Sale un aviso con **Deshacer**. Si alguien de NAVE vuelve a escribir, la conversación pasa otra vez a la persona.

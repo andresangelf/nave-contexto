@@ -68,7 +68,7 @@ Por eso las claves las guarda una pieza aparte, `com.nave.senal.llaves.xpc`, que
 node pruebas/meta-simulado.mjs 8099 & swift run Comprobar /tmp/nave-muestras
 ```
 
-La carpeta de muestras lleva `foto.jpg` (1600 × 1200), `foto45.png` (1080 × 1350), `h169.mov` (1920 × 1080, 8 s) y `v916.mp4` (1080 × 1920, 5 s).
+La carpeta de muestras lleva `foto.jpg` (1600 × 1200), `foto45.png` (1080 × 1350), `h169.mov` (1920 × 1080, 8 s) y `v916.mp4` (1080 × 1920, 5 s). Los dos videos llevan audio.
 
 Para recorrer la ventana real con datos de muestra:
 
