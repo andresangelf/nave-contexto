@@ -24,8 +24,12 @@ export type Deps = {
   ahora?: () => Date;   // justo antes de enviar: ¿sigue siendo el último mensaje del chat?
 };
 
-const FOTOS = "https://raw.githubusercontent.com/andresangelf/nave-contexto/main/salas-whatsapp/";
-const SLUG: Record<string, string> = { Artemis: "artemis", Atlantis: "atlantis", "Founders Room": "founders", Voyager: "voyager", Eagle: "eagle", Garage: "garage" };
+// Lo que se envía de cada sala son los renders (30 dic): la distribución de reunión vista desde la entrada. Voyager aún no tiene render de reunión: va su escuela de 12.
+const FOTOS = "https://raw.githubusercontent.com/andresangelf/nave-contexto/main/";
+export const RENDER: Record<string, string> = {
+  Artemis: "salas-3d/renders/Artemis/Artemis_reunion_desde_la_entrada.jpg", Atlantis: "salas-3d/renders/Atlantis/Atlantis_reunion_desde_la_entrada.jpg",
+  "Founders Room": "salas-3d/renders/Founders/Founders_reunion_desde_la_entrada.jpg", Eagle: "salas-3d/renders/Eagle/Eagle_reunion_desde_la_entrada.jpg",
+  Garage: "salas-3d/renders/Garage/Garage_sala_desde_la_entrada.jpg", Voyager: "voyager-3d/Escuela_12_personas/Voyager_escuela_12_desde_la_entrada.jpg" };
 const pieFoto = (sala: string) => { const s = Object.values(SALAS).find((x) => x.nombre === sala); return s ? `${s.nombre} · hasta ${s.capacidad} personas · $${s.tarifa} la hora` : sala; };
 
 /** Un «gracias» o «perfecto» suelto después de confirmar no necesita respuesta. Solo calla si TODAS las palabras son de agradecimiento o cortesía y no hay pregunta; ante la duda, una persona. */
@@ -166,7 +170,7 @@ export async function ciclo(d: Deps) {
       if (d.avance && paso?.tipo === "texto" && paso.fotos?.length) for (const sala of paso.fotos) {
         // Una foto que falla no detiene las demás ni a los otros clientes. Sin registro no se envía: contaría como escrita por una persona.
         try {
-          const url = FOTOS + SLUG[sala] + ".jpg", pie = pieFoto(sala), e2 = d.uuid();
+          const url = FOTOS + RENDER[sala], pie = pieFoto(sala), e2 = d.uuid();
           await d.avance("envio_agente", { envio: e2, foto: true });
           const p2 = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto: pie, envio: e2, adjuntos: [{ clase: "imagen" }] });
           if (!p2?.nuevo) continue;

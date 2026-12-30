@@ -329,7 +329,7 @@ test("fotos: con las opciones salen hasta 3 fotos de las salas (con nombre, capa
   const m = montar({ pend: conv("x"), salida: res(), reglas: reg(), rv: rvOk() });
   const orig = m.run; void orig;
   const m2 = montarFotos(fotos); await m2.run();
-  assert.equal(fotos.length, 3); assert.equal(fotos[0].foto, "https://raw.githubusercontent.com/andresangelf/nave-contexto/main/salas-whatsapp/artemis.jpg");
+  assert.equal(fotos.length, 3); assert.equal(fotos[0].foto, "https://raw.githubusercontent.com/andresangelf/nave-contexto/main/salas-3d/renders/Artemis/Artemis_reunion_desde_la_entrada.jpg");
   assert.equal(fotos[0].texto, "Artemis · hasta 6 personas · $15 la hora"); assert.ok(fotos.every((f) => f.foto?.endsWith(".jpg")));
 });
 
