@@ -39,7 +39,7 @@ Con eso te recomiendo la sala que mejor te quede. Una persona del equipo confirm
 • *Eagle*: hasta 10 personas, $25
 • *Garage*: hasta 10 personas, $30
 
-Todas incluyen café y agua, televisión, aire acondicionado, pizarra y plumones. Además, en enero toda reserva lleva 30 minutos extra.
+Todos los precios ya incluyen IVA. Todas las salas incluyen café y agua, televisión, aire acondicionado, pizarra y plumones. Además, en enero toda reserva lleva 30 minutos extra.
 
 Si necesitas algo más grande, el *Hangar* recibe hasta 70 personas y se cotiza según tu evento.
 
