@@ -29,7 +29,7 @@ Instagram no tiene programación propia en su API, por eso existe el servicio. V
 - `Sources/NaveCore`: modelos, reglas de cada red, horarios, preparación de fotos y videos, envío a Meta y conexión con la nube.
 - `Sources/NaveSenal`: la app, en SwiftUI, con la línea gráfica de NAVE.
 - `Sources/Comprobar`: pruebas del motor.
-- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-mensajes` recibe y envía WhatsApp, y es la única puerta de la app al agente de respuestas (`mensajes/agente.ts` dice qué puede pedir). `07_listar.sql` le muestra a la app lo que se programó directo en la nube. `05_avisos.sql` crea el registro de avisos de Meta y de cortes, sin datos de personas.
+- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-lista` (carpeta `lista`) solo lee lo que hay en espera; `senal-mensajes` recibe y envía WhatsApp, y es la única puerta de la app al agente de respuestas (`mensajes/agente.ts` dice qué puede pedir). `07_listar.sql` le muestra a la app lo que se programó directo en la nube. `05_avisos.sql` crea el registro de avisos de Meta y de cortes, sin datos de personas.
 - `recursos/Guia de conexion.md`: pasos para conectar las cuentas de Meta. Va dentro de la app.
 - `pruebas`: Meta simulado y ensayos de la nube. Nada de esto publica en cuentas reales.
 

@@ -28,7 +28,7 @@ public struct Nube: Sendable {
         return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] ?? [:]
     }
     func llamarBytes(_ accion: String, _ cuerpo: [String: Any] = [:]) async throws -> Data {
-        let puerta = accion.hasPrefix("whatsapp_") ? "senal-mensajes" : "senal"
+        let puerta = accion.hasPrefix("whatsapp_") ? "senal-mensajes" : (accion == "listar" ? "senal-lista" : "senal")
         guard let u = URL(string: "\(url)/functions/v1/\(puerta)") else { throw ErrorNave("La dirección de la nube no es válida.") }
         var r = URLRequest(url: u)
         r.httpMethod = "POST"
