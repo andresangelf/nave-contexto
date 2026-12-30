@@ -92,7 +92,7 @@ El agente no responde y avisa a marketing cuando:
 - Piden usar una sala como **clínica, consultorio u oficina fija**.
 
 - Piden **cotización** de un evento, del Hangar, de una jornada, de una iglesia o de un grupo mayor a 10 personas.
-- Preguntan si los precios **incluyen IVA** o piden **factura**: no se sabe. (Para factura hay una plantilla, pero la emite una persona.)
+- Piden **factura**. (Hay una plantilla, pero la emite una persona.) Si preguntan por el IVA, el agente responde que **todos los precios ya incluyen IVA** (cambio del 30 dic).
 - Hay **queja**, enojo, un problema con un pago o dinero ya pagado.
 - Quieren **cambiar o cancelar** una reserva ya hecha.
 - Piden una sala por mes, un convenio o una tarifa que no está aquí.
