@@ -2,6 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 import { cambios, cierre, conversaciones, reactivacion, reglas, sugerencias } from "./agente.ts";
 import { type Aviso, firmaValida, leer } from "./leer.ts";
+import { leerRedes } from "./redes.ts";
 import { conexion, enviar, leerFoto, medio, type Numero, subir } from "./whatsapp.ts";
 
 const URL_BASE = Deno.env.get("SUPABASE_URL")!;
@@ -36,7 +37,14 @@ async function recibir(req: Request) {
   if (Number(req.headers.get("content-length") ?? 0) > 3_000_000) { await anotar([{ tipo: "entrada", motivo: "demasiado_grande" }]); return new Response("Demasiado grande", { status: 413 }); }
   const b = new Uint8Array(await req.arrayBuffer()), { secreto } = await operar("claves");
   if (!(await firmaValida(b, req.headers.get("x-hub-signature-256"), secreto ?? ""))) { await anotar([{ tipo: "entrada", motivo: "firma_no_valida" }]); return new Response("Sin permiso", { status: 401 }); }
-  const { mensajes, cambios, estados, avisos } = leer(JSON.parse(new TextDecoder().decode(b)));
+  const cuerpo = JSON.parse(new TextDecoder().decode(b));
+  // Mensajes directos de Facebook e Instagram: solo se guardan si el interruptor redes_activas está encendido (la base lo revisa).
+  if (cuerpo?.object === "page" || cuerpo?.object === "instagram") {
+    const r = leerRedes(cuerpo), g = r.mensajes.length ? await operar("recibir", { mensajes: r.mensajes }, "senal_redes") : null;
+    await anotar(r.avisos.concat(g?.ok === false ? [{ tipo: cuerpo.object, motivo: "redes_apagadas" }] : []));
+    return new Response("ok");
+  }
+  const { mensajes, cambios, estados, avisos } = leer(cuerpo);
   const { nuevos } = mensajes.length || cambios.length ? await operar("recibir", { mensajes, cambios }) : { nuevos: 0 };
   if (estados.length) {
     // El primer estado puede llegar antes de que la respuesta de la app quede anotada.

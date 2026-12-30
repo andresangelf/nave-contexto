@@ -1,0 +1,23 @@
+// node pruebas/probar-sql-redes.mjs (con @electric-sql/pglite instalado)
+import { PGlite } from "@electric-sql/pglite"; import { readFileSync } from "node:fs"; import assert from "node:assert/strict";
+const db = new PGlite();
+await db.exec(`create role anon; create role authenticated; create role service_role; create schema senal; create schema vault;
+ create table vault.decrypted_secrets (id uuid, decrypted_secret text);
+ create table senal.cuentas (marca text primary key, pagina_id text, instagram_id text, secreto uuid);
+ create table senal.agente_reglas (id int primary key, redes_activas boolean);
+ create table senal.mensajes (id text primary key, numero_id text, contacto text, telefono text, nombre text, autor text, texto text, adjuntos jsonb default '[]', fecha timestamptz, estado text, error text, envio uuid unique, cambio timestamptz default clock_timestamp());
+ insert into senal.agente_reglas values (1, false);
+ insert into vault.decrypted_secrets values ('00000000-0000-0000-0000-000000000001', 'TOKEN');
+ insert into senal.cuentas values ('cafe', 'PAG', 'IG1', '00000000-0000-0000-0000-000000000001');`);
+await db.exec(readFileSync(new URL("../nube/07_redes.sql", import.meta.url), "utf8"));
+const p = async (a, d) => (await db.query("select public.senal_redes($1,$2::jsonb) r", [a, JSON.stringify(d)])).rows[0].r;
+const msg = (id, canal, cuenta, o = {}) => ({ id, canal, cuenta_id: cuenta, contacto: "U1", autor: "cliente", texto: "Hola", adjuntos: [], fecha: new Date().toISOString(), estado: null, ...o });
+const n = async (q = "") => Number((await db.query(`select count(*) c from senal.mensajes ${q}`)).rows[0].c);
+assert.equal((await p("recibir", { mensajes: [msg("a", "facebook", "PAG")] })).motivo, "apagado"); assert.equal(await n(), 0); console.log("✓ apagado: no guarda nada");
+await db.exec("update senal.agente_reglas set redes_activas = true");
+assert.equal((await p("recibir", { mensajes: [msg("a", "facebook", "PAG"), msg("b", "instagram", "IG1"), msg("c", "facebook", "OTRA"), msg("a", "facebook", "PAG")] })).nuevos, 2); assert.equal(await n(), 2); console.log("✓ guarda Facebook e Instagram vinculados, ignora cuentas ajenas y repetidos");
+assert.equal(await n("where canal='facebook' and numero_id='PAG'"), 1); console.log("✓ canal y cuenta correctos");
+assert.equal((await p("numero", { marca: "cafe", canal: "facebook" })).token, "TOKEN"); assert.equal((await p("numero", { marca: "cafe", canal: "instagram" })).cuenta_id, "IG1"); console.log("✓ cuenta y permiso por canal");
+const e = "11111111-1111-1111-1111-111111111111"; let q = await p("preparar_envio", { marca: "cafe", canal: "facebook", contacto: "U1", texto: "Hola, soy el asistente", envio: e }); assert.equal(q.nuevo, true);
+assert.equal((await p("preparar_envio", { marca: "cafe", canal: "facebook", contacto: "U1", texto: "x", envio: e })).nuevo, false); console.log("✓ un reintento no sale dos veces");
+await p("cerrar_envio", { envio: e, id: "mid.9", estado: "enviado" }); assert.equal((await db.query("select estado from senal.mensajes where id='mid.9'")).rows[0].estado, "enviado"); console.log("✓ cierra el envío");
