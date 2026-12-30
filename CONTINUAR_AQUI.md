@@ -94,6 +94,11 @@ No inventes esas respuestas: pregúntaselas.
 - Falta: el visto bueno de Ángel y medir el muro de la ventana. Las fotos dan 4.23 m y el plano, a escala, 3.86 m: con el ancho del plano no caben 16. En las fotos se ven 6 mesas y 7 sillas, así que para 16 faltarían 2 mesas y 9 sillas. Hoy se publica para 10 personas.
 - Dónde seguir: `voyager-3d/README.md`. El plano no se subió aquí; está en la Biblioteca del proyecto.
 
+### 8. Reel recap 2026
+- Hecho (30 dic): reel vertical de 48 segundos con el guion de Ángel, voz de Luisa en ElevenLabs V4 y cuatro escenas 3D, con portada y textos. El video no se subió aquí porque salen personas reconocibles y lleva música con licencia; está en la Biblioteca del proyecto.
+- Falta: el visto bueno de Ángel, el permiso de las personas que salen y confirmar que la licencia de Epidemic cubra las cuentas de NAVE.
+- Dónde seguir: `cafe-stories/recap-2026-reel/README.md`.
+
 ## Cómo seguir sin contexto
 
 Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_AQUI.md en andresangelf/nave-contexto y sigue con [el trabajo]», y adjunta el repo. Trabaja con Sonnet 5.6 u Opus 5.6 según el uso, como pidió Ángel.
