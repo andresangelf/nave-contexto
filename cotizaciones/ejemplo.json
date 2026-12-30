@@ -1,0 +1,15 @@
+{
+  "cliente": "Nombre",
+  "evento": "Seminario",
+  "titular": "El Hangar para<br>tu <b>seminario</b>",
+  "fecha_cotizacion": "30 de diciembre de 2026",
+  "intro": "Un gusto saludarte. Esta es la cotización del Hangar para tu seminario.",
+  "datos": [["Fecha", "Día y fecha"], ["Horario", "3:00 p. m. a 6:00 p. m. (3 horas)"], ["Personas", "30"], ["Montaje", "Auditorio"]],
+  "concepto": "Hangar en formato auditorio",
+  "detalle": "Uso del salón durante 3 horas",
+  "subtotal": 0,
+  "foto_montaje": "hangar-3d/3_Auditorio/Hangar_3_auditorio_desde_el_fondo.jpg",
+  "pie_montaje": "Vista 3D del Hangar en auditorio con 70 sillas.",
+  "incluye": ["Lo que incluye"],
+  "condiciones": ["Las condiciones"]
+}
