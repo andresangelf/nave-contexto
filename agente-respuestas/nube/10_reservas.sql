@@ -5,7 +5,7 @@
 -- horas de 30 en 30 min, promoción de enero 2027 = se bloquean 30 min extra, descuento solo a 8/16/30 h.
 -- Acciones: 'libres' {fecha, hora_inicio, horas} y 'reservar' {sala, fecha, hora_inicio, horas, personas, nombre, telefono, contacto, numero_id}.
 -- Probado con una transacción revertida: reserva ok, encimada = ocupada, pegada = ok, extra de enero respetado, cerrado, capacidad y horario rechazados.
--- La definición completa vive en Supabase (migración aplicada con execute_sql); si hace falta recrearla, pedirla a Claude.
+-- La definición completa está en 12_funciones_publicadas.sql.
 -- 29 dic (tarde): acciones 'listar' y 'cancelar' y origen 'equipo' (para la hoja de Drive vía la función hoja-reservas).
 -- Interruptor del agente: senal.agente_reglas.reservas_activas (boolean, default false). Plantilla /reservada en senal.agente_plantillas
 -- (por_plantilla '/reservada' = 'automatico'; solo la usa el código después de guardar la reserva). Para encender: update senal.agente_reglas set reservas_activas = true where id = 1;

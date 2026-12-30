@@ -1,6 +1,6 @@
 # Agente de respuestas de NAVE Señal (temporal, hasta que entre Houston)
 
-Estado: **borrador, nada está aplicado ni desplegado.** No procesa conversaciones reales hasta que Ángel publique la política de privacidad nueva y lo apruebe.
+Estado: **plan original, ya ejecutado.** El agente está publicado y encendido desde el 29 de diciembre de 2026. Lo vigente está en [README.md](README.md).
 
 ## 1. Qué es
 Un agente que lee los mensajes de WhatsApp que ya guarda NAVE Señal y, para cada conversación nueva, **propone** una respuesta. Cada tipo de respuesta tiene su modo: `apagado`, `sugerir` (la persona la ve en la app y decide) o `automatico` (sale sola). Corre en la nube de Supabase (proyecto `nave-senal`) y llama directo a la API de OpenAI con una llave. No usa servidores propios ni OpenClaw.

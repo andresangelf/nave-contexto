@@ -5,9 +5,9 @@ export type Contexto = { adjuntos?: boolean; adjuntoVacio?: boolean; autosRecien
 export type Decision = { accion: "nada" | "sugerir" | "automatico" | "avisar"; razon: string };
 
 // Estas respuestas comprometen a NAVE (disponibilidad, plata, reservas): NUNCA salen solas, diga lo que diga la base de datos.
-export const NUNCA_AUTO = new Set(["/disponible", "/ocupada", "/confirmada", "/pago", "/recordatorio", "/cancelada", "/evento", "/cotizacion"]);
+export const NUNCA_AUTO = new Set(["/disponible", "/ocupada", "/confirmada", "/pago", "/recordatorio", "/cancelada", "/cotizacion"]);
 // Lo único que puede salir solo, y solo si la regla lo pone en «automatico»: información fija, sin compromisos.
-export const PUEDE_AUTO = new Set(["/info", "/ubicacion", "/incluye", "/precios", "/espacio", "/todo", "/salas", "/persona", "/robot", "/reservada", "/dui"]);
+export const PUEDE_AUTO = new Set(["/info", "/ubicacion", "/incluye", "/precios", "/espacio", "/todo", "/salas", "/persona", "/robot", "/reservada", "/dui", "/evento"]);
 // /reservada la pone el código solo después de guardar la reserva; el modelo no puede elegirla.
 export const PLANTILLAS_VALIDAS = new Set([...NUNCA_AUTO, ...PUEDE_AUTO].filter((x) => x !== "/reservada"));
 export const CAMPOS = ["sala", "fecha", "hora_inicio", "hora_fin", "personas", "total", "otra_sala", "otra_hora", "numero", "horas", "nombre", "fecha_iso", "hora_decimal", "distribucion", "empresa", "metodo_pago"] as const;

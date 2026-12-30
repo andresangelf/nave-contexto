@@ -50,7 +50,7 @@ Información fija, sin compromisos:
 | Eagle | hasta 10 | $25 |
 | Garage | hasta 10 | $30 |
 
-- **Hangar:** hasta 70 personas. No tiene precio publicado: se cotiza por evento y **siempre lo cotiza una persona**.
+- **Hangar:** hasta 70 personas. Desde $60 por hora, según el evento, con IVA incluido. El agente da ese precio, pide los datos y le pasa el caso al equipo: **la cotización siempre la hace una persona** y no se reserva por chat.
 - Una cotización puntual con otro aforo no cambia estas capacidades: no la repitas a otros clientes.
 - **Uso:** las salas **no son oficinas, consultorios ni clínicas**, y no se adecuan a ese nivel. Se alquilan por hora para reuniones, estudio, clases, talleres y charlas. Si alguien pide usarlas como clínica, consultorio u oficina fija, el agente no responde solo: pasa a una persona. (Regla de Ángel, 29 dic.)
 - **Incluyen todas las salas:** jarra de café y agua, televisión, aire acondicionado, pizarra y plumones, y mesas y sillas que se acomodan según la actividad.
@@ -123,7 +123,7 @@ El agente no responde y avisa a marketing cuando:
 ## 9. Qué plantillas puede enviar solo, y cuáles nunca
 
 - **Pueden salir solas** (cuando se active el modo automático, que hoy está apagado): `/info`, `/ubicacion`, `/incluye`, `/precios`, `/espacio`, `/todo`, `/salas`.
-- **Nunca salen solas:** `/disponible`, `/ocupada`, `/confirmada`, `/pago`, `/recordatorio`, `/cancelada`, `/evento`.
+- **Nunca salen solas:** `/disponible`, `/ocupada`, `/confirmada`, `/pago`, `/recordatorio`, `/cancelada`.
 - Mientras Houston atienda el mismo número, el agente solo sugiere.
 
 ## 10. Fuentes y lo que quedó fuera

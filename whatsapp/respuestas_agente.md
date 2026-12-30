@@ -41,7 +41,7 @@ Con eso te recomiendo la sala que mejor te quede. Una persona del equipo confirm
 
 Todos los precios ya incluyen IVA. Todas las salas incluyen café y agua, televisión, aire acondicionado, pizarra y plumones. Además, en enero toda reserva lleva 30 minutos extra.
 
-Si necesitas algo más grande, el *Hangar* recibe hasta 70 personas y se cotiza según tu evento.
+Si necesitas algo más grande, el *Hangar* recibe hasta 70 personas, desde $60 por hora, según el evento.
 
 Cuéntame para cuántas personas y qué día la necesitas, y te recomiendo la que mejor te quede.
 
@@ -69,9 +69,9 @@ Te esperamos con un buen café. ¿Quieres que te ayude a reservar una sala?
 
 ## /evento · Espacio para eventos
 
-Para eventos tenemos el *Hangar*, un espacio para hasta 70 personas que preparamos como auditorio, escuela o cóctel.
+Para eventos tenemos el *Hangar*, un espacio para hasta 70 personas que preparamos como auditorio, escuela o cóctel. Cuesta desde $60 por hora, según el evento, con IVA incluido.
 
-La cotización la prepara una persona del equipo, porque depende del tipo de evento, el tiempo de uso y lo que necesites. Para dejarla encaminada, cuéntame:
+Una persona del equipo te prepara la cotización. Para dejarla encaminada, cuéntame:
 
 • Tipo de evento
 • Fecha y horario
@@ -94,7 +94,7 @@ En NAVE Café puedes venir por un buen café, trabajar un rato o reunirte con tu
 Incluyen café y agua, televisión, aire acondicionado, pizarra y plumones. En enero, toda reserva lleva 30 minutos extra.
 
 *Eventos*
-• Hangar: hasta 70 personas. Se cotiza según tu evento.
+• Hangar: hasta 70 personas, desde $60 por hora, según el evento.
 
 *El café*
 Puedes venir sin reservar, a tomarte un café o a trabajar un rato.

@@ -5,6 +5,7 @@ import { enviar } from "./enviar.ts";
 import { INSTRUCCIONES } from "./instrucciones.ts";
 import { modeloOpenAI } from "./openai.ts";
 import { limpiarSalida } from "./decidir.ts";
+import { conectarSitio } from "./sitio.ts";
 import { armarConversacion, hoyTexto } from "./minimizar.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -15,6 +16,7 @@ const rpc = (puerta: string) => async (accion: string, datos: Record<string, unk
   return data;
 };
 
+let revision: Promise<unknown> | null = null; // una sola revisión por arranque, para no gastar el límite de la API
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Solo POST", { status: 405 });
   try {
@@ -36,8 +38,17 @@ Deno.serve(async (req) => {
     }
     const llave = Deno.env.get("OPENAI_API_KEY");
     const modelo = llave ? modeloOpenAI(llave, Deno.env.get("OPENAI_MODEL") ?? "gpt-6.1-terra", INSTRUCCIONES) : null;
+    // Con la clave del sitio, las salas libres y la reserva salen de cafe.nave.company. Sin ella, todo sigue como antes.
+    const clave = (Deno.env.get("NAVE_CAFE_API_KEY") ?? "").trim();
+    const local = rpc("senal_reservas");
+    const sitio = clave ? conectarSitio({ base: "https://cafe.nave.company", clave, local, pedir: fetch }) : null;
+    // {"estado":true}: ¿está encendida la conexión con el sitio? No muestra datos ni toca reservas.
+    if ((await req.json().catch(() => null))?.estado === true) {
+      revision ??= sitio ? sitio("estado", { fecha: new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) }) : Promise.resolve({ ok: false, clave: "no está guardada" });
+      return new Response(JSON.stringify(await revision), { headers: { "Content-Type": "application/json" } });
+    }
     const r = await ciclo({ agente: rpc("senal_agente"), mensajes: rpc("senal_mensajes"), modelo, uuid: () => crypto.randomUUID(),
-      reservas: async (accion, datos) => { const { data, error } = await db.rpc("senal_reservas", { accion, datos }); if (error) throw new Error(error.message); return data; },
+      sitio: sitio !== null, reservas: sitio ?? local,
       avance: rpc("senal_avance"),
       vigente: async (id) => { const { data, error } = await db.rpc("senal_agente_vigente", { mid: id }); if (error) throw new Error(error.message); return data === true; },
       enviar: (n, contacto, telefono, texto, foto) => enviar(n, GRAPH, VERSION, contacto, telefono, texto, foto) });
