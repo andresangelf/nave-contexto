@@ -236,6 +236,14 @@ def s_taza(t,u,fi):
     im=sc3('B',4+(t-SH_['taza'])*24)*1.12
     im=cap(im,t,[[('Una',c['taza']-.9,0),('taza',c['taza']-.9,0)],[('de',c['taza']-.9,0),('café',c['taza']-.9,1)]],100,1330,150,c['pens']-.12,shade=.5)
     return cap(im,t,[[('para',c['pens'],0)],[('pensarlo.',c['pens']+.2,1)]],100,1330,160,shade=.5)
+def trama(k,cx,cy,S,t,g=22,rm=9.6):
+    Y,X=np.mgrid[0:H,0:W].astype(np.float32); X-=cx; Y-=cy; gy=g*.8660254; D=np.zeros((H,W),np.float32)
+    for m in(0,1):   # dos retículas intercaladas
+        px=np.round((X-m*g/2)/g)*g+m*g/2; py=(np.round((Y-m*gy)/(2*gy))*2+m)*gy
+        f=((px-py)/1.4142+S*.56)/(S*1.12)            # 0 abajo a la izquierda, 1 arriba a la derecha
+        q=np.clip((k*1.45-f)/.45,0,1); r=rm*(q*q*(3-2*q))*(1+.22*np.sin(np.pi*q))*(1+.05*np.sin(f*9-t*7))
+        D=np.maximum(D,np.clip(r-np.hypot(X-px,Y-py)+.5,0,1)*(r>.3))
+    return D
 def s_tec(t,u,fi):
     # plano de construcción del símbolo
     im=solid(ES); g=cv2.UMat
@@ -246,8 +254,9 @@ def s_tec(t,u,fi):
     for r in(S*.5,S*.305,S*.72): 
         q=ss((t-SH_['tec'])/.8); im=line(im,[(cx+r*math.cos(a),cy+r*math.sin(a)) for a in np.linspace(-1.57,-1.57+6.283*q,140)],NI,.34,2)
     for a in(45,-45,90,0): d=S*.78*ss((t-SH_['tec'])/.6); v=(math.cos(math.radians(a))*d,math.sin(math.radians(a))*d); im=line(im,[(cx-v[0],cy-v[1]),(cx+v[0],cy+v[1])],NI,.26,2)
-    fl=ss((t-c['cons']-.35)/.30)
-    if fl>0: l=np.zeros((H,W),np.uint8); cv2.fillPoly(l,[np.int32(np.array(P)*16)],255,cv2.LINE_AA,4); yk=(np.arange(H)>cy+S*.55-S*1.1*fl)[:,None]; im=mix(im,IG,l.astype(np.float32)/255*yk)
+    k=(t-c['cons']-.25)/.85
+    if k>0:   # la trama llena el símbolo: puntos al tresbolillo que crecen al paso de una onda a 45°
+        l=np.zeros((H,W),np.uint8); cv2.fillPoly(l,[np.int32(np.array(P)*16)],255,cv2.LINE_AA,4); im=mix(im,IG,l.astype(np.float32)/255*trama(k,cx,cy,S,t))
     if n>1: im=line(im,P[:n],CR,1,5); l=np.zeros((H,W),np.float32); cv2.circle(l,(int(P[n-1][0]*16),int(P[n-1][1]*16)),13*16,1,-1,cv2.LINE_AA,4); im=mix(im,AM,l*(1 if e<1 else 0))
     im=mono(im,t,'NAVE SYSTEMS',100,262,24,CR,.9,SH_['tec']); im=mono(im,t,'Ø 116  R 58  45°',W-100,cy+S*.60,22,NI,.8,SH_['tec']+.3,'r')
     im=cap(im,t,[[('Tecnología',c['tec'],1)]],100,1330,150)

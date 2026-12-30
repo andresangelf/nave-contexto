@@ -1,8 +1,8 @@
 # Reel recap 2026 de NAVE Café
 
-Vertical 1080 × 1920, 24 cuadros por segundo, 52 segundos, audio a −14 LUFS. Versión 2, entregada a Ángel el 30 de diciembre de 2026.
+Vertical 1080 × 1920, 24 cuadros por segundo, 52 segundos, audio a −14 LUFS. Versión 3, entregada a Ángel el 30 de diciembre de 2026.
 
-El video **no está en este repo**: salen personas reconocibles y lleva música con licencia. Está en la Biblioteca del proyecto, en `recap-2026-reel/` (`NAVE_Recap_2026_reel_v2.mp4` y su versión ligera de 18 MB).
+El video **no está en este repo**: salen personas reconocibles y lleva música con licencia. Está en la Biblioteca del proyecto, en `recap-2026-reel/` (`NAVE_Recap_2026_reel_v3.mp4` y su versión ligera de 18 MB).
 
 ## Guion (de Ángel, 30 dic)
 
@@ -24,11 +24,12 @@ Los 23 días van del 8 al 30 de diciembre, contando los dos. No son días abiert
 - Fotos de la cobertura del 8 de diciembre (Drive de NAVE), más clips del video de bienvenida y del de usos de sala.
 - Fotos descartadas por Ángel: las 40 y 46 de la cobertura. No usarlas. En su lugar van un clip de capacitación en sala y el Hangar.
 - Portadas: «Un año en 23 días.» en 9:16 (para el reel; su centro 3:4 es lo que muestra la cuadrícula) y en 3:4 (para post). `NAVE_Recap_2026_portada.png` es la primera versión.
+- El símbolo de «Tecnología para construirlo» se llena con una trama de puntos, no con un sólido (pedido de Ángel en la versión 3).
 - Acabado de 16 mm: grano, halo en las luces, temblor de cuadro, fugas de luz y polvo.
 
 ## Falta
 
-- Visto bueno de Ángel a la versión 2.
+- Visto bueno de Ángel a la versión 3.
 - Confirmar el permiso de las personas que salen y que la licencia de Epidemic cubra las cuentas de NAVE.
 - Opcional: cambiar fotos por los clips originales sin texto, que no estaban disponibles.
 

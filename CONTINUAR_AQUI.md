@@ -95,8 +95,8 @@ No inventes esas respuestas: pregúntaselas.
 - Dónde seguir: `voyager-3d/README.md`. El plano no se subió aquí; está en la Biblioteca del proyecto.
 
 ### 8. Reel recap 2026
-- Hecho (30 dic): reel vertical de 52 segundos (versión 2, con otra música, otro final y dos fotos cambiadas) con el guion de Ángel, voz de Luisa en ElevenLabs V4 y cuatro escenas 3D, con portada y textos. El video no se subió aquí porque salen personas reconocibles y lleva música con licencia; está en la Biblioteca del proyecto.
-- Falta: el visto bueno de Ángel a la versión 2, el permiso de las personas que salen y confirmar que la licencia de Epidemic cubra las cuentas de NAVE.
+- Hecho (30 dic): reel vertical de 52 segundos (versión 3, con otra música, otro final y dos fotos cambiadas) con el guion de Ángel, voz de Luisa en ElevenLabs V4 y cuatro escenas 3D, con portada y textos. El video no se subió aquí porque salen personas reconocibles y lleva música con licencia; está en la Biblioteca del proyecto.
+- Falta: el visto bueno de Ángel a la versión 3, el permiso de las personas que salen y confirmar que la licencia de Epidemic cubra las cuentas de NAVE.
 - Dónde seguir: `cafe-stories/recap-2026-reel/README.md`.
 
 ## Cómo seguir sin contexto
