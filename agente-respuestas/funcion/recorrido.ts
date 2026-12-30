@@ -72,23 +72,29 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   const perm = permitidas(a.config, chosen.sala), dist = normDist(c.distribucion);
   if (!perm.includes(dist)) return { tipo: "texto", texto: distribucionTexto(a.plantillas["/distribucion"] ?? "", chosen.sala, perm) };
   const dui = a.extra?.dui ?? "", correo = a.extra?.correo ?? "", metodo = normMetodo(c.metodo_pago), empresa = (c.empresa ?? "").trim();
+  const telefono = (a.telefono ?? "").trim() || (a.extra?.telefono ?? "");
   const nombre = (c.nombre ?? "").trim().split(/\s+/).filter((x) => x.length >= 2).length >= 2 ? (c.nombre ?? "").trim() : "";
   const falta: string[] = [];
   if (!nombre) falta.push("tu nombre y apellido");
   if (!dui) falta.push("tu número de DUI");
   if (!correo) falta.push("tu correo electrónico");
+  if (!telefono) falta.push("tu número de teléfono");
   if (!empresa) falta.push("tu empresa u organización (o «a título personal»)");
   if (!metodo) falta.push("cómo pagarás: tarjeta o efectivo");
   if (falta.length) {
-    const pide = falta.length === 5
-      ? `¡Perfecto! Sala ${chosen.sala} en formato ${NOMBRE_DIST[dist]}. Para dejar tu reserva lista necesito:\n\n1. Nombre y apellido\n2. Número de DUI (lo pedimos para la factura y por seguridad ante un uso indebido de las salas)\n3. Correo electrónico\n4. Empresa u organización (o «a título personal»)\n5. Cómo pagarás: tarjeta o efectivo (siempre en el local)\n\nTu teléfono ya lo tenemos por este WhatsApp. Puedes mandármelos todos juntos.`
-      : `¡Gracias! Para dejar tu reserva lista solo me ${falta.length > 1 ? "faltan" : "falta"} ${unirLista(falta)}.`;
-    // Pedirle el DUI una y otra vez a quien no lo tiene (o lo escribe mal) no ayuda: a la tercera sigue una persona.
+    // Pedirle el DUI una y otra vez a quien no lo tiene (o lo escribe mal) no ayuda: tras dos intentos sin DUI válido sigue una persona.
     const intentos = dui ? 0 : (a.duiIntentos ?? 0) + 1;
     if (intentos > 2) return { tipo: "avisar", razon: "Quiso reservar y no se logró leer un DUI válido: respóndele tú." };
+    const otros = falta.filter((x) => x !== "tu número de DUI");
+    const items = [nombre ? "" : "Nombre y apellido", "Número de DUI (lo pedimos para la factura y por seguridad ante un uso indebido de las salas)", "Correo electrónico", telefono ? "" : "Número de teléfono", "Empresa u organización (o «a título personal»)", "Cómo pagarás: tarjeta o efectivo (siempre en el local)"].filter(Boolean);
+    const pide = !dui && a.extra?.duiMalo
+      ? `Ese número de DUI no parece completo. ¿Puedes revisarlo y mandármelo otra vez?${otros.length ? ` Además me ${otros.length > 1 ? "faltan" : "falta"} ${unirLista(otros)}.` : ""}`
+      : falta.length === items.length
+        ? `¡Perfecto! Sala ${chosen.sala} en formato ${NOMBRE_DIST[dist]}. Para dejar tu reserva lista necesito:\n\n${items.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n${telefono ? "Tu teléfono ya lo tenemos por este WhatsApp. " : ""}Puedes mandármelos todos juntos.`
+        : `¡Gracias! Para dejar tu reserva lista solo me ${falta.length > 1 ? "faltan" : "falta"} ${unirLista(falta)}.`;
     return { tipo: "texto", texto: pide, duiIntentos: intentos };
   }
-  const rv = await a.reservas("reservar", { sala: chosen.sala, fecha: b.fecha, hora_inicio: b.hora, horas: b.horas, personas: b.personas, nombre, telefono: a.telefono, contacto: a.contacto, numero_id: a.numeroId, distribucion: dist, dui, correo, empresa, metodo_pago: metodo });
+  const rv = await a.reservas("reservar", { sala: chosen.sala, fecha: b.fecha, hora_inicio: b.hora, horas: b.horas, personas: b.personas, nombre, telefono, contacto: a.contacto, numero_id: a.numeroId, distribucion: dist, dui, correo, empresa, metodo_pago: metodo });
   if (!rv?.ok) {
     if (rv?.motivo !== "ocupada") return { tipo: "avisar", razon: `Quiso reservar y no se pudo (${String(rv?.motivo ?? "error").slice(0, 60)}): respóndele tú.` };
     const resto = fits.filter((s) => s.sala !== chosen.sala);

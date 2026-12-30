@@ -26,6 +26,13 @@ const FOTOS = "https://raw.githubusercontent.com/andresangelf/nave-contexto/main
 const SLUG: Record<string, string> = { Artemis: "artemis", Atlantis: "atlantis", "Founders Room": "founders", Voyager: "voyager", Eagle: "eagle", Garage: "garage" };
 const pieFoto = (sala: string) => { const s = Object.values(SALAS).find((x) => x.nombre === sala); return s ? `${s.nombre} · hasta ${s.capacidad} personas · $${s.tarifa} la hora` : sala; };
 
+/** Un «gracias» o «perfecto» suelto después de confirmar no necesita respuesta; cualquier otra cosa sí. */
+export function agradecimiento(mensajes: { autor: string; texto: string }[]): boolean {
+  const ult = [...mensajes].reverse().find((m) => m.autor === "cliente"); if (!ult) return false;
+  const t = String(ult.texto ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/gu, " ").replace(/\s+/g, " ").trim();
+  return t.length <= 40 && !t.includes("?") && /^(muchas |mil )?(gracias|perfecto|listo|genial|excelente|ok|okey|vale|de acuerdo|super|muy amable|estupendo|bendiciones)( .*)?$/.test(t);
+}
+
 export async function ciclo(d: Deps) {
   const reglas = (await d.agente("reglas")) as Reglas;
   // Candados antes de leer o enviar nada: interruptor, política publicada y llave de OpenAI.
@@ -42,6 +49,12 @@ export async function ciclo(d: Deps) {
     try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes, 6, hoyTexto((d.ahora ?? (() => new Date()))())))); }
     catch (e) { await cerrar({ accion: "avisar", razon: `El modelo no respondió (${String((e as Error).message).slice(0, 40)}).` }); continue; }
 
+    // Un «gracias» suelto después de confirmar la reserva no se contesta ni reinicia nada; cualquier otra cosa sigue su camino.
+    if (reglas.reservas_activas === true && d.avance && r && ["otro", "reserva"].includes(r.intencion) && agradecimiento(p.mensajes ?? [])) {
+      const nx = await d.mensajes("numero", { marca: p.marca });
+      const ya = nx ? await d.avance("leer", { numero_id: nx.numero_id, contacto: p.contacto }).catch(() => null) : null;
+      if (ya?.hecha) { await cerrar({ plantilla: "", intencion: r.intencion, confianza: r.confianza, accion: "nada", razon: "Agradecimiento después de confirmar la reserva.", texto: "" }); continue; }
+    }
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
     const pidePersona = r?.intencion === "persona" && !p.adjuntos;
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }

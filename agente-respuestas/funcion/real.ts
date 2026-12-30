@@ -37,17 +37,14 @@ function conversacionReal(opts: { ventana?: number; telefono?: string | null; re
 }
 
 
-const k = conversacionReal({ ventana: 12 });
-const turnos = process.argv.slice(2).length ? process.argv.slice(2) : [
-  "Hola, quiero reservar una sala mañana a las 3 de la tarde, somos 5",
-  "por 2 horas",
-  "la de $20",
-  "escuela",
-  "Marta Pérez, mi DUI es 12345678-4, empresa Café Pruebas S.A., correo marta@correo.test",
-  "pago en efectivo",
-  "gracias",
-];
-for (const t of turnos) { const e = await k.run(t); console.log(`\nCLIENTE: ${t}\n${e.length ? e.map((x) => "NAVE: " + x).join("\n---\n") : "(no responde)"}${k.fotos.length ? `\n[fotos enviadas hasta ahora: ${k.fotos.length}]` : ""}`); }
-console.log("\nRESERVAS GUARDADAS (simuladas):", JSON.stringify(k.reservas.map((r) => ({ ...r, dui: r.dui ? "(ok)" : "", correo: r.correo ? "(ok)" : "" }))));
-console.log("AVANCE FINAL:", JSON.stringify([...k.guardado.values()]));
-console.log("¿El modelo vio DUI/correo?:", k.prompts.some((p) => /12345678|marta@correo/.test(p)) ? "SÍ (mal)" : "no");
+const esc = process.env.ESC ?? "1";
+const turnosPor: Record<string, string[]> = {
+  "1": ["Hola, quiero reservar una sala mañana a las 3 de la tarde, somos 5", "por 2 horas", "la de $20", "escuela", "Marta Pérez, mi DUI es 12345678-4, empresa Café Pruebas S.A., correo marta@correo.test", "pago en efectivo", "gracias", "una duda, ¿tienen parqueo?"],
+  "2": ["buenas, necesito una sala para mañana a las 9 am, somos 4, por 3 horas", "la 1", "reunión", "¿para qué necesitan el DUI?", "Luis Gómez, DUI 12345678-9, a título personal, luis@correo.test, tarjeta", "perdón, es 12345678-4", "gracias", "mi teléfono es 7123 4567"],
+  "3": ["quiero reservar mañana a las 10, somos 3, 2 horas", "la 2", "auditorio", "Ana Ruiz, a título personal, ana@correo.test, efectivo, no tengo DUI"],
+};
+const k = conversacionReal({ ventana: 12, telefono: esc === "2" ? null : "50370000000" });
+const turnos = process.argv.slice(2).length ? process.argv.slice(2) : turnosPor[esc];
+for (const t of turnos) { const e = await k.run(t); const r = k.resultados.at(-1); console.log(`\nCLIENTE: ${t}\n${e.length ? e.map((x) => "NAVE: " + x).join("\n---\n") : `(no responde) [${r?.accion}: ${r?.razon}]`}${k.fotos.length ? `\n[fotos enviadas hasta ahora: ${k.fotos.length}]` : ""}`); }
+console.log("\nRESERVAS (simuladas):", JSON.stringify(k.reservas.map((r) => ({ ...r, dui: r.dui ? "(ok)" : "", correo: r.correo ? "(ok)" : "" }))));
+console.log("¿El modelo vio DUI/correo?:", k.prompts.some((p) => /12345678|marta@correo|luis@|ana@/.test(p)) ? "SÍ (mal)" : "no");
