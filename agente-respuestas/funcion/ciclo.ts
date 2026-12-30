@@ -26,11 +26,14 @@ const FOTOS = "https://raw.githubusercontent.com/andresangelf/nave-contexto/main
 const SLUG: Record<string, string> = { Artemis: "artemis", Atlantis: "atlantis", "Founders Room": "founders", Voyager: "voyager", Eagle: "eagle", Garage: "garage" };
 const pieFoto = (sala: string) => { const s = Object.values(SALAS).find((x) => x.nombre === sala); return s ? `${s.nombre} · hasta ${s.capacidad} personas · $${s.tarifa} la hora` : sala; };
 
-/** Un «gracias» o «perfecto» suelto después de confirmar no necesita respuesta; cualquier otra cosa sí. */
+/** Un «gracias» o «perfecto» suelto después de confirmar no necesita respuesta. Solo calla si TODAS las palabras son de agradecimiento o cortesía y no hay pregunta; ante la duda, una persona. */
+const CORTESIA = new Set(["muchas", "mil", "gracias", "perfecto", "listo", "genial", "excelente", "ok", "okey", "vale", "super", "estupendo", "bendiciones", "muy", "amable", "de", "acuerdo", "dios", "le", "te", "los", "las", "bendiga", "bendigan", "buen", "buena", "dia", "tarde", "noche", "saludos", "hasta", "luego", "pronto", "ahi", "nos", "vemos", "por", "todo", "su", "tu", "ayuda", "atencion", "y", "a", "usted", "ustedes", "equipo", "nave", "entendido", "recibido", "queda", "asi", "bien", "claro", "si", "que"]);
 export function agradecimiento(mensajes: { autor: string; texto: string }[]): boolean {
   const ult = [...mensajes].reverse().find((m) => m.autor === "cliente"); if (!ult) return false;
-  const t = String(ult.texto ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/gu, " ").replace(/\s+/g, " ").trim();
-  return t.length <= 40 && !t.includes("?") && /^(muchas |mil )?(gracias|perfecto|listo|genial|excelente|ok|okey|vale|de acuerdo|super|muy amable|estupendo|bendiciones)( .*)?$/.test(t);
+  const orig = String(ult.texto ?? "");
+  if (/[?¿]/.test(orig) || orig.length > 60) return false;
+  const palabras = orig.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  return palabras.length > 0 && palabras.some((w) => ["gracias", "perfecto", "listo", "genial", "excelente", "ok", "okey", "vale", "super", "estupendo", "entendido", "recibido"].includes(w)) && palabras.every((w) => CORTESIA.has(w));
 }
 
 export async function ciclo(d: Deps) {

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ciclo } from "./ciclo.ts";
+import { ciclo, agradecimiento } from "./ciclo.ts";
 import { pedirFaltantes } from "./pedir.ts";
 import { decidir, limpiarSalida } from "./decidir.ts";
 import { armarConversacion, quitarDatos } from "./minimizar.ts";
@@ -458,4 +458,10 @@ test("tras confirmar: un «gracias» no se contesta, pero una pregunta real sí 
   assert.equal((await k.run("muchas gracias!")).length, 0); assert.equal(k.resultados.at(-1).accion, "nada");
   const antes = k.resultados.length; await k.run("¿hay parqueo?"); assert.ok(k.resultados.length > antes && k.resultados.at(-1).razon !== "Agradecimiento después de confirmar la reserva.", "una pregunta no se calla");
   assert.equal(k.reservas.length, 1, "nada se reserva dos veces");
+});
+
+test("agradecimiento(): calla solo ante cortesía pura; «gracias pero…» o una pregunta van a una persona", () => {
+  const c = (x: string) => agradecimiento([{ autor: "cliente", texto: x }]);
+  for (const x of ["gracias", "Muchas gracias!", "perfecto, gracias", "ok gracias 👍", "Genial, muchas gracias por todo", "Listo, gracias. Dios le bendiga"]) assert.equal(c(x), true, x);
+  for (const x of ["gracias pero quiero cambiar la hora", "ok ¿y puedo llevar comida?", "gracias, ¿y el parqueo?", "perfecto, necesito otra sala", "ok pero somos 8", "gracias. mañana llevo un proyector", "ok", "👍"].filter((x) => x !== "ok" && x !== "👍")) assert.equal(c(x), false, x);
 });
