@@ -584,10 +584,10 @@ test("sitio: la revisión dice si la clave sirve y nunca aparta ni reserva", asy
   assert.equal((await sitioFalso({ find: [401, {}] }).reservas("estado", { fecha: "2027-01-05" })).ok, false);
 });
 
-test("evento, Hangar o más de 10: una vez da «desde $60», pide los datos y avisa al equipo; después atiende una persona", async () => {
+test("evento, Hangar o más de 10: una vez dice que se cotiza según el evento (sin precio), pide los datos y avisa al equipo; después atiende una persona", async () => {
   for (const o of [{ intencion: "evento", plantilla: "/evento" }, { intencion: "reserva", plantilla: "/salas", campos: { ...base, personas: "40" } }, { intencion: "cotizacion", plantilla: "/cotizacion", campos: { personas: "15" } }]) {
     const m = montar({ pend: conv("Quiero cotizar un evento para 40"), salida: sal(o), reglas: reg(), rv: rvOk() }); await m.run();
-    assert.deepEqual(m.enviados, [PL["/evento"]]); assert.match(m.enviados[0], /desde \$60 por hora, según el evento, con IVA incluido/);
+    assert.deepEqual(m.enviados, [PL["/evento"]]); assert.match(m.enviados[0], /Se cotiza según el evento/); assert.ok(!/\$60|desde \$/.test(m.enviados[0]));
     assert.equal(resultado(m).accion, "avisar"); assert.equal(reservaron(m).length, 0); assert.ok(!m.llamadas.some((l) => l.accion === "excluir"));
     const n = montar({ pend: { ...pendiente(), hubo_nave: true, mensajes: [{ autor: "cliente", texto: "evento" }, { autor: "nave", texto: PL["/presentacion"] + "\n\n" + PL["/evento"] }, { autor: "cliente", texto: "Es una charla para 40 el 20 de enero" }] }, salida: sal(o), reglas: reg(), rv: rvOk() }); await n.run();
     assert.equal(n.enviados.length, 0); assert.match(resultado(n).razon, /ya se le pidieron los datos/);

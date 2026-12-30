@@ -50,7 +50,7 @@ Información fija, sin compromisos:
 | Eagle | hasta 10 | $25 |
 | Garage | hasta 10 | $30 |
 
-- **Hangar:** hasta 70 personas. Desde $60 por hora, según el evento, con IVA incluido. El agente da ese precio, pide los datos y le pasa el caso al equipo: **la cotización siempre la hace una persona** y no se reserva por chat.
+- **Hangar:** hasta 70 personas. Sin precio publicado: se cotiza por evento. El agente nunca da un precio del Hangar, pide los datos y le pasa el caso al equipo: **la cotización siempre la hace una persona** y no se reserva por chat.
 - Una cotización puntual con otro aforo no cambia estas capacidades: no la repitas a otros clientes.
 - **Uso:** las salas **no son oficinas, consultorios ni clínicas**, y no se adecuan a ese nivel. Se alquilan por hora para reuniones, estudio, clases, talleres y charlas. Si alguien pide usarlas como clínica, consultorio u oficina fija, el agente no responde solo: pasa a una persona. (Regla de Ángel, 29 dic.)
 - **Incluyen todas las salas:** jarra de café y agua, televisión, aire acondicionado, pizarra y plumones, y mesas y sillas que se acomodan según la actividad.

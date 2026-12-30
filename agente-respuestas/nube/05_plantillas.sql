@@ -28,7 +28,7 @@ Con eso te recomiendo la sala que mejor te quede. Una persona del equipo confirm
 
 Todos los precios ya incluyen IVA. Todas las salas incluyen café y agua, televisión, aire acondicionado, pizarra y plumones. Además, en enero toda reserva lleva 30 minutos extra.
 
-Si necesitas algo más grande, el *Hangar* recibe hasta 70 personas, desde $60 por hora, según el evento.
+Si necesitas algo más grande, el *Hangar* recibe hasta 70 personas y se cotiza según el evento.
 
 Cuéntame para cuántas personas y qué día la necesitas, y te recomiendo la que mejor te quede.$nave$),
   ('/incluye', $nave$Todas nuestras salas están pensadas para que solo te ocupes de lo importante. Incluyen:
@@ -47,7 +47,7 @@ https://maps.app.goo.gl/JiZHCxaq1mMkyEXA6
 Abrimos de lunes a sábado de 7:00 a. m. a 7:00 p. m., y domingos de 7:00 a. m. a 6:00 p. m.
 
 Te esperamos con un buen café. ¿Quieres que te ayude a reservar una sala?$nave$),
-  ('/evento', $nave$Para eventos tenemos el *Hangar*, un espacio para hasta 70 personas que preparamos como auditorio, escuela o cóctel. Cuesta desde $60 por hora, según el evento, con IVA incluido.
+  ('/evento', $nave$Para eventos tenemos el *Hangar*, un espacio para hasta 70 personas que preparamos como auditorio, escuela o cóctel. Se cotiza según el evento.
 
 Una persona del equipo te prepara la cotización. Para dejarla encaminada, cuéntame:
 
@@ -66,7 +66,7 @@ Una persona del equipo te prepara la cotización. Para dejarla encaminada, cuén
 Incluyen café y agua, televisión, aire acondicionado, pizarra y plumones. En enero, toda reserva lleva 30 minutos extra.
 
 *Eventos*
-• Hangar: hasta 70 personas, desde $60 por hora, según el evento.
+• Hangar: hasta 70 personas, se cotiza según el evento.
 
 *El café*
 Puedes venir sin reservar, a tomarte un café o a trabajar un rato.

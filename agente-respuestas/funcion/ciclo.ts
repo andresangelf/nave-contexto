@@ -159,7 +159,7 @@ export async function ciclo(d: Deps) {
     if (s.id) {
       // Si pidió a una persona, el equipo debe enterarse: queda como «avisar» (la app lo muestra) y sin texto para no reenviarlo.
       if (pidePersona) await cerrar({ ...base, accion: "avisar", razon: "Pidió hablar con una persona. Ya se le dijo que alguien del equipo le escribe: respóndele tú.", texto: "", envio });
-      else if (evento) await cerrar({ ...base, accion: "avisar", razon: "Quiere un evento o el Hangar. Ya se le dijo «desde $60 por hora» y se le pidieron los datos: prepara la cotización.", texto: "", envio });
+      else if (evento) await cerrar({ ...base, accion: "avisar", razon: "Quiere un evento o el Hangar. Ya se le dijo que se cotiza según el evento y se le pidieron los datos: prepara la cotización.", texto: "", envio });
       else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
       await callar();
       // Fotos de las salas que se acaban de ofrecer (maximo 3): una imagen por sala, con su nombre, capacidad y precio.

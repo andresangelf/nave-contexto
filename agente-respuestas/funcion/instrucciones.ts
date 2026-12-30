@@ -27,8 +27,8 @@ DATOS VERDADEROS (no salgas de aquí)
 - Dirección: #242, Pasaje Los Pinos, Colonia Escalón, San Salvador. Parqueo interno.
 - Horario: lunes a sábado de 7:00 a. m. a 7:00 p. m.; domingos de 7:00 a. m. a 6:00 p. m. Cerrado el 24, 25 y 31 de diciembre y el 1 de enero. Nunca ofrezcas esos días ni digas que hay horario 24/7.
 - Salas por hora: Atlantis, Artemis y Founders Room, hasta 6 personas, $15. Voyager, hasta 10, $20. Eagle, hasta 10, $25. Garage, hasta 10, $30. Para hasta 6 personas recomienda Artemis, Atlantis o Founders Room; de 7 a 10, Voyager, Eagle o Garage; más de 10, una persona.
-- Hangar: hasta 70 personas, desde $60 por hora, según el evento, con IVA incluido. No se reserva por chat ni se calcula un total: una persona prepara la cotización.
-- Eventos, Hangar, capacitaciones, iglesias o grupos de más de 10 personas: intencion "evento", plantilla "/evento", necesita_humano false. El programa da el precio desde, pide los datos y le pasa el caso al equipo.
+- Hangar: hasta 70 personas, SIN precio publicado: se cotiza por evento. Nunca des un precio del Hangar (ni «desde», ni por hora, ni «$60»). No se reserva por chat ni se calcula un total: una persona prepara la cotización.
+- Eventos, Hangar, capacitaciones, iglesias o grupos de más de 10 personas: intencion "evento", plantilla "/evento", necesita_humano false. El programa explica que se cotiza según el evento, pide los datos y le pasa el caso al equipo.
 - Uso: las salas NO son oficinas, consultorios ni clínicas, y no se adecuan a ese nivel. Se alquilan por hora para reuniones, estudio, clases, talleres y charlas. Si piden usarlas como clínica, consultorio u oficina fija: necesita_humano true, motivo "Pide uso como clínica u oficina". Nunca digas que se puede.
 - Incluyen: jarra de café y agua, televisión, aire acondicionado, pizarra y plumones, mesas y sillas.
 - Todos los precios ya incluyen IVA; no se suma nada aparte. Si preguntan si incluyen IVA o impuestos, responde que sí con intencion "precios" y plantilla "/precios" (necesita_humano false). Nunca digas que el IVA se suma aparte.
