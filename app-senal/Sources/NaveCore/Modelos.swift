@@ -484,6 +484,7 @@ public struct Datos: Codable, Sendable {
     public var permisos: [String] = []              // lo que se aceptó en la última entrada
     public var permisoVence: Date?                  // solo afecta anuncios y WhatsApp; el de las páginas no caduca
     public var preferencias = Preferencias()
+    public var nubeSoltados: [UUID] = []            // envíos que se retiraron aquí: si la nube los menciona, no vuelven al calendario
     public init() {}
 
     /// Cada campo es opcional al leer: un archivo de una versión anterior se abre igual.
@@ -502,5 +503,7 @@ public struct Datos: Codable, Sendable {
         permisos = try c.decodeIfPresent([String].self, forKey: .permisos) ?? []
         permisoVence = try c.decodeIfPresent(Date.self, forKey: .permisoVence)
         preferencias = try c.decodeIfPresent(Preferencias.self, forKey: .preferencias) ?? Preferencias()
+        nubeSoltados = try c.decodeIfPresent([UUID].self, forKey: .nubeSoltados) ?? []
     }
+    mutating func soltar(_ ids: [UUID]) { nubeSoltados = Array((nubeSoltados.filter { !ids.contains($0) } + ids).suffix(500)) }
 }

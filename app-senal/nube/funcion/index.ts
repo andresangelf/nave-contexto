@@ -152,6 +152,11 @@ Deno.serve(async (req) => {
       }
       case "reintentar": { const r = await operar("reintentar", { id: c.id }); return r.ok ? responder(r) : responder({ error: "No hay nada que reintentar." }, 409); }
       case "consultar": return responder(await operar("consultar", { ids: (c.ids ?? []).slice(0, 200) }));
+      case "listar": {
+        const { data, error } = await db.rpc("senal_listar");
+        if (error) throw new Error(error.message);
+        return responder(data);
+      }
       default: return responder({ error: "Acción desconocida" }, 400);
     }
   } catch (x) {

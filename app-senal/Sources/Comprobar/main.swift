@@ -455,6 +455,58 @@ do {
     await central.eliminar(x.id); await central.eliminar(otraMarca.id); await central.desconectar(.systems)
 }
 
+// MARK: Lo que se programa directo en la nube
+do {
+    let antesActiva = central.preferencias.nubeActiva, antesURL = central.preferencias.nubeURL
+    try caja.guardar("nube.llave", String(repeating: "k", count: 40)); central.cambiar { $0.cuentas["cafe"]?.enNube = true; $0.preferencias.nubeURL = M; $0.preferencias.nubeActiva = true }
+    var avisos: [String] = []; let antesAvisa = central.avisar; central.avisar = { t, _, _ in avisos.append(t) }
+    func pone(_ x: [String: Any]) async { var r = URLRequest(url: URL(string: "\(M)/_nube")!); r.httpMethod = "POST"; r.httpBody = try! JSONSerialization.data(withJSONObject: x); _ = try? await URLSession.shared.data(for: r) }
+    func iso(_ d: Date) -> String { let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]; return f.string(from: d) }
+    func trabajo(_ id: UUID, _ q: Paquete, _ f: Date, _ estado: String = "programado", _ extra: [String: Any] = [:]) -> [String: Any] {
+        ["id": id.uuidString.lowercased(), "marca": "cafe", "publicar_el": iso(f), "estado": estado, "ids_remotos": [String](), "intentos": 0, "paquete": try! JSONSerialization.jsonObject(with: Almacen.codificador().encode(q))].merging(extra) { $1 }
+    }
+    func de(_ id: UUID) -> Publicacion? { central.publicaciones.first { $0.envios.contains { $0.id == id } } }
+    let video = try Data(contentsOf: almacen.ruta(v916)), tapa = try Data(contentsOf: almacen.ruta(foto45)), total = central.publicaciones.count
+    let cuando = Date(timeIntervalSince1970: (Date().timeIntervalSince1970 + 2 * 86400).rounded()), ig = UUID(), fb = UUID(), h1 = UUID(), h2 = UUID(), h3 = UUID(), viejo = UUID(), malo = UUID()
+    func reel(_ r: Red, _ v: String) -> Paquete { Paquete(red: r, clase: .reel, texto: "Un año en 23 días", archivos: [.init(clase: .video, ruta: v, peso: 900, portada: "t.png")], parametros: r == .instagram ? ["share_to_feed": "true"] : [:]) }
+    func historia(_ r: Red, _ peso: Int64) -> Paquete { Paquete(red: r, clase: .historia, archivos: [.init(clase: .imagen, ruta: "t.png", peso: peso)]) }
+    let lista = [trabajo(fb, reel(.facebook, "f.mp4"), cuando), trabajo(ig, reel(.instagram, "i.mp4"), cuando), trabajo(h1, historia(.instagram, 10), cuando), trabajo(h2, historia(.facebook, 10), cuando), trabajo(h3, historia(.instagram, 20), cuando),
+                 trabajo(viejo, historia(.instagram, 30), Date().addingTimeInterval(-7200), "publicado", ["enlace": "https://www.instagram.com/stories/x", "publicado_el": iso(Date().addingTimeInterval(-7200))]),
+                 trabajo(malo, historia(.facebook, 40), Date().addingTimeInterval(-3600), "fallido", ["error": "No se pudo", "intentos": 5])]
+    await pone(["sabe": false, "trabajos": lista]); await central.sincronizarNube(forzar: true)
+    ver("Nube: una sin actualizar no da error ni trae nada", central.nubeBien && central.publicaciones.count == total, central.nubeEstado as Any)
+    await pone(["trabajos": lista, "archivos": ["i.mp4": video.base64EncodedString(), "f.mp4": video.base64EncodedString(), "t.png": tapa.base64EncodedString()]])
+    await limpiar(); await central.sincronizarNube(forzar: true); let bajando = central.bajada != nil; await central.bajada?.value
+    var r = de(ig)
+    ver("Nube: el reel en dos redes entra como una sola publicación, con sus identificadores", bajando && r?.tipo == .reel && r?.redes == [.instagram, .facebook] && r?.estado == .programada && r?.fecha == cuando && r?.texto == "Un año en 23 días" && Set(r?.envios.map(\.id) ?? []) == [ig, fb] && r?.envios.allSatisfy { $0.motor == .nube } == true, r as Any)
+    ver("Nube: dos historias a la misma hora no se mezclan", de(h1)?.id == de(h2)?.id && de(h3)?.envios.count == 1 && de(h3)?.id != de(h1)?.id && central.publicaciones.count == total + 5, central.publicaciones.count - total)
+    ver("Nube: llegan el video y la portada", r?.piezas.count == 1 && central.medio(r!.piezas[0].medio)?.clase == .video && r!.piezas[0].portadaMedio.flatMap { central.medio($0) }?.clase == .imagen && Validador.puedeSalir(central.revisar(r!)), r.map { central.revisar($0) } as Any)
+    ver("Nube: lo que ya salió entra con su enlace y lo que falló con su motivo, sin avisar", de(viejo)?.estado == .publicada && de(viejo)?.envios[0].enlace != nil && de(malo)?.estado == .conError && de(malo)?.envios[0].error == "No se pudo" && avisos.isEmpty, avisos)
+    let medios = central.datos.medios.count; await central.sincronizarNube(forzar: true); await central.bajada?.value; reg = await registro()
+    ver("Nube: leerla otra vez no duplica nada ni baja otra vez", central.publicaciones.count == total + 5 && central.datos.medios.count == medios)
+    ver("Nube: leer no programa, mueve, retira ni publica", !reg.contains { ["nube/programar", "nube/mover", "nube/cancelar", "nube/reintentar", "nube/subida"].contains($0["ruta"] as? String) || ($0["ruta"] as? String)?.contains("PAG") == true || ($0["ruta"] as? String)?.contains("IG1") == true }, reg.map { $0["ruta"] ?? "" })
+    let luego = cuando.addingTimeInterval(3600); await limpiar(); await central.mover(r!.id, a: luego); reg = await registro(); r = de(ig)
+    ver("Nube: moverla usa los mismos envíos, sin volver a subir", cuenta(reg, "nube/mover") == 2 && cuenta(reg, "nube/programar") == 0 && cuenta(reg, "nube/cancelar") == 0 && r?.fecha == luego && Set(r?.envios.map(\.id) ?? []) == [ig, fb], reg.map { $0["ruta"] ?? "" })
+    await central.sincronizarNube(forzar: true); ver("Nube: la hora movida se mantiene", de(ig)?.fecha == luego && central.publicaciones.count == total + 5, de(ig)?.fecha as Any)
+    // Alguien la mueve y retira otra directo en la nube.
+    let otraHora = cuando.addingTimeInterval(7200); try await Task.sleep(for: .seconds(1.1))
+    await pone(["trabajos": [trabajo(fb, reel(.facebook, "f.mp4"), otraHora), trabajo(ig, reel(.instagram, "i.mp4"), otraHora), trabajo(h1, historia(.instagram, 10), cuando), trabajo(h2, historia(.facebook, 10), cuando), trabajo(h3, historia(.instagram, 20), cuando, "cancelado")]])
+    let tercera = de(h3)!.id; await central.sincronizarNube(forzar: true); await central.bajada?.value
+    ver("Nube: si allá cambia la hora, el calendario la sigue", de(ig)?.fecha == otraHora, de(ig)?.fecha as Any)
+    ver("Nube: si allá se retira, queda como borrador", central.publicacion(tercera)?.estado == .borrador && central.publicacion(tercera)?.envios.isEmpty == true, central.publicacion(tercera) as Any)
+    // Quitar aquí también retira allá, y no vuelve aunque la nube todavía la mencione.
+    let quitada = de(h1)!.id; await limpiar(); await central.eliminar(quitada); reg = await registro()
+    ver("Nube: eliminarla también la retira de la nube", cuenta(reg, "nube/cancelar") == 2 && central.publicacion(quitada) == nil)
+    await pone(["trabajos": [trabajo(h1, historia(.instagram, 10), cuando), trabajo(h2, historia(.facebook, 10), cuando)]]); await central.sincronizarNube(forzar: true)
+    ver("Nube: lo eliminado no reaparece con una lista atrasada", de(h1) == nil && de(h2) == nil)
+    // Todas las opciones hacen el camino de ida y vuelta.
+    var c = Publicacion(marca: .cafe, tipo: .reel, texto: "Hola", fecha: cuando); c.textosPropios = ["facebook": "Hola, Facebook"]; c.instagram.colaboradores = ["nave.company"]; c.instagram.encuestaA = "Sí"; c.instagram.encuestaB = "No"; c.instagram.mostrarEnFeed = false; c.instagram.hechoConIA = true
+    c.instagram.primerComentario = "#nave"; c.instagram.ubicacionID = "9"; c.instagram.nombreAudio = "Tema"; c.facebook.titulo = "T"; c.facebook.primerComentario = "Mira"; c.facebook.ubicacionID = "8"
+    let ida = [Red.instagram, .facebook].map { Paquete.armar(c, red: $0, archivos: []) }, vuelta = Paquete.desarmar(ida, marca: .cafe, fecha: cuando)
+    ver("Nube: las opciones de cada red sobreviven al ida y vuelta", [Red.instagram, .facebook].map { Paquete.armar(vuelta, red: $0, archivos: []) } == ida, vuelta)
+    await pone(["sabe": false, "trabajos": [[String: Any]]()]); central.avisar = antesAvisa; central.cambiar { $0.cuentas["cafe"]?.enNube = false; $0.preferencias.nubeActiva = antesActiva; $0.preferencias.nubeURL = antesURL }
+}
+
 // Persistencia
 almacen.esperarEscritura()
 let otra = Central(almacen: almacen, caja: caja); let n1 = otra.publicaciones.count, n2 = central.publicaciones.count

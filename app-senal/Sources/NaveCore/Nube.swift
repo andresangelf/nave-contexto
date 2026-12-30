@@ -15,6 +15,13 @@ public struct Nube: Sendable {
         public var nota: String?; public var intentos: Int; public var publicadoEl: Date?
     }
 
+    /// Un envío tal como está en la nube, con lo que se va a publicar.
+    public struct Trabajo: Sendable {
+        public var estado: EstadoTrabajo; public var marca: Marca; public var fecha: Date; public var paquete: Paquete
+        public var id: UUID { estado.id }
+        public var espera: Bool { estado.estado == "programado" || estado.estado == "en_proceso" }
+    }
+
     @discardableResult
     func llamar(_ accion: String, _ cuerpo: [String: Any] = [:]) async throws -> [String: Any] {
         let d = try await llamarBytes(accion, cuerpo)
@@ -95,11 +102,32 @@ public struct Nube: Sendable {
     public func consultar(_ ids: [UUID]) async throws -> [EstadoTrabajo] {
         guard !ids.isEmpty else { return [] }
         let r = try await llamar("consultar", ["ids": ids.map { $0.uuidString.lowercased() }])
+        return (r["trabajos"] as? [[String: Any]] ?? []).compactMap(Self.estado)
+    }
+    private static func estado(_ t: [String: Any]) -> EstadoTrabajo? {
+        guard let s = t["id"] as? String, let id = UUID(uuidString: s), let e = t["estado"] as? String else { return nil }
+        return .init(id: id, estado: e, ids: t["ids_remotos"] as? [String] ?? [], enlace: t["enlace"] as? String, error: t["error"] as? String,
+                     nota: t["nota"] as? String, intentos: t["intentos"] as? Int ?? 0, publicadoEl: fecha(t["publicado_el"]))
+    }
+
+    /// Todo lo que espera en la nube y lo que salió en los últimos 7 días, se haya programado o no desde esta app.
+    public func listar() async throws -> [Trabajo] {
+        let r = try await llamar("listar")
         return (r["trabajos"] as? [[String: Any]] ?? []).compactMap { t in
-            guard let s = t["id"] as? String, let id = UUID(uuidString: s), let e = t["estado"] as? String else { return nil }
-            return .init(id: id, estado: e, ids: t["ids_remotos"] as? [String] ?? [], enlace: t["enlace"] as? String, error: t["error"] as? String,
-                         nota: t["nota"] as? String, intentos: t["intentos"] as? Int ?? 0, publicadoEl: Self.fecha(t["publicado_el"]))
+            guard let e = Self.estado(t), let m = (t["marca"] as? String).flatMap(Marca.init(rawValue:)), let f = Self.fecha(t["publicar_el"]),
+                  let p = t["paquete"], let d = try? JSONSerialization.data(withJSONObject: p), let q = try? Almacen.decodificador().decode(Paquete.self, from: d) else { return nil }
+            return .init(estado: e, marca: m, fecha: f, paquete: q)
         }
+    }
+
+    /// Trae a un archivo temporal una foto o un video que espera en la nube.
+    public func bajar(_ objeto: String) async throws -> URL {
+        guard let u = URL(string: try await direccionTemporal(objeto)) else { throw ErrorNave("La nube no devolvió la dirección.") }
+        let (d, http) = try await transporte.enviar(URLRequest(url: u), archivo: nil)
+        guard (200..<300).contains(http), !d.isEmpty else { throw ErrorNave("La nube no entregó el archivo.", reintentable: true) }
+        let destino = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).\((objeto as NSString).pathExtension)")
+        try d.write(to: destino)
+        return destino
     }
 
     public func direccionTemporal(_ objeto: String) async throws -> String {
