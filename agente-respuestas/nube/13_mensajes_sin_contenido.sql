@@ -22,7 +22,7 @@ begin
       continue when coalesce(m->>'texto','') = '' and not exists (select 1 from jsonb_array_elements(coalesce(m->'adjuntos','[]'::jsonb)) q where q->>'clase' <> 'otro');
       update senal.mensajes set texto = coalesce(m->>'texto',''), adjuntos = coalesce(m->'adjuntos','[]'::jsonb), nombre = coalesce(nombre, m->>'nombre'), cambio = clock_timestamp()
       where id = m->>'id' and texto = '' and jsonb_array_length(adjuntos) > 0 and not exists (select 1 from jsonb_array_elements(adjuntos) q where q->>'clase' <> 'otro');
-      if found then v_n := v_n + 1; delete from senal.sugerencias where mensaje_id = m->>'id' and accion = 'avisar' and estado = 'nueva'; end if;$b$;
+      if found then v_n := v_n + 1; delete from senal.sugerencias sg where sg.mensaje_id = m->>'id' and sg.accion = 'avisar' and sg.estado = 'nueva'; end if;$b$;
     n := (length(f) - length(replace(f, viejo, ''))) / length(viejo);
     if n <> 1 then raise exception 'senal_mensajes: el trozo aparece % veces', n; end if;
     execute replace(f, viejo, nuevo);
