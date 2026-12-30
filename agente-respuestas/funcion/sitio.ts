@@ -30,11 +30,17 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
     return catalogos.get(fecha)!;
   };
   /** La sala en el catálogo y la hora exacta que da la API, si ahí caben las horas pedidas. */
-  const cupo = (cat: any, sala: string, hora: number, horas: number) => {
+  const cupo = async (cat: any, fecha: string, sala: string, hora: number, horas: number) => {
     const e = (cat?.spaces ?? []).find((x: any) => x.id === IDS[sala]);
     if (!e || e.bookable !== true) return null;
     const a = (e.availability ?? []).find((x: any) => x.time === hhmm(hora));
-    if (!a?.startTime || !(Math.max(0, ...(a.durationsHours ?? []).map(Number)) >= horas)) return null;
+    if (!a?.startTime) return null;
+    // El catálogo solo enumera las duraciones que ofrece el sitio (1, 2, 3, 4 y a veces 8). Para 5, 6 o 7 horas se mira el máximo real de la sala.
+    if (!(Math.max(0, ...(a.durationsHours ?? []).map(Number)) >= horas)) {
+      const h = await llamar("GET", `/api/v1/spaces/${e.id}/availability?date=${encodeURIComponent(fecha)}`).catch(() => ({ status: 0, json: null }));
+      const t = h.status === 200 ? (h.json?.slots ?? []).find((x: any) => x.time === hhmm(hora)) : null;
+      if (t?.available !== true || !(Number(t.maxDurationHours) >= horas)) return null;
+    }
     return { id: String(e.id), inicio: String(a.startTime), tarifa: Number(e.pricePerHour), capacidad: Number(e.capacityMax) };
   };
   const libres = async (d: Record<string, unknown>, fresco = false) => {
@@ -46,7 +52,7 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
     const c = await catalogo(fecha, fresco);
     if (c.status !== 200) return no("el sitio de reservas no respondió");
     if (c.json?.open === false) return no(`el sitio marca cerrado ese día${c.json.closedReason ? `: ${String(c.json.closedReason).slice(0, 30)}` : ""}`);
-    const lista = (L.libres as Libre[]).flatMap((s) => { const q = cupo(c.json, s.sala, hora, horas); return q ? [{ sala: s.sala, tarifa: q.tarifa || s.tarifa, capacidad: Math.min(s.capacidad, q.capacidad || s.capacidad) }] : []; });
+    const lista = (await Promise.all((L.libres as Libre[]).map(async (s) => { const q = await cupo(c.json, fecha, s.sala, hora, horas); return q ? [{ sala: s.sala, tarifa: q.tarifa || s.tarifa, capacidad: Math.min(s.capacidad, q.capacidad || s.capacidad) }] : []; }))).flat();
     return { ok: true, libres: lista, cat: c.json };
   };
   /** Apartar y confirmar no avisan si la clave está mal; buscar una reserva sí. Se busca una que no existe, con un teléfono inventado. */
@@ -61,7 +67,7 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
     const sala = String(d.sala), hora = Number(d.hora_inicio), horas = Number(d.horas);
     const L = await libres(d, true) as any;
     if (!L.ok) return L;
-    const libre = (L.libres as Libre[]).find((s) => s.sala === sala), q = cupo(L.cat, sala, hora, horas);
+    const libre = (L.libres as Libre[]).find((s) => s.sala === sala), q = libre ? await cupo(L.cat, String(d.fecha), sala, hora, horas) : null;
     if (!libre || !q) return no("ocupada");
     const mala = await claveSirve(); if (mala) return no(mala);
 

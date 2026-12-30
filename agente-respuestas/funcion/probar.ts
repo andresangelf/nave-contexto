@@ -497,8 +497,8 @@ function sitioFalso(o: any = {}) {
   const pedidos: { ruta: string; cuerpo: any; clave: any }[] = [], local: { a: string; d: any }[] = [];
   const pedir = async (u: any, i: any) => {
     const ruta = String(u).replace("https://cafe.nave.company", ""), cuerpo = i.body ? JSON.parse(i.body) : null; pedidos.push({ ruta, cuerpo, clave: i.headers["x-api-key"] });
-    const k = ruta.includes("catalog") ? "catalog" : ruta.includes("find") ? "find" : ruta.includes("hold-slot") ? "hold" : "checkout";
-    const def: any = { catalog: [200, CAT()], find: [404, { code: "BOOKING_NOT_FOUND" }], hold: [201, { holdToken: "h1", rentalAmount: 60 }], checkout: [200, { status: "CONFIRMED", bookingId: "b1", bookingReference: "BK-CTL5-AB12", manageUrl: "/reserva/tok" }] };
+    const k = ruta.includes("catalog") ? "catalog" : ruta.includes("/availability") ? "sala" : ruta.includes("find") ? "find" : ruta.includes("hold-slot") ? "hold" : "checkout";
+    const def: any = { sala: [200, { slots: [{ time: "09:00", available: true, maxDurationHours: 2 }] }], catalog: [200, CAT()], find: [404, { code: "BOOKING_NOT_FOUND" }], hold: [201, { holdToken: "h1", rentalAmount: 60 }], checkout: [200, { status: "CONFIRMED", bookingId: "b1", bookingReference: "BK-CTL5-AB12", manageUrl: "/reserva/tok" }] };
     const r = o[k] ? (typeof o[k] === "function" ? o[k](cuerpo) : o[k]) : def[k]; if (!r) throw new Error("sin red");
     return new Response(JSON.stringify(r[1]), { status: r[0] });
   };
@@ -513,6 +513,8 @@ test("sitio: solo ofrece lo que está libre en los dos lados, con el precio del 
   const s = sitioFalso({ catalog: [200, cat] });
   assert.deepEqual((await s.reservas("libres", D)).libres, [{ sala: "Voyager", tarifa: 22, capacidad: 10 }]);
   assert.equal(s.pedidos[0].clave, undefined);
+  assert.equal((await sitioFalso().reservas("libres", { ...D, horas: 6 })).libres.length, 0);
+  assert.equal((await sitioFalso({ sala: [200, { slots: [{ time: "09:00", available: true, maxDurationHours: 7 }] }] }).reservas("libres", { ...D, horas: 6 })).libres.length, 4);
   assert.equal((await sitioFalso({ catalog: [200, CAT({ open: false, closedReason: "Feriado" })] }).reservas("libres", D)).ok, false);
   assert.match((await sitioFalso({ catalog: [503, {}] }).reservas("libres", D)).motivo, /no respondió/);
   assert.match((await sitioFalso().reservas("libres", { ...D, fecha: "2027-03-15" })).motivo, /60 días/);
