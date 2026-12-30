@@ -30,7 +30,7 @@ export function conversaciones(r: any) {
   const l = Array.isArray(r?.conversaciones) ? r.conversaciones : [];
   // «reactivable» le dice a la app que la base ya sabe devolverle una conversación a la IA.
   return { activo: r?.activo === true, reactivable: r?.reactivable === true, conversaciones: l.filter((x: any) => typeof x?.contacto === "string" && (x.lleva === "ia" || x.lleva === "persona")).map((x: any) => ({
-    marca: x.marca, contacto: x.contacto, lleva: x.lleva, motivo: corto(x.motivo, 40), procesando: x.procesando === true, escalo: hora(x.escalo), razon: corto(x.razon, 200), reactivada: hora(x.reactivada),
+    marca: x.marca, canal: x.canal === "facebook" || x.canal === "instagram" ? x.canal : "whatsapp", contacto: x.contacto, lleva: x.lleva, motivo: corto(x.motivo, 40), procesando: x.procesando === true, escalo: hora(x.escalo), razon: corto(x.razon, 200), reactivada: hora(x.reactivada),
     envios: (Array.isArray(x.envios) ? x.envios : []).filter((e: unknown) => typeof e === "string"),
     reserva: esMapa(x.reserva) && hora(x.reserva.inicio) ? { estado: corto(x.reserva.estado, 20), sala: corto(x.reserva.sala, 60), inicio: x.reserva.inicio, fin: hora(x.reserva.fin) } : null,
   })) };

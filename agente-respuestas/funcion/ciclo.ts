@@ -89,7 +89,12 @@ export async function ciclo(d: Deps) {
       if (ya?.hecha) { await cerrar({ plantilla: "", intencion: r.intencion, confianza: r.confianza, accion: "nada", razon: "Agradecimiento después de confirmar la reserva.", texto: "" }); continue; }
     }
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
-    const pidePersona = r?.intencion === "persona" && !p.adjuntos;
+    // Facebook e Instagram: no dan un teléfono verificado (el sitio lo exige) y no se envían fotos: reservar lo atiende una persona,
+    // pero la persona que escribió no se queda sin respuesta: se le dice que alguien del equipo sigue con ella.
+    const red = p.canal === "facebook" || p.canal === "instagram";
+    const reservaRed = red && r?.intencion === "reserva" && !p.adjuntos;
+    const pidePersona = (r?.intencion === "persona" && !p.adjuntos) || reservaRed;
+    const razonP = reservaRed ? "Quiere reservar por Facebook o Instagram, sin teléfono verificado" : "Pidió hablar con una persona";
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
     // Evento, Hangar o más de 10 personas: la primera vez se da el precio «desde», se piden los datos y el equipo queda avisado. Lo que siga lo atiende una persona.
     const grupo = Number(String(r?.campos.personas ?? "").replace(/[^\d]/g, "")) > 10;
@@ -107,9 +112,7 @@ export async function ciclo(d: Deps) {
       if (q && c.fecha && c.hora_inicio) r.campos = { ...c, sala: q.sala, horas: q.horas, total: q.total, detalle: q.detalle };
       else r.plantilla = "/salas";
     }
-    // Facebook e Instagram: no dan un teléfono verificado (el sitio lo exige) y no se envían fotos: reservar lo atiende una persona.
-    const red = p.canal === "facebook" || p.canal === "instagram";
-    if (red && r?.intencion === "reserva") { r.necesita_humano = true; r.motivo = "Quiere reservar por Facebook o Instagram, sin teléfono verificado: respóndele tú."; }
+    if (red && r?.intencion === "reserva" && !pidePersona) { r.necesita_humano = true; r.motivo = "Quiere reservar por Facebook o Instagram, sin teléfono verificado: respóndele tú."; }
     // Reservas (interruptor reservas_activas, apagado por defecto): solo en las mismas condiciones del envío automático.
     // La reserva se guarda en la base con candado contra choques y solo si se guarda sale /reservada.
     let reservada = false, paso: Paso | null = null;
@@ -145,14 +148,14 @@ export async function ciclo(d: Deps) {
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
     const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
     if (r?.plantilla && !yaHuboRespuesta && !["/info", "/persona", "/robot"].includes(r.plantilla) && plantillas["/presentacion"]) texto = `${plantillas["/presentacion"]}\n\n${texto}`;
-    const callar = async () => { if (pidePersona) await d.agente("excluir", { marca: p.marca, contacto: p.contacto }); };
-    if (dec.accion !== "automatico") { await cerrar({ ...base, accion: pidePersona ? "avisar" : dec.accion, razon: pidePersona ? "Pidió hablar con una persona: respóndele tú. El agente ya no contesta en este chat." : dec.razon, texto: dec.accion === "nada" ? "" : texto }); await callar(); continue; }
+    const callar = async () => { if (pidePersona) await d.agente("excluir", { marca: p.marca, contacto: p.contacto, canal: red ? p.canal : "whatsapp" }); };
+    if (dec.accion !== "automatico") { await cerrar({ ...base, accion: pidePersona ? "avisar" : dec.accion, razon: pidePersona ? `${razonP}: respóndele tú. El agente ya no contesta en este chat.` : dec.razon, texto: dec.accion === "nada" ? "" : texto }); await callar(); continue; }
 
     // Envío automático: mismo camino que la app (un UUID por envío, así un reintento no sale dos veces).
     const n = red ? await d.redes?.rpc("numero", { marca: p.marca, canal: p.canal }) : await d.mensajes("numero", { marca: p.marca });
     if (!n) { await cerrar({ ...base, accion: "sugerir", razon: red ? "Facebook o Instagram no está activado para esta marca." : "WhatsApp no está activado para esta marca.", texto }); continue; }
     // Se vuelve a comprobar con la base: si el cliente siguió escribiendo o una persona respondió (celular o app) mientras el modelo pensaba, no se envía.
-    if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ ...base, accion: pidePersona ? "avisar" : "nada", razon: pidePersona ? "Pidió una persona y el chat cambió mientras tanto: respóndele tú." : "Alguien escribió en el chat mientras tanto.", texto: "" }); await callar(); continue; }
+    if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ ...base, accion: pidePersona ? "avisar" : "nada", razon: pidePersona ? `${razonP} y el chat cambió mientras tanto: respóndele tú.` : "Alguien escribió en el chat mientras tanto.", texto: "" }); await callar(); continue; }
     const envio = d.uuid();
     // Se anota antes de enviar: así nunca se confunde con un mensaje escrito por una persona.
     if (d.avance) await d.avance("envio_agente", { envio }).catch((e) => console.error("agente envio", String((e as Error).message).slice(0, 120)));
@@ -162,7 +165,7 @@ export async function ciclo(d: Deps) {
     await (red ? d.redes!.rpc : d.mensajes)("cerrar_envio", { envio, id: s.id, estado: s.id ? "enviado" : "fallido", error: s.error ?? null });
     if (s.id) {
       // Si pidió a una persona, el equipo debe enterarse: queda como «avisar» (la app lo muestra) y sin texto para no reenviarlo.
-      if (pidePersona) await cerrar({ ...base, accion: "avisar", razon: "Pidió hablar con una persona. Ya se le dijo que alguien del equipo le escribe: respóndele tú.", texto: "", envio });
+      if (pidePersona) await cerrar({ ...base, accion: "avisar", razon: `${razonP}. Ya se le dijo que alguien del equipo le escribe: respóndele tú.`, texto: "", envio });
       else if (evento) await cerrar({ ...base, accion: "avisar", razon: "Quiere un evento o el Hangar. Ya se le dijo que se cotiza según el evento y se le pidieron los datos: prepara la cotización.", texto: "", envio });
       else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
       await callar();

@@ -609,9 +609,10 @@ const salidaInfo = { intencion: "precios", plantilla: "/precios", campos: {}, bo
 test("Instagram/Facebook: responde por la API de la Página, no por WhatsApp", async () => {
   for (const canal of ["facebook", "instagram"]) { const m = montarRed(canal, salidaInfo); await m.run(); assert.equal(m.enviados.length, 1, canal); assert.ok(m.llam.some((l) => l.p === "redes" && l.a === "preparar_envio" && l.d.canal === canal)); assert.ok(!m.llam.some((l) => l.p === "mensajes")); }
 });
-test("Instagram/Facebook: quiere reservar → persona, nunca reserva ni responde", async () => {
+test("Instagram/Facebook: quiere reservar → se le avisa que sigue una persona, no se reserva y el chat queda para el equipo", async () => {
   const m = await montarRed("instagram", { ...salidaInfo, intencion: "reserva", plantilla: "/salas", campos: { fecha_iso: "2027-01-19", hora_decimal: "9", horas: "2", personas: "3" } }); await m.run();
-  assert.equal(m.enviados.length, 0); const r = m.llam.find((l) => l.a === "resultado")!.d; assert.equal(r.accion, "avisar"); assert.match(r.razon, /sin teléfono verificado/);
+  assert.equal(m.enviados.length, 1); assert.match(m.enviados[0], /aviso a una persona/); assert.ok(!m.llam.some((l) => l.p === "mensajes"));
+  const r = m.llam.find((l) => l.a === "resultado")!.d; assert.equal(r.accion, "avisar"); assert.match(r.razon, /sin teléfono verificado/); assert.ok(m.llam.some((l) => l.a === "excluir"));
 });
 test("Instagram/Facebook: sin la conexión de redes, solo sugiere", async () => {
   const m = montarRed("facebook", salidaInfo, { redes: false }); await m.run(); assert.equal(m.enviados.length, 0); assert.equal(m.llam.find((l) => l.a === "resultado")!.d.accion, "sugerir");
