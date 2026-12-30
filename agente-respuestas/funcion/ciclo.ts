@@ -15,6 +15,7 @@ export type Deps = {
   mensajes: Rpc;                       // public.senal_mensajes (el mismo camino que usa la app para responder)
   modelo: PedirModelo | null;          // null = no hay llave de OpenAI cargada
   enviar: (n: any, contacto: string, telefono: string | null, texto: string, foto?: string) => Promise<{ id?: string; error?: string }>;
+  redes?: { rpc: Rpc; enviar: (token: string, cuentaId: string, contacto: string, texto: string) => Promise<{ id?: string; error?: string }> }; // Facebook e Instagram (senal_redes)
   uuid: () => string;
   vigente?: (mensajeId: string) => Promise<boolean>;
   reservas?: (accion: string, datos: Record<string, unknown>) => Promise<any>;
@@ -102,6 +103,9 @@ export async function ciclo(d: Deps) {
       if (q && c.fecha && c.hora_inicio) r.campos = { ...c, sala: q.sala, horas: q.horas, total: q.total, detalle: q.detalle };
       else r.plantilla = "/salas";
     }
+    // Facebook e Instagram: no dan un teléfono verificado (el sitio lo exige) y no se envían fotos: reservar lo atiende una persona.
+    const red = p.canal === "facebook" || p.canal === "instagram";
+    if (red && r?.intencion === "reserva") { r.necesita_humano = true; r.motivo = "Quiere reservar por Facebook o Instagram, sin teléfono verificado: respóndele tú."; }
     // Reservas (interruptor reservas_activas, apagado por defecto): solo en las mismas condiciones del envío automático.
     // La reserva se guarda en la base con candado contra choques y solo si se guarda sale /reservada.
     let reservada = false, paso: Paso | null = null;
@@ -141,17 +145,17 @@ export async function ciclo(d: Deps) {
     if (dec.accion !== "automatico") { await cerrar({ ...base, accion: pidePersona ? "avisar" : dec.accion, razon: pidePersona ? "Pidió hablar con una persona: respóndele tú. El agente ya no contesta en este chat." : dec.razon, texto: dec.accion === "nada" ? "" : texto }); await callar(); continue; }
 
     // Envío automático: mismo camino que la app (un UUID por envío, así un reintento no sale dos veces).
-    const n = await d.mensajes("numero", { marca: p.marca });
-    if (!n) { await cerrar({ ...base, accion: "sugerir", razon: "WhatsApp no está activado para esta marca.", texto }); continue; }
+    const n = red ? await d.redes?.rpc("numero", { marca: p.marca, canal: p.canal }) : await d.mensajes("numero", { marca: p.marca });
+    if (!n) { await cerrar({ ...base, accion: "sugerir", razon: red ? "Facebook o Instagram no está activado para esta marca." : "WhatsApp no está activado para esta marca.", texto }); continue; }
     // Se vuelve a comprobar con la base: si el cliente siguió escribiendo o una persona respondió (celular o app) mientras el modelo pensaba, no se envía.
     if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ ...base, accion: pidePersona ? "avisar" : "nada", razon: pidePersona ? "Pidió una persona y el chat cambió mientras tanto: respóndele tú." : "Alguien escribió en el chat mientras tanto.", texto: "" }); await callar(); continue; }
     const envio = d.uuid();
     // Se anota antes de enviar: así nunca se confunde con un mensaje escrito por una persona.
     if (d.avance) await d.avance("envio_agente", { envio }).catch((e) => console.error("agente envio", String((e as Error).message).slice(0, 120)));
-    const prep = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto, envio, adjuntos: [] });
+    const prep = red ? await d.redes!.rpc("preparar_envio", { marca: p.marca, canal: p.canal, contacto: p.contacto, texto, envio }) : await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto, envio, adjuntos: [] });
     if (!prep?.nuevo) { await cerrar({ ...base, accion: "avisar", razon: `${reservada ? "La reserva SÍ quedó guardada. " : ""}El envío ya existía.`, texto }); continue; }
-    const s = await d.enviar(n, prep.contacto, prep.telefono, texto);
-    await d.mensajes("cerrar_envio", { envio, id: s.id, estado: s.id ? "enviado" : "fallido", error: s.error ?? null });
+    const s = red ? await d.redes!.enviar(n.token, n.cuenta_id, prep.contacto, texto) : await d.enviar(n, prep.contacto, prep.telefono, texto);
+    await (red ? d.redes!.rpc : d.mensajes)("cerrar_envio", { envio, id: s.id, estado: s.id ? "enviado" : "fallido", error: s.error ?? null });
     if (s.id) {
       // Si pidió a una persona, el equipo debe enterarse: queda como «avisar» (la app lo muestra) y sin texto para no reenviarlo.
       if (pidePersona) await cerrar({ ...base, accion: "avisar", razon: "Pidió hablar con una persona. Ya se le dijo que alguien del equipo le escribe: respóndele tú.", texto: "", envio });
