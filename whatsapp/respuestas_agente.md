@@ -10,7 +10,7 @@
 
 ¡Hola! Qué gusto saludarte. Soy el asistente de IA de NAVE Café y puedo ayudarte a elegir tu sala, darte precios y preparar tu cotización. Si en algún momento prefieres hablar con una persona del equipo, solo pídemelo.
 
-¿Qué te gustaría conocer? Respóndeme con el número:
+¿Qué te gustaría conocer?
 
 1. Salas y precios
 2. Espacio para eventos

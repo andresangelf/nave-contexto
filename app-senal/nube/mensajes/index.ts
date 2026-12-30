@@ -1,6 +1,6 @@
 // NAVE Señal · mensajes de WhatsApp. Atiende dos puertas: los avisos de Meta, que llegan firmados, y la app de NAVE, que trae su llave.
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
-import { cambios, cierre, conversaciones, reglas, sugerencias } from "./agente.ts";
+import { cambios, cierre, conversaciones, reactivacion, reglas, sugerencias } from "./agente.ts";
 import { type Aviso, firmaValida, leer } from "./leer.ts";
 import { conexion, enviar, leerFoto, medio, type Numero, subir } from "./whatsapp.ts";
 
@@ -102,6 +102,11 @@ async function atender(req: Request, llave: string) {
       return responder(await operar("cerrar_sugerencia", d, "senal_agente"));
     }
     case "whatsapp_conversaciones": return responder(conversaciones(await operar("conversaciones", {}, "senal_agente")));
+    case "whatsapp_reactivar_ia": {
+      const d = reactivacion(c); if (!d) return responder({ error: "Falta decir qué conversación." }, 400);
+      const r = await operar("reactivar", d, "senal_agente");
+      return r?.ok === true ? responder({ ok: true, desde: r.desde ?? null }) : responder({ error: "La nube no encontró esa conversación." }, 409);
+    }
     case "whatsapp_agente": return responder(reglas(await operar("reglas", {}, "senal_agente")));
     case "whatsapp_agente_cambiar": {
       const d = cambios(c, await operar("reglas", {}, "senal_agente")); if (!d) return responder({ error: "Ese cambio no está permitido." }, 400);

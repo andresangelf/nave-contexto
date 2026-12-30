@@ -177,7 +177,10 @@ let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(d
         // Quién la lleva, en la lista y dentro.
         await llega(["lleva": ["contacto": "SV.1", "lleva": "persona", "motivo": "escalo", "escalo": ISO8601DateFormatter().string(from: Date()), "razon": "Pide un descuento."]]); ver("Se ve que necesita una persona", elementos(ventana).filter { nombre($0).lowercased().contains("necesita una persona") }.count >= 2); foto("39-necesita-persona")
         m.cuales = .sinResponder; await pausa(400); ver("También sale en Sin responder", buscar("Carla") != nil); m.cuales = .todas
-        await llega(["lleva": ["contacto": "SV.1", "lleva": "ia"]]); ver("Se ve que la IA está respondiendo", b.conversacion(wa).map(b.turno) == .respondiendo); foto("40-ia-responde")
+        await llega(["lleva": ["contacto": "SV.1", "lleva": "ia"]]); ver("Se ve que la IA está respondiendo", b.conversacion(wa).map(b.turno) == .respondiendo && buscar("Devolver a la IA") == nil); foto("40-ia-responde")
+        await llega(["lleva": ["contacto": "SV.1", "lleva": "persona", "motivo": "respondio_persona"]]); let habia = buscar("Devolver a la IA") != nil; foto("41-la-lleva-persona")
+        await clic("Devolver a la IA"); await pausa(500); ver("Devolver a la IA cambia quién la lleva y deja deshacer", habia && b.conversacion(wa).flatMap(b.atencion)?.ia == true && buscar("Devolver a la IA") == nil && buscar("Deshacer") != nil); foto("42-devuelta")
+        await clic("Deshacer"); await pausa(500); ver("Deshacer la regresa a la persona", b.conversacion(wa).flatMap(b.atencion)?.motivo == .respondio && buscar("Devolver a la IA") != nil)
         await clic("Ajustes"); await clic("Respuestas con IA"); await clic("Usar la IA en WhatsApp"); await pausa(600); ver("Apagar no pide nada y vale al momento", m.confirmar == nil && b.agente?.encendido == false)
         c.preferir { $0.nubeActiva = false }
     }

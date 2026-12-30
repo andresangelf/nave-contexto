@@ -9,7 +9,10 @@ export type Reservas = (accion: string, datos: Record<string, unknown>) => Promi
 export type Paso =
   | { tipo: "texto"; texto: string; fotos?: string[]; duiIntentos?: number }
   | { tipo: "avisar"; razon: string }
-  | { tipo: "reservada"; campos: Record<string, string>; sala: string; distribucion: string };
+  | { tipo: "reservada"; campos: Record<string, string>; sala: string; distribucion: string; sitio?: { referencia: string; enlace: string; id: string } };
+
+/** Con esto termina el resumen que pide el sí antes de reservar en el sitio. */
+export const PREGUNTA_CONFIRMAR = "¿Confirmo tu reserva? Responde «sí» y la dejo lista.";
 
 const sinTildes = (x: string) => String(x ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 export const DIST_POR_DEFECTO = ["auditorio", "escuela", "reunion"];
@@ -32,7 +35,7 @@ export function datosBase(c: Record<string, string>) {
 }
 
 export function opcionesTexto(fits: Libre[], b: { fecha: string; hora: number; horas: number; personas: number }, aviso = ""): string {
-  const filas = fits.map((s, i) => { const q = cotizar(s.sala, String(b.horas), String(b.personas)); return `${i + 1}. ${s.sala}: hasta ${s.capacidad} personas, $${s.tarifa} la hora${q ? ` ($${q.total} en total)` : ""}`; });
+  const filas = fits.map((s, i) => { const q = cotizar(s.sala, String(b.horas), String(b.personas), s); return `${i + 1}. ${s.sala}: hasta ${s.capacidad} personas, $${s.tarifa} la hora${q ? ` ($${q.total} en total)` : ""}`; });
   return `${aviso}Para el ${diaLargo(b.fecha)}, de ${hora12(b.hora)} a ${hora12(b.hora + b.horas)}, estas salas están libres y les caben ${b.personas} ${b.personas === 1 ? "persona" : "personas"}:\n\n${filas.join("\n")}\n\n¿Cuál te gustaría? Puedes responder con el número o con el nombre.`;
 }
 
@@ -54,7 +57,7 @@ async function otraHora(reservas: Reservas, b: { fecha: string; hora: number; ho
   return null;
 }
 
-export async function pasoReserva(a: { c: Record<string, string>; config?: Record<string, string[]> | null; plantillas: Record<string, string>; reservas: Reservas; contacto: string; telefono: string | null; numeroId: string; extra?: Datos; duiIntentos?: number }): Promise<Paso | null> {
+export async function pasoReserva(a: { c: Record<string, string>; config?: Record<string, string[]> | null; plantillas: Record<string, string>; reservas: Reservas; contacto: string; telefono: string | null; numeroId: string; extra?: Datos; duiIntentos?: number; sitio?: boolean; confirmado?: (resumen: string) => boolean }): Promise<Paso | null> {
   const { c } = a, b = datosBase(c);
   if (!b) { const t = pedirFaltantes(c, true); return t ? { tipo: "texto", texto: t } : null; }
   if (b.personas > 10) return { tipo: "avisar", razon: "Son más de 10 personas: respóndele tú." };
@@ -72,31 +75,45 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   const perm = permitidas(a.config, chosen.sala), dist = normDist(c.distribucion);
   if (!perm.includes(dist)) return { tipo: "texto", texto: distribucionTexto(a.plantillas["/distribucion"] ?? "", chosen.sala, perm) };
   const dui = a.extra?.dui ?? "", correo = a.extra?.correo ?? "", metodo = normMetodo(c.metodo_pago), empresa = (c.empresa ?? "").trim();
+  const telefono = (a.telefono ?? "").trim() || (a.extra?.telefono ?? "");
   const nombre = (c.nombre ?? "").trim().split(/\s+/).filter((x) => x.length >= 2).length >= 2 ? (c.nombre ?? "").trim() : "";
+  // El sitio exige el teléfono que entrega WhatsApp, nunca uno escrito por la persona.
+  if (a.sitio && !(a.telefono ?? "").trim()) return { tipo: "avisar", razon: "Quiso reservar y WhatsApp no entregó su teléfono: respóndele tú." };
   const falta: string[] = [];
   if (!nombre) falta.push("tu nombre y apellido");
   if (!dui) falta.push("tu número de DUI");
   if (!correo) falta.push("tu correo electrónico");
+  if (!telefono) falta.push("tu número de teléfono");
   if (!empresa) falta.push("tu empresa u organización (o «a título personal»)");
   if (!metodo) falta.push("cómo pagarás: tarjeta o efectivo");
   if (falta.length) {
-    const pide = falta.length === 5
-      ? `¡Perfecto! Sala ${chosen.sala} en formato ${NOMBRE_DIST[dist]}. Para dejar tu reserva lista necesito:\n\n1. Nombre y apellido\n2. Número de DUI (lo pedimos para la factura y por seguridad ante un uso indebido de las salas)\n3. Correo electrónico\n4. Empresa u organización (o «a título personal»)\n5. Cómo pagarás: tarjeta o efectivo (siempre en el local)\n\nTu teléfono ya lo tenemos por este WhatsApp. Puedes mandármelos todos juntos.`
-      : `¡Gracias! Para dejar tu reserva lista solo me ${falta.length > 1 ? "faltan" : "falta"} ${unirLista(falta)}.`;
-    // Pedirle el DUI una y otra vez a quien no lo tiene (o lo escribe mal) no ayuda: a la tercera sigue una persona.
+    // Pedirle el DUI una y otra vez a quien no lo tiene (o lo escribe mal) no ayuda: tras dos intentos sin DUI válido sigue una persona.
     const intentos = dui ? 0 : (a.duiIntentos ?? 0) + 1;
     if (intentos > 2) return { tipo: "avisar", razon: "Quiso reservar y no se logró leer un DUI válido: respóndele tú." };
+    const otros = falta.filter((x) => x !== "tu número de DUI");
+    const items = [nombre ? "" : "Nombre y apellido", "Número de DUI (lo pedimos para la factura y por seguridad ante un uso indebido de las salas)", "Correo electrónico", telefono ? "" : "Número de teléfono", "Empresa u organización (o «a título personal»)", "Cómo pagarás: tarjeta o efectivo (siempre en el local)"].filter(Boolean);
+    const pide = !dui && a.extra?.duiMalo
+      ? `Ese número de DUI no parece completo. ¿Puedes revisarlo y mandármelo otra vez?${otros.length ? ` Además me ${otros.length > 1 ? "faltan" : "falta"} ${unirLista(otros)}.` : ""}`
+      : falta.length === items.length
+        ? `¡Perfecto! Sala ${chosen.sala} en formato ${NOMBRE_DIST[dist]}. Para dejar tu reserva lista necesito:\n\n${items.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n${telefono ? "Tu teléfono ya lo tenemos por este WhatsApp. " : ""}Puedes mandármelos todos juntos.`
+        : `¡Gracias! Para dejar tu reserva lista solo me ${falta.length > 1 ? "faltan" : "falta"} ${unirLista(falta)}.`;
     return { tipo: "texto", texto: pide, duiIntentos: intentos };
   }
-  const rv = await a.reservas("reservar", { sala: chosen.sala, fecha: b.fecha, hora_inicio: b.hora, horas: b.horas, personas: b.personas, nombre, telefono: a.telefono, contacto: a.contacto, numero_id: a.numeroId, distribucion: dist, dui, correo, empresa, metodo_pago: metodo });
+  const q = cotizar(chosen.sala, String(b.horas), String(b.personas), chosen);
+  const enero = b.fecha.startsWith("2027-01"), fin = b.hora + b.horas + (enero ? 0.5 : 0);
+  if (a.sitio) {
+    if (q?.detalle.includes("descuento")) return { tipo: "avisar", razon: `Quiso reservar ${b.horas} horas con descuento y el sitio cobra completo: respóndele tú.` };
+    // Antes de reservar en el sitio, la persona ve todo junto y dice que sí. Si cambia algo, el resumen cambia y se vuelve a preguntar.
+    const resumen = `Revisa que todo esté bien:\n\n• Sala: *${chosen.sala}*, en formato ${NOMBRE_DIST[dist]}\n• Fecha: ${diaLargo(b.fecha)}\n• Hora: de ${hora12(b.hora)} a ${hora12(fin)}${enero ? " (incluye 30 minutos extra por ser enero)" : ""}\n• Personas: ${b.personas}\n• Total: $${q?.total} (${q?.detalle})\n• A nombre de: ${nombre}\n\nAl confirmar aceptas las normas de la sala: se paga en persona antes de entrar y se usa para reuniones, estudio, clases, talleres o charlas. Cancelar no tiene costo.\n\n${PREGUNTA_CONFIRMAR}`;
+    if (!a.confirmado?.(resumen)) return { tipo: "texto", texto: resumen };
+  }
+  const rv = await a.reservas("reservar", { sala: chosen.sala, fecha: b.fecha, hora_inicio: b.hora, horas: b.horas, personas: b.personas, nombre, telefono, contacto: a.contacto, numero_id: a.numeroId, distribucion: dist, dui, correo, empresa, metodo_pago: metodo });
   if (!rv?.ok) {
     if (rv?.motivo !== "ocupada") return { tipo: "avisar", razon: `Quiso reservar y no se pudo (${String(rv?.motivo ?? "error").slice(0, 60)}): respóndele tú.` };
     const resto = fits.filter((s) => s.sala !== chosen.sala);
     return resto.length ? { tipo: "texto", texto: opcionesTexto(resto, b, `La sala ${chosen.sala} se acaba de ocupar. `), fotos: resto.slice(0, 3).map((x) => x.sala) } : { tipo: "avisar", razon: "Quiso reservar y la sala se ocupó; no queda otra libre: respóndele tú." };
   }
-  const q = cotizar(chosen.sala, String(b.horas), String(b.personas));
-  const enero = b.fecha.startsWith("2027-01"), fin = b.hora + b.horas + (enero ? 0.5 : 0);
-  return { tipo: "reservada", sala: chosen.sala, distribucion: dist, campos: {
+  return { tipo: "reservada", sala: chosen.sala, distribucion: dist, ...(rv.referencia ? { sitio: { referencia: String(rv.referencia), enlace: String(rv.enlace ?? ""), id: String(rv.reserva_sitio ?? "") } } : {}), campos: {
     nombre: nombre.split(" ")[0], sala: chosen.sala, personas: String(b.personas), horas: String(b.horas), total: q?.total ?? String(rv.total ?? ""), detalle: q?.detalle ?? "",
     distribucion: `formato ${NOMBRE_DIST[dist]}`, fecha: diaLargo(b.fecha) ?? "", hora_inicio: hora12(b.hora) ?? "",
     hora_fin: (hora12(fin) ?? "") + (enero ? " (incluye 30 minutos extra por ser enero)" : "") } };

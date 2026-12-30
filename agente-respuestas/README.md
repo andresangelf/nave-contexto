@@ -22,3 +22,12 @@ Agente de NAVE Señal que contesta WhatsApp de NAVE Café y toma reservas de sal
 - `PLAN.md`: el plan original. Donde no coincida con este archivo, vale este.
 
 Secretos de la función: `OPENAI_API_KEY` y `OPENAI_MODEL` (opcional). Nunca en el repositorio.
+
+## Conexión con cafe.nave.company (`funcion/sitio.ts`)
+
+Se enciende sola cuando existe el secreto `NAVE_CAFE_API_KEY` en Supabase (Edge Functions > Secrets) y se apaga al borrarlo. La clave nunca va en el repo.
+
+- **Salas libres:** se ofrece una sala solo si está libre en el sitio y en la hoja del equipo. Precio y capacidad salen del catálogo del sitio.
+- **Reserva:** la persona ve un resumen y tiene que decir que sí. Luego se comprueba la clave, se aparta en el sitio, se guarda en `senal.reservas` (la hoja) y se confirma. La persona recibe la referencia y el enlace para cambiarla o cancelarla.
+- **Pasa a una persona:** si el sitio no responde, rechaza la clave, cobra distinto de lo que se le dijo, la fecha está a más de 60 días, o la reserva lleva descuento por 8 horas o más (el sitio no lo aplica).
+- **Pendiente:** lo que se cancela desde el enlace del sitio no se borra de la hoja, lo que se anota a mano en la hoja no bloquea el sitio, y el sitio no aparta los 30 minutos extra de enero (van en la nota de la reserva).

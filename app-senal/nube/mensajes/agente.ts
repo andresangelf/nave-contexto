@@ -28,11 +28,16 @@ const hora = (x: unknown) => (typeof x === "string" && !isNaN(Date.parse(x)) ? x
 /// Quién lleva cada conversación. Pasan solo los campos acordados, así nada nuevo de la base llega a la app sin revisarlo.
 export function conversaciones(r: any) {
   const l = Array.isArray(r?.conversaciones) ? r.conversaciones : [];
-  return { activo: r?.activo === true, conversaciones: l.filter((x: any) => typeof x?.contacto === "string" && (x.lleva === "ia" || x.lleva === "persona")).map((x: any) => ({
-    marca: x.marca, contacto: x.contacto, lleva: x.lleva, motivo: corto(x.motivo, 40), procesando: x.procesando === true, escalo: hora(x.escalo), razon: corto(x.razon, 200),
+  // «reactivable» le dice a la app que la base ya sabe devolverle una conversación a la IA.
+  return { activo: r?.activo === true, reactivable: r?.reactivable === true, conversaciones: l.filter((x: any) => typeof x?.contacto === "string" && (x.lleva === "ia" || x.lleva === "persona")).map((x: any) => ({
+    marca: x.marca, contacto: x.contacto, lleva: x.lleva, motivo: corto(x.motivo, 40), procesando: x.procesando === true, escalo: hora(x.escalo), razon: corto(x.razon, 200), reactivada: hora(x.reactivada),
     envios: (Array.isArray(x.envios) ? x.envios : []).filter((e: unknown) => typeof e === "string"),
     reserva: esMapa(x.reserva) && hora(x.reserva.inicio) ? { estado: corto(x.reserva.estado, 20), sala: corto(x.reserva.sala, 60), inicio: x.reserva.inicio, fin: hora(x.reserva.fin) } : null,
   })) };
+}
+/// Devolverle una conversación a la IA, o dejarla como estaba.
+export function reactivacion(c: any): Mapa | null {
+  return ["cafe", "systems"].includes(c?.marca) && typeof c.contacto === "string" && c.contacto.length > 0 && c.contacto.length <= 200 && typeof c.activa === "boolean" ? { marca: c.marca, contacto: c.contacto, activa: c.activa } : null;
 }
 export function cierre(c: any): Mapa | null {
   return typeof c?.mensaje_id === "string" && c.mensaje_id.length > 0 && c.mensaje_id.length <= 300 && ESTADOS.has(c.estado) ? { mensaje_id: c.mensaje_id, estado: c.estado } : null;

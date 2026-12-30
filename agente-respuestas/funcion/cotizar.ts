@@ -1,5 +1,4 @@
-// Cotización sencilla. La cuenta la hace este código, nunca el modelo. Tarifas y descuentos: GUIA_DEL_AGENTE.md (§3 y §5).
-// Solo para sugerir: una persona confirma disponibilidad y total. Devuelve null si algo no cuadra (entonces se pasa a /salas o a una persona).
+// La cuenta la hace este código, nunca el modelo. Tarifas y descuentos: GUIA_DEL_AGENTE.md.
 export const SALAS: Record<string, { nombre: string; tarifa: number; capacidad: number }> = {
   artemis: { nombre: "Artemis", tarifa: 15, capacidad: 6 }, atlantis: { nombre: "Atlantis", tarifa: 15, capacidad: 6 },
   founders: { nombre: "Founders Room", tarifa: 15, capacidad: 6 }, voyager: { nombre: "Voyager", tarifa: 20, capacidad: 10 },
@@ -7,8 +6,10 @@ export const SALAS: Record<string, { nombre: string; tarifa: number; capacidad: 
 };
 const DESCUENTOS: Record<number, number> = { 8: 10, 16: 15, 30: 20 }; // horas -> %, con pago anticipado y no acumulables
 
-export function cotizar(sala: string, horas: string, personas: string): { sala: string; total: string; detalle: string; horas: string } | null {
-  const s = SALAS[String(sala).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s*room\s*$/, "").trim()];
+export function cotizar(sala: string, horas: string, personas: string, vigente?: { tarifa: number; capacidad: number }): { sala: string; total: string; detalle: string; horas: string } | null {
+  const fija = SALAS[String(sala).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s*room\s*$/, "").trim()];
+  // Con el sitio conectado, el precio y la capacidad son los del catálogo.
+  const s = fija && vigente ? { ...fija, tarifa: vigente.tarifa, capacidad: vigente.capacidad } : fija;
   const h = Number(String(horas).replace(",", ".").replace(/[^\d.]/g, ""));
   const p = Number(String(personas).replace(/[^\d]/g, ""));
   if (!s || !Number.isFinite(h) || h < 0.5 || h > 30 || (h * 2) % 1 !== 0) return null;

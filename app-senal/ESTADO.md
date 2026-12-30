@@ -1,6 +1,6 @@
-# NAVE Señal: estado al 29 de diciembre de 2026, 4:50 p. m.
+# NAVE Señal: estado al 30 de diciembre de 2026, 10:30 a. m.
 
-Versión 1.3.2, puesta en la Mac de Ángel. Entra al cerrar y abrir la app. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.3.3, puesta en la Mac de Ángel el 30 de diciembre y abierta desde las 10:45 a. m. Agrega el botón **Devolver a la IA** en las conversaciones de WhatsApp que lleva una persona. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
@@ -40,12 +40,19 @@ Meta no dice la causa. Según su documentación, el número sale de la nube al c
 
 ## Construido y probado solo con datos simulados
 
-Pasa 175 comprobaciones del motor, 109 de la ventana, 16 de la nube, 44 de los mensajes de WhatsApp y 13 del registro de avisos. Ninguna usa cuentas reales.
+Pasa 190 comprobaciones del motor, 111 de la ventana, 16 de la nube, 46 de los avisos de WhatsApp, 13 del registro de avisos y 13 de cómo se guardan los mensajes. Ninguna usa cuentas reales.
 
+- **Devolver una conversación a la IA, nuevo en la 1.3.3.** El botón está en la franja de la conversación, junto a quién la lleva.
+  - La IA contesta desde el próximo mensaje de esa persona. Lo que ya estaba sin responder sigue en «Falta responder».
+  - Sale un aviso con **Deshacer**. Si alguien de NAVE vuelve a escribir, la conversación pasa otra vez a la persona.
+  - Si había una reserva a medias, la IA la retoma y vuelve a comprobar que la sala siga libre (decisión de Ángel, 30 de diciembre).
+  - Solo aparece con la IA encendida y cuando la nube dice que sabe hacerlo (`reactivable`). La app llama `whatsapp_reactivar_ia` y el servicio llama `senal_agente('reactivar')`. Las dos partes están publicadas desde el 30 de diciembre (`senal-mensajes` versión 9).
 - **Sin contraseñas del Llavero, nuevo en la 1.3.2.** Una pieza que no cambia entre versiones guarda las claves, y macOS deja de preguntar en cada actualización. Se probó en esta Mac con dos versiones seguidas y datos inventados: la segunda leyó y cambió lo de la primera sin preguntar. Una copia de la app con otra firma no pudo leer nada. La primera vez que se abre, macOS pregunta una última vez por cada clave guardada, hasta cinco. El detalle está en el README.
 - **Mensajes que WhatsApp no entrega.** A veces Meta avisa que llegó un mensaje sin mandar lo que dice.
   - Desde el servicio versión 8 (29 de diciembre, 4:32 p. m.) la app dice «WhatsApp no le pasó este mensaje a la app. Léelo en el celular», y `senal.avisos` anota el motivo que dé Meta. La 1.3.2 lo dice también en los que ya habían entrado.
   - Hasta esa hora pasó en 2 de 59 mensajes de clientes. En los dos era el primer mensaje de esa persona desde la última reconexión. Meta documenta el código 131060 para quien escribe por primera vez a un número que también está en el celular. La relación con la reconexión es una deducción.
+  - El 29 de diciembre a las 5:04 p. m. entró el tercero, ya con su motivo: 131060, no disponible. Menos de medio segundo después Meta mandó un segundo aviso más largo, con el mismo identificador, y la base lo descartó por repetido. Lo más probable es que ahí viniera el mensaje completo. En los dos primeros casos no llegó un segundo aviso.
+  - `nube/06_mensaje_completo.sql` hace que ese segundo aviso complete el mensaje vacío. Está aplicado en la base desde el 30 de diciembre. Un mensaje que ya tiene contenido no se toca, y un aviso vacío que llegue tarde no borra nada. Lo que se descartó antes no se puede recuperar.
   - Si un cliente borra o corrige un mensaje, cambia el original. Antes entraba uno vacío.
 - **/distribucion, nuevo en la 1.3.2.** Se agrega sola a las respuestas guardadas de Café la primera vez que se abre. Si se quita, no vuelve.
 - **Quién lleva cada conversación, nuevo en la 1.3.1.** Se ve en la lista y en una franja dentro de la conversación.
@@ -118,7 +125,9 @@ Mientras tanto, los mensajes de Instagram se responden desde Instagram o Meta Bu
 
 - **Primera foto real.** El servicio de la nube que envía fotos por WhatsApp está publicado desde el 29 de diciembre, 11:13 a. m. (`senal-mensajes`, desde la versión 2). Todavía no se ha enviado una foto a un cliente, por ningún canal.
 - **LinkedIn y TikTok.** El editor ya los incluye y la app avisa a la hora. Publicar solo depende de que cada red apruebe su acceso.
-- **Primera apertura de la 1.3.2.** La firma local ya está creada en esta Mac. Falta que Ángel la abra y dé el último permiso por cada clave, y confirmar en la siguiente versión que ya no pregunta con sus claves reales.
+- **Llavero con claves reales.** La 1.3.3 ya se abrió en la Mac de Ángel y lee sus claves. Falta que confirme si macOS le preguntó algo.
+- **Primera conversación real devuelta a la IA.** El botón se probó solo con datos inventados.
+- **Para la próxima versión.** Ajustes ya dice en el código qué lee la IA según la política del 30 de diciembre: la conversación en curso, de las últimas 24 horas como máximo. También menciona las conversaciones devueltas. La 1.3.3 instalada todavía tiene los textos anteriores.
 
 ## Límites conocidos
 

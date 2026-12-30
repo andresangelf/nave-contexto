@@ -4,7 +4,7 @@ import { armarConversacion, hoyTexto } from "./minimizar.ts";
 import { llenar } from "./plantillas.ts";
 import { cotizar, SALAS } from "./cotizar.ts";
 import { pedirFaltantes } from "./pedir.ts";
-import { pasoReserva, type Paso } from "./recorrido.ts";
+import { pasoReserva, PREGUNTA_CONFIRMAR, type Paso } from "./recorrido.ts";
 import { extraer } from "./datos.ts";
 import { mismaReserva, paraGuardar, unirCampos } from "./memoria.ts";
 import type { PedirModelo } from "./openai.ts";
@@ -18,6 +18,7 @@ export type Deps = {
   uuid: () => string;
   vigente?: (mensajeId: string) => Promise<boolean>;
   reservas?: (accion: string, datos: Record<string, unknown>) => Promise<any>;
+  sitio?: boolean;      // reservas conectadas a cafe.nave.company: antes de reservar se muestra un resumen y se espera el sí
   avance?: (accion: string, datos: Record<string, unknown>) => Promise<any>; // public.senal_avance: la reserva a medias y lo que envió el agente
   ahora?: () => Date;   // justo antes de enviar: ¿sigue siendo el último mensaje del chat?
 };
@@ -25,6 +26,31 @@ export type Deps = {
 const FOTOS = "https://raw.githubusercontent.com/andresangelf/nave-contexto/main/salas-whatsapp/";
 const SLUG: Record<string, string> = { Artemis: "artemis", Atlantis: "atlantis", "Founders Room": "founders", Voyager: "voyager", Eagle: "eagle", Garage: "garage" };
 const pieFoto = (sala: string) => { const s = Object.values(SALAS).find((x) => x.nombre === sala); return s ? `${s.nombre} · hasta ${s.capacidad} personas · $${s.tarifa} la hora` : sala; };
+
+/** Un «gracias» o «perfecto» suelto después de confirmar no necesita respuesta. Solo calla si TODAS las palabras son de agradecimiento o cortesía y no hay pregunta; ante la duda, una persona. */
+const CORTESIA = new Set(["muchas", "mil", "gracias", "perfecto", "listo", "genial", "excelente", "ok", "okey", "vale", "super", "estupendo", "bendiciones", "muy", "amable", "de", "acuerdo", "dios", "le", "te", "los", "las", "bendiga", "bendigan", "buen", "buena", "dia", "tarde", "noche", "saludos", "hasta", "luego", "pronto", "ahi", "nos", "vemos", "por", "todo", "su", "tu", "ayuda", "atencion", "y", "a", "usted", "ustedes", "equipo", "nave", "entendido", "recibido", "queda", "asi", "bien", "claro", "si", "que"]);
+export function agradecimiento(mensajes: { autor: string; texto: string }[]): boolean {
+  const ult = [...mensajes].reverse().find((m) => m.autor === "cliente"); if (!ult) return false;
+  const orig = String(ult.texto ?? "");
+  if (/[?¿]/.test(orig) || orig.length > 60) return false;
+  const palabras = orig.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  return palabras.length > 0 && palabras.some((w) => ["gracias", "perfecto", "listo", "genial", "excelente", "ok", "okey", "vale", "super", "estupendo", "entendido", "recibido"].includes(w)) && palabras.every((w) => CORTESIA.has(w));
+}
+
+/** ¿El último mensaje es un sí limpio al resumen? Solo cuenta si NAVE acababa de preguntar; cualquier palabra de más pasa por el modelo. */
+const SI = new Set(["si", "confirmo", "confirmado", "confirmada", "confirmar", "confirmala", "dale", "ok", "okey", "vale", "listo", "correcto", "perfecto", "acepto", "claro", "acuerdo", "reservala"]);
+const RELLENO = new Set(["por", "favor", "porfa", "gracias", "muchas", "de", "todo", "bien", "esta", "la", "reserva", "mi", "que", "asi", "excelente"]);
+const plano = (t: string) => String(t ?? "").replace(/\s+/g, " ").trim();
+export function dijoSi(mensajes: { autor: string; texto: string }[], resumen?: string): boolean {
+  const i = mensajes.map((m) => m.autor).lastIndexOf("cliente"), antes = mensajes[i - 1];
+  if (i < 1 || antes.autor === "cliente") return false;
+  const pregunta = plano(antes.texto);
+  if (resumen ? !pregunta.endsWith(plano(resumen)) : !pregunta.endsWith(plano(PREGUNTA_CONFIRMAR))) return false;
+  const orig = String(mensajes[i].texto ?? "");
+  if (/[?¿]/.test(orig) || orig.length > 60) return false;
+  const w = orig.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+  return w.some((x) => SI.has(x)) && w.every((x) => SI.has(x) || RELLENO.has(x));
+}
 
 // Primer mensaje de alguien que WhatsApp avisó sin contenido y nunca completó: se le pide que lo repita, en vez de dejarlo sin respuesta.
 export const SIN_CONTENIDO = "¡Hola! Qué gusto saludarte. Soy el asistente de IA de NAVE Café. WhatsApp no me dejó leer tu mensaje. ¿Me lo escribes otra vez, por favor?\n\nPuedo ayudarte con las salas, los precios, la dirección y el horario. Si prefieres hablar con una persona del equipo, solo pídemelo.";
@@ -44,9 +70,16 @@ export async function ciclo(d: Deps) {
     let r = null;
     const ilegible = p.adjunto_vacio === true && p.nueva === true && p.humano !== true && p.hubo_nave !== true && (p.mensajes ?? []).every((m: any) => !m.texto);
     if (ilegible) r = { intencion: "info", plantilla: "/info", campos: {}, borrador: "", necesita_humano: false, motivo: "", confianza: 1 };
-    else try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes, 6, hoyTexto((d.ahora ?? (() => new Date()))())))); }
+    else if (d.sitio && reglas.reservas_activas === true && dijoSi(p.mensajes ?? [])) r = { intencion: "reserva", plantilla: "/salas", campos: {}, borrador: "", necesita_humano: false, motivo: "", confianza: 1 }; // los datos salen del avance guardado
+    else try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes, Math.min(40, Math.max(1, Number((reglas as any).mensajes_modelo) || 6)), hoyTexto((d.ahora ?? (() => new Date()))())))); }
     catch (e) { await cerrar({ accion: "avisar", razon: `El modelo no respondió (${String((e as Error).message).slice(0, 40)}).` }); continue; }
 
+    // Un «gracias» suelto después de confirmar la reserva no se contesta ni reinicia nada; cualquier otra cosa sigue su camino.
+    if (reglas.reservas_activas === true && d.avance && r && ["otro", "reserva"].includes(r.intencion) && agradecimiento(p.mensajes ?? [])) {
+      const nx = await d.mensajes("numero", { marca: p.marca });
+      const ya = nx ? await d.avance("leer", { numero_id: nx.numero_id, contacto: p.contacto }).catch(() => null) : null;
+      if (ya?.hecha) { await cerrar({ plantilla: "", intencion: r.intencion, confianza: r.confianza, accion: "nada", razon: "Agradecimiento después de confirmar la reserva.", texto: "" }); continue; }
+    }
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
     const pidePersona = r?.intencion === "persona" && !p.adjuntos;
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
@@ -71,10 +104,10 @@ export async function ciclo(d: Deps) {
         const av = d.avance ? await d.avance("leer", quien) : null;
         if (av?.hecha && mismaReserva(av.ultima, r.campos)) { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: "La reserva SÍ quedó guardada y volvió a escribir sobre ella: respóndele tú.", texto: "" }); continue; }
         if (av?.existe && !av.hecha) r.campos = unirCampos(av.campos, r.campos);
-        paso = await pasoReserva({ duiIntentos: av?.existe && !av.hecha ? Number(av.dui_intentos) || 0 : 0, c: r.campos, config: reglas.distribuciones, plantillas, reservas: d.reservas, contacto: p.contacto, telefono: p.telefono, numeroId: n0.numero_id, extra: extraer(p.mensajes ?? []) });
+        paso = await pasoReserva({ duiIntentos: av?.existe && !av.hecha ? Number(av.dui_intentos) || 0 : 0, c: r.campos, config: reglas.distribuciones, plantillas, reservas: d.reservas, contacto: p.contacto, telefono: p.telefono, numeroId: n0.numero_id, extra: extraer(p.mensajes ?? []), sitio: d.sitio === true, confirmado: (resumen) => dijoSi(p.mensajes ?? [], resumen) });
         const hecha = paso?.tipo === "reservada";
         // Si no se puede guardar el avance, la reserva ya hecha igual se confirma.
-        if (d.avance) await d.avance("guardar", { ...quien, campos: hecha ? {} : paraGuardar(r.campos), ultima: hecha ? paraGuardar({ ...r.campos, nombre: "", empresa: "" }) : null, dui_intentos: paso?.tipo === "texto" ? paso.duiIntentos ?? 0 : 0, hecha }).catch((e) => console.error("agente avance", String((e as Error).message).slice(0, 120)));
+        if (d.avance) await d.avance("guardar", { ...quien, campos: hecha ? {} : paraGuardar(r.campos), ultima: hecha ? { ...paraGuardar({ ...r.campos, nombre: "", empresa: "" }), ...(paso?.tipo === "reservada" && paso.sitio ? { referencia: paso.sitio.referencia, reserva_sitio: paso.sitio.id } : {}) } : null, dui_intentos: paso?.tipo === "texto" ? paso.duiIntentos ?? 0 : 0, hecha }).catch((e) => console.error("agente avance", String((e as Error).message).slice(0, 120)));
         if (paso?.tipo === "avisar") { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: paso.razon, texto: "" }); continue; }
         if (paso) r.plantilla = "/reservada";
         if (paso?.tipo === "reservada") { reservada = true; r.campos = { ...r.campos, ...paso.campos }; }
@@ -88,6 +121,7 @@ export async function ciclo(d: Deps) {
     const pedido = !paso && r?.plantilla === "/salas" && !pidePersona ? pedirFaltantes(r.campos, reglas.reservas_activas === true) : null;
     let texto = pedido ?? (r?.plantilla ? lleno.texto : (r?.borrador ?? ""));
     if (ilegible) texto = SIN_CONTENIDO;
+    if (paso?.tipo === "reservada" && paso.sitio) texto += `\n\nTu referencia es ${paso.sitio.referencia}.${paso.sitio.enlace ? ` Aquí puedes verla, cambiarla de hora o cancelarla: ${paso.sitio.enlace}` : ""}`;
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
     const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
     if (r?.plantilla && !yaHuboRespuesta && !["/info", "/persona", "/robot"].includes(r.plantilla) && plantillas["/presentacion"]) texto = `${plantillas["/presentacion"]}\n\n${texto}`;

@@ -102,7 +102,9 @@ begin
       insert into senal.mensajes (id, numero_id, contacto, telefono, nombre, autor, texto, adjuntos, fecha, estado)
       values (m->>'id', m->>'numero_id', coalesce(v_contacto, m->>'contacto'), m->>'telefono', m->>'nombre', m->>'autor', coalesce(m->>'texto',''),
               coalesce(m->'adjuntos','[]'::jsonb), (m->>'fecha')::timestamptz, m->>'estado')
-      on conflict (id) do nothing;
+      -- A veces Meta avisa primero que el mensaje no está disponible y enseguida lo manda completo, con el mismo identificador: el completo reemplaza al vacío.
+      on conflict (id) do update set texto = excluded.texto, adjuntos = excluded.adjuntos, nombre = coalesce(excluded.nombre, mensajes.nombre), cambio = clock_timestamp()
+        where mensajes.texto = '' and mensajes.adjuntos->0->>'clase' = 'otro' and (excluded.texto <> '' or coalesce(excluded.adjuntos->0->>'clase', 'otro') <> 'otro');
       if found then v_n := v_n + 1; end if;
     end loop;
     for m in select * from jsonb_array_elements(coalesce(datos->'cambios', '[]'::jsonb)) loop
