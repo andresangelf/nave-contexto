@@ -578,3 +578,9 @@ test("sitio: día cerrado, fuera de horario, más de 60 días, hora pasada o med
   assert.equal((await p({}, { catalog: [503, {}] })).tipo, "avisar");
   assert.ok(!/persona del equipo/.test(SALAS_SITIO));
 });
+
+test("sitio: la revisión dice si la clave sirve y nunca aparta ni reserva", async () => {
+  const s = sitioFalso(); assert.deepEqual(await s.reservas("estado", { fecha: "2027-01-05" }), { ok: true, clave: "aceptada", catalogo: 200, salas: 6 });
+  assert.ok(!s.pedidos.some((p) => /hold-slot|checkout/.test(p.ruta))); assert.equal(s.local.length, 0);
+  assert.equal((await sitioFalso({ find: [401, {}] }).reservas("estado", { fecha: "2027-01-05" })).ok, false);
+});

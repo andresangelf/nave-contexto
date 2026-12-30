@@ -96,5 +96,10 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
     return no(`el sitio no la confirmó: ${String(co.json?.code ?? co.status).slice(0, 34)}`);
   };
 
-  return async (accion, datos) => (accion === "libres" ? await libres(datos) : accion === "reservar" ? await reservar(datos) : await o.local(accion, datos));
+  // Revisión sin efectos: ni aparta ni reserva. Solo dice si el sitio acepta la clave y cuántas salas da el catálogo de un día.
+  const estado = async (d: Record<string, unknown>) => {
+    const mala = await claveSirve(), c = await catalogo(String(d.fecha));
+    return { ok: !mala && c.status === 200, clave: mala ?? "aceptada", catalogo: c.status, salas: (c.json?.spaces ?? []).filter((x: any) => x.bookable === true).length };
+  };
+  return async (accion, datos) => (accion === "estado" ? await estado(datos) : accion === "libres" ? await libres(datos) : accion === "reservar" ? await reservar(datos) : await o.local(accion, datos));
 }
