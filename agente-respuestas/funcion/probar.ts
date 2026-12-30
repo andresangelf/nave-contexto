@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ciclo } from "./ciclo.ts";
+import { ciclo, SIN_CONTENIDO } from "./ciclo.ts";
 import { pedirFaltantes } from "./pedir.ts";
 import { decidir, limpiarSalida } from "./decidir.ts";
 import { armarConversacion, quitarDatos } from "./minimizar.ts";
@@ -437,4 +437,16 @@ test("la plantilla /distribucion existe y no tiene corchetes salvo [sala]", () =
 test("«¿tienen sala el martes a las 9 y cuánto sale?» también muestra las salas libres con el total", async () => {
   const m = montar({ pend: conv("x"), salida: sal({ intencion: "cotizacion", plantilla: "/cotizacion", campos: { ...base, sala: "" } }), reglas: reg(), rv: rvOk() }); await m.run();
   assert.ok(/estas salas están libres/.test(m.enviados[0]) && /\$45 en total/.test(m.enviados[0]), m.enviados[0]); assert.equal(reservaron(m).length, 0);
+});
+
+test("primer mensaje sin contenido: pide que lo repita, sin llamar al modelo; con historial, persona o foto real, avisa", async () => {
+  const vacio = { ...pendiente(""), adjuntos: true, adjunto_vacio: true };
+  const m = montar({ pend: vacio }); await m.run();
+  assert.deepEqual(m.enviados, [SIN_CONTENIDO]); assert.equal(m.prompts.length, 0); assert.equal(resultado(m).accion, "automatico");
+  for (const x of [{ hubo_nave: true }, { humano: true }, { nueva: false }, { adjunto_vacio: false }, { mensajes: [{ autor: "cliente", texto: "Hola" }, { autor: "cliente", texto: "" }] }]) {
+    const n = montar({ pend: { ...vacio, ...x } }); await n.run();
+    assert.equal(n.enviados.length, 0, JSON.stringify(x)); assert.equal(resultado(n).accion, "avisar");
+  }
+  const b = montar({ pend: { ...vacio, bloqueado: true } }); await b.run(); assert.equal(b.enviados.length, 0);
+  const h = montar({ pend: vacio, reglas: { houston_activo: true } }); await h.run(); assert.equal(h.enviados.length, 0);
 });

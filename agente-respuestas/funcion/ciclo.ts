@@ -26,6 +26,9 @@ const FOTOS = "https://raw.githubusercontent.com/andresangelf/nave-contexto/main
 const SLUG: Record<string, string> = { Artemis: "artemis", Atlantis: "atlantis", "Founders Room": "founders", Voyager: "voyager", Eagle: "eagle", Garage: "garage" };
 const pieFoto = (sala: string) => { const s = Object.values(SALAS).find((x) => x.nombre === sala); return s ? `${s.nombre} · hasta ${s.capacidad} personas · $${s.tarifa} la hora` : sala; };
 
+// Primer mensaje de alguien que WhatsApp avisó sin contenido y nunca completó: se le pide que lo repita, en vez de dejarlo sin respuesta.
+export const SIN_CONTENIDO = "¡Hola! Qué gusto saludarte. Soy el asistente de IA de NAVE Café. WhatsApp no me dejó leer tu mensaje. ¿Me lo escribes otra vez, por favor?\n\nPuedo ayudarte con las salas, los precios, la dirección y el horario. Si prefieres hablar con una persona del equipo, solo pídemelo.";
+
 export async function ciclo(d: Deps) {
   const reglas = (await d.agente("reglas")) as Reglas;
   // Candados antes de leer o enviar nada: interruptor, política publicada y llave de OpenAI.
@@ -39,7 +42,9 @@ export async function ciclo(d: Deps) {
   for (const p of pendientes) {
     const cerrar = async (x: Record<string, unknown>) => { await d.agente("resultado", { mensaje_id: p.mensaje_id, ...x }); informe.push({ id: p.mensaje_id, accion: String(x.accion), razon: String(x.razon ?? "") }); };
     let r = null;
-    try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes, 6, hoyTexto((d.ahora ?? (() => new Date()))())))); }
+    const ilegible = p.adjunto_vacio === true && p.nueva === true && p.humano !== true && p.hubo_nave !== true && (p.mensajes ?? []).every((m: any) => !m.texto);
+    if (ilegible) r = { intencion: "info", plantilla: "/info", campos: {}, borrador: "", necesita_humano: false, motivo: "", confianza: 1 };
+    else try { r = limpiarSalida(await d.modelo(armarConversacion(p.mensajes, 6, hoyTexto((d.ahora ?? (() => new Date()))())))); }
     catch (e) { await cerrar({ accion: "avisar", razon: `El modelo no respondió (${String((e as Error).message).slice(0, 40)}).` }); continue; }
 
     // Si la persona pide a alguien del equipo: se le pasa de inmediato y el agente se calla en ese chat (sin insistir ni poner trabas).
@@ -77,11 +82,12 @@ export async function ciclo(d: Deps) {
       if (!paso && r.plantilla !== "/salas") r.plantilla = "/salas";
     }
     const lleno = paso?.tipo === "texto" ? { texto: paso.texto, faltan: [] as string[] } : r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos, reservada ? (r.campos.nombre ?? "") : "") : { texto: "", faltan: [] as string[] };
-    const dec = decidir(r, reglas, { adjuntos: p.adjuntos, adjuntoVacio: p.adjunto_vacio === true, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan, conversacionNueva: p.nueva === true && p.humano !== true });
+    const dec = decidir(r, reglas, { adjuntos: p.adjuntos && !ilegible, adjuntoVacio: p.adjunto_vacio === true, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan, conversacionNueva: p.nueva === true && p.humano !== true });
     const base = { plantilla: r?.plantilla ?? "", intencion: r?.intencion ?? "", confianza: r?.confianza ?? 0 };
     // Si ya dio una parte de los datos, solo se le pide lo que falta (texto armado en código); si no dio nada, va /salas completo.
     const pedido = !paso && r?.plantilla === "/salas" && !pidePersona ? pedirFaltantes(r.campos, reglas.reservas_activas === true) : null;
     let texto = pedido ?? (r?.plantilla ? lleno.texto : (r?.borrador ?? ""));
+    if (ilegible) texto = SIN_CONTENIDO;
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
     const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
     if (r?.plantilla && !yaHuboRespuesta && !["/info", "/persona", "/robot"].includes(r.plantilla) && plantillas["/presentacion"]) texto = `${plantillas["/presentacion"]}\n\n${texto}`;
