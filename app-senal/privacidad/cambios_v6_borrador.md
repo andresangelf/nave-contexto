@@ -1,4 +1,4 @@
-# Política de NAVE Señal, v6: BORRADOR (30 dic 2026), sin publicar. Necesita el sí de Ángel.
+# Política de NAVE Señal, v6: PUBLICADA el 30 dic 2026 a las 23:04:59 UTC, aprobada por Ángel. HTML en sitio_v6/. Facebook Messenger e Instagram pasan por la nube y la IA; solo mensajes posteriores a esa hora; en Messenger e Instagram el agente no toma reservas.
 
 Pedido de Ángel (30 dic): que el agente de respuestas también lea Instagram y Facebook (mensajes directos, no comentarios).
 Hoy esos mensajes los lee la Mac directamente de Meta y no pasan por la nube. Para que el agente los atienda tienen que entrar a Supabase y salir hacia OpenAI, igual que WhatsApp. Eso cambia lo que dice la política.
