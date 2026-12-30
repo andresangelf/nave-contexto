@@ -6,9 +6,16 @@ Los videos están en la Biblioteca del proyecto, en `story-web-y-whatsapp/`. No 
 
 - `NAVE_Story_reserva_2027_1080x1920_60fps.mp4` y `NAVE_Story_reserva_2027_ligero.mp4`: dicen «el próximo año», así que sirven hasta el 31 de diciembre.
 - `NAVE_Story_reserva_2027_desde_enero_1080x1920_60fps.mp4` y `NAVE_Story_reserva_2027_desde_enero_ligero.mp4`: iguales, pero dicen «este nuevo año».
+- `NAVE_Reserva_2027_WhatsApp_4x5.mp4` y `NAVE_Reserva_2027_WhatsApp_4x5_desde_enero.mp4`: el mismo video en 4:5 (1080×1350) y ligero, para mandarlo por WhatsApp.
 - Los dos archivos `NAVE_Story_web_y_WhatsApp_…` son la primera versión.
 
 Los textos y lo que hay que leer quedan entre los 250 px de arriba y los 384 px de abajo, donde Instagram pone sus botones.
+
+## Imágenes del paquete
+- `NAVE_Arte_story_enlace_reserva_1080x1920.png`: imagen fija para stories, con el teléfono en el sitio. El sticker de enlace va entre las cuatro esquinas ámbar. Enlace: https://cafe.nave.company
+- `Destacada_Reservar_9x16.png`: portada de la historia destacada, a juego con Horarios, Parqueo y Salas de `ig-systems/salas-5x4/00_Portadas_destacadas/salas_v2/`.
+- `Destacada_Reservar_linea_9x16.png`: la misma, a juego con el juego `estilo_linea`.
+- Nombre sugerido para la destacada: «Reservar».
 
 ## Guion
 1. Ya puedes reservar tu sala para el próximo año. (Desde enero: «para este nuevo año».)
@@ -30,4 +37,4 @@ Los textos y lo que hay que leer quedan entre los 250 px de arriba y los 384 px 
 - Mezcla: −14 LUFS.
 
 ## Código (`fuente/`)
-`story.html` usa las pantallas de `pgs/` y, del tutorial (`../tutorial-reservar-sala/fuente/`), las imágenes de `img/` y `s.css`. `story.html?enero` y `mix.py enero` hacen la variante de enero. `render.js` espera la carpeta en http://localhost:8099. Faltan las fuentes y los audios.
+`story.html` usa las pantallas de `pgs/` y, del tutorial (`../tutorial-reservar-sala/fuente/`), las imágenes de `img/` y `s.css`. `story.html?45` hace el encuadre 4:5 (con `H=1350` al renderizar). `story.html?enero` y `mix.py enero` hacen la variante de enero. `render.js` espera la carpeta en http://localhost:8099. Faltan las fuentes y los audios.

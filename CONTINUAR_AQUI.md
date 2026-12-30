@@ -111,7 +111,7 @@ Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_A
 - Dónde seguir: `cafe-stories/tutorial-reservar-sala/README.md`.
 
 ### Story: reserva en la web o por WhatsApp (30 dic)
-- Hecho: versión 2, con el mensaje que pidió Ángel: ya puedes reservar tu sala para el próximo año. Dura 33.5 s y hay una variante que dice «este nuevo año» para publicarla desde enero. Los videos están en la Biblioteca del proyecto, en `story-web-y-whatsapp/`; aquí van el guion y el código.
+- Hecho: versión 2, con el mensaje que pidió Ángel: ya puedes reservar tu sala para el próximo año. Dura 33.5 s y hay una variante que dice «este nuevo año» para publicarla desde enero. También está en 4:5 para mandarla por WhatsApp. El paquete suma una imagen fija con espacio para el sticker de enlace y la portada de la destacada «Reservar». Los videos están en la Biblioteca del proyecto, en `story-web-y-whatsapp/`; aquí van el guion y el código.
 - Falta: el visto bueno de Ángel y una reserva real de prueba por WhatsApp antes de publicarla.
 - Ojo: hoy solo se reserva con hasta 60 días de anticipación, no todo 2027.
 - Dónde seguir: `cafe-stories/story-web-y-whatsapp/README.md`.

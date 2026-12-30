@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--font-render-hinting=none']});const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('http://localhost:8099/story.html');await p.evaluate(()=>window.go);
+await p.evaluate(()=>{seek(5.95);const ig='#E55C41',cr='#FFF5EE',es='#012436',am='#EFA441';const stage=ph.closest('.ly');[...st.children].forEach(e=>{if(e!==stage&&e!==b1&&getComputedStyle(e).position!=='x')e.style.visibility='hidden'});[...st.children].forEach(e=>{if(e!==stage&&e!==b1)e.querySelectorAll('*').forEach(x=>x.style.visibility='hidden')});
+ stage.style.visibility='visible';ph.style.transform='translate(222px,905px) scale(1.72) translate(207px,300px) rotateX(8deg) rotateY(-14deg) rotateZ(4deg) translate(-207px,-300px)';
+ const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;z-index:99;color:'+cr;st.appendChild(o);
+ o.innerHTML=`<div style="position:absolute;left:80px;top:268px;font-size:132px;font-weight:620;letter-spacing:-.045em;line-height:1.12;white-space:nowrap">Reserva tu sala<br>para <span style="background:${ig};border-radius:10px;padding:0 .12em .06em .1em">2027</span></div>
+ <svg style="position:absolute;left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920" fill="none" stroke="${am}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M150 676V636H190M890 636H930V676M930 796V836H890M190 836H150V796"/></svg>`;
+});
+await p.screenshot({path:'arte.png'});await b.close()})()

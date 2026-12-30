@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
+const g=(w,c1,fill)=>`<g fill="none" stroke="#FFF5EE" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"><rect x="366" y="816" width="348" height="288" rx="40"/><path d="M366 898H714"/><path d="M420 857h.1M464 857h.1" stroke-width="${w*(fill?.95:1.5)}"/><path d="M528 950l98 39-43 17-17 43z" stroke="${c1}" fill="${fill?c1:'none'}" stroke-width="${fill?w*.55:w}"/></g>`;
+const go=async(bg,s,o)=>{await p.setContent(`<body style="margin:0"><svg width="1080" height="1920" style="display:block;${bg}">${s}</svg>`);await p.waitForTimeout(300);await p.screenshot({path:o})};
+await go(`background:url(data:image/png;base64,${fs.readFileSync('dbase.png','base64')})`,`<circle cx="769" cy="767" r="15" fill="#E55C41"/>`+g(24,'#EFA441',1),'Destacada_Reservar_9x16.png');
+await go('background:#012436',g(8,'#FFF5EE',0),'Destacada_Reservar_linea_9x16.png');await b.close()})()
