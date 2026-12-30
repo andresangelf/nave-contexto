@@ -116,7 +116,7 @@ export async function ciclo(d: Deps) {
     // Reservas (interruptor reservas_activas, apagado por defecto): solo en las mismas condiciones del envío automático.
     // La reserva se guarda en la base con candado contra choques y solo si se guarda sale /reservada.
     let reservada = false, paso: Paso | null = null;
-    if (reglas.reservas_activas === true && d.reservas && r?.intencion === "reserva" && !r.necesita_humano) {
+    if (reglas.reservas_activas === true && d.reservas && r?.intencion === "reserva" && !r.necesita_humano && !pidePersona) {
       const sonda = decidir({ ...r, plantilla: "/reservada" }, reglas, { adjuntos: p.adjuntos, adjuntoVacio: p.adjunto_vacio === true, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: [], conversacionNueva: p.nueva === true && p.humano !== true });
       const n0 = sonda.accion === "automatico" ? await d.mensajes("numero", { marca: p.marca }) : null;
       if (n0) {

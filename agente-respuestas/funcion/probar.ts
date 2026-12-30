@@ -603,7 +603,7 @@ function montarRed(canal: string, salida: object, opts: { redes?: boolean } = {}
   const redes = opts.redes === false ? undefined : { rpc: async (a: string, d: any = {}) => { llam.push({ p: "redes", a, d }); return a === "numero" ? { cuenta_id: "PAG", token: "T" } : a === "preparar_envio" ? { nuevo: true, contacto: "U1" } : {}; },
     enviar: async (_t: string, _c: string, _u: string, texto: string) => { enviados.push(texto); return { id: "mid.1" }; } };
   const modelo = async () => JSON.stringify(salida);
-  return { llam, enviados, run: () => ciclo({ agente, mensajes, modelo, redes, enviar: async () => ({ error: "no debe usarse WhatsApp" }), uuid: () => "u-1", vigente: async () => true }) };
+  return { llam, enviados, run: () => ciclo({ agente, mensajes, modelo, redes, reservas: async () => { throw new Error("no debe reservar por redes"); }, enviar: async () => ({ error: "no debe usarse WhatsApp" }), uuid: () => "u-1", vigente: async () => true }) };
 }
 const salidaInfo = { intencion: "precios", plantilla: "/precios", campos: {}, borrador: "", necesita_humano: false, motivo: "", confianza: 0.97 };
 test("Instagram/Facebook: responde por la API de la Página, no por WhatsApp", async () => {
