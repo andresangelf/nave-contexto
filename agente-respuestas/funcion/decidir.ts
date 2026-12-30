@@ -1,6 +1,4 @@
 // Decide qué hacer con la propuesta del modelo. Código común y corriente: el modelo no puede cambiar estas reglas.
-// Resultado: { accion: 'nada'|'sugerir'|'automatico'|'avisar', razon }
-
 export type Propuesta = { intencion: string; plantilla: string; campos: Record<string, string>; borrador: string; necesita_humano: boolean; motivo: string; confianza: number };
 export type Reglas = { encendido: boolean; reservas_activas?: boolean; politica_publicada?: boolean; houston_activo?: boolean; umbral?: number; limite_por_hora?: number; distribuciones?: Record<string, string[]> | null; por_plantilla?: Record<string, string> };
 export type Contexto = { adjuntos?: boolean; adjuntoVacio?: boolean; autosRecientes?: number; contactoBloqueado?: boolean; ventanaAbierta?: boolean; faltan?: string[]; conversacionNueva?: boolean };
