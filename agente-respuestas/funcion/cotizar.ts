@@ -6,8 +6,9 @@ export const SALAS: Record<string, { nombre: string; tarifa: number; capacidad: 
   eagle: { nombre: "Eagle", tarifa: 25, capacidad: 10 }, garage: { nombre: "Garage", tarifa: 30, capacidad: 16 },
 };
 const DESCUENTOS: Record<number, number> = { 8: 10, 16: 15, 30: 20 }; // horas -> %, con pago anticipado y no acumulables
-/** Condición que se dice junto al descuento. Un solo lugar para cambiarla (Ángel aún no confirma si sigue siendo con pago anticipado). */
+/** Condición que se dice junto al descuento. Un solo lugar para cambiarla. Hoy (sitio actual) es con pago anticipado; con el sitio nuevo ya no (Ángel, 31 dic: se da igual pagando en el local). */
 export const CONDICION_DESCUENTO = "por pago anticipado";
+const condicion = () => (cuposActivos() ? "" : ` ${CONDICION_DESCUENTO}`);
 /** Con el sitio nuevo (mismo interruptor de los cupos) el descuento va por tramos: 10 % de 8 a 15 h, 15 % de 16 a 29 h, 20 % desde 30 h. Antes, solo en bloques exactos. */
 export const descuentoDe = (h: number): number => (cuposActivos() ? (h >= 30 ? 20 : h >= 16 ? 15 : h >= 8 ? 10 : 0) : (DESCUENTOS[h] ?? 0));
 
@@ -23,5 +24,5 @@ export function cotizar(sala: string, horas: string, personas: string, vigente?:
   const d = descuentoDe(h) || undefined;
   const total = Math.round(s.tarifa * h * (1 - (d ?? 0) / 100) * 100) / 100;
   const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
-  return { sala: s.nombre, horas: fmt(h), total: fmt(total), detalle: d ? `$${s.tarifa} por hora, con ${d} % de descuento ${CONDICION_DESCUENTO}` : `$${s.tarifa} por hora` };
+  return { sala: s.nombre, horas: fmt(h), total: fmt(total), detalle: d ? `$${s.tarifa} por hora, con ${d} % de descuento${condicion()}` : `$${s.tarifa} por hora` };
 }

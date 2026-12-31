@@ -68,7 +68,7 @@ Información fija, sin compromisos:
 
 ## 5. Descuentos
 
-- **Por bloques de horas**, en todas las salas, con **pago anticipado** y **horas no acumulables**: 8 horas, 10 %; 16 horas, 15 %; 30 horas, 20 %.
+- **Por bloques de horas**, en todas las salas, con **pago anticipado** y **horas no acumulables**: 8 horas, 10 %; 16 horas, 15 %; 30 horas, 20 %. (Con el sitio nuevo, ver sección 15: por tramos y sin pago anticipado.)
 - **ESI:** 10 % en salas para estudiantes, mostrando el carné al llegar.
 - **No hay otro descuento** (ni por 6 horas ni por otra cantidad) a menos que una persona lo indique. Combinaciones, descuentos especiales o convenios: **una persona.**
 - **El agente no calcula ni promete una cotización final.** Explica el descuento y deja que una persona cotice.
@@ -178,4 +178,4 @@ El día completo de una sala es todo lo que abre el café ese día: 12 horas de 
 ## 15. Descuento por horas con el sitio nuevo (decisión provisional del coordinador, 31 dic; Ángel dijo «8 horas aplica un descuento»)
 - Con el interruptor de los cupos encendido, el descuento va por tramos: 10 % de 8 a 15 horas (incluye 9, 10, 11 y el día completo), 15 % de 16 a 29 horas, 20 % desde 30. Antes: solo en bloques exactos de 8, 16 y 30.
 - El sitio nuevo debe aplicar el 10 % desde 8 horas y devolver el total con descuento. La IA dice un total y, al apartar, compara con el que devuelve el sitio: si no coincide, no confirma y pasa a una persona. Por eso con el interruptor encendido se quitó el pase automático a persona de «reserva con descuento»; con el interruptor apagado sigue como hoy.
-- La frase de la condición («por pago anticipado») está en un solo lugar: `CONDICION_DESCUENTO` en `funcion/cotizar.ts`. Falta la respuesta de Ángel sobre si sigue siendo con pago anticipado (en el chat se paga en el local).
+- Pago anticipado: Ángel confirmó (31 dic) que el descuento desde 8 horas se da igual pagando en el local. Con el interruptor encendido, la IA ya no dice «por pago anticipado»; apagado (hoy), sigue diciéndolo. La frase está en un solo lugar: `CONDICION_DESCUENTO` en `funcion/cotizar.ts`.

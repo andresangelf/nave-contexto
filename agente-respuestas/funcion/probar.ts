@@ -758,6 +758,7 @@ test("descuento por horas: bloques exactos hoy; por tramos con el interruptor de
     usarCupos(true);
     assert.deepEqual([7, 8, 9, 10, 11, 12, 15, 16, 29, 30].map(pct), ["0", "10", "10", "10", "10", "10", "10", "15", "15", "20"]);
     assert.equal(cotizar("Artemis", "10", "4")?.total, "135"); // 15 x 10 con 10 %
-    assert.match(cotizar("Artemis", "12", "4")?.detalle ?? "", /por pago anticipado/);
+    assert.match(cotizar("Artemis", "12", "4")?.detalle ?? "", /10 % de descuento$/); // con el sitio nuevo no se pide pago anticipado
+    usarCupos(false); assert.match(cotizar("Artemis", "8", "4")?.detalle ?? "", /por pago anticipado/);
   } finally { usarCupos(false); }
 });
