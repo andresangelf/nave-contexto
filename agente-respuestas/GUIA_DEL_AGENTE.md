@@ -136,3 +136,9 @@ El agente no responde y avisa a marketing cuando:
 ## 11. Cuándo responde solo (decisión de Ángel, 29 dic)
 
 Lo automático vale **solo en conversaciones nuevas**: la persona cuyo primer mensaje llegó después de la activación y a cuyo chat ninguna persona del equipo (celular o app) ha escrito. En cualquier otro chat el agente solo sugiere, aunque llegue un mensaje nuevo. Lo automático son: `/info`, `/ubicacion`, `/incluye`, `/precios`, `/espacio`, `/todo`, `/salas`, `/persona` y `/robot`. Todo lo demás, incluida `/cotizacion`, se queda en sugerir.
+
+## 12. El sitio es el registro principal de reservas (Ángel, 31 dic)
+- cafe.nave.company manda; la tabla `senal.reservas` y la hoja de Google son copias del equipo. El código (`funcion/sitio.ts`) sigue este orden: 1) pide las salas libres al sitio (y también exige que estén libres en la tabla local, para no chocar con lo anotado en la hoja); 2) aparta la sala en el sitio y comprueba que el total dicho a la persona sea el mismo que cobra el sitio; 3) anota la reserva en la tabla (que la copia a la hoja) y 4) confirma en el sitio. Solo se le dice «reservada» si el sitio devuelve CONFIRMED.
+- Si el sitio falla o rechaza (sala ocupada, error, otro monto), no se confirma nada: con un «no» claro se libera la anotación local; sin respuesta clara queda bloqueada y pasa a una persona para revisarlo en el sitio.
+- Lo reservado directo en el sitio le aparece ocupado a la IA. Lo anotado solo en la hoja a mano NO pasa al sitio: conviene anotarlo también allí.
+- Al ofrecer reservar, la IA dice una sola vez por conversación que también puede reservar por su cuenta en https://cafe.nave.company.
