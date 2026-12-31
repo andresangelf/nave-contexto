@@ -736,14 +736,28 @@ test("cupos por distribución en el ciclo: 20 personas son reserva de sala con e
   } finally { usarCupos(false); }
 });
 
-test("sitio: el día completo son 10 horas (el sitio acepta de 1 a 10)", async () => {
-  const dia = { ...D, hora_inicio: 9, horas: 10 }; // de 9:00 a. m. a 7:00 p. m., el cierre
-  const slots = (max: number) => ({ slots: [{ time: "09:00", available: true, maxDurationHours: max }] });
-  assert.equal((await sitioFalso({ sala: [200, slots(10)] }).reservas("libres", dia)).libres.length, 4);
-  assert.equal((await sitioFalso({ sala: [200, slots(8)] }).reservas("libres", dia)).libres.length, 0); // con el máximo de antes no se ofrece
-  const cat = CAT(); for (const e of cat.spaces) for (const a of e.availability) a.durationsHours = [1, 2, 3, 4, 10];
-  assert.equal((await sitioFalso({ catalog: [200, cat] }).reservas("libres", dia)).libres.length, 4);
+test("sitio: el día completo es todo lo que abre el café ese día (12 horas de lunes a sábado, 11 los domingos)", async () => {
+  const dia = { ...D, hora_inicio: 7, horas: 12 }; // martes, de 7:00 a. m. a 7:00 p. m.
+  const slots = (max: number) => ({ slots: [{ time: "07:00", available: true, maxDurationHours: max }] });
+  const catalogo = (dur: number[]) => { const c = CAT(); for (const e of c.spaces) e.availability = [{ time: "07:00", startTime: "2027-01-05T13:00:00.000Z", durationsHours: dur }]; return c; };
+  assert.equal((await sitioFalso({ catalog: [200, catalogo([1, 2, 3, 4])], sala: [200, slots(12)] }).reservas("libres", dia)).libres.length, 4);
+  assert.equal((await sitioFalso({ catalog: [200, catalogo([1, 2, 3, 4])], sala: [200, slots(8)] }).reservas("libres", dia)).libres.length, 0); // con el máximo de antes no se ofrece
+  assert.equal((await sitioFalso({ catalog: [200, catalogo([1, 2, 3, 4, 12])] }).reservas("libres", dia)).libres.length, 4);
+  // Fuera del horario del café no se ofrece (la función local lo rechaza; aquí se comprueba con la real en la base, no con el simulado).
   // El descuento por 8 horas no cambia: sigue pasando a una persona (el sitio no lo aplica).
   assert.ok(cotizar("Artemis", "8", "4")?.detalle.includes("10 %"));
-  assert.ok(!cotizar("Artemis", "10", "4")?.detalle.includes("descuento"));
+  assert.ok(!cotizar("Artemis", "12", "4")?.detalle.includes("descuento"));
+});
+
+test("descuento por horas: bloques exactos hoy; por tramos con el interruptor del sitio nuevo (10 % de 8 a 15 h, 15 % de 16 a 29 h, 20 % desde 30 h)", async () => {
+  const { usarCupos } = await import("./cupos.ts");
+  const pct = (h: number) => /(\d+) % de descuento/.exec(cotizar("Artemis", String(h), "4")?.detalle ?? "")?.[1] ?? "0";
+  try {
+    usarCupos(false);
+    assert.deepEqual([7, 8, 9, 12, 16, 17, 30, 31].map(pct), ["0", "10", "0", "0", "15", "0", "20", "0"]);
+    usarCupos(true);
+    assert.deepEqual([7, 8, 9, 10, 11, 12, 15, 16, 29, 30].map(pct), ["0", "10", "10", "10", "10", "10", "10", "15", "15", "20"]);
+    assert.equal(cotizar("Artemis", "10", "4")?.total, "135"); // 15 x 10 con 10 %
+    assert.match(cotizar("Artemis", "12", "4")?.detalle ?? "", /por pago anticipado/);
+  } finally { usarCupos(false); }
 });

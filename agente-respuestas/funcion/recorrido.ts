@@ -120,7 +120,8 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   const q = cotizar(chosen.sala, String(b.horas), String(b.personas), chosen);
   const enero = b.fecha.startsWith("2027-01"), fin = b.hora + b.horas + (enero ? 0.5 : 0);
   if (a.sitio) {
-    if (q?.detalle.includes("descuento")) return { tipo: "avisar", razon: `Quiso reservar ${b.horas} horas con descuento y el sitio cobra completo: respóndele tú.` };
+    // Con el sitio nuevo el descuento lo aplica el sitio: si su total no coincide con el dicho, la reserva no se confirma (ver sitio.ts). Antes, el sitio cobraba completo y pasa a una persona.
+    if (!cuposActivos() && q?.detalle.includes("descuento")) return { tipo: "avisar", razon: `Quiso reservar ${b.horas} horas con descuento y el sitio cobra completo: respóndele tú.` };
     // Antes de reservar en el sitio, la persona ve todo junto y dice que sí. Si cambia algo, el resumen cambia y se vuelve a preguntar.
     const resumen = `Revisa que todo esté bien:\n\n• Sala: *${chosen.sala}*, en formato ${NOMBRE_DIST[dist]}\n• Fecha: ${diaLargo(b.fecha)}\n• Hora: de ${hora12(b.hora)} a ${hora12(fin)}${enero ? " (incluye 30 minutos extra por ser enero)" : ""}\n• Personas: ${b.personas}\n• Total: $${q?.total} (${q?.detalle})\n• A nombre de: ${nombre}${enRed ? `\n• Teléfono: ${telefono} (el que me escribiste; revísalo, por ahí te contactamos)` : ""}\n\nAl confirmar aceptas las normas de la sala: se paga en persona antes de entrar y se usa para reuniones, estudio, clases, talleres o charlas. Cancelar no tiene costo.\n\n${PREGUNTA_CONFIRMAR}`;
     if (!a.confirmado?.(resumen)) return { tipo: "texto", texto: resumen };

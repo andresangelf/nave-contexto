@@ -34,6 +34,10 @@ begin
   d := pg_get_functiondef('public.senal_reservas(text,jsonb)'::regprocedure);
   n := replace(d, '{"Artemis":[15,6],"Atlantis":[15,6],"Founders Room":[15,6],"Voyager":[20,12],"Eagle":[25,10],"Garage":[30,16]}', '${q(consts)}');
   if n = d then raise exception 'senal_reservas: no encontré las capacidades de hoy'; end if;
+  d := n;
+  -- Descuento por tramos (10 % de 8 a 15 h, 15 % de 16 a 29 h, 20 % desde 30 h), como el sitio nuevo.
+  n := replace(d, 'case hs when 8 then 10 when 16 then 15 when 30 then 20 else 0 end', 'case when hs >= 30 then 20 when hs >= 16 then 15 when hs >= 8 then 10 else 0 end');
+  if n = d then raise exception 'senal_reservas: no encontré el descuento de hoy'; end if;
   execute n;
 
   -- 3b. Textos fijos que dicen cuánto cabe.
