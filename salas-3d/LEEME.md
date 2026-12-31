@@ -6,23 +6,28 @@ Siete salas: Hangar, Voyager, Atlantis, Artemis, Founders, Eagle y Garage.
 
 1. Descomprime la carpeta completa. No saques archivos sueltos: el visor los necesita juntos.
 2. Doble clic en `Abrir visor.html`. Funciona sin internet. Probado en Chrome; en Safari y Edge debería abrir igual, pero no se ha probado.
-3. Arriba eliges la sala, abajo la distribución. Los cuatro botones cambian entre verla desde arriba, pararte en la entrada, pararte al fondo o ver los renders.
+3. Arriba eliges la sala y abajo el formato. Los botones sobre la imagen cambian entre verla desde arriba, pararte en la entrada, pararte al fondo o ver los renders, si ese formato los tiene.
+4. En **Personas** cambias la cantidad con − y +, con la barra o escribiendo el número. Las mesas y sillas se reacomodan solas. Si la pizarra o la planta ya no caben, se quitan.
 
 Por dentro se camina con las flechas o con un clic en el piso, y se mira arrastrando. Los renders están también en la carpeta `renders/`, listos para usarse.
 
-## Distribuciones y personas
+## Formatos y personas
 
-| Sala | Distribuciones |
-|---|---|
-| Hangar | Cóctel 40 sentadas, escuela 32, auditorio 70 |
-| Voyager | Reunión (como en las fotos), escuela 12, escuela 16 |
-| Atlantis | Reunión 6, escuela 8, auditorio 12 |
-| Artemis | Escuela 8 (como en las fotos), reunión 6, auditorio 12 |
-| Founders | Reunión 6, escuela 5, auditorio 10 |
-| Eagle | Reunión 8, en U 8, escuela 12 |
-| Garage | Sala (como en las fotos), cóctel 20 sentadas, auditorio 24 |
+| Sala | Escuela | Auditorio | Reunión | Cóctel | Herradura |
+|---|---|---|---|---|---|
+| Hangar | 2 a 36 | 2 a 70 | | 2 a 40 | 4 a 24 |
+| Voyager | 2 a 16 | 2 a 23 | 2 a 18 | | 4 a 8 |
+| Atlantis | 2 a 8 | 2 a 12 | 2 a 8 | | |
+| Artemis | 2 a 8 | 2 a 12 | 2 a 6 | | |
+| Founders | 2 a 5 | 2 a 10 | 2 a 10 | | |
+| Eagle | 2 a 12 | 2 a 15 | 2 a 10 | | 4 a 8 |
+| Garage | 2 a 15 | 2 a 25 | 2 a 13 | 2 a 21 | |
 
-Son cálculos sobre los planos, no un aforo oficial. Las distribuciones que no salen en las fotos son propuestas: algunas piden más sillas o mesas de las que hoy tiene la sala. En Garage, el cóctel y el auditorio usan los muebles del Hangar.
+Son cálculos sobre los planos, **no un aforo oficial**. Con la cantidad máxima la gente queda justa. Tampoco consideran cuántas mesas y sillas hay hoy en cada sala. Herradura son las mesas en U, abiertas hacia la TV. 
+
+**Garage:** sus muebles y objetos (sofá, mesa baja, colchoneta, silla café, televisor antiguo, refrigerador, mesitas, pizarra y planta) nunca se mueven ni se quitan. Cada formato solo suma sillas y mesas alrededor, con muebles del Hangar. En todos los formatos cuentan los 5 lugares que ya existen: 4 en el sofá y 1 en la silla café. Los renders `Garage_auditorio` y `Garage_coctel` son de antes de esta regla: no muestran esos muebles y ya no salen en el visor.
+
+Los renders son imágenes fijas: muestran una sola cantidad y no cambian con la barra.
 
 ## Qué es medido y qué es estimado
 
@@ -46,8 +51,10 @@ El código está en `salas-3d/fuente/` del repo nave-contexto. Necesita Python c
 
 1. `REPO=.. PY=python zsh fuente/salas/preparar.sh`, una sola vez: junta las piezas y genera las texturas.
 2. `fuente/salas/distribuciones.py`: medidas, muebles y revisión de choques. Escribe `salas.json`.
-3. `python fuente/hacer.py renders eagle` y `python fuente/hacer.py visor eagle rehacer=1`: rehacen los renders y los datos del visor de una sala.
-4. Una sala nueva se agrega también en `visor/salas.js`.
-5. `fuente/empaquetar.sh carpeta_de_salida` arma la carpeta con todo y el .zip.
+3. `python fuente/hacer.py renders eagle` y `python fuente/hacer.py visor eagle rehacer=1`: rehacen los renders y las salas horneadas de `fuente/horneado/`.
+4. `fuente/personas/vaciar.mjs`: de las salas horneadas saca los cuartos vacíos y los muebles sueltos de `visor/datos/`.
+5. `fuente/visor-src/distribuir.js`: cómo se acomoda cada formato, con lo que estorba en cada sala. `node fuente/personas/revisar.mjs visor/datos` revisa que nada choque en ninguna cantidad.
+6. Una sala nueva se agrega también en `visor/salas.js`.
+7. `fuente/empaquetar.sh carpeta_de_salida` arma la carpeta con todo y el .zip.
 
-El programa del visor es `fuente/visor-src/visor.js`; se empaqueta con esbuild y three en `visor/visor.js`.
+El programa del visor es `fuente/visor-src/visor.js`, y los nombres de los formatos están en `visor/salas.js`; se empaqueta con esbuild y three en `visor/visor.js`.
