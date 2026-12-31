@@ -1,6 +1,6 @@
 # CONTINUAR AQUÍ · nota para otro Claude de Ángel
 
-Última actualización: 28 dic 2026. Este es el único punto de entrada para retomar el trabajo si el agente anterior se quedó sin créditos. El repo es público: no pongas claves, tokens ni datos de clientes.
+Última actualización: 31 dic 2026. Este es el único punto de entrada para retomar el trabajo si el agente anterior se quedó sin créditos. El repo es público: no pongas claves, tokens ni datos de clientes.
 
 ## Cómo retomar
 
@@ -27,7 +27,7 @@
 - ESI: muestran el carné al llegar; sin carné pagan completo (10% estudiantes).
 - Días cerrados 24, 25, 31 dic y 1 ene, cada año.
 - Hangar: 70 personas también en escuela y cóctel, por ahora (provisional).
-- Hangar (30 dic, reemplaza lo del 28): el agente dice «desde $60 por hora, según el evento», con IVA incluido, pide los datos y se lo pasa al equipo. No se reserva directo ni se da un total. Pendiente: que el sitio cafe.nave.company diga «desde» en vez de $60 fijos (se cambia en su panel; la API no lo permite).
+- Hangar (vigente, 28-31 dic): NO tiene precio publicado; se cotiza solo por evento, según uso, tiempo y convenio, y el agente pasa el caso al equipo. (Reemplaza «desde $60 por hora».)
 - Calendario único (30 dic): cafe.nave.company. Lo que se toma por teléfono o en persona se anota allí. La hoja de reservas es solo para consultar y ya no acepta reservas nuevas.
 - Agente de WhatsApp (30 dic): contesta solo a clientes nuevos y a los chats que Ángel devuelva con «Devolver a la IA».
 - Menú: ya no van Órbita, Houston (bebida), pan con pollo, pupusa revuelta ni semita de piña. Pie de **higo**. Valen los precios del menú, no los del sitio.
@@ -93,6 +93,21 @@ No inventes esas respuestas: pregúntaselas.
 - Hecho (29 dic): Voyager modelada con las dos fotos y el plano que mandó Ángel, solo en formato escuela, como pidió. La versión que vale es la de 16 personas: 8 mesas con ruedas y 16 sillas naranjas como las de la sala, en tres vistas (desde arriba, desde la entrada y desde el fondo). También queda la primera, de 12 personas, más cómoda y con la pizarra.
 - Falta: el visto bueno de Ángel y medir el muro de la ventana. Las fotos dan 4.23 m y el plano, a escala, 3.86 m: con el ancho del plano no caben 16. En las fotos se ven 6 mesas y 7 sillas, así que para 16 faltarían 2 mesas y 9 sillas. Hoy se publica para 10 personas.
 - Dónde seguir: `voyager-3d/README.md`. El plano no se subió aquí; está en la Biblioteca del proyecto.
+
+### 8. Agente de respuestas de NAVE Señal (WhatsApp, Messenger e Instagram)
+Actualizado el 31 dic 2026, tarde. Todo el código vive en la carpeta `agente-respuestas/` de la rama `claude/senal-redes-agente` (¡aún sin unir a `main`! `main` no tiene el código publicado en producción desde la v20 ni lo de redes: unirla es un pendiente). Léelo en este orden: `agente-respuestas/README.md`, `GUIA_DEL_AGENTE.md` (secciones 11 a 16 son lo más nuevo) y `funcion/`.
+- **Regla de Ángel:** la experiencia en todas las redes debe ser IGUAL a la de WhatsApp. El sitio cafe.nave.company es el registro principal de reservas; la tabla de Supabase y la hoja de Google son copias del equipo.
+- **Publicado hoy (función `senal-agente` v32, rama en el commit `2a67d31`, más cambios en la base):** WhatsApp y Facebook Messenger con reservas completas (con el sitio como registro); pedir fotos manda los renders de las 6 salas; si alguien sigue dando datos de un evento, se le avisa una vez que el equipo ya los tiene; el horario avisa los cierres (31 dic y 1 ene, reabre el sábado 2 de enero 7:00 a. m.); Voyager hasta 12 y Garage hasta 16; al ofrecer reservar dice una vez que también se puede en cafe.nave.company («por tu cuenta»). Interruptores en `senal.agente_reglas`: `encendido`, `reservas_activas`, `redes_activas`, `redes_reservas`, `houston_activo`. Instagram está listo pero APAGADO (falta la verificación de negocio y el acceso avanzado de Meta; la solicitud de revisión la prepara el hilo de la app y NO se envía sin el sí de Ángel).
+- **Preparado y APAGADO (commit `3cb0b58`; no está en producción):** para el sitio nuevo. Cupos por distribución (tabla en `funcion/cupos.ts`: cada sala tiene su máximo por escuela, auditorio, reunión, herradura, cóctel y «sala»; el máximo por chat pasa a 25), día completo de 12 horas (11 los domingos) solo desde las 7:00 a. m., descuento por tramos (10 % de 8 a 15 h, 15 % de 16 a 29 h, 20 % desde 30 h, sin exigir pago anticipado), imagen de cómo se vería la sala armada y salas «solo cotización» marcadas por el sitio. Todo se enciende con UN interruptor: `senal.agente_reglas.cupos_por_distribucion`. Los nombres de la API del sitio (imagen y solo cotización) están en UN lugar, `API_NUEVA` de `funcion/sitio.ts`, y son provisionales: confirmarlos con el trabajo del sitio.
+- **Pasos exactos para encenderlo cuando salga el sitio nuevo** (SQL completo en `agente-respuestas/nube/17_activar_cupos.sql`, se genera con `bun generar_cupos.ts` desde `cupos.ts`):
+  1. Antes de publicar el sitio: paso 1 del SQL (columna del interruptor; la tabla acepta herradura y «sala» y hasta 25 personas). No cambia nada visible.
+  2. Antes de nada, mirar la versión publicada de `senal-agente` en Supabase (hubo dos Claudes publicando; no pisar). Desplegar el código de esta rama con el interruptor apagado: se comporta igual que hoy. El código importa sus módulos desde este repo fijados a un commit (ver `index.ts` publicado).
+  3. El día que se publique el sitio nuevo, y con una reserva de prueba que acepte esos cupos: paso 3 del SQL (capacidades de la función local, descuento por tramos, textos /precios y /todo e interruptor).
+  4. Si algo falla: apagar el interruptor (`update senal.agente_reglas set cupos_por_distribucion = false where id = 1;`).
+- **Fuera del código, a mano:** respuestas guardadas de NAVE Señal (Biblioteca, Textos) y de WhatsApp Business dicen todavía las capacidades viejas; la hoja de Google necesita herradura y «sala» si su columna de distribución es una lista; pedir a Osmaro el borrado a los 12 meses de las reservas en el sitio.
+- **Plan del sitio nuevo:** lo escribe el hilo «Mejorar el sitio de NAVE Café» en `PLAN_Y_AVANCE.md`, dentro de `~/Desktop/NAVECAFECOMPANY/nave-cafe` en la Mac de Ángel. No está en GitHub.
+- **Reglas que no se rompen:** la clave de la API de cafe.nave.company vive solo como secreto de Supabase (`NAVE_CAFE_API_KEY`), nunca en este repo; no uses datos de WhatsApp, Facebook o Instagram anteriores a la fecha en que se publicó cada versión de la política de privacidad (la v7, del 30 dic, permite reservas por Messenger e Instagram); ningún mensaje a clientes sin que Ángel lo pida.
+- **Dónde me quedé:** todo lo anterior está terminado y probado (72 pruebas con mensajes inventados: `bun test ./funcion/probar.ts` desde `agente-respuestas/`). Lo siguiente es esperar el sitio nuevo y seguir los pasos de arriba, unir la rama a `main` y confirmar con Ángel los nombres reales de la API del sitio.
 
 ## Cómo seguir sin contexto
 
