@@ -158,6 +158,8 @@ export async function ciclo(d: Deps) {
     }
     // Sigue dando datos de un evento que ya pasó al equipo: se le confirma una vez que una persona lo atiende (antes quedaba sin respuesta).
     if (seguimiento && r && !paso) { r.necesita_humano = false; r.plantilla = "/persona"; r.confianza = Math.max(r.confianza, 0.95); paso = { tipo: "texto", texto: SEGUIMIENTO_EVENTO }; }
+    // Una persona del equipo pidió reintentar este mensaje como pedido de fotos (tabla agente_reintentos).
+    if (p.forzar === true && r && !pidePersona) r.intencion = "fotos";
     // Piden fotos de las salas o del lugar: se mandan los renders de todas, sin pasar a una persona.
     if (r?.intencion === "fotos" && !p.adjuntos && !paso) {
       r.plantilla = "/salas"; r.necesita_humano = false; r.confianza = Math.max(r.confianza, 0.95);
