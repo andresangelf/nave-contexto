@@ -5,7 +5,7 @@ Agente de NAVE Señal que contesta WhatsApp de NAVE Café y toma reservas de sal
 ## Qué hace
 - Contesta solo en conversaciones nuevas y con respuestas aprobadas (`../whatsapp/respuestas_agente.md`). En las demás, sugiere.
 - Reserva: pide día, hora, duración y personas; muestra las salas libres con precio, total y hasta 3 fotos; pregunta la distribución; pide nombre y apellido, DUI, correo, empresa y forma de pago; guarda la reserva y la confirma.
-- Pasa a una persona: Hangar, más de 10 personas, cambios o cancelaciones, quejas, bebidas, quien no tiene DUI o escribió dos veces uno que no se pudo leer, y quien lo pida.
+- Pasa a una persona: Hangar, más de 16 personas, cambios o cancelaciones, quejas, bebidas, quien no tiene DUI o escribió dos veces uno que no se pudo leer, y quien lo pida.
 - Al modelo van los últimos 6 mensajes, sin DUI, correo, teléfono ni tarjeta. El resto de la reserva a medias se recuerda 6 horas en `senal.reserva_avance`, sin DUI ni correo.
 
 ## Apagarlo

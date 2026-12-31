@@ -1,8 +1,8 @@
 // La cuenta la hace este código, nunca el modelo. Tarifas y descuentos: GUIA_DEL_AGENTE.md.
 export const SALAS: Record<string, { nombre: string; tarifa: number; capacidad: number }> = {
   artemis: { nombre: "Artemis", tarifa: 15, capacidad: 6 }, atlantis: { nombre: "Atlantis", tarifa: 15, capacidad: 6 },
-  founders: { nombre: "Founders Room", tarifa: 15, capacidad: 6 }, voyager: { nombre: "Voyager", tarifa: 20, capacidad: 10 },
-  eagle: { nombre: "Eagle", tarifa: 25, capacidad: 10 }, garage: { nombre: "Garage", tarifa: 30, capacidad: 10 },
+  founders: { nombre: "Founders Room", tarifa: 15, capacidad: 6 }, voyager: { nombre: "Voyager", tarifa: 20, capacidad: 12 },
+  eagle: { nombre: "Eagle", tarifa: 25, capacidad: 10 }, garage: { nombre: "Garage", tarifa: 30, capacidad: 16 },
 };
 const DESCUENTOS: Record<number, number> = { 8: 10, 16: 15, 30: 20 }; // horas -> %, con pago anticipado y no acumulables
 
