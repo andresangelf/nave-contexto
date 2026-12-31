@@ -144,7 +144,7 @@ Lo automático vale **solo en conversaciones nuevas**: la persona cuyo primer me
 - Al ofrecer reservar, la IA dice una sola vez por conversación que también puede reservar por su cuenta en https://cafe.nave.company.
 
 ## 13. Cupos por distribución (Ángel, 31 dic; PREPARADO, apagado hasta publicar el sitio nuevo)
-Cuánto cabe depende de cómo se arma la sala. Tabla en `funcion/cupos.ts` (cada distribución tiene su máximo):
+Cuánto cabe depende de cómo se arma la sala. Los números viven en UN solo lugar, `funcion/cupos.ts`; para cambiarlos se edita ahí y se corre `bun generar_cupos.ts` (reescribe esta tabla y `nube/17_activar_cupos.sql`). Cada distribución tiene su máximo; en la escuela del Garage la IA aclara cuántos caben en mesa:
 
 | Sala | Escuela | Auditorio | Reunión | Herradura | Cóctel | Sala |
 |---|---|---|---|---|---|---|
@@ -154,14 +154,14 @@ Cuánto cabe depende de cómo se arma la sala. Tabla en `funcion/cupos.ts` (cada
 | Artemis | 8 | 12 | 6 | – | – | – |
 | Founders Room | 5 | 10 | 10 | – | – | – |
 | Eagle | 12 | 15 | 10 | 8 | – | – |
-| Garage | 10 | 23 | 12 | – | 20 | 6 |
+| Garage | 15 (10 en mesa) | 25 | 13 | – | 21 | 6 |
 
 «Sala» (como está hoy en las fotos del Garage): máximo 6 personas (Ángel, 31 dic). El cóctel ya no es solo del Hangar.
 
 Cuando el interruptor `senal.agente_reglas.cupos_por_distribucion` está encendido:
 - Se ofrecen las salas cuyo máximo (en su mejor distribución) alcanza para las personas, y la lista dice «según la distribución».
 - Al elegir sala, solo se ofrecen las distribuciones donde caben (con su máximo en cada línea); si la persona pide una donde no caben, se le vuelve a preguntar.
-- Lo máximo que se reserva por chat sube de 16 a 23 (Voyager o Garage en auditorio); más de 23, o el Hangar, va a cotización por evento.
+- Lo máximo que se reserva por chat sube de 16 al máximo de la sala más grande que no es el Hangar (hoy 25, Garage en auditorio); más que eso, o el Hangar, va a cotización por evento.
 - La cotización, los pies de las fotos y los textos /precios y /todo usan el máximo de cada sala.
 Con el interruptor apagado todo sigue como la mañana del 31 dic (Voyager 12, Garage 16, ofreciendo auditorio, escuela y reunión).
 El modelo ya no recomienda salas por número de personas: lo decide el código.
