@@ -45,8 +45,8 @@ window.NAVE_SALAS = [
     ] },
   {id: 'garage', nombre: 'Garage', giro: 1, afuera: true, cenital: 5.5, brillo: 1, brilloArriba: 1.15, ojo: {entrada: [4.9, 6.1, 1, 1.8], fondo: [5, 0.5, 1.4, 4.6]},
     distribuciones: [
-      { id: 'garage_escuela', nombre: 'Escuela', formato: 'escuela', personas: 8, propios: 'La sala queda como está' },
-      { id: 'garage_auditorio', nombre: 'Auditorio', formato: 'auditorio', personas: 15, propios: '3 lugares en el sofá' },
+      { id: 'garage_escuela', nombre: 'Escuela', formato: 'escuela', personas: 12, propios: '3 lugares en el sofá, 1 en la silla café' },
+      { id: 'garage_auditorio', nombre: 'Auditorio', formato: 'auditorio', personas: 16, propios: '3 lugares en el sofá, 1 en la silla café' },
       { id: 'garage_reunion', nombre: 'Reunión', formato: 'reunion', personas: 8, propios: '3 lugares en el sofá, 1 en la silla café' },
       { id: 'garage_coctel', nombre: 'Cóctel', formato: 'coctel', personas: 12, propios: '3 lugares en el sofá, 1 en la silla café' },
       { id: 'garage_sala', nombre: 'Sala', vacia: true, personas: 'Sofá, mesa baja y TV', detalle: 'Como en las fotos', renders: ['Garage/Garage_sala_desde_arriba.jpg', 'Garage/Garage_sala_desde_la_entrada.jpg', 'Garage/Garage_sala_desde_el_fondo.jpg'] },
