@@ -1,4 +1,5 @@
 // Un ciclo del agente: toma mensajes nuevos, pide una propuesta al modelo, decide y entrega. Sin Deno: se prueba con Node.
+import { capacidadMax, cuposActivos, maxPorChat, usarCupos } from "./cupos.ts";
 import { decidir, limpiarSalida, type Reglas } from "./decidir.ts";
 import { armarConversacion, hoyTexto } from "./minimizar.ts";
 import { llenar } from "./plantillas.ts";
@@ -32,7 +33,7 @@ export const RENDER: Record<string, string> = {
   Artemis: "salas-3d/renders/Artemis/Artemis_reunion_desde_la_entrada.jpg", Atlantis: "salas-3d/renders/Atlantis/Atlantis_reunion_desde_la_entrada.jpg",
   "Founders Room": "salas-3d/renders/Founders/Founders_reunion_desde_la_entrada.jpg", Eagle: "salas-3d/renders/Eagle/Eagle_reunion_desde_la_entrada.jpg",
   Garage: "salas-3d/renders/Garage/Garage_sala_desde_la_entrada.jpg", Voyager: "voyager-3d/Escuela_12_personas/Voyager_escuela_12_desde_la_entrada.jpg" };
-const pieFoto = (sala: string) => { const s = Object.values(SALAS).find((x) => x.nombre === sala); return s ? `${s.nombre} · hasta ${s.capacidad} personas · $${s.tarifa} la hora` : sala; };
+const pieFoto = (sala: string) => { const s = Object.values(SALAS).find((x) => x.nombre === sala); return s ? `${s.nombre} · hasta ${cuposActivos() ? capacidadMax(s.nombre) : s.capacidad} personas · $${s.tarifa} la hora` : sala; };
 
 /** Un «gracias» o «perfecto» suelto después de confirmar no necesita respuesta. Solo calla si TODAS las palabras son de agradecimiento o cortesía y no hay pregunta; ante la duda, una persona. */
 const CORTESIA = new Set(["muchas", "mil", "gracias", "perfecto", "listo", "genial", "excelente", "ok", "okey", "vale", "super", "estupendo", "bendiciones", "muy", "amable", "de", "acuerdo", "dios", "le", "te", "los", "las", "bendiga", "bendigan", "buen", "buena", "dia", "tarde", "noche", "saludos", "hasta", "luego", "pronto", "ahi", "nos", "vemos", "por", "todo", "su", "tu", "ayuda", "atencion", "y", "a", "usted", "ustedes", "equipo", "nave", "entendido", "recibido", "queda", "asi", "bien", "claro", "si", "que"]);
@@ -88,6 +89,7 @@ export async function ciclo(d: Deps) {
   if (!reglas?.encendido) return { procesados: 0, motivo: "apagado" };
   if (!reglas.politica_publicada) return { procesados: 0, motivo: "politica" };
   if (!d.modelo) return { procesados: 0, motivo: "sin llave" };
+  usarCupos((reglas as any).cupos_por_distribucion);
   const plantillas = (await d.agente("plantillas")) as Record<string, string>;
   const { pendientes = [] } = await d.agente("tomar", { limite: 10 });
   const informe: { id: string; accion: string; razon: string }[] = [];
@@ -117,7 +119,7 @@ export async function ciclo(d: Deps) {
     const razonP = reservaRed ? "Quiere reservar por Facebook o Instagram, sin teléfono verificado" : "Pidió hablar con una persona";
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
     // Evento, Hangar o más de 16 personas: la primera vez se da el precio «desde», se piden los datos y el equipo queda avisado. Lo que siga lo atiende una persona.
-    const grupo = Number(String(r?.campos.personas ?? "").replace(/[^\d]/g, "")) > 16;
+    const grupo = Number(String(r?.campos.personas ?? "").replace(/[^\d]/g, "")) > maxPorChat();
     let evento = false, seguimiento = false;
     if (r && !pidePersona && !r.necesita_humano && (r.intencion === "evento" || r.plantilla === "/evento" || (grupo && ["reserva", "cotizacion"].includes(r.intencion)))) {
       const inicio = (plantillas["/evento"] ?? "").split("\n")[0].trim();

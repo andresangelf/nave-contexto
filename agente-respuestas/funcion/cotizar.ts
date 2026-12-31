@@ -1,3 +1,4 @@
+import { capacidadMax, cuposActivos } from "./cupos.ts";
 // La cuenta la hace este código, nunca el modelo. Tarifas y descuentos: GUIA_DEL_AGENTE.md.
 export const SALAS: Record<string, { nombre: string; tarifa: number; capacidad: number }> = {
   artemis: { nombre: "Artemis", tarifa: 15, capacidad: 6 }, atlantis: { nombre: "Atlantis", tarifa: 15, capacidad: 6 },
@@ -9,7 +10,8 @@ const DESCUENTOS: Record<number, number> = { 8: 10, 16: 15, 30: 20 }; // horas -
 export function cotizar(sala: string, horas: string, personas: string, vigente?: { tarifa: number; capacidad: number }): { sala: string; total: string; detalle: string; horas: string } | null {
   const fija = SALAS[String(sala).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s*room\s*$/, "").trim()];
   // Con el sitio conectado, el precio y la capacidad son los del catálogo.
-  const s = fija && vigente ? { ...fija, tarifa: vigente.tarifa, capacidad: vigente.capacidad } : fija;
+  const base = fija && cuposActivos() ? { ...fija, capacidad: capacidadMax(fija.nombre) || fija.capacidad } : fija;
+  const s = base && vigente ? { ...base, tarifa: vigente.tarifa, capacidad: vigente.capacidad } : base;
   const h = Number(String(horas).replace(",", ".").replace(/[^\d.]/g, ""));
   const p = Number(String(personas).replace(/[^\d]/g, ""));
   if (!s || !Number.isFinite(h) || h < 0.5 || h > 30 || (h * 2) % 1 !== 0) return null;

@@ -142,3 +142,32 @@ Lo automático vale **solo en conversaciones nuevas**: la persona cuyo primer me
 - Si el sitio falla o rechaza (sala ocupada, error, otro monto), no se confirma nada: con un «no» claro se libera la anotación local; sin respuesta clara queda bloqueada y pasa a una persona para revisarlo en el sitio.
 - Lo reservado directo en el sitio le aparece ocupado a la IA. Lo anotado solo en la hoja a mano NO pasa al sitio: conviene anotarlo también allí.
 - Al ofrecer reservar, la IA dice una sola vez por conversación que también puede reservar por su cuenta en https://cafe.nave.company.
+
+## 13. Cupos por distribución (Ángel, 31 dic; PREPARADO, apagado hasta publicar el sitio nuevo)
+Cuánto cabe depende de cómo se arma la sala. Tabla en `funcion/cupos.ts` (cada distribución tiene su máximo):
+
+| Sala | Escuela | Auditorio | Reunión | Herradura | Cóctel | Sala |
+|---|---|---|---|---|---|---|
+| Hangar (solo cotización) | 36 | 70 | – | 24 | 40 | – |
+| Voyager | 16 | 23 | 18 | 8 | – | – |
+| Atlantis | 8 | 12 | 8 | – | – | – |
+| Artemis | 8 | 12 | 6 | – | – | – |
+| Founders Room | 5 | 10 | 10 | – | – | – |
+| Eagle | 12 | 15 | 10 | 8 | – | – |
+| Garage | 24 | 32 | 18 | – | 20 | 16* |
+
+\* «Sala» (como está hoy en las fotos del Garage): ponen 16, el cupo de antes; por confirmar con Ángel. El cóctel ya no es solo del Hangar.
+
+Cuando el interruptor `senal.agente_reglas.cupos_por_distribucion` está encendido:
+- Se ofrecen las salas cuyo máximo (en su mejor distribución) alcanza para las personas, y la lista dice «según la distribución».
+- Al elegir sala, solo se ofrecen las distribuciones donde caben (con su máximo en cada línea); si la persona pide una donde no caben, se le vuelve a preguntar.
+- Lo máximo que se reserva por chat sube de 16 a 32 (Garage en auditorio); más de 32, o el Hangar, va a cotización por evento.
+- La cotización, los pies de las fotos y los textos /precios y /todo usan el máximo de cada sala.
+Con el interruptor apagado todo sigue como la mañana del 31 dic (Voyager 12, Garage 16, ofreciendo auditorio, escuela y reunión).
+El modelo ya no recomienda salas por número de personas: lo decide el código.
+
+**Cómo encenderlo sin cortar el servicio** (`nube/17_activar_cupos.sql`, probado en una transacción que se deshizo):
+1. Antes de publicar el sitio nuevo: paso 1 del SQL (columna, y la tabla acepta herradura, sala y hasta 32 personas). No cambia nada visible.
+2. Desplegar `senal-agente` con este código (interruptor apagado = igual que hoy).
+3. El día que se publique el sitio nuevo, ya comprobado que acepta esos cupos con una reserva de prueba: paso 3 del SQL (capacidades de la función local, textos y el interruptor). Si algo falla: paso 4 (apagar el interruptor).
+Pendiente a mano, fuera del código: respuestas guardadas de NAVE Señal y WhatsApp Business, y la hoja de Google (si su columna de distribución es una lista, agregar herradura y sala).

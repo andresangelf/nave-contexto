@@ -2,6 +2,7 @@
 import { cotizar } from "./cotizar.ts";
 import { diaLargo, hora12 } from "./fechas.ts";
 import { pedirFaltantes } from "./pedir.ts";
+import { cuposActivos, distribucionCuposTexto, distribucionesPara, maxPorChat, NOMBRE_DIST as NOMBRE_CUPOS } from "./cupos.ts";
 import type { Datos } from "./datos.ts";
 
 export type Libre = { sala: string; tarifa: number; capacidad: number };
@@ -16,13 +17,13 @@ export const PREGUNTA_CONFIRMAR = "¿Confirmo tu reserva? Responde «sí» y la 
 
 const sinTildes = (x: string) => String(x ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 export const DIST_POR_DEFECTO = ["auditorio", "escuela", "reunion"];
-const NOMBRE_DIST: Record<string, string> = { auditorio: "auditorio", escuela: "escuela", reunion: "reunión", coctel: "cóctel" };
+const NOMBRE_DIST = NOMBRE_CUPOS;
 
 export function permitidas(config: Record<string, string[]> | null | undefined, sala: string): string[] {
   const c = config?.[sala];
   return Array.isArray(c) && c.length ? c.map(sinTildes) : DIST_POR_DEFECTO;
 }
-export const normDist = (v: string | undefined): string => { const x = sinTildes(v ?? ""); return x === "coctel" || x === "auditorio" || x === "escuela" || x === "reunion" ? x : ""; };
+export const normDist = (v: string | undefined): string => { const x = sinTildes(v ?? ""); return x === "coctel" || x === "auditorio" || x === "escuela" || x === "reunion" || (cuposActivos() && (x === "herradura" || x === "sala")) ? x : ""; };
 
 export const normMetodo = (v: string | undefined): string => { const x = sinTildes(v ?? ""); return x.startsWith("tarjeta") ? "tarjeta" : x.startsWith("efectivo") ? "efectivo" : ""; };
 const unirLista = (x: string[]) => (x.length <= 1 ? x.join("") : `${x.slice(0, -1).join(", ")} y ${x[x.length - 1]}`);
@@ -35,7 +36,7 @@ export function datosBase(c: Record<string, string>) {
 }
 
 export function opcionesTexto(fits: Libre[], b: { fecha: string; hora: number; horas: number; personas: number }, aviso = ""): string {
-  const filas = fits.map((s, i) => { const q = cotizar(s.sala, String(b.horas), String(b.personas), s); return `${i + 1}. ${s.sala}: hasta ${s.capacidad} personas, $${s.tarifa} la hora${q ? ` ($${q.total} en total)` : ""}`; });
+  const filas = fits.map((s, i) => { const q = cotizar(s.sala, String(b.horas), String(b.personas), s); return `${i + 1}. ${s.sala}: hasta ${s.capacidad} personas${cuposActivos() ? " según la distribución" : ""}, $${s.tarifa} la hora${q ? ` ($${q.total} en total)` : ""}`; });
   return `${aviso}Para el ${diaLargo(b.fecha)}, de ${hora12(b.hora)} a ${hora12(b.hora + b.horas)}, estas salas están libres y les caben ${b.personas} ${b.personas === 1 ? "persona" : "personas"}:\n\n${filas.join("\n")}\n\n¿Cuál te gustaría? Puedes responder con el número o con el nombre.`;
 }
 
@@ -70,7 +71,7 @@ async function otraHora(reservas: Reservas, b: { fecha: string; hora: number; ho
 export async function pasoReserva(a: { c: Record<string, string>; config?: Record<string, string[]> | null; plantillas: Record<string, string>; reservas: Reservas; contacto: string; telefono: string | null; numeroId: string; canal?: string; extra?: Datos; duiIntentos?: number; sitio?: boolean; confirmado?: (resumen: string) => boolean }): Promise<Paso | null> {
   const { c } = a, b = datosBase(c);
   if (!b) { const t = pedirFaltantes(c, true); return t ? { tipo: "texto", texto: t } : null; }
-  if (b.personas > 16) return { tipo: "avisar", razon: "Son más de 16 personas: respóndele tú." };
+  if (b.personas > maxPorChat()) return { tipo: "avisar", razon: `Son más de ${maxPorChat()} personas: respóndele tú.` };
   if (a.sitio && b.horas < 1) return { tipo: "texto", texto: "Las salas se reservan desde una hora. ¿Te la busco por una hora o necesitas más tiempo?" };
   const L = await a.reservas("libres", { fecha: b.fecha, hora_inicio: b.hora, horas: b.horas });
   const otra = a.sitio && !L?.ok ? pedirOtraFecha(L, b) : "";
@@ -85,8 +86,10 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   const pedida = sinTildes(c.sala ?? "");
   const chosen = pedida ? fits.find((s) => sinTildes(s.sala) === pedida || (pedida.length >= 4 && sinTildes(s.sala).startsWith(pedida))) : undefined;
   if (!chosen) return { tipo: "texto", texto: opcionesTexto(fits, b, c.sala ? `La sala ${c.sala} no está libre en ese horario. ` : ""), fotos: fits.slice(0, 3).map((x) => x.sala) };
-  const perm = permitidas(a.config, chosen.sala), dist = normDist(c.distribucion);
-  if (!perm.includes(dist)) return { tipo: "texto", texto: distribucionTexto(a.plantillas["/distribucion"] ?? "", chosen.sala, perm) };
+  const dist = normDist(c.distribucion);
+  // Con los cupos por distribución, solo se ofrecen las distribuciones donde caben las personas.
+  if (cuposActivos()) { const validas = distribucionesPara(chosen.sala, b.personas); if (!validas.includes(dist)) return { tipo: "texto", texto: distribucionCuposTexto(chosen.sala, b.personas, validas) }; }
+  else { const perm = permitidas(a.config, chosen.sala); if (!perm.includes(dist)) return { tipo: "texto", texto: distribucionTexto(a.plantillas["/distribucion"] ?? "", chosen.sala, perm) }; }
   const dui = a.extra?.dui ?? "", correo = a.extra?.correo ?? "", metodo = normMetodo(c.metodo_pago), empresa = (c.empresa ?? "").trim();
   const telefono = (a.telefono ?? "").trim() || (a.extra?.telefono ?? "");
   const nombre = (c.nombre ?? "").trim().split(/\s+/).filter((x) => x.length >= 2).length >= 2 ? (c.nombre ?? "").trim() : "";
