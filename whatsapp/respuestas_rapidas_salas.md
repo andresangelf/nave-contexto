@@ -85,6 +85,12 @@ https://maps.app.goo.gl/JiZHCxaq1mMkyEXA6
 
 Abrimos de lunes a sábado de 7:00 a. m. a 7:00 p. m., y domingos de 7:00 a. m. a 6:00 p. m.
 
+## /sitio · Sitio web
+
+¡Claro! En nuestro sitio puedes ver las salas, revisar los horarios disponibles y reservar en línea: https://cafe.nave.company
+
+Si prefieres, también te ayudo a reservar por este chat. Solo dime qué día, a qué hora y para cuántas personas.
+
 ## /recordatorio · Antes de la reserva
 
 ¡Hola, [nombre]! Te recordamos tu reserva de la sala *[sala]* para el [fecha], de [hora] a [hora].
