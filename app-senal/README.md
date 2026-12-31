@@ -76,7 +76,7 @@ Para recorrer la ventana real con datos de muestra:
 "NAVE Señal.app/Contents/MacOS/NaveSenal" --recorrido /tmp/recorrido --medios carpeta-con-fotos --meta http://127.0.0.1:8099
 ```
 
-Con `--meta`, los envíos del recorrido van al Meta simulado. Para la recepción de WhatsApp: `deno run --allow-all pruebas/probar-avisos.ts`. Para el registro de avisos: `deno run --allow-all pruebas/probar-registro.ts`. Para cómo se guardan los mensajes: `deno run --allow-all pruebas/probar-mensajes.ts`. Para la lista de lo que hay en la nube: `deno run --allow-all pruebas/probar-lista.ts`.
+Con `--meta`, los envíos del recorrido van al Meta simulado. Para la recepción de WhatsApp: `deno run --allow-all pruebas/probar-avisos.ts`. Para saber qué mensajes escribió la IA: `deno run --allow-all pruebas/probar-mensajes-ia.ts`. Para el registro de avisos: `deno run --allow-all pruebas/probar-registro.ts`. Para cómo se guardan los mensajes: `deno run --allow-all pruebas/probar-mensajes.ts`. Para la lista de lo que hay en la nube: `deno run --allow-all pruebas/probar-lista.ts`.
 
 ## Estado
 

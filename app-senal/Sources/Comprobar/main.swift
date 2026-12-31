@@ -3,6 +3,7 @@ import NaveCore
 import CoreGraphics
 import ImageIO
 
+// Cada tramo va en su función: como un solo bloque, el compilador pasa de 10 GB de memoria.
 // Revisa el motor contra el Meta simulado: swift run Comprobar <carpeta de muestras>
 setvbuf(stdout, nil, _IOLBF, 0)
 let muestras = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? ".")
@@ -24,7 +25,7 @@ func cuenta(_ r: [[String: Any]], _ ruta: String) -> Int { r.filter { $0["ruta"]
 func opcion(_ r: [[String: Any]], _ ruta: String, _ k: String) -> String? { r.last { $0["ruta"] as? String == ruta && ($0["o"] as? [String: Any])?[k] != nil }.flatMap { ($0["o"] as? [String: Any])?[k] as? String } }
 
 // MARK: Reglas
-do {
+@MainActor func tramo1() async throws {
     let foto = Medio(archivo: "a.jpg", nombre: "a", clase: .imagen, ancho: 1080, alto: 1350, peso: 1)
     let video = Medio(archivo: "b.mp4", nombre: "b", clase: .video, ancho: 1080, alto: 1920, peso: 1, duracion: 95)
     let c = CuentaMeta(paginaID: "P", paginaNombre: "P", instagramID: "I", instagramUsuario: "nave")
@@ -49,9 +50,10 @@ do {
     p.tipo = .historia; ver("Motor: historia de Facebook por la nube", Horario.motor(.facebook, p, nube: true) == .nube)
     ver("Motor: LinkedIn y TikTok, recordatorio", Horario.motor(.linkedin, p, nube: true) == .recordatorio && Horario.motor(.tiktok, p, nube: true) == .recordatorio)
 }
+try await tramo1()
 
 // MARK: Horario
-do {
+@MainActor func tramo2() async throws {
     var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "America/El_Salvador")!
     func d(_ s: String) -> Date { ISO8601DateFormatter().date(from: s + ":00-06:00")! }
     let s = Semilla.datos()
@@ -62,16 +64,18 @@ do {
     let m = Horario.fechas(desde: d("2027-01-31T09:00"), .mensual, veces: 3, cal: cal)
     ver("Repetir cada mes desde el 31", m.count == 3 && m[1] == d("2027-02-28T09:00") && m[2] == d("2027-03-31T09:00"), m)
 }
+try await tramo2()
 
 // MARK: Mensajes sin contenido
-do {
+@MainActor func tramo3() async throws {
     let viejo = Adjunto(clase: .otro), nuevo = Adjunto(clase: .otro, nombre: "Lo que diga la nube"), m = Mensaje(id: "x", autor: .cliente, texto: "", fecha: Date(), adjuntos: [viejo])
     ver("Un mensaje de WhatsApp sin texto dice dónde leerlo", viejo.titulo(.whatsapp).contains("Léelo en el celular") && nuevo.titulo(.whatsapp) == "Lo que diga la nube" && m.resumen(.whatsapp) == "Sin texto. Léelo en el celular")
     ver("En Instagram y Facebook y en los archivos no cambia", viejo.titulo(.instagram) == Adjunto.Clase.otro.nombre && m.resumen(.facebook) == m.resumen && Adjunto(clase: .archivo).titulo(.whatsapp) == "Archivo" && Mensaje(id: "y", autor: .cliente, texto: "Hola", fecha: Date(), adjuntos: [viejo]).resumen(.whatsapp) == "Hola")
 }
+try await tramo3()
 
 // MARK: Lo que agrega cada versión
-do {
+@MainActor func tramo4() async throws {
     let r = FileManager.default.temporaryDirectory.appendingPathComponent("nave-prueba-\(UUID().uuidString)"), a = try Almacen(raiz: r); defer { try? FileManager.default.removeItem(at: r) }
     var d = Datos(); d.textos = [.init(nombre: "Horario", contenido: "h", clase: .texto, marca: .cafe), .init(nombre: "/salas · Primer contacto", contenido: "s", clase: .respuesta, marca: .cafe), .init(nombre: "Mía", contenido: "m", clase: .respuesta, marca: .cafe)]
     let ids = d.textos.map(\.id); a.guardar(d); a.esperarEscritura()
@@ -84,6 +88,7 @@ do {
     var x = Datos(); x.textos = [.init(nombre: "/distribucion", contenido: "la suya", clase: .respuesta, marca: .cafe)]; a.guardar(x); a.esperarEscritura()
     ver("Si ya había una con ese comando, se respeta", Central(almacen: a, caja: CajaEnMemoria()).datos.textos.map(\.contenido) == ["la suya"])
 }
+try await tramo4()
 
 // MARK: Medios
 let raiz = FileManager.default.temporaryDirectory.appendingPathComponent("nave-prueba-\(UUID().uuidString)")
@@ -93,7 +98,7 @@ let foto45 = try await almacen.importar(muestras.appendingPathComponent("foto45.
 let v916 = try await almacen.importar(muestras.appendingPathComponent("v916.mp4"), marca: .cafe)
 let h169 = try await almacen.importar(muestras.appendingPathComponent("h169.mov"), marca: .cafe)
 ver("Lee medidas y duración", foto.ancho == 1600 && v916.alto == 1920 && abs((v916.duracion ?? 0) - 5) < 0.1 && v916.tieneAudio, v916)
-do {
+@MainActor func tramo5() async throws {
     let d = raiz.appendingPathComponent("p.jpg")
     let peso = try Medios.prepararImagen(almacen.ruta(foto), proporcion: 0.8, encuadre: Encuadre(), pesoMaximo: 8_000_000, destino: d)
     let i = Medios.imagen(d, maximo: 5000)!
@@ -109,7 +114,8 @@ do {
     let r = GeometriaEncuadre.recorte(ancho: 100, alto: 200, proporcion: 1, { var x = Encuadre(); x.y = -1; return x }())
     ver("Mover el encuadre hacia arriba", r.minY == 0 && abs(r.height - 0.5) < 0.001, r)
 }
-do {
+try await tramo5()
+@MainActor func tramo6() async throws {
     let d = raiz.appendingPathComponent("v.mp4")
     var p = Pieza(medio: h169.id); p.inicio = 1; p.fin = 5; p.sinAudio = true
     _ = try await Medios.prepararVideo(almacen.ruta(h169), medio: h169, pieza: p, proporcion: 9.0/16, pesoMaximo: 48_000_000, destino: d)
@@ -122,6 +128,7 @@ do {
     let z = try await Medios.inspeccionar(d, archivo: "v.mp4", marca: nil)
     ver("Video baja al peso pedido sin perder duración", q <= 2_000_000 && abs((z.duracion ?? 0) - 8) < 0.3, "\(q) \(z.duracion ?? 0)")
 }
+try await tramo6()
 
 // MARK: Publicar contra el Meta simulado
 let caja = CajaEnMemoria()
@@ -133,11 +140,12 @@ if case .paginas(let ps) = central.conexion {
     await central.asignar(ps[0], a: .cafe)
 } else { ver("Conectar", false, central.conexion) }
 ver("Conectar: anota los permisos aceptados y guarda el de la persona en el Llavero", central.datos.permisos == ["ads_read", "pages_manage_posts", "pages_messaging", "pages_show_list"] && caja.leer("meta.usuario") != nil && central.datos.permisoVence != nil)
-do {
+@MainActor func tramo7() async throws {
     let viejo = #"{"version":1,"publicaciones":[],"medios":[],"textos":[],"plantillas":[],"fechas":[],"franjas":[],"cuentas":{},"preferencias":{"marcaActiva":"systems"}}"#
     let d = try? Almacen.decodificador().decode(Datos.self, from: Data(viejo.utf8))
     ver("Un archivo de la versión anterior se abre igual", d?.preferencias.marcaActiva == .systems && d?.permisos == [])
 }
+try await tramo7()
 let enDisco = (try? String(contentsOf: raiz.appendingPathComponent("datos.json"), encoding: .utf8)) ?? ""
 almacen.esperarEscritura()
 ver("El permiso no toca el disco", !((try? String(contentsOf: raiz.appendingPathComponent("datos.json"), encoding: .utf8)) ?? enDisco).contains("tok-pagina") && caja.leer("meta.cafe") == "tok-pagina")
@@ -198,14 +206,15 @@ ver("Si la Mac durmió, pregunta antes de publicar tarde", q.estado == .conError
 central.ahora = { Date() }
 
 // Leer los datos mientras se cambian, como hacen «Guardar lo escrito», «Agregar» y «Listo», cerraba la app.
-do {
+@MainActor func tramo8() async throws {
     let n = central.datos.textos.count; central.cambiar { $0.textos.append(.init(nombre: "Prueba", contenido: "a\n\nb", clase: .respuesta, marca: central.marca)) }
     ver("Cambiar los datos permite leerlos a la vez", central.datos.textos.count == n + 1 && central.datos.textos.last?.marca == central.marca); central.cambiar { $0.textos.removeLast() }
 }
+try await tramo8()
 
 // MARK: Mensajes
 func llega(_ x: [String: Any]) async { var r = URLRequest(url: URL(string: "\(M)/_llega")!); r.httpMethod = "POST"; r.httpBody = try! JSONSerialization.data(withJSONObject: x); _ = try? await URLSession.shared.data(for: r) }
-do {
+@MainActor func tramo9() async throws {
     let b = central.buzon; var avisos: [(String, String, String)] = []; b.avisar = { avisos.append(($0, $1, $2)) }
     b.borrarTodo(); await b.latido(forzar: true)
     let cs = b.de(.cafe), l = cs.first { $0.nombre == "Lucía Prado" }, i = cs.first { $0.canal == .instagram }
@@ -248,9 +257,10 @@ do {
     try await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "Una consulta más"]); await b.latido(forzar: true)
     ver("Mensajes: si la persona escribe otra vez, llega solo lo nuevo", b.conversacion(c.id)?.mensajes.map(\.texto) == ["Una consulta más"], b.conversacion(c.id)?.mensajes as Any)
 }
+try await tramo9()
 
 // MARK: Comandos, datos y formato
-do {
+@MainActor func tramo10() async throws {
     let hoy = ISO8601DateFormatter().date(from: "2026-12-29T18:00:00Z")!
     func chat(_ n: String, _ canal: Canal = .whatsapp, _ u: String? = "+50370000001") -> Conversacion { .init(canal: canal, marca: .cafe, remoto: "1", persona: "1", nombre: n, usuario: u, actualizada: hoy) }
     func b(_ t: String) -> String? { Atajos.buscar(t, cursor: (t as NSString).length).map { "\($0.signo)\($0.consulta)" } }
@@ -282,9 +292,10 @@ do {
     ver("Formato: respeta espacios, líneas y viñetas", alt(.negrita, "a  b ", 0, 5).0 == "*a  b* " && alt(.cursiva, "- uno\n- dos", 0, 11).0 == "- _uno_\n- _dos_" && alt(.tachado, "", 0, 0) == ("~~", NSRange(location: 1, length: 0)))
     ver("Formato: listas, números y citas van por línea", alt(.lista, "uno\ndos", 0, 7).0 == "- uno\n- dos" && alt(.lista, "- uno\n- dos", 0, 11).0 == "uno\ndos" && alt(.numeros, "- uno\n\n- dos", 0, 12).0 == "1. uno\n\n2. dos" && alt(.cita, "Hola\nuno", 6, 0).0 == "Hola\n> uno" && alt(.lista, "", 0, 0).0 == "- ")
 }
+try await tramo10()
 
 // MARK: WhatsApp
-do {
+@MainActor func tramo11() async throws {
     let b = central.buzon, g = Graph(token: "t", base: M)
     let ns = try await ConexionMeta.numerosWhatsApp(g)
     ver("WhatsApp: encuentra el número", ns == [CuentaWhatsApp(id: "111", cuenta: "WABA1", numero: "+503 2501 5032", nombre: "NAVE Café")], ns)
@@ -412,8 +423,12 @@ do {
     await llevaFB(["lleva": "persona", "motivo": "escalo"], redes: false); ver("Facebook: con la nube anterior no ofrece el botón, y en WhatsApp sigue", b.atencion(fb()) == nil && !b.puedeDevolver(fb()) && b.sabeDevolver == [.whatsapp])
     await lleva(["lleva": "persona", "motivo": "respondio_persona"]); await limpiar(); await b.devolverIA(chat()); r = await registro(); ver("Devolver: en WhatsApp la nube recibe su canal", opcion(r, dv, "canal") == "whatsapp" && opcion(r, dv, "contacto") == "SV.1" && b.atencion(chat())?.ia == true)
     await lleva(["lleva": "ia"])
-    try? await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "", "de": "PAG1", "extra": ["attachments": ["data": [["id": "a1", "generic_template": ["title": "Sala 2", "subtitle": "hasta 6 personas · $15 la hora", "media_url": "https://ejemplo.test/sala2.jpg"]]]]]]); await b.latido(forzar: true)
-    ver("Facebook: la tarjeta de una sala se ve como foto con su descripción", fb().ultimo?.texto == "Sala 2 · hasta 6 personas · $15 la hora" && fb().ultimo?.adjuntos == [.init(clase: .imagen, url: "https://ejemplo.test/sala2.jpg")], fb().ultimo as Any)
+    // Los tipos van escritos: sin ellos, el compilador se queda sin memoria con tantos diccionarios anidados.
+    let tarjeta: [String: Any] = ["title": "Sala 2", "subtitle": "hasta 6 personas · $15 la hora", "media_url": "https://ejemplo.test/sala2.jpg"]
+    let anexo: [String: Any] = ["id": "a1", "generic_template": tarjeta], anexos: [String: Any] = ["data": [anexo]], conTarjeta: [String: Any] = ["attachments": anexos]
+    try? await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "", "de": "PAG1", "extra": conTarjeta]); await b.latido(forzar: true)
+    let fotoSala: Mensaje? = fb().ultimo, pieSala: String = "Sala 2 · hasta 6 personas · $15 la hora", adjuntoSala: Adjunto = Adjunto(clase: .imagen, url: "https://ejemplo.test/sala2.jpg")
+    ver("Facebook: la tarjeta de una sala se ve como foto con su descripción", fotoSala?.texto == pieSala && fotoSala?.adjuntos.count == 1 && fotoSala?.adjuntos.first == adjuntoSala, fotoSala as Any)
     // Sincronizar a mano.
     await limpiar(); central.toast = nil; await b.sincronizar(); r = await registro()
     ver("Sincronizar: lee los tres canales y quién lleva cada chat", cuenta(r, "nube/whatsapp_leer") == 1 && cuenta(r, "nube/whatsapp_conversaciones") == 1 && r.filter { ($0["ruta"] as? String)?.hasSuffix("conversations") == true }.count == 2 && central.toast?.texto == "Todo está al día. No hay mensajes nuevos.", (central.toast?.texto as Any, r.map { $0["ruta"] ?? "" }))
@@ -429,9 +444,10 @@ do {
     ver("Los mensajes quedan en su archivo, solo para este usuario, y fuera de los respaldos", perm == 0o600 && !((try? String(contentsOf: raiz.appendingPathComponent("datos.json"), encoding: .utf8)) ?? "").contains("Diego"), perm as Any)
     central.preferir { $0.nubeActiva = false }; central.cambiar { $0.whatsapp = [:] }
 }
+try await tramo11()
 
 // MARK: Resultados
-do {
+@MainActor func tramo12() async throws {
     var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "America/El_Salvador")!
     func d(_ s: String) -> Date { ISO8601DateFormatter().date(from: s + "T00:00:00-06:00")! }
     let hoy = d("2026-12-28").addingTimeInterval(43200)
@@ -458,9 +474,10 @@ do {
     ver("Redes: 90 días suma por tramos y no suma personas", y?.medidas.first { $0.clase == .visualizaciones }?.valor == 900 && y?.medidas.first { $0.clase == .alcance }?.valor == nil && y?.serie.count == 90, y?.medidas as Any)
     reg = await registro(); ver("Resultados: solo lee, nunca escribe", !reg.contains { $0["metodo"] as? String != "GET" }); central.ahora = { Date() }
 }
+try await tramo12()
 
 // MARK: Volver a vincular
-do {
+@MainActor func tramo13() async throws {
     let ps = try await central.paginasDisponibles(), cafe = ps.first { $0.id == "PAG1" }!, nueva = ps.first { $0.id == "PAG3" }!, lectura = ps.first { $0.id == "PAG2" }!
     ver("Vincular: Systems se conecta sin tocar Café", await central.vincular(nueva, a: .systems) && central.cuenta(.systems)?.paginaID == "PAG3" && central.cuenta(.cafe)?.paginaID == "PAG1" && caja.leer("meta.cafe") == "tok-pagina" && caja.leer("meta.systems") == "tok3")
     var x = Publicacion(marca: .cafe, texto: "Programada", redes: [.facebook], piezas: [Pieza(medio: foto45.id)], fecha: Date().addingTimeInterval(86400)); await central.programar(x)
@@ -485,9 +502,10 @@ do {
     ver("Instagram vacío: con conversaciones no aparece el aviso", bz.motivoInstagram(.cafe) == nil && bz.de(.cafe).contains { $0.canal == .instagram })
     await central.eliminar(x.id); await central.eliminar(otraMarca.id); await central.desconectar(.systems)
 }
+try await tramo13()
 
 // MARK: Lo que se programa directo en la nube
-do {
+@MainActor func tramo14() async throws {
     let antesActiva = central.preferencias.nubeActiva, antesURL = central.preferencias.nubeURL
     try caja.guardar("nube.llave", String(repeating: "k", count: 40)); central.cambiar { $0.cuentas["cafe"]?.enNube = true; $0.preferencias.nubeURL = M; $0.preferencias.nubeActiva = true }
     var avisos: [String] = []; let antesAvisa = central.avisar; central.avisar = { t, _, _ in avisos.append(t) }
@@ -537,6 +555,7 @@ do {
     ver("Nube: las opciones de cada red sobreviven al ida y vuelta", [Red.instagram, .facebook].map { Paquete.armar(vuelta, red: $0, archivos: []) } == ida, vuelta)
     await pone(["sabe": false, "trabajos": [[String: Any]]()]); central.avisar = antesAvisa; central.cambiar { $0.cuentas["cafe"]?.enNube = false; $0.preferencias.nubeActiva = antesActiva; $0.preferencias.nubeURL = antesURL }
 }
+try await tramo14()
 
 // Persistencia
 almacen.esperarEscritura()
