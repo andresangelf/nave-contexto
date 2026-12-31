@@ -682,7 +682,7 @@ test("al ofrecer reservar se dice una sola vez que también puede hacerlo en el 
 
 test("cupos por distribución (apagado por defecto): con el interruptor, cada distribución tiene su máximo", async () => {
   const { usarCupos, distribucionesPara, capacidadMax, MAX_POR_CHAT_NUEVO } = await import("./cupos.ts");
-  const LIBRES = [{ sala: "Artemis", tarifa: 15, capacidad: 12 }, { sala: "Voyager", tarifa: 20, capacidad: 23 }, { sala: "Garage", tarifa: 30, capacidad: 32 }, { sala: "Eagle", tarifa: 25, capacidad: 15 }];
+  const LIBRES = [{ sala: "Artemis", tarifa: 15, capacidad: 12 }, { sala: "Voyager", tarifa: 20, capacidad: 23 }, { sala: "Garage", tarifa: 30, capacidad: 23 }, { sala: "Eagle", tarifa: 25, capacidad: 15 }];
   const reservas = async (a: string) => (a === "libres" ? { ok: true, libres: LIBRES } : { ok: false, motivo: "no debe reservar" });
   const campos = (o: any) => ({ fecha_iso: "2027-02-10", hora_decimal: "10", horas: "2", personas: "20", ...o });
   const paso = (o: any) => pasoReserva({ c: campos(o), plantillas: PL, reservas, contacto: "c", telefono: "50370000000", numeroId: "n", sitio: true }) as any;
@@ -691,13 +691,13 @@ test("cupos por distribución (apagado por defecto): con el interruptor, cada di
     usarCupos(false);
     assert.equal((await paso({})).tipo, "avisar");
     usarCupos(true);
-    assert.equal(capacidadMax("Voyager"), 23); assert.equal(capacidadMax("Founders Room"), 10); assert.equal(MAX_POR_CHAT_NUEVO, 32);
-    assert.deepEqual(distribucionesPara("Garage", 20), ["coctel", "escuela", "auditorio"]);
+    assert.equal(capacidadMax("Voyager"), 23); assert.equal(capacidadMax("Founders Room"), 10); assert.equal(MAX_POR_CHAT_NUEVO, 23);
+    assert.deepEqual(distribucionesPara("Garage", 20), ["coctel", "auditorio"]);
     assert.deepEqual(distribucionesPara("Voyager", 17), ["reunion", "auditorio"]);
-    // 20 personas: ofrece las salas donde caben (Voyager 23, Garage 32), no Artemis ni Eagle.
+    // 20 personas: ofrece las salas donde caben (Voyager 23, Garage 23), no Artemis ni Eagle.
     const a = await paso({}); assert.equal(a.tipo, "texto"); assert.match(a.texto, /Voyager/); assert.match(a.texto, /Garage/); assert.doesNotMatch(a.texto, /Artemis|Eagle/); assert.match(a.texto, /según la distribución/);
-    // Elige Garage: solo las distribuciones donde caben 20 (cóctel, escuela, auditorio), con su máximo; sin reunión ni herradura.
-    const b = await paso({ sala: "Garage" }); assert.equal(b.tipo, "texto"); assert.match(b.texto, /cóctel \(hasta 20\)/); assert.match(b.texto, /escuela \(hasta 24\)/); assert.match(b.texto, /auditorio \(hasta 32\)/); assert.doesNotMatch(b.texto, /reunión|herradura/);
+    // Elige Garage: solo las distribuciones donde caben 20 (cóctel y auditorio), con su máximo; sin escuela (10), reunión (12) ni herradura.
+    const b = await paso({ sala: "Garage" }); assert.equal(b.tipo, "texto"); assert.match(b.texto, /cóctel \(hasta 20\)/); assert.match(b.texto, /auditorio \(hasta 23\)/); assert.doesNotMatch(b.texto, /escuela|reunión|herradura/);
     for (const l of b.texto.split("\n").filter((x: string) => /^\d\. /.test(x))) assert.ok(l.length <= 83, l);
     // Una distribución donde no caben se rechaza y se vuelve a preguntar.
     const c = await paso({ sala: "Garage", distribucion: "reunion" }); assert.equal(c.tipo, "texto"); assert.match(c.texto, /cóctel \(hasta 20\)/);
@@ -705,8 +705,8 @@ test("cupos por distribución (apagado por defecto): con el interruptor, cada di
     assert.ok(distribucionesPara("Voyager", 8).includes("herradura")); assert.ok(!distribucionesPara("Voyager", 9).includes("herradura"));
     // Con distribución válida sigue el recorrido normal (pide los datos que faltan).
     const d = await paso({ sala: "Garage", distribucion: "coctel" }); assert.equal(d.tipo, "texto"); assert.match(d.texto, /formato cóctel/);
-    // Más de 32 va a una persona.
-    assert.equal((await paso({ personas: "33" })).tipo, "avisar");
+    // Más de 23 va a una persona.
+    assert.equal((await paso({ personas: "24" })).tipo, "avisar");
     // La cotización usa el máximo de la sala.
     assert.ok(cotizar("Voyager", "2", "20")); assert.ok(!cotizar("Voyager", "2", "24"));
   } finally { usarCupos(false); }
@@ -719,7 +719,7 @@ test("cupos por distribución en el ciclo: 20 personas son reserva de sala con e
     await ciclo({ sitio: true, agente: async (a: string, d: any) => (a === "reglas" ? { ...reglasBase, ...reg(), cupos_por_distribucion: cupos } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [{ ...CON, mensajes: [{ autor: "cliente", texto: "Quiero reservar el 12 de enero a las 10 por 2 horas para 20 personas" }] }] } : (a === "resultado" && res_.push(d), {})),
       mensajes: async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1", telefono: "0" } : {}),
       modelo: async () => res({ fecha_iso: "2027-01-12", hora_decimal: "10", horas: "2", personas: "20" }), uuid: () => "u", vigente: async () => true,
-      reservas: async (a: string) => (a === "libres" ? { ok: true, libres: [{ sala: "Voyager", tarifa: 20, capacidad: 23 }, { sala: "Garage", tarifa: 30, capacidad: 32 }] } : { ok: false }),
+      reservas: async (a: string) => (a === "libres" ? { ok: true, libres: [{ sala: "Voyager", tarifa: 20, capacidad: 23 }, { sala: "Garage", tarifa: 30, capacidad: 23 }] } : { ok: false }),
       avance: async (a: string) => (a === "leer" ? { existe: false } : { ok: true }),
       enviar: async (_n: any, _c: string, _t: any, t: string) => { enviados.push(t); return { id: "w" }; } } as any);
     return { enviados, res_ };

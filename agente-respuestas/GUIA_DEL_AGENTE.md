@@ -154,20 +154,20 @@ Cuánto cabe depende de cómo se arma la sala. Tabla en `funcion/cupos.ts` (cada
 | Artemis | 8 | 12 | 6 | – | – | – |
 | Founders Room | 5 | 10 | 10 | – | – | – |
 | Eagle | 12 | 15 | 10 | 8 | – | – |
-| Garage | 24 | 32 | 18 | – | 20 | 6 |
+| Garage | 10 | 23 | 12 | – | 20 | 6 |
 
 «Sala» (como está hoy en las fotos del Garage): máximo 6 personas (Ángel, 31 dic). El cóctel ya no es solo del Hangar.
 
 Cuando el interruptor `senal.agente_reglas.cupos_por_distribucion` está encendido:
 - Se ofrecen las salas cuyo máximo (en su mejor distribución) alcanza para las personas, y la lista dice «según la distribución».
 - Al elegir sala, solo se ofrecen las distribuciones donde caben (con su máximo en cada línea); si la persona pide una donde no caben, se le vuelve a preguntar.
-- Lo máximo que se reserva por chat sube de 16 a 32 (Garage en auditorio); más de 32, o el Hangar, va a cotización por evento.
+- Lo máximo que se reserva por chat sube de 16 a 23 (Voyager o Garage en auditorio); más de 23, o el Hangar, va a cotización por evento.
 - La cotización, los pies de las fotos y los textos /precios y /todo usan el máximo de cada sala.
 Con el interruptor apagado todo sigue como la mañana del 31 dic (Voyager 12, Garage 16, ofreciendo auditorio, escuela y reunión).
 El modelo ya no recomienda salas por número de personas: lo decide el código.
 
 **Cómo encenderlo sin cortar el servicio** (`nube/17_activar_cupos.sql`, probado en una transacción que se deshizo):
-1. Antes de publicar el sitio nuevo: paso 1 del SQL (columna, y la tabla acepta herradura, sala y hasta 32 personas). No cambia nada visible.
+1. Antes de publicar el sitio nuevo: paso 1 del SQL (columna, y la tabla acepta herradura, sala y hasta 23 personas). No cambia nada visible.
 2. Desplegar `senal-agente` con este código (interruptor apagado = igual que hoy).
 3. El día que se publique el sitio nuevo, ya comprobado que acepta esos cupos con una reserva de prueba: paso 3 del SQL (capacidades de la función local, textos y el interruptor). Si algo falla: paso 4 (apagar el interruptor).
 Pendiente a mano, fuera del código: respuestas guardadas de NAVE Señal y WhatsApp Business, y la hoja de Google (si su columna de distribución es una lista, agregar herradura y sala).
