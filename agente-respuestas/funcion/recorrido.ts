@@ -72,6 +72,14 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   const { c } = a, b = datosBase(c);
   if (!b) { const t = pedirFaltantes(c, true); return t ? { tipo: "texto", texto: t } : null; }
   if (b.personas > maxPorChat()) return { tipo: "avisar", razon: `Son más de ${maxPorChat()} personas: respóndele tú.` };
+  // Día completo (todo lo que abre el café ese día) solo desde las 7:00 a. m. (Ángel, 31 dic; con el sitio nuevo).
+  if (cuposActivos()) {
+    const cierre = new Date(`${b.fecha}T12:00:00Z`).getUTCDay() === 0 ? 18 : 19;
+    if (b.horas === cierre - 7 && b.hora > 7) {
+      const quedan = cierre - b.hora;
+      return { tipo: "texto", texto: `El día completo se reserva desde las 7:00 a. m. (de 7:00 a. m. a ${hora12(cierre)}).${quedan >= 1 ? ` Si empiezas a las ${hora12(b.hora)}, solo quedan ${quedan} ${quedan === 1 ? "hora" : "horas"} hasta el cierre.` : ""} ¿Prefieres empezar a las 7:00 a. m. o reservar${quedan >= 1 ? ` las horas que quedan (de ${hora12(b.hora)} a ${hora12(cierre)})` : " otro día"}?` };
+    }
+  }
   if (a.sitio && b.horas < 1) return { tipo: "texto", texto: "Las salas se reservan desde una hora. ¿Te la busco por una hora o necesitas más tiempo?" };
   const L = await a.reservas("libres", { fecha: b.fecha, hora_inicio: b.hora, horas: b.horas });
   const otra = a.sitio && !L?.ok ? pedirOtraFecha(L, b) : "";

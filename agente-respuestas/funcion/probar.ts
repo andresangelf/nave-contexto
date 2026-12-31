@@ -762,3 +762,22 @@ test("descuento por horas: bloques exactos hoy; por tramos con el interruptor de
     usarCupos(false); assert.match(cotizar("Artemis", "8", "4")?.detalle ?? "", /por pago anticipado/);
   } finally { usarCupos(false); }
 });
+
+test("día completo: solo desde las 7:00 a. m. (con el interruptor del sitio nuevo)", async () => {
+  const { usarCupos } = await import("./cupos.ts");
+  const reservas = async (a: string) => (a === "libres" ? { ok: true, libres: LIB } : { ok: false, motivo: "no debe reservar" });
+  const paso = (o: any) => pasoReserva({ c: { fecha_iso: "2027-02-10", hora_decimal: "7", horas: "12", personas: "4", ...o }, plantillas: PL, reservas, contacto: "c", telefono: "50370000000", numeroId: "n", sitio: true }) as any;
+  try {
+    usarCupos(true);
+    // Miércoles, 12 horas desde las 9: se explica y se ofrecen las dos salidas.
+    const a = await paso({ hora_decimal: "9" }); assert.equal(a.tipo, "texto"); assert.match(a.texto, /desde las 7:00 a\. m\./); assert.match(a.texto, /solo quedan 10 horas/); assert.match(a.texto, /empezar a las 7:00 a\. m\. o reservar las horas que quedan \(de 9:00 a\. m\. a 7:00 p\. m\.\)/);
+    // Domingo (2027-02-14): el día completo son 11 horas y cierra a las 6:00 p. m.
+    const d = await paso({ fecha_iso: "2027-02-14", hora_decimal: "8", horas: "11" }); assert.equal(d.tipo, "texto"); assert.match(d.texto, /a 6:00 p\. m\./); assert.match(d.texto, /solo quedan 10 horas/);
+    // Desde las 7:00 sigue el recorrido normal; y 11 horas un día de semana (no es día completo) tampoco se frena.
+    assert.doesNotMatch((await paso({})).texto ?? "", /día completo se reserva/);
+    assert.doesNotMatch((await paso({ hora_decimal: "8", horas: "11" })).texto ?? "", /día completo se reserva/);
+    // Apagado: no hay esa regla.
+    usarCupos(false);
+    assert.doesNotMatch((await paso({ hora_decimal: "9" })).texto ?? "", /día completo se reserva/);
+  } finally { usarCupos(false); }
+});
