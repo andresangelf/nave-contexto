@@ -75,6 +75,7 @@ export function dijoSi(mensajes: { autor: string; texto: string }[], resumen?: s
 
 // Con el sitio conectado el agente sí ve las salas libres: el primer mensaje de reserva ya no promete que una persona confirma.
 export const FOTOS_TEXTO = "¡Claro! Te comparto fotos de nuestras salas. Si quieres reservar, cuéntame qué día, a qué hora y para cuántas personas, y te muestro las que están libres con su total.";
+export const AVISO_SITIO = "Si prefieres, también puedes reservar tú mismo en https://cafe.nave.company.";
 export const SEGUIMIENTO_EVENTO = "¡Gracias por los datos! Ya se los pasé a una persona del equipo, que te prepara la cotización y te escribe por aquí lo antes posible.";
 export const SALAS_SITIO = "¡Con gusto te ayudo a reservar! Cuéntame:\n\n• Qué día\n• A qué hora y por cuánto tiempo\n• Cuántas personas serán\n\nCon eso te muestro las salas que están libres, con el total.";
 
@@ -175,6 +176,9 @@ export async function ciclo(d: Deps) {
     if (ilegible) texto = SIN_CONTENIDO;
     const cierre = texto.includes("Abrimos de lunes a sábado") ? avisoCierre(d.ahora?.() ?? new Date()) : "";
     if (cierre) texto = texto.replace(/(Abrimos de lunes a sábado[^\n]*)/, `$1\n\n${cierre}`);
+    // Al ofrecer reservar, se dice una sola vez que también puede hacerlo ella misma en el sitio (Ángel, 31 dic).
+    const yaDijoSitio = (p.mensajes ?? []).some((m: any) => m.autor !== "cliente" && String(m.texto ?? "").includes("cafe.nave.company"));
+    if (reglas.reservas_activas === true && r?.intencion === "reserva" && !evento && !pidePersona && !ilegible && !yaDijoSitio && paso?.tipo !== "reservada" && texto && !texto.includes("Al confirmar aceptas")) texto += `\n\n${AVISO_SITIO}`;
     if (paso?.tipo === "reservada" && paso.sitio) texto += `\n\nTu referencia es ${paso.sitio.referencia}.${paso.sitio.enlace ? ` Aquí puedes verla, cambiarla de hora o cancelarla: ${paso.sitio.enlace}` : ""}`;
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
     const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");

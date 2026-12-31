@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { avisoCierre, FOTOS_TEXTO, SEGUIMIENTO_EVENTO, ciclo, agradecimiento, dijoSi, SALAS_SITIO, SIN_CONTENIDO } from "./ciclo.ts";
+import { avisoCierre, FOTOS_TEXTO, SEGUIMIENTO_EVENTO, AVISO_SITIO, ciclo, agradecimiento, dijoSi, SALAS_SITIO, SIN_CONTENIDO } from "./ciclo.ts";
 import { conectarSitio } from "./sitio.ts";
 import { pasoReserva, PREGUNTA_CONFIRMAR } from "./recorrido.ts";
 import { pedirFaltantes } from "./pedir.ts";
@@ -662,4 +662,20 @@ test("fotos: pedir fotos de las salas manda los renders de todas, sin pasar a un
   const fotos: { texto: string; foto?: string }[] = [], env: string[] = [];
   await ciclo({ agente: async (a: string) => (a === "reglas" ? { ...reglasBase } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [conv("Buenos días. Envíe fotos por favor")] } : {}), mensajes: async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1", telefono: "0" } : {}), modelo: async () => sal({ intencion: "fotos", plantilla: "/salas", necesita_humano: true, motivo: "Solicita fotos", confianza: 0.6 }), avance: async () => ({ ok: true }), enviar: async (_n: any, _c: string, _t: any, t: string, f?: string) => { if (f) fotos.push({ texto: t, foto: f }); else env.push(t); return { id: "w" }; }, uuid: () => Math.random().toString(), vigente: async () => true } as any);
   assert.equal(env[0].includes("Te comparto fotos de nuestras salas"), true, env[0]); assert.equal(fotos.length, 6); assert.ok(fotos.every((x) => /renders|voyager-3d/.test(x.foto!)));
+});
+
+test("al ofrecer reservar se dice una sola vez que también puede hacerlo en el sitio", async () => {
+  const correr = async (mensajes: any[]) => {
+    const enviados: string[] = [];
+    await ciclo({ sitio: true, agente: async (a: string) => (a === "reglas" ? { ...reglasBase, ...reg() } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [{ ...CON, mensajes }] } : {}),
+      mensajes: async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1", telefono: "0" } : {}),
+      modelo: async () => res({ fecha: "2027-01-12" }), uuid: () => "u", vigente: async () => true, reservas: sitioFalso().reservas,
+      avance: async (a: string) => (a === "leer" ? { existe: false } : { ok: true }),
+      enviar: async (_n: any, _c: string, _t: any, t: string) => { enviados.push(t); return { id: "w" }; } } as any);
+    return enviados;
+  };
+  const a = await correr([{ autor: "cliente", texto: "Quiero reservar el 12 de enero" }]);
+  assert.ok(a[0]?.includes(AVISO_SITIO));
+  const b = await correr([{ autor: "nave", texto: "Hola. " + AVISO_SITIO }, { autor: "cliente", texto: "Quiero reservar el 12 de enero" }]);
+  assert.ok(b[0] && !b[0].includes("cafe.nave.company"));
 });
