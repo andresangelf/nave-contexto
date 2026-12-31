@@ -11,7 +11,7 @@ const SALAS = {
   artemis: { base: 'auditorio', otras: ['reunion', 'escuela'], respeta: [[0, 1.95, 1.2, 3.07], [0, 0, .42, .42]], extras: [P(1.06, .33, 180, 'escuela')] },
   founders: { base: 'escuela', otras: ['reunion', 'auditorio'], respeta: [[0, 1.9, 1, 3.05]], extras: [P(.42, .98, 90, 'reunion'), M(4.14, 2.76, 'reunion')] },
   eagle: { base: 'reunion', otras: ['u', 'escuela'], respeta: [[.1, 0, 1.7, .55], [3.6, 3.8, 4.75, 4.8]], extras: [] },
-  garage: { base: 'auditorio', otras: ['coctel'], respeta: [[0, 0, 3.1, 1.2]], parche: [[2.8, 3.4, .42, .75, -.35], [4.05, 4.95, .42, -.8, .35], [4.05, 1.75, .42, -.75, .5]], extras: [] },
+  garage: { base: 'sala', otras: [], extras: [] },                       // sus muebles son parte del cuarto: se queda tal cual, con sus sombras
 };
 const lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), srgb = v => { v = Math.max(0, Math.min(1, v)); return 255 * (v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055); };
 async function lee(id) {
@@ -83,7 +83,7 @@ function ponExtra(b, d, e, k) {
 }
 for (const [s, q] of Object.entries(SALAS)) {
   if (process.argv[4] && process.argv[4] !== s) continue;
-  const ds = []; for (const n of [q.base, ...q.otras]) ds.push(await lee(`${s}_${n}`)); const b = ds[0], de = n => ds.find(d => d.id === `${s}_${n}`), P = b.poligono; const nm = muros(ds), r = piso(ds, q); console.log(s, 'piso', r.cam, 'px, caras comparadas', nm);
+  const ds = []; for (const n of [q.base, ...q.otras]) ds.push(await lee(`${s}_${n}`)); const b = ds[0], de = n => ds.find(d => d.id === `${s}_${n}`), P = b.poligono; const nm = muros(ds), r = q.otras.length ? piso(ds, q) : { cam: 0, w: 1, h: 1, out: [0, 0, 0] }; console.log(s, 'piso', r.cam, 'px, caras comparadas', nm);
   const ims = Buffer.from(Array.from({ length: r.w * r.h * 3 }, (_, i) => srgb(r.out[i] / 1.2))); if (process.env.VER) await sharp(ims, { raw: { width: r.w, height: r.h, channels: 3 } }).flip().jpeg().toFile(`${process.env.VER}/piso_${s}.jpg`);
   const quitar = q.extras.filter(e => e.de === q.base || s === 'founders' && e.tipo === 'planta'), viejos = [...b.nodos], ex = q.extras.map((e, k) => ponExtra(b, de(e.de), e, k));
   for (const n of viejos) { const nm = n.getMesh()?.getName() ?? ''; if (n.getName().startsWith('MUEBLE') && (!nm.startsWith('hoja') || quitar.some(e => { const w = n.getWorldTranslation(); return Math.hypot(w[0] - e.x, -w[2] - e.y) < .45; }))) n.dispose(); else if (esLM(n) && quitar.length) for (const p of n.getMesh().listPrimitives()) { const o = p.getIndices().getArray(), f = []; for (const t of tris(n).filter(t => t.p === p)) if (!quitar.some(e => esExtra(P, e, t))) f.push(o[t.i], o[t.i + 1], o[t.i + 2]); p.getIndices().setArray(new o.constructor(f)); } }

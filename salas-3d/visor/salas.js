@@ -1,7 +1,7 @@
 // Catalogo del visor. Para sumar una sala: agrega aqui su ficha, su planta en fuente/visor-src/distribuir.js y su archivo en visor/datos/ (ver LEEME.md)
 // giro y lado: 1 o -1, desde que esquina se ve la sala desde arriba
 // ojo: puntos de vista por dentro, en metros sobre la planta: [x, y, hacia_x, hacia_y]
-// formato: como se acomodan las mesas y sillas. personas: con cuantas abre. enRender: con cuantas se hicieron las imagenes
+// formato: como se acomodan las mesas y sillas. personas: con cuantas abre. enRender: con cuantas se hicieron las imagenes. propios: lugares que ya existen en la sala
 const HERRADURA = 'Herradura';                                           // nombre de las mesas en U
 window.NAVE_SALAS = [
   {id: 'hangar', nombre: 'Hangar', giro: -1, cenital: 3.2, brillo: 1.25, brilloArriba: 1.9, ojo: {entrada: [-6.9, 4.9, -1.5, 1.6], fondo: [-0.6, 7.7, -4.6, 1.2]},
@@ -45,10 +45,10 @@ window.NAVE_SALAS = [
     ] },
   {id: 'garage', nombre: 'Garage', giro: 1, afuera: true, cenital: 5.5, brillo: 1, brilloArriba: 1.15, ojo: {entrada: [4.9, 6.1, 1, 1.8], fondo: [5, 0.5, 1.4, 4.6]},
     distribuciones: [
-      { id: 'garage_escuela', nombre: 'Escuela', formato: 'escuela', personas: 18 },
-      { id: 'garage_auditorio', nombre: 'Auditorio', formato: 'auditorio', personas: 24, enRender: 24, renders: ['Garage/Garage_auditorio_desde_arriba.jpg', 'Garage/Garage_auditorio_desde_la_entrada.jpg', 'Garage/Garage_auditorio_desde_el_fondo.jpg'] },
-      { id: 'garage_reunion', nombre: 'Reunión', formato: 'reunion', personas: 12 },
-      { id: 'garage_coctel', nombre: 'Cóctel', formato: 'coctel', personas: 20, enRender: 20, renders: ['Garage/Garage_coctel_desde_arriba.jpg', 'Garage/Garage_coctel_desde_la_entrada.jpg', 'Garage/Garage_coctel_desde_el_fondo.jpg'] },
-      {id: 'garage_sala', nombre: 'Sala', personas: 'Sofá, mesa baja y TV', detalle: 'Como en las fotos', renders: ['Garage/Garage_sala_desde_arriba.jpg', 'Garage/Garage_sala_desde_la_entrada.jpg', 'Garage/Garage_sala_desde_el_fondo.jpg']},
+      { id: 'garage_escuela', nombre: 'Escuela', formato: 'escuela', personas: 8, propios: 'La sala queda como está' },
+      { id: 'garage_auditorio', nombre: 'Auditorio', formato: 'auditorio', personas: 15, propios: '3 lugares en el sofá' },
+      { id: 'garage_reunion', nombre: 'Reunión', formato: 'reunion', personas: 8, propios: '3 lugares en el sofá, 1 en la silla café' },
+      { id: 'garage_coctel', nombre: 'Cóctel', formato: 'coctel', personas: 12, propios: '3 lugares en el sofá, 1 en la silla café' },
+      { id: 'garage_sala', nombre: 'Sala', vacia: true, personas: 'Sofá, mesa baja y TV', detalle: 'Como en las fotos', renders: ['Garage/Garage_sala_desde_arriba.jpg', 'Garage/Garage_sala_desde_la_entrada.jpg', 'Garage/Garage_sala_desde_el_fondo.jpg'] },
     ] },
 ];

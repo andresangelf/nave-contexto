@@ -14,7 +14,11 @@ export const SALA = {
   founders: { m: 'oficina', eje: 'y', tv: 2.45, fijo: [puerta(0, 3.02, .87, -90, 0), caja(4.32, .05, 4.47, 2.78)], libre: { auditorio: [caja(0, 0, .95, 3.05)] }, filas: 1.62, pupitres: 1.20, linea: 2.51, junta: { c: [2.45, 1.36], eje: 'x' } },
   eagle: { m: 'oficina', eje: 'x', tv: 2.155, fijo: [puerta(4.70, 4.80, .94, 180, 270), [[3.74, .45], [3.89, .45], [4.55, 3.78], [4.40, 3.78]], caja(3.12, 0, 3.72, .15), caja(.19, .03, 1.57, .59)], libre: { auditorio: [caja(1.4, 4.22, 4.8, 4.8)], escuela: [caja(1, 4.26, 4.8, 4.8)] }, filas: 1.90, pupitres: 1.32, junta: { c: [2.0, 2.36], eje: 'y' }, u: [2.80, 2.37] },
   voyager: { m: 'oficina', eje: 'x', tv: 1.945, fijo: [puerta(.02, -.905, .92, 0, 90), caja(5.93, 1.44, 6.1, 3.95)], libre: { auditorio: [caja(1.3, 0, 6, .50)], escuela: [caja(0, 1.27, 6, 1.90)] }, filas: 1.75, pupitres: .92, junta: { c: [3.20, 1.72], eje: 'x', min: [[7, 3]] }, u: [4.60, 1.95] },
-  garage: { m: 'hangar', eje: 'x', tv: 4.55, fijo: [[[.50, .05], [1.40, .05], [1.40, 1.2], [.50, 1.2]], disco(2.75, .42, .17)], libre: { auditorio: [caja(1.4, 5.80, 5.4, 6.51), caja(1.4, 0, 5.4, 1.25), caja(5.02, 0, 5.78, 7.55)], escuela: [caja(1.3, 3.12, 5.4, 3.92), caja(1.3, 0, 5.4, .66)] }, filas: 2.10, pupitres: 1.60, junta: { c: [2.75, 3.45], eje: 'y' }, altas: [[2.70, 3.35], [1.35, 5.05], [4.05, 1.75], [4.15, 4.95], [1.47, 2.02]] },
+  // Garage: sus muebles y objetos nunca se mueven ni se quitan; cada formato solo suma. propios: lugares que ya existen (3 en el sofa, 1 en la silla cafe)
+  garage: { m: 'hangar', eje: 'x', tv: 4.55, propios: { auditorio: 3, reunion: 4, coctel: 4 }, firme: true,
+    fijo: [[[.50, .05], [1.40, .05], [1.40, 1.2], [.50, 1.2]], disco(2.75, .42, .17), caja(3.10, 2.36, 4.06, 4.24), caja(1.775, 2.35, 2.825, 4.25), caja(.10, 2.20, .70, 4.0), disco(.80, 4.72, .40), caja(.22, 5.88, .94, 6.39), caja(.06, 5.46, .34, 5.78), caja(3.48, 5.88, 3.96, 6.43), caja(1.73, 1.20, 2.17, 1.64), caja(2.16, .90, 2.60, 1.34)],
+    libre: { auditorio: [caja(1.4, 5.60, 5.78, 7.55), caja(1.4, 0, 5.78, .55), caja(3.2, 5.13, 4.25, 5.9)], escuela: [caja(2.6, 4.2, 4.1, 6.51), caja(4.0, 5.62, 5.78, 7.55), caja(1.4, 0, 5.4, .55)] }, filas: 3.75, pupitres: 2.85, atrasPrimero: true,
+    baja: { x: 2.30, y: 3.30, lx: .525, ly: .95 }, altas: [[4.92, 4.50], [2.55, 5.20], [4.92, 2.75], [3.60, 1.35]] },
   hangar: { m: 'hangar', eje: 'y', tv: -3.37, fijo: [caja(-3.93, 5.22, -3.58, 5.72), disco(-.38, .36, .3), disco(-6.32, .38, .3), caja(-8, 3.95, -6.42, 5.62)], libre: { auditorio: [caja(-4.14, 1, -2.84, 8.2), caja(-.08, 1, 0, 8.2), caja(-7.9, 1, -6.89, 8.2), caja(-6.5, 4.15, -4.1, 4.90)], escuela: [caja(-4.13, 1, -2.87, 8.2)] }, filas: 2.13, pupitres: 1.75, tope: { auditorio: 70 }, junta: { c: [-3.5, 4.2], eje: 'y' }, u: [5.6, -3.45],
     altas: [[-3.23, 2.87], [-6.05, 7.31], [-1.02, 7.2], [-1.9, .98], [-5.18, 1.02], [-1.22, 5.04], [-5.53, 5.44], [-1.02, 2.91], [-6.28, 3.12], [-2.92, 6.55]] },
 };
@@ -47,19 +51,23 @@ export function acomodo(id, pol) {
   }
   const memo = new Map(), tramosDe = (cl, u, ok) => { const q = cl + u.toFixed(3); if (!memo.has(q)) memo.set(q, tramos(v => ok(u, v))); return memo.get(q); };
   function filas(cl, k, u0, paso, pasoFila, ok, fin, suelto) {               // las menos filas posibles, parejas; si sobra fondo, mas aire entre ellas
-    for (const [du, dp] of [[.30, .20], [.15, .10], [0, 0]]) { const us = []; for (let u = u0 + du; u <= fin + .001; u += pasoFila + dp) us.push(u); const T = us.map(u => tramosDe(cl, u, ok)), C = T.map(t => t.reduce((s, x) => s + cupo(x, paso), 0));
+    for (const [du, dp] of S.firme ? [[0, 0]] : [[.30, .20], [.15, .10], [0, 0]]) { const us = []; for (let u = u0 + du; u <= fin + .001; u += pasoFila + dp) us.push(u); if (S.atrasPrimero && cl !== 'a') us.reverse(); const T = us.map(u => tramosDe(cl, u, ok)), C = T.map(t => t.reduce((s, x) => s + cupo(x, paso), 0));
       for (let r = 1; r <= us.length; r++) { if (C.slice(0, r).reduce((s, x) => s + x, 0) < k) continue; if (r === us.length && du) break; const n = new Array(r).fill(0); for (let i = 0; i < k; i++) { let b = -1; for (let j = 0; j < r; j++) if (n[j] < C[j] && (b < 0 || n[j] < n[b])) b = j; n[b]++; } return n.flatMap((q, j) => q ? enFila(T[j], q, paso, suelto).map(v => [us[j], v]) : []); } } return null;
   }
   const nada = () => ({ mesas: [], sillas: [], altas: [], bancos: [] });
   const F = {
     auditorio(n) { const lib = S.libre.auditorio ?? [], p = filas('a', n, S.filas, m.paso, m.fila, (u, v) => silla([...a(u, v), haciaTV], lib), U0 - .3, .06); return p && { ...nada(), sillas: p.map(q => [...a(...q), haciaTV]) }; },
     escuela(n) {
-      const k = Math.ceil(n / 2), lib = k > 1 ? S.libre.escuela ?? [] : [], du = m.d + m.atras; const r = nada();
+      const k = Math.ceil(n / 2), lib = k > 1 || S.firme ? S.libre.escuela ?? [] : [], du = m.d + m.atras; const r = nada();
       if (S.linea) { const u = S.pupitres, w = Math.min(.70, L * k / n); if (n > 5) return null; for (let i = 0; i < k; i++) r.mesas.push([...a(u + m.d / 2, S.linea + (i - (k - 1) / 2) * L), latV]); for (let i = 0; i < n; i++) r.sillas.push([...a(u + du, S.linea + .055 + (i - (n - 1) / 2) * w), haciaTV]); return r.mesas.every(q => cabe(huella.mesa(m, q), [])) && r.sillas.every(q => silla(q)) ? r : null; }
       const p = filas(k > 1 ? 'e' : 'e1', k, S.pupitres, L + .01, m.pupitre, (u, v) => cabe(huella.mesa(m, [...a(u + m.d / 2, v), latV]), lib) && [-.30, .30].every(d => silla([...a(u + du, v + d), haciaTV], lib)), U0 - m.d - m.atras - m.es, .08); if (!p) return null;
       p.forEach(([u, v], i) => { r.mesas.push([...a(u + m.d / 2, v), latV]); for (const d of i === k - 1 && n % 2 ? [0] : [-.30, .30]) r.sillas.push([...a(u + du, v + d), haciaTV]); }); return r;
     },
     reunion(n) {
+      if (S.baja) {                                                      // alrededor de la mesa baja que ya existe, frente al sofa
+        const { x, y, lx, ly } = S.baja, r = nada(), [o, p, q] = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0], [2, 1, 1], [3, 1, 1], [4, 1, 1], [3, 2, 2], [4, 2, 2]][n] ?? []; if (o === undefined) return null; const w = [0, 0, .8, .62, .55][o];
+        for (let i = 0; i < o; i++) r.sillas.push([x - lx - .34, y + (i - (o - 1) / 2) * w, 0]); for (const [k, t] of [[p, 1], [q, -1]]) for (let i = 0; i < k; i++) r.sillas.push([x + (i - (k - 1) / 2) * .58, y + t * (ly + .34), -90 * t]); return r.sillas.every(z => silla(z)) ? r : null;
+      }
       const J = S.junta, x = J.eje === 'x', g = x ? 0 : 90, pon = (s, t) => x ? [s, t] : [t, s], cs = x ? J.c : [J.c[1], J.c[0]], min = (J.min ?? []).reduce((q, [d, c]) => n >= d ? c : q, 1);
       for (const paso of [.74, .60]) for (let c = min; c <= 6; c++) { const q = Math.floor(L * c / paso + .001);
         for (const e of n % 2 ? [1, 2] : [0, 2, 1]) { const A = Math.ceil((n - e) / 2), B = n - e - A; if (n < e || A > q || (A === 0 && e < n)) continue;
@@ -80,6 +88,6 @@ export function acomodo(id, pol) {
     },
     coctel(n) { const k = Math.ceil(n / 4), r = nada(); if (k > S.altas.length) return null; for (let i = 0; i < k; i++) { const [x, y] = S.altas[i], q = Math.floor(n / k) + (i < n % k), a0 = q === 4 ? 45 : i * 77; r.altas.push([x, y]); for (let j = 0; j < q; j++) { const g = (a0 + j * 360 / q) * rad; r.bancos.push([x + .56 * Math.cos(g), y + .56 * Math.sin(g), g / rad + 180]); } } return r; },
   };
-  const topes = {}; const hace = (f, n) => n > (S.tope?.[f] ?? 999) ? null : F[f](n);
-  return { m, hace, maximo(f) { if (!topes[f]) { let n = MINIMO[f]; while (hace(f, n + 1)) n++; topes[f] = n; } return topes[f]; }, extras: (r, E) => { const Q = [...r.mesas.map(q => huella.mesa(m, q)), ...r.sillas.map(q => huella.silla(m, q)), ...S.fijo], v = []; for (const e of E) { const h = huella.extra(e), ok = !E.some((o, i) => v[i] && o.tipo === e.tipo) && !Q.some(q => chocan(q, h)); if (ok) Q.push(h); v.push(ok); } return v; } };
+  const topes = {}; const propios = f => S.propios?.[f] ?? 0, hace = (f, n) => n > (S.tope?.[f] ?? 999) ? null : n <= propios(f) ? nada() : F[f](n - propios(f));
+  return { m, hace, propios, maximo(f) { if (!topes[f]) { let n = MINIMO[f]; while (hace(f, n + 1)) n++; topes[f] = n; } return topes[f]; }, extras: (r, E) => { const Q = [...r.mesas.map(q => huella.mesa(m, q)), ...r.sillas.map(q => huella.silla(m, q)), ...S.fijo], v = []; for (const e of E) { const h = huella.extra(e), ok = !E.some((o, i) => v[i] && o.tipo === e.tipo) && !Q.some(q => chocan(q, h)); if (ok) Q.push(h); v.push(ok); } return v; } };
 }

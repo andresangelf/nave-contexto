@@ -85,7 +85,7 @@ function sombraPiso(P, c, t) {                                           // somb
 }
 const azar = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 function acomoda() {
-  const f = est.dist.formato, A = actual; if (!f || !A.acomodo) return; const n = personas(), r = A.acomodo.hace(f, n), of = A.acomodo.m.silla === 'silla', G = Math.PI / 180, L = new Map(), pon = (k, x, y, z, a) => { if (!L.has(k)) L.set(k, []); L.get(k).push(new THREE.Matrix4().makeRotationY(a).setPosition(x, z, -y)); };
+  const f = est.dist.formato, A = actual; if (!A.acomodo) return; if (!f) { A.movil.children.slice().forEach(m => { A.movil.remove(m); m.dispose?.(); }); A.sombra.malla.visible = false; pinta(); return; } A.sombra.malla.visible = true; const n = personas(), r = A.acomodo.hace(f, n), of = A.acomodo.m.silla === 'silla', G = Math.PI / 180, L = new Map(), pon = (k, x, y, z, a) => { if (!L.has(k)) L.set(k, []); L.get(k).push(new THREE.Matrix4().makeRotationY(a).setPosition(x, z, -y)); };
   r.mesas.forEach(([x, y, a], i) => { pon(A.acomodo.m.mesa, x, y, 0, (of ? a - 90 : a) * G); });
   r.sillas.forEach(([x, y, a], i) => { const g = (a - 90 + (azar(i) - .5) * 5) * G; pon(A.acomodo.m.silla, x, y, 0, g); if (of) { pon(est.sala.id === 'eagle' ? 'base_eagle' : 'base', x, y, 0, 18 * G); if (est.sala.id === 'eagle') pon('cabecera', x, y, 0, g); } else if (r.mesas.length && f === 'escuela') { const d = [Math.cos(a * G), Math.sin(a * G)]; pon('cuaderno' + i % 3, x + d[0] * .38, y + d[1] * .38, .745, g + (azar(i + 9) - .5) * .25); } });
   r.altas.forEach(([x, y], i) => { pon('alta', x, y, 0, (azar(i) - .5) * 9 * G); pon('maceta', x + .02, y - .015, 1.08, i * 1.1); });
@@ -94,7 +94,7 @@ function acomoda() {
   for (const [k, ms] of L) for (const o of A.M[k]) { const m = new THREE.InstancedMesh(o.geometry, o.material, ms.length), t = new THREE.Matrix4(); ms.forEach((x, i) => m.setMatrixAt(i, t.multiplyMatrices(x, o.matrixWorld))); m.frustumCulled = false; if (/pasto/i.test(o.material.name)) o.material.side = THREE.DoubleSide; A.movil.add(m); }
   const v = A.acomodo.extras(r, A.datosExtra); A.extras.forEach((e, i) => e.visible = v[i]);
   if (!A.sombra.malla.parent) A.esc.add(A.sombra.malla); A.sombra.haz([A.movil, ...A.extras.filter(e => e.visible)]);
-  const p = (k, uno, var_) => k && `${k} ${k === 1 ? uno : var_}`; est.cuenta = [p(r.mesas.length, 'mesa', 'mesas'), p(r.sillas.length, 'silla', 'sillas'), p(r.altas.length, 'mesa alta', 'mesas altas'), p(r.bancos.length, 'silla alta', 'sillas altas')].filter(Boolean).join(' y '); ficha(); pinta();
+  const p = (k, uno, var_) => k && `${k} ${k === 1 ? uno : var_}`; const cta = [p(r.mesas.length, 'mesa', 'mesas'), p(r.sillas.length, 'silla', 'sillas'), p(r.altas.length, 'mesa alta', 'mesas altas'), p(r.bancos.length, 'silla alta', 'sillas altas')].filter(Boolean).join(' y '); est.cuenta = est.dist.propios ? `${est.dist.propios}${cta ? ` y se ${/^1 \S+$/.test(cta) ? 'suma' : 'suman'} ${cta}` : ', sin sumar nada'}` : cta; ficha(); pinta();
 }
 const personas = () => { const f = est.dist.formato, M = actual?.acomodo?.maximo(f) ?? 999; return Math.max(MINIMO[f], Math.min(M, gente.get(est.dist.id) ?? est.dist.personas)); };
 function ficha() {
@@ -168,7 +168,7 @@ function pantalla() {
 $('#grande').onclick = () => $('#grande').hidden = true;
 document.querySelectorAll('#vistas button').forEach(b => b.onclick = () => { est.vista = b.dataset.v; pantalla(); lente(); encuadra(); pinta(); });
 async function muestra(reencuadra) {
-  pantalla(); if (!ren) return; const id = est.dist.formato ? 'sala_' + est.sala.id : est.dist.id, n = ++pedido;
+  pantalla(); if (!ren) return; const id = est.dist.formato || est.dist.vacia ? 'sala_' + est.sala.id : est.dist.id, n = ++pedido;
   if (!cache.has(id)) { $('#aviso').textContent = actual ? '' : 'Cargando la sala…'; const p = carga(id); cache.set(id, p); p.catch(() => cache.delete(id)); }
   try { const r = await cache.get(id); if (n !== pedido) return; actual = r; $('#aviso').textContent = ''; acomoda(); guarda(); lente(); if (reencuadra) encuadra(); pinta(); document.body.dataset.lista = est.dist.id; }
   catch (e) { console.error(e); if (n === pedido) { actual = null; ren.clear(); $('#aviso').textContent = 'No se pudo cargar esta sala. Revisa que la carpeta «visor» esté completa junto a este archivo.'; } }
