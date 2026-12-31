@@ -22,6 +22,6 @@ if sys.argv[1]=='renders':
 else:
     trab={f'{k}_{d}':(SALA,k,d,'entrada','x.png','dec=.03') for k in S for d in S[k]['dist']}; trab.update({f'hangar_{d}':(HANGAR,d,'fondo','x.png','dec=.05') for d in('coctel','auditorio','escuela')})
     for i,(g,*a) in trab.items():
-        k=i.split('_')[0]; fin=f'{RAIZ}/visor/datos/{i}.js'
+        k=i.split('_')[0]; fin=f'{AQ}/horneado/{i}.js'
         if (IDS and i not in IDS and k not in IDS) or (os.path.exists(fin) and not rehacer): continue
-        t=time.time(); avisa(i,t,corre(AQ+'/exportar.py','--',i,g,TMP,f'tex={OP.get("tex",2560)}',f's={OP.get("s",16)}',f'tmp={TMP}','--',*a) and corre(AQ+'/empacar.py',i,TMP,RAIZ+'/visor/datos'))
+        t=time.time(); avisa(i,t,corre(AQ+'/exportar.py','--',i,g,TMP,f'tex={OP.get("tex",2560)}',f's={OP.get("s",16)}',f'tmp={TMP}','--',*a) and corre(AQ+'/empacar.py',i,TMP,AQ+'/horneado'))
