@@ -171,3 +171,6 @@ El modelo ya no recomienda salas por número de personas: lo decide el código.
 2. Desplegar `senal-agente` con este código (interruptor apagado = igual que hoy).
 3. El día que se publique el sitio nuevo, ya comprobado que acepta esos cupos con una reserva de prueba: paso 3 del SQL (capacidades de la función local, textos y el interruptor). Si algo falla: paso 4 (apagar el interruptor).
 Pendiente a mano, fuera del código: respuestas guardadas de NAVE Señal y WhatsApp Business, y la hoja de Google (si su columna de distribución es una lista, agregar herradura y sala).
+
+## 14. Día completo = 10 horas (Ángel, 31 dic)
+El día completo de una sala son 10 horas, lo máximo que el café está abierto; el sitio nuevo acepta cualquier duración de 1 a 10 horas. El agente no tenía un tope de 8 horas escrito: pregunta al sitio cuántas horas admite cada sala a esa hora (catálogo o disponibilidad), así que las reservas de 9 y 10 horas funcionan en cuanto el sitio las acepte, y la función local acepta hasta 30. No cambian los descuentos por bloques (8, 16 y 30 horas, que el agente pasa a una persona porque el sitio no los aplica) ni los horarios de apertura. Probado con un sitio simulado.

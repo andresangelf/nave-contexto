@@ -735,3 +735,15 @@ test("cupos por distribución en el ciclo: 20 personas son reserva de sala con e
     const off = await correr(false); assert.ok(!off.enviados[0]?.includes("Voyager"), off.enviados[0]); assert.ok(off.res_.some((x) => x.plantilla === "/evento"));
   } finally { usarCupos(false); }
 });
+
+test("sitio: el día completo son 10 horas (el sitio acepta de 1 a 10)", async () => {
+  const dia = { ...D, hora_inicio: 9, horas: 10 }; // de 9:00 a. m. a 7:00 p. m., el cierre
+  const slots = (max: number) => ({ slots: [{ time: "09:00", available: true, maxDurationHours: max }] });
+  assert.equal((await sitioFalso({ sala: [200, slots(10)] }).reservas("libres", dia)).libres.length, 4);
+  assert.equal((await sitioFalso({ sala: [200, slots(8)] }).reservas("libres", dia)).libres.length, 0); // con el máximo de antes no se ofrece
+  const cat = CAT(); for (const e of cat.spaces) for (const a of e.availability) a.durationsHours = [1, 2, 3, 4, 10];
+  assert.equal((await sitioFalso({ catalog: [200, cat] }).reservas("libres", dia)).libres.length, 4);
+  // El descuento por 8 horas no cambia: sigue pasando a una persona (el sitio no lo aplica).
+  assert.ok(cotizar("Artemis", "8", "4")?.detalle.includes("10 %"));
+  assert.ok(!cotizar("Artemis", "10", "4")?.detalle.includes("descuento"));
+});
