@@ -6,6 +6,14 @@ import type { Libre, Reservas } from "./recorrido.ts";
 
 const IDS: Record<string, string> = { Artemis: "ctl3", Atlantis: "ctl4", "Founders Room": "ctl2", Voyager: "ctl5", Eagle: "ctl1", Garage: "gar" };
 const DIA = 86400000;
+/** Lo que el sitio nuevo informa y el agente usa. El hilo del sitio define los nombres exactos: cambiarlos SOLO aquí. */
+export const API_NUEVA = {
+  /** Sala que solo se cotiza (hoy el Hangar): la IA no la ofrece ni la reserva, la pasa al flujo de cotización. */
+  soloCotizacion: (e: any): boolean => e?.quoteOnly === true,
+  /** Dónde se pide la imagen de la sala armada, y de qué campo sale su dirección. */
+  imagenRuta: (spaceId: string, distribucion: string, personas: number): string => `/api/v1/spaces/${spaceId}/layout-image?layout=${encodeURIComponent(distribucion)}&attendees=${personas}`,
+  imagenUrl: (j: any): string => String(j?.imageUrl ?? ""),
+};
 type Resp = { status: number; json: any };
 
 const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`;
@@ -32,7 +40,7 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
   /** La sala en el catálogo y la hora exacta que da la API, si ahí caben las horas pedidas. */
   const cupo = async (cat: any, fecha: string, sala: string, hora: number, horas: number) => {
     const e = (cat?.spaces ?? []).find((x: any) => x.id === IDS[sala]);
-    if (!e || e.bookable !== true) return null;
+    if (!e || e.bookable !== true || API_NUEVA.soloCotizacion(e)) return null;
     const a = (e.availability ?? []).find((x: any) => x.time === hhmm(hora));
     if (!a?.startTime) return null;
     // El catálogo solo enumera las duraciones que ofrece el sitio (1, 2, 3, 4 y a veces 8). Para 5, 6 o 7 horas se mira el máximo real de la sala.
@@ -53,7 +61,8 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
     if (c.status !== 200) return no("el sitio de reservas no respondió");
     if (c.json?.open === false) return { cerrado: true, ...no(`el sitio marca cerrado ese día${c.json.closedReason ? `: ${String(c.json.closedReason).slice(0, 30)}` : ""}`) };
     const lista = (await Promise.all((L.libres as Libre[]).map(async (s) => { const q = await cupo(c.json, fecha, s.sala, hora, horas); return q ? [{ sala: s.sala, tarifa: q.tarifa || s.tarifa, capacidad: Math.min(s.capacidad, q.capacidad || s.capacidad) }] : []; }))).flat();
-    return { ok: true, libres: lista, cat: c.json };
+    const solo_cotizacion = Object.entries(IDS).filter(([, id]) => (c.json?.spaces ?? []).some((x: any) => x.id === id && API_NUEVA.soloCotizacion(x))).map(([nombre]) => nombre);
+    return { ok: true, libres: lista, cat: c.json, solo_cotizacion };
   };
   /** Apartar y confirmar no avisan si la clave está mal; buscar una reserva sí. Se busca una que no existe, con un teléfono inventado. */
   const claveSirve = async (): Promise<string | null> => {
@@ -96,10 +105,17 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
     return no(`el sitio no la confirmó: ${String(co.json?.code ?? co.status).slice(0, 34)}`);
   };
 
+  /** La imagen de cómo se vería la sala con esa distribución y esas personas. Sin imagen no pasa nada: la reserva sigue sin prometerla. */
+  const imagen = async (d: Record<string, unknown>) => {
+    const id = IDS[String(d.sala)]; if (!id) return no("sala sin identificador");
+    const r = await llamar("GET", API_NUEVA.imagenRuta(id, String(d.distribucion), Number(d.personas))).catch(() => ({ status: 0, json: null }));
+    const url = r.status === 200 ? API_NUEVA.imagenUrl(r.json) : "";
+    return /^https:\/\/[^\s]+$/.test(url) ? { ok: true, url } : no("sin imagen");
+  };
   // Revisión sin efectos: ni aparta ni reserva. Solo dice si el sitio acepta la clave y cuántas salas da el catálogo de un día.
   const estado = async (d: Record<string, unknown>) => {
     const mala = await claveSirve(), c = await catalogo(String(d.fecha));
     return { ok: !mala && c.status === 200, clave: mala ?? "aceptada", catalogo: c.status, salas: (c.json?.spaces ?? []).filter((x: any) => x.bookable === true).length };
   };
-  return async (accion, datos) => (accion === "estado" ? await estado(datos) : accion === "libres" ? await libres(datos) : accion === "reservar" ? await reservar(datos) : await o.local(accion, datos));
+  return async (accion, datos) => (accion === "estado" ? await estado(datos) : accion === "libres" ? await libres(datos) : accion === "imagen" ? await imagen(datos) : accion === "reservar" ? await reservar(datos) : await o.local(accion, datos));
 }

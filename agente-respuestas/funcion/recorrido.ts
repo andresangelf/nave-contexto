@@ -8,7 +8,8 @@ import type { Datos } from "./datos.ts";
 export type Libre = { sala: string; tarifa: number; capacidad: number };
 export type Reservas = (accion: string, datos: Record<string, unknown>) => Promise<any>;
 export type Paso =
-  | { tipo: "texto"; texto: string; fotos?: string[]; duiIntentos?: number }
+  | { tipo: "texto"; texto: string; fotos?: string[]; duiIntentos?: number; imagen?: { sala: string; distribucion: string; personas: number } }
+  | { tipo: "cotizacion"; sala: string }
   | { tipo: "avisar"; razon: string }
   | { tipo: "reservada"; campos: Record<string, string>; sala: string; distribucion: string; sitio?: { referencia: string; enlace: string; id: string } };
 
@@ -85,6 +86,9 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   const otra = a.sitio && !L?.ok ? pedirOtraFecha(L, b) : "";
   if (otra) return { tipo: "texto", texto: otra };
   if (!L?.ok) return { tipo: "avisar", razon: `Quiso reservar y no se pudo (${String(L?.motivo ?? "error").slice(0, 60)}): respóndele tú.` };
+  // Una sala que el sitio marca «solo cotización» no se reserva por chat (no solo el Hangar): pasa al flujo de cotización.
+  const solo: string[] = Array.isArray(L.solo_cotizacion) ? L.solo_cotizacion : [], quiso = sinTildes(c.sala ?? "");
+  if (quiso && solo.some((x) => sinTildes(x) === quiso || (quiso.length >= 4 && sinTildes(x).startsWith(quiso)))) return { tipo: "cotizacion", sala: c.sala ?? "" };
   const fits = (L.libres as Libre[]).filter((s) => s.capacidad >= b.personas).sort((p, q) => p.capacidad - q.capacidad || p.tarifa - q.tarifa);
   if (!fits.length) {
     const h = await otraHora(a.reservas, b);
@@ -98,6 +102,8 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
   // Con los cupos por distribución, solo se ofrecen las distribuciones donde caben las personas.
   if (cuposActivos()) { const validas = distribucionesPara(chosen.sala, b.personas); if (!validas.includes(dist)) return { tipo: "texto", texto: distribucionCuposTexto(chosen.sala, b.personas, validas) }; }
   else { const perm = permitidas(a.config, chosen.sala); if (!perm.includes(dist)) return { tipo: "texto", texto: distribucionTexto(a.plantillas["/distribucion"] ?? "", chosen.sala, perm) }; }
+  // Con el sitio nuevo, se manda la imagen de cómo se vería la sala con lo elegido (una por elección).
+  const imagen = cuposActivos() && a.sitio ? { sala: chosen.sala, distribucion: dist, personas: b.personas } : undefined;
   const dui = a.extra?.dui ?? "", correo = a.extra?.correo ?? "", metodo = normMetodo(c.metodo_pago), empresa = (c.empresa ?? "").trim();
   const telefono = (a.telefono ?? "").trim() || (a.extra?.telefono ?? "");
   const nombre = (c.nombre ?? "").trim().split(/\s+/).filter((x) => x.length >= 2).length >= 2 ? (c.nombre ?? "").trim() : "";
@@ -123,7 +129,7 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
       : falta.length === items.length
         ? `¡Perfecto! Sala ${chosen.sala} en formato ${NOMBRE_DIST[dist]}. Para dejar tu reserva lista necesito:\n\n${items.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\n${telefono ? "Tu teléfono ya lo tenemos por este WhatsApp. " : ""}Puedes mandármelos todos juntos.`
         : `¡Gracias! Para dejar tu reserva lista solo me ${falta.length > 1 ? "faltan" : "falta"} ${unirLista(falta)}.`;
-    return { tipo: "texto", texto: pide, duiIntentos: intentos };
+    return { tipo: "texto", texto: pide, duiIntentos: intentos, imagen };
   }
   const q = cotizar(chosen.sala, String(b.horas), String(b.personas), chosen);
   const enero = b.fecha.startsWith("2027-01"), fin = b.hora + b.horas + (enero ? 0.5 : 0);
@@ -132,7 +138,7 @@ export async function pasoReserva(a: { c: Record<string, string>; config?: Recor
     if (!cuposActivos() && q?.detalle.includes("descuento")) return { tipo: "avisar", razon: `Quiso reservar ${b.horas} horas con descuento y el sitio cobra completo: respóndele tú.` };
     // Antes de reservar en el sitio, la persona ve todo junto y dice que sí. Si cambia algo, el resumen cambia y se vuelve a preguntar.
     const resumen = `Revisa que todo esté bien:\n\n• Sala: *${chosen.sala}*, en formato ${NOMBRE_DIST[dist]}\n• Fecha: ${diaLargo(b.fecha)}\n• Hora: de ${hora12(b.hora)} a ${hora12(fin)}${enero ? " (incluye 30 minutos extra por ser enero)" : ""}\n• Personas: ${b.personas}\n• Total: $${q?.total} (${q?.detalle})\n• A nombre de: ${nombre}${enRed ? `\n• Teléfono: ${telefono} (el que me escribiste; revísalo, por ahí te contactamos)` : ""}\n\nAl confirmar aceptas las normas de la sala: se paga en persona antes de entrar y se usa para reuniones, estudio, clases, talleres o charlas. Cancelar no tiene costo.\n\n${PREGUNTA_CONFIRMAR}`;
-    if (!a.confirmado?.(resumen)) return { tipo: "texto", texto: resumen };
+    if (!a.confirmado?.(resumen)) return { tipo: "texto", texto: resumen, imagen };
   }
   const rv = await a.reservas("reservar", { sala: chosen.sala, fecha: b.fecha, hora_inicio: b.hora, horas: b.horas, personas: b.personas, nombre, telefono, contacto: a.contacto, numero_id: a.numeroId, canal: a.canal ?? "whatsapp", telefono_verificado: !enRed, distribucion: dist, dui, correo, empresa, metodo_pago: metodo });
   if (!rv?.ok) {

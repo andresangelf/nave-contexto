@@ -1,5 +1,5 @@
 // Un ciclo del agente: toma mensajes nuevos, pide una propuesta al modelo, decide y entrega. Sin Deno: se prueba con Node.
-import { capacidadMax, cuposActivos, maxPorChat, usarCupos } from "./cupos.ts";
+import { capacidadMax, cuposActivos, maxPorChat, NOMBRE_DIST as NOMBRE_CUPOS, usarCupos } from "./cupos.ts";
 import { decidir, limpiarSalida, type Reglas } from "./decidir.ts";
 import { armarConversacion, hoyTexto } from "./minimizar.ts";
 import { llenar } from "./plantillas.ts";
@@ -153,11 +153,13 @@ export async function ciclo(d: Deps) {
         const hecha = paso?.tipo === "reservada";
         // Si no se puede guardar el avance, la reserva ya hecha igual se confirma.
         if (d.avance) await d.avance("guardar", { ...quien, campos: hecha ? {} : paraGuardar(r.campos), ultima: hecha ? { ...paraGuardar({ ...r.campos, nombre: "", empresa: "" }), ...(paso?.tipo === "reservada" && paso.sitio ? { referencia: paso.sitio.referencia, reserva_sitio: paso.sitio.id } : {}) } : null, dui_intentos: paso?.tipo === "texto" ? paso.duiIntentos ?? 0 : 0, hecha }).catch((e) => console.error("agente avance", String((e as Error).message).slice(0, 120)));
+        // Sala que el sitio marca «solo cotización»: se atiende como evento (se explica la cotización y se piden los datos).
+        if (paso?.tipo === "cotizacion") { r.intencion = "evento"; r.plantilla = "/evento"; r.necesita_humano = false; evento = true; paso = null; }
         if (paso?.tipo === "avisar") { await cerrar({ plantilla: "/reservada", intencion: "reserva", confianza: r.confianza, accion: "avisar", razon: paso.razon, texto: "" }); continue; }
         if (paso) r.plantilla = "/reservada";
         if (paso?.tipo === "reservada") { reservada = true; r.campos = { ...r.campos, ...paso.campos }; }
       }
-      if (!paso && r.plantilla !== "/salas") r.plantilla = "/salas";
+      if (!paso && !evento && r.plantilla !== "/salas") r.plantilla = "/salas";
     }
     // Sigue dando datos de un evento que ya pasó al equipo: se le confirma una vez que una persona lo atiende (antes quedaba sin respuesta).
     if (seguimiento && r && !paso) { r.necesita_humano = false; r.plantilla = "/persona"; r.confianza = Math.max(r.confianza, 0.95); paso = { tipo: "texto", texto: SEGUIMIENTO_EVENTO }; }
@@ -195,6 +197,25 @@ export async function ciclo(d: Deps) {
     if (d.vigente && !(await d.vigente(p.mensaje_id).catch(() => false))) { await cerrar({ ...base, accion: pidePersona ? "avisar" : "nada", razon: pidePersona ? `${razonP} y el chat cambió mientras tanto: respóndele tú.` : "Alguien escribió en el chat mientras tanto.", texto: "" }); await callar(); continue; }
     // Messenger e Instagram no muestran las negritas con asteriscos ni saben qué es «este WhatsApp»: lo único que cambia del texto.
     if (red) texto = sinNegritas(texto);
+    // Imagen de cómo se vería la sala armada (una por elección; otra si cambia sala, distribución o personas). Va ANTES del texto: así el texto sigue siendo lo último que dijo NAVE.
+    // Si el sitio no la entrega o falla, la reserva sigue sin prometerla.
+    if (paso?.tipo === "texto" && paso.imagen && d.avance && d.sitio) try {
+      const im = paso.imagen, pie = `Así se vería ${im.sala} en ${NOMBRE_CUPOS[im.distribucion] ?? im.distribucion} para ${im.personas} ${im.personas === 1 ? "persona" : "personas"}.`;
+      if (!(p.mensajes ?? []).some((m: any) => m.autor !== "cliente" && String(m.texto ?? "") === pie)) {
+        const g = await d.reservas?.("imagen", im);
+        if (g?.ok === true && typeof g.url === "string") {
+          const e2 = d.uuid();
+          await d.avance("envio_agente", { envio: e2, foto: true });
+          if (red && d.redes?.tarjeta) {
+            const p2 = await d.redes.rpc("preparar_envio", { marca: p.marca, canal: p.canal, contacto: p.contacto, texto: pie, envio: e2 });
+            if (p2?.nuevo) { const f = await d.redes.tarjeta(n.token, n.cuenta_id, p2.contacto, g.url, `${im.sala} · ${NOMBRE_CUPOS[im.distribucion] ?? im.distribucion}`, `Para ${im.personas} ${im.personas === 1 ? "persona" : "personas"}`); await d.redes.rpc("cerrar_envio", { envio: e2, id: f.id, estado: f.id ? "enviado" : "fallido", error: f.error ?? null }); }
+          } else if (!red) {
+            const p2 = await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto: pie, envio: e2, adjuntos: [{ clase: "imagen" }] });
+            if (p2?.nuevo) { const f = await d.enviar(n, p2.contacto, p2.telefono, pie, g.url); await d.mensajes("cerrar_envio", { envio: e2, id: f.id, estado: f.id ? "enviado" : "fallido", error: f.error ?? null }); }
+          }
+        }
+      }
+    } catch (e) { console.error("agente imagen sala", String((e as Error).message).slice(0, 120)); }
     const envio = d.uuid();
     // Se anota antes de enviar: así nunca se confunde con un mensaje escrito por una persona.
     if (d.avance) await d.avance("envio_agente", { envio }).catch((e) => console.error("agente envio", String((e as Error).message).slice(0, 120)));

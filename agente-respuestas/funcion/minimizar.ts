@@ -8,7 +8,7 @@ export const quitarDatos = (t: unknown): string => String(t ?? "")
 
 export const hoyTexto = (d: Date): string => { const f = new Intl.DateTimeFormat("es-SV", { timeZone: "America/El_Salvador", weekday: "long", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d); const g = (t: string) => f.find((x) => x.type === t)?.value ?? ""; return `${g("year")}-${g("month")}-${g("day")} (${g("weekday")})`; };
 
-const PIE_FOTO = /^.{3,40} \u00b7 hasta \d+ personas \u00b7 \$\d+ la hora$/;
+const PIE_FOTO = /^(.{3,40} \u00b7 hasta \d+ personas \u00b7 \$\d+ la hora|Así se vería .{3,40} en .{3,20} para \d+ personas?\.)$/;
 /** La última lista numerada que mostró NAVE (salas o distribuciones), solo si es lo último que dijo: así «la 2» se entiende aunque la lista ya no entre en los 6 mensajes. */
 export function pistaLista(mensajes: { autor: string; texto: string }[]): string {
   const nave = mensajes.filter((m) => m.autor !== "cliente" && !PIE_FOTO.test(String(m.texto ?? "")));

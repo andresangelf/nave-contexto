@@ -496,8 +496,8 @@ function sitioFalso(o: any = {}) {
   const pedidos: { ruta: string; cuerpo: any; clave: any }[] = [], local: { a: string; d: any }[] = [];
   const pedir = async (u: any, i: any) => {
     const ruta = String(u).replace("https://cafe.nave.company", ""), cuerpo = i.body ? JSON.parse(i.body) : null; pedidos.push({ ruta, cuerpo, clave: i.headers["x-api-key"] });
-    const k = ruta.includes("catalog") ? "catalog" : ruta.includes("/availability") ? "sala" : ruta.includes("find") ? "find" : ruta.includes("hold-slot") ? "hold" : "checkout";
-    const def: any = { sala: [200, { slots: [{ time: "09:00", available: true, maxDurationHours: 2 }] }], catalog: [200, CAT()], find: [404, { code: "BOOKING_NOT_FOUND" }], hold: [201, { holdToken: "h1", rentalAmount: 60 }], checkout: [200, { status: "CONFIRMED", bookingId: "b1", bookingReference: "BK-CTL5-AB12", manageUrl: "/reserva/tok" }] };
+    const k = ruta.includes("layout-image") ? "imagen" : ruta.includes("catalog") ? "catalog" : ruta.includes("/availability") ? "sala" : ruta.includes("find") ? "find" : ruta.includes("hold-slot") ? "hold" : "checkout";
+    const def: any = { imagen: [200, { imageUrl: "https://cafe.nave.company/img/gar_escuela_12.jpg" }], sala: [200, { slots: [{ time: "09:00", available: true, maxDurationHours: 2 }] }], catalog: [200, CAT()], find: [404, { code: "BOOKING_NOT_FOUND" }], hold: [201, { holdToken: "h1", rentalAmount: 60 }], checkout: [200, { status: "CONFIRMED", bookingId: "b1", bookingReference: "BK-CTL5-AB12", manageUrl: "/reserva/tok" }] };
     const r = o[k] ? (typeof o[k] === "function" ? o[k](cuerpo) : o[k]) : def[k]; if (!r) throw new Error("sin red");
     return new Response(JSON.stringify(r[1]), { status: r[0] });
   };
@@ -779,5 +779,33 @@ test("día completo: solo desde las 7:00 a. m. (con el interruptor del sitio nue
     // Apagado: no hay esa regla.
     usarCupos(false);
     assert.doesNotMatch((await paso({ hora_decimal: "9" })).texto ?? "", /día completo se reserva/);
+  } finally { usarCupos(false); }
+});
+
+test("imagen de la sala armada: antes del texto, una por elección, sin imagen la reserva sigue; sala «solo cotización» pasa a cotización", async () => {
+  const { usarCupos } = await import("./cupos.ts");
+  const correr = async (o: { mensajes?: any[]; red?: boolean; imagen?: any; solo?: string[]; sala?: string } = {}) => {
+    const orden: string[] = [], res_: any[] = [], pedidosImagen: any[] = [];
+    await ciclo({ sitio: true, agente: async (a: string, d: any) => (a === "reglas" ? { ...reglasBase, ...reg(), cupos_por_distribucion: true, redes_reservas: true } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [{ ...CON, ...(o.red ? { canal: "facebook" } : {}), mensajes: o.mensajes ?? [{ autor: "cliente", texto: "Garage en escuela para 12" }] }] } : (a === "resultado" && res_.push(d), {})),
+      mensajes: async (a: string, d: any) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1", telefono: "0" } : {}),
+      redes: { rpc: async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1" } : {}), enviar: async (_t: any, _c: any, _k: any, t: string) => { orden.push("texto"); return { id: "w" }; }, tarjeta: async (_t: any, _c: any, _k: any, url: string, titulo: string, sub: string) => { orden.push(`tarjeta:${titulo}|${sub}`); return { id: "t" }; } },
+      modelo: async () => res({ fecha_iso: "2027-02-10", hora_decimal: "10", horas: "2", personas: "12", sala: o.sala ?? "Garage", distribucion: "escuela" }), uuid: () => "u", vigente: async () => true,
+      reservas: async (a: string, d: any) => { if (a === "imagen") { pedidosImagen.push(d); return o.imagen ?? { ok: true, url: "https://cafe.nave.company/img/gar_escuela_12.jpg" }; } return a === "libres" ? { ok: true, libres: [{ sala: "Garage", tarifa: 30, capacidad: 25 }, { sala: "Voyager", tarifa: 20, capacidad: 23 }], solo_cotizacion: o.solo ?? [] } : { ok: false }; },
+      avance: async (a: string) => (a === "leer" ? { existe: false } : { ok: true }),
+      enviar: async (_n: any, _c: string, _t: any, t: string, foto?: string) => { orden.push(foto ? `foto:${t}` : "texto"); return { id: "w" }; } } as any);
+    return { orden, res_, pedidosImagen };
+  };
+  try {
+    usarCupos(true);
+    // WhatsApp: primero la imagen con su texto corto, después el texto que pide los datos (lo último que dice NAVE).
+    const a = await correr(); assert.deepEqual(a.orden, ["foto:Así se vería Garage en escuela para 12 personas.", "texto"]); assert.equal(a.pedidosImagen.length, 1);
+    // Ya se mandó esa misma imagen: no se repite.
+    const b = await correr({ mensajes: [{ autor: "nave", texto: "Así se vería Garage en escuela para 12 personas." }, { autor: "nave", texto: "Perfecto" }, { autor: "cliente", texto: "Garage en escuela para 12" }] }); assert.deepEqual(b.orden, ["texto"]);
+    // Sin imagen del sitio: la reserva sigue, sin prometerla.
+    const c = await correr({ imagen: { ok: false, motivo: "sin imagen" } }); assert.deepEqual(c.orden, ["texto"]);
+    // Facebook: tarjeta con la imagen y después el texto.
+    const d = await correr({ red: true }); assert.deepEqual(d.orden, ["tarjeta:Garage · escuela|Para 12 personas", "texto"]);
+    // Una sala que el sitio marca «solo cotización» no se reserva: va al flujo de evento/cotización.
+    const e = await correr({ solo: ["Garage"] }); assert.deepEqual(e.orden, ["texto"]); assert.ok(e.res_.some((x) => x.plantilla === "/evento"), JSON.stringify(e.res_)); assert.equal(e.pedidosImagen.length, 0);
   } finally { usarCupos(false); }
 });
