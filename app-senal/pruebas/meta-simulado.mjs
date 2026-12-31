@@ -28,6 +28,8 @@ http.createServer(async (req, res) => {
   if (u.pathname === "/_fallar") { fallas.push(JSON.parse(b.toString())); return res.end("{}"); }
   if (u.pathname === "/_llega") { llega(JSON.parse(b.toString())); return res.end("{}"); }
   if (u.pathname.startsWith("/functions/v1/senal")) { const c = JSON.parse(b.toString()), e = fallas.findIndex((x) => x.ruta === c.accion && x.espera), t = e >= 0 ? fallas.splice(e, 1)[0].espera : 0, r = nube(req, c); if (t) await new Promise((l) => setTimeout(l, t)); res.writeHead(r.status, { "Content-Type": "application/json" }); return res.end(JSON.stringify(r.cuerpo)); }
+  if (u.pathname === "/_nube") { const x = JSON.parse(b.toString()); N.sabe = x.sabe ?? true; N.trabajos = x.trabajos ?? N.trabajos; for (const [k, v] of Object.entries(x.archivos ?? {})) N.archivos.set(k, Buffer.from(v, "base64")); return res.end("{}"); }
+  if (u.pathname.startsWith("/_objeto/")) { const a = N.archivos.get(u.pathname.slice(9)); res.writeHead(a ? 200 : 404); return res.end(a); }
   if (u.pathname.startsWith("/_foto/")) { res.setHeader("Content-Type", "image/jpeg"); return res.end(F.get(u.pathname.split("/")[2])?.bytes); }
   const r = await atender(req, u, b);
   res.writeHead(r.status, { "Content-Type": "application/json" }); res.end(JSON.stringify(r.cuerpo));
@@ -63,11 +65,23 @@ function llega(x) {
 const ultima = (t) => t.ms[t.ms.length - 1].cuando;
 // Nube de mentira para WhatsApp
 const W = { conectado: true, consultas: 0, numeros: {}, ms: [{ id: "wamid.1", marca: "cafe", contacto: "SV.1", telefono: "50370000001", nombre: "Carla", autor: "cliente", texto: "Hola, ¿reservan mesas?", adjuntos: [], fecha: new Date(Date.now() - 600000).toISOString(), estado: null }, { id: "wamid.2", marca: "cafe", contacto: "SV.2", telefono: "50370000002", nombre: "Diego", autor: "telefono", texto: "Listo, te esperamos", adjuntos: [], fecha: new Date(Date.now() - 500000).toISOString(), estado: "enviado" }] };
+// Lo que espera en la nube, incluido lo que no programó la app. Al principio contesta como una nube sin actualizar.
+const N = { sabe: false, trabajos: [], archivos: new Map() };
+function trabajos(c) {
+  const t = N.trabajos.find((x) => x.id === c.id), no = { status: 409, cuerpo: { error: "Ya no se puede." } };
+  if (c.accion === "listar") return N.sabe ? ok({ hora: new Date().toISOString(), trabajos: N.trabajos.filter((x) => x.estado !== "cancelado") }) : { status: 400, cuerpo: { error: "Acción desconocida" } };
+  if (c.accion === "consultar") return ok({ trabajos: N.trabajos.filter((x) => c.ids.includes(x.id)) });
+  if (c.accion === "direccion") return ok({ url: `http://127.0.0.1:${PUERTO}/_objeto/${c.objeto}` });
+  if (!t || t.estado !== "programado") return no;
+  if (c.accion === "mover") t.publicar_el = c.publicar_el; else t.estado = "cancelado";
+  return ok({ ok: true });
+}
 function nube(req, c) {
   registro.push({ metodo: "POST", ruta: "nube/" + c.accion, o: Object.fromEntries(Object.entries(c).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)])), archivos: {}, bytes: 0 });
   if (!req.headers["x-nave-llave"]) return { status: 401, cuerpo: { error: "Falta la llave" } };
   const f = fallas.findIndex((x) => x.ruta === c.accion); if (f >= 0) { const x = fallas.splice(f, 1)[0]; return { status: x.status ?? 409, cuerpo: { error: x.mensaje } }; }
   const sit = () => ({ aviso: "https://ejemplo.test/avisos", verificacion: "palabra", con_clave: true, fotos: W.consultas > 2, numeros: Object.keys(W.numeros).map((marca) => ({ marca })) });
+  if (["listar", "consultar", "direccion", "mover", "cancelar"].includes(c.accion)) return trabajos(c);
   if (c.accion === "whatsapp_guardar") { W.numeros[c.marca] = c.numero_id; return ok(sit()); }
   if (c.accion === "whatsapp_situacion") { W.consultas++; return ok(sit()); }   // las dos primeras veces contesta como una nube sin actualizar
   if (c.accion === "whatsapp_conexion") return ok({ conectado: W.conectado, desde: W.conectado === false ? new Date(Date.now() - 300000).toISOString() : null, motivo: null });

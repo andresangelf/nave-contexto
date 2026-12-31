@@ -36,6 +36,8 @@ public final class Central {
     @ObservationIgnored public private(set) lazy var medidor = Medidor(self)
     @ObservationIgnored private var revisandoNube = false
     @ObservationIgnored private var revisandoMeta = false
+    @ObservationIgnored private var ultimaLista: Date?
+    @ObservationIgnored public private(set) var bajada: Task<Void, Never>?      // archivos que están llegando de la nube
 
     public init(almacen: Almacen, caja: CajaSegura,
                 hacerGraph: @escaping @Sendable (String, String) -> Graph = { Graph(token: $0, version: $1) },
@@ -204,6 +206,7 @@ public final class Central {
                 case .meta: for id in e.idsRemotos { try await publicador(p.marca).quitar(id) }
                 case .nube:
                     do { try await nube().cancelar(id: e.id) } catch let x as ErrorNave where e.estado == .fallido && !x.reintentable { _ = x }
+                    cambiar { $0.soltar([e.id]) }
                 case .mac, .recordatorio: break
                 }
                 editarEnvio(p.id, e.red) { $0.idsRemotos = []; $0.estado = .pendiente }
@@ -222,7 +225,7 @@ public final class Central {
         var n = p; n.fecha = fecha
         if p.estado == .programada {
             let conNube = nubeActiva && (cuenta(p.marca)?.enNube ?? false)
-            let igual = p.envios.allSatisfy { Horario.motor($0.red, n, nube: conNube, ahora: ahora()) == $0.motor && $0.estado == .programado }
+            let igual = p.envios.allSatisfy { ($0.motor == .nube ? conNube : Horario.motor($0.red, n, nube: conNube, ahora: ahora()) == $0.motor) && $0.estado == .programado }
             guard igual else { await programar(n); return }
             ocupadas[id] = "Moviendo"
             defer { ocupadas[id] = nil }
@@ -259,7 +262,7 @@ public final class Central {
             ocupadas[id] = nil
             guard bien else { return }
         }
-        cambiar { $0.publicaciones.removeAll { $0.id == id } }
+        cambiar { $0.publicaciones.removeAll { $0.id == id }; $0.soltar(p.envios.filter { $0.motor == .nube }.map(\.id)) }
         decir(p.yaSalio ? "Se quitó del calendario. En las redes sigue publicada." : "Se eliminó «\(p.nombreVisible.prefix(40))».") { [weak self] in
             var v = p
             if p.estado == .programada || p.estado == .conError { v.estado = .planificada; v.envios = [] }
@@ -415,17 +418,25 @@ public final class Central {
     public func sincronizarNube(forzar: Bool = false) async {
         guard nubeActiva, !revisandoNube else { return }
         let t = ahora()
-        let ids = datos.publicaciones.flatMap { p in p.envios.filter { $0.motor == .nube && $0.estado == .programado && (forzar || (p.fecha ?? .distantFuture) <= t) }.map(\.id) }
-        guard forzar || !ids.isEmpty || (ultimaRevisionNube.map { t.timeIntervalSince($0) > 3600 } ?? true) else { return }
+        let lista = forzar || (ultimaLista.map { t.timeIntervalSince($0) > 300 } ?? true)
+        func pendientes() -> [UUID] { datos.publicaciones.flatMap { p in p.envios.filter { $0.motor == .nube && $0.estado == .programado && (lista || (p.fecha ?? .distantFuture) <= t) }.map(\.id) } }
+        var ids = pendientes()
+        guard lista || !ids.isEmpty || (ultimaRevisionNube.map { t.timeIntervalSince($0) > 3600 } ?? true) else { return }
         revisandoNube = true; defer { revisandoNube = false }
         do {
             let n = try nube()
-            if forzar || ids.isEmpty {
+            if lista || ids.isEmpty {
                 let s = try await n.situacion()
                 nubeBien = true
                 nubeEstado = s.enCola == 0 ? "Conectada. Nada en espera." : "Conectada. \(s.enCola) en espera."
             }
             ultimaRevisionNube = t
+            if lista {
+                ultimaLista = t
+                // Una nube sin actualizar no sabe listar. Lo demás sigue igual.
+                do { recibir(try await n.listar(), leido: t) } catch where !ErrorNave.de(error).reintentable {}
+                ids = pendientes()
+            }
             for w in try await n.consultar(ids) {
                 guard let p = datos.publicaciones.first(where: { $0.envios.contains { $0.id == w.id } }), let e = p.envios.first(where: { $0.id == w.id }) else { continue }
                 switch w.estado {
@@ -436,10 +447,86 @@ public final class Central {
                     editarEnvio(p.id, e.red) { $0.estado = .fallido; $0.error = w.error; $0.intentos = w.intentos; $0.idsRemotos = w.ids }
                     avisar("No salió en \(e.red.nombre)", "\(p.nombreVisible). \(w.error ?? "")", p.id)
                 case "en_proceso": if e.error != w.error || e.intentos != w.intentos { editarEnvio(p.id, e.red) { $0.error = w.error; $0.intentos = w.intentos } }
+                case "cancelado" where e.estado == .programado:
+                    // Se retiró directo en la nube. Queda como borrador para que nadie la vuelva a programar sin querer.
+                    editar(p.id) { x in x.envios.removeAll { $0.id == w.id }; if x.envios.isEmpty { x.estado = .borrador } else { x.recalcularEstado() } }
                 default: break
                 }
             }
         } catch { nubeBien = false; nubeEstado = ErrorNave.de(error).mensaje }
+    }
+
+    /// Pone en el calendario lo que está en la nube y no se programó aquí. Cada envío conserva su identificador:
+    /// así se puede mover, retirar o seguir desde la app, y nunca se crea un envío nuevo.
+    private func recibir(_ lista: [Nube.Trabajo], leido: Date) {
+        // Si alguien movió la hora en la nube, el calendario la sigue. Lo que se tocó aquí mientras llegaba la lista manda.
+        for p in datos.publicaciones where !p.envios.isEmpty && p.envios.allSatisfy({ $0.motor == .nube && $0.estado == .programado }) && ocupadas[p.id] == nil && p.modificada < leido {
+            let suyos = lista.filter { t in t.espera && p.envios.contains { $0.id == t.id } }
+            guard suyos.count == p.envios.count, let f = suyos.first?.fecha, suyos.allSatisfy({ abs($0.fecha.timeIntervalSince(f)) < 1 }),
+                  p.fecha.map({ abs($0.timeIntervalSince(f)) >= 1 }) ?? true else { continue }
+            editar(p.id) { $0.fecha = f }; avisadas.remove(p.id)
+        }
+
+        let conocidos = Set(datos.publicaciones.flatMap { $0.envios.map(\.id) }).union(datos.nubeSoltados)
+        var grupos: [[Nube.Trabajo]] = []
+        for t in lista where !conocidos.contains(t.id) {
+            // Lo mismo, a la misma hora y en otra red es una sola publicación.
+            if let i = grupos.firstIndex(where: { g in !g.contains { $0.paquete.red == t.paquete.red } && Self.esLaMisma(g[0], t) }) { grupos[i].append(t) } else { grupos.append([t]) }
+        }
+        let nuevas = grupos.map { g in
+            let g = g.sorted { $0.paquete.red == .instagram && $1.paquete.red != .instagram }
+            var p = Paquete.desarmar(g.map(\.paquete), marca: g[0].marca, fecha: g[0].fecha)
+            p.notas = "Se programó directo en la nube."
+            p.envios = g.map { t in
+                var e = Envio(id: t.id, red: t.paquete.red, motor: .nube, estado: t.espera ? .programado : (t.estado.estado == "publicado" ? .publicado : .fallido))
+                e.idsRemotos = t.estado.ids; e.enlace = t.estado.enlace; e.error = t.estado.error; e.nota = t.estado.nota; e.intentos = t.estado.intentos; e.publicadoEl = t.estado.publicadoEl
+                return e
+            }
+            p.recalcularEstado()
+            return p
+        }
+        if !nuevas.isEmpty { cambiar { $0.publicaciones.append(contentsOf: nuevas) } }
+
+        // Los archivos llegan aparte para no detener lo demás. Si algo falla, se intenta con la próxima lista.
+        let faltan = datos.publicaciones.compactMap { p -> (UUID, Nube.Trabajo)? in
+            guard p.piezas.isEmpty, p.tipo != .texto, p.estado == .programada, let t = lista.first(where: { t in t.espera && p.envios.contains { $0.id == t.id } }) else { return nil }
+            return (p.id, t)
+        }
+        guard !faltan.isEmpty, bajada == nil else { return }
+        bajada = Task { [weak self] in
+            for (id, t) in faltan { await self?.traerArchivos(id, t) }
+            self?.bajada = nil
+        }
+    }
+    private static func esLaMisma(_ a: Nube.Trabajo, _ b: Nube.Trabajo) -> Bool {
+        let x = a.paquete, y = b.paquete
+        return a.marca == b.marca && abs(a.fecha.timeIntervalSince(b.fecha)) < 1 && x.clase == y.clase
+            && x.archivos.map(\.clase) == y.archivos.map(\.clase) && x.archivos.map(\.peso) == y.archivos.map(\.peso) && (!x.archivos.isEmpty || x.texto == y.texto)
+    }
+
+    private func traerArchivos(_ id: UUID, _ t: Nube.Trabajo) async {
+        guard ocupadas[id] == nil, let p = publicacion(id), p.piezas.isEmpty, let n = try? nube() else { return }
+        ocupadas[id] = "Trayendo de la nube"
+        defer { ocupadas[id] = nil }
+        let nombre = "\(p.tipo.nombre) del \(Formato.con("d 'de' MMMM", t.fecha))"
+        var medios: [Medio] = [], piezas: [Pieza] = []
+        func traer(_ objeto: String, _ comoSeLlama: String, _ alt: String) async throws -> UUID {
+            let u = try await n.bajar(objeto); defer { try? FileManager.default.removeItem(at: u) }
+            var m = try await almacen.importar(u, marca: p.marca)
+            m.nombre = comoSeLlama; m.altBase = alt; medios.append(m)
+            return m.id
+        }
+        do {
+            for (i, a) in t.paquete.archivos.enumerated() {
+                let cual = t.paquete.archivos.count > 1 ? "\(nombre), \(i + 1)" : nombre
+                var z = Pieza(medio: try await traer(a.ruta, cual, a.alt), alt: a.alt, etiquetados: a.etiquetas.map { .init(usuario: $0.username, x: $0.x ?? 0.5, y: $0.y ?? 0.5) }, portada: Double(a.portadaMs ?? 0) / 1000)
+                if let c = a.portada { z.portadaMedio = try await traer(c, "\(cual), portada", "") }
+                piezas.append(z)
+            }
+            guard let hoy = publicacion(id), hoy.piezas.isEmpty else { throw ErrorNave("La publicación cambió.") }
+            cambiar { $0.medios.insert(contentsOf: medios.reversed(), at: 0) }
+            editar(id) { $0.piezas = piezas }
+        } catch { for m in medios { try? FileManager.default.removeItem(at: almacen.ruta(m)) } }
     }
 
     private func sincronizarMeta() async {
@@ -605,7 +692,7 @@ public final class Central {
     public func exportarRespaldo(a u: URL) throws { try Almacen.codificador(bonito: true).encode(datos).write(to: u, options: .atomic) }
     public func restaurar(desde u: URL) throws {
         guard let d = try? Data(contentsOf: u), var x = try? Almacen.decodificador().decode(Datos.self, from: d) else { throw ErrorNave("Ese archivo no es un respaldo de NAVE Señal.") }
-        x.cuentas = datos.cuentas; x.preferencias = datos.preferencias
+        x.cuentas = datos.cuentas; x.preferencias = datos.preferencias; x.soltar(datos.nubeSoltados)
         let anterior = datos
         cambiar { $0 = x }
         decir("Se restauró el respaldo.") { [weak self] in self?.cambiar { $0 = anterior } }

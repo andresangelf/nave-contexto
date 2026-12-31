@@ -29,7 +29,7 @@ Instagram no tiene programación propia en su API, por eso existe el servicio. V
 - `Sources/NaveCore`: modelos, reglas de cada red, horarios, preparación de fotos y videos, envío a Meta y conexión con la nube.
 - `Sources/NaveSenal`: la app, en SwiftUI, con la línea gráfica de NAVE.
 - `Sources/Comprobar`: pruebas del motor.
-- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-mensajes` recibe y envía WhatsApp, y es la única puerta de la app al agente de respuestas (`mensajes/agente.ts` dice qué puede pedir). `05_avisos.sql` crea el registro de avisos de Meta y de cortes, sin datos de personas.
+- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-lista` (carpeta `lista`) solo lee lo que hay en espera; `senal-mensajes` recibe y envía WhatsApp, y es la única puerta de la app al agente de respuestas (`mensajes/agente.ts` dice qué puede pedir). `07_listar.sql` le muestra a la app lo que se programó directo en la nube. `05_avisos.sql` crea el registro de avisos de Meta y de cortes, sin datos de personas.
 - `recursos/Guia de conexion.md`: pasos para conectar las cuentas de Meta. Va dentro de la app.
 - `pruebas`: Meta simulado y ensayos de la nube. Nada de esto publica en cuentas reales.
 
@@ -68,7 +68,7 @@ Por eso las claves las guarda una pieza aparte, `com.nave.senal.llaves.xpc`, que
 node pruebas/meta-simulado.mjs 8099 & swift run Comprobar /tmp/nave-muestras
 ```
 
-La carpeta de muestras lleva `foto.jpg` (1600 × 1200), `foto45.png` (1080 × 1350), `h169.mov` (1920 × 1080, 8 s) y `v916.mp4` (1080 × 1920, 5 s).
+La carpeta de muestras lleva `foto.jpg` (1600 × 1200), `foto45.png` (1080 × 1350), `h169.mov` (1920 × 1080, 8 s) y `v916.mp4` (1080 × 1920, 5 s). Los dos videos llevan audio.
 
 Para recorrer la ventana real con datos de muestra:
 
@@ -76,7 +76,7 @@ Para recorrer la ventana real con datos de muestra:
 "NAVE Señal.app/Contents/MacOS/NaveSenal" --recorrido /tmp/recorrido --medios carpeta-con-fotos --meta http://127.0.0.1:8099
 ```
 
-Con `--meta`, los envíos del recorrido van al Meta simulado. Para la recepción de WhatsApp: `deno run --allow-all pruebas/probar-avisos.ts`. Para el registro de avisos: `deno run --allow-all pruebas/probar-registro.ts`. Para cómo se guardan los mensajes: `deno run --allow-all pruebas/probar-mensajes.ts`.
+Con `--meta`, los envíos del recorrido van al Meta simulado. Para la recepción de WhatsApp: `deno run --allow-all pruebas/probar-avisos.ts`. Para el registro de avisos: `deno run --allow-all pruebas/probar-registro.ts`. Para cómo se guardan los mensajes: `deno run --allow-all pruebas/probar-mensajes.ts`. Para la lista de lo que hay en la nube: `deno run --allow-all pruebas/probar-lista.ts`.
 
 ## Estado
 

@@ -189,7 +189,7 @@ struct NubeAjustes: View {
         }
         Bloque(titulo: "Lo que conviene saber") {
             VStack(alignment: .leading, spacing: 12) {
-                ForEach(["El plan gratuito cuesta $0 al mes y acepta archivos de hasta 50 MB. Los videos se comprimen solos para caber.", "Los archivos se borran de la nube cuando la publicación sale.", "El permiso de Meta se guarda cifrado y solo lo usa el servicio."], id: \.self) { Text($0).font(Letra.std(15)).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true) }
+                ForEach(["El plan gratuito cuesta $0 al mes y acepta archivos de hasta 50 MB. Los videos se comprimen solos para caber.", "Lo que se programa directo en la nube, sin esta app, aparece solo en el calendario en unos minutos.", "Los archivos se borran de la nube cuando la publicación sale.", "El permiso de Meta se guarda cifrado y solo lo usa el servicio."], id: \.self) { Text($0).font(Letra.std(15)).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true) }
             }
         }
     }
