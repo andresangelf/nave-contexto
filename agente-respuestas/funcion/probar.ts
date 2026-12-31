@@ -809,3 +809,14 @@ test("imagen de la sala armada: antes del texto, una por elección, sin imagen l
     const e = await correr({ solo: ["Garage"] }); assert.deepEqual(e.orden, ["texto"]); assert.ok(e.res_.some((x) => x.plantilla === "/evento"), JSON.stringify(e.res_)); assert.equal(e.pedidosImagen.length, 0);
   } finally { usarCupos(false); }
 });
+
+test("sitio nuevo: la imagen sale de imageUrl (solo https) y quoteOnly marca el Hangar y cualquier sala", async () => {
+  const cat = CAT(); (cat.spaces as any[]).push({ id: "hng", bookable: false, quoteOnly: true, pricePerHour: 0, capacityMax: 70, availability: [] }); (cat.spaces[1] as any).quoteOnly = true;
+  const L = await sitioFalso({ catalog: [200, cat] }).reservas("libres", D);
+  assert.deepEqual([...L.solo_cotizacion].sort(), ["Founders Room", "Hangar"]); assert.ok(!L.libres.some((s: any) => s.sala === "Founders Room"));
+  const ok = await sitioFalso({ imagen: [200, { imageUrl: "https://cafe.nave.company/renders/v1/gar_escuela_12.jpg", spaceId: "gar", layout: "escuela", attendees: 12, capacity: 15 }] }).reservas("imagen", { sala: "Garage", distribucion: "escuela", personas: 12 });
+  assert.deepEqual(ok, { ok: true, url: "https://cafe.nave.company/renders/v1/gar_escuela_12.jpg" });
+  const s = sitioFalso(); await s.reservas("imagen", { sala: "Garage", distribucion: "escuela", personas: 12 }); assert.ok(s.pedidos[0].ruta === "/api/v1/spaces/gar/layout-image?layout=escuela&attendees=12", s.pedidos[0].ruta);
+  assert.equal((await sitioFalso({ imagen: [200, { imageUrl: "http://x/y.jpg" }] }).reservas("imagen", { sala: "Garage", distribucion: "escuela", personas: 12 })).ok, false);
+  assert.equal((await sitioFalso({ imagen: [404, { type: "about:blank", title: "Not Found", status: 404 }] }).reservas("imagen", { sala: "Garage", distribucion: "sala", personas: 4 })).ok, false);
+});

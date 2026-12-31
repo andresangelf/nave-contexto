@@ -6,7 +6,7 @@ import type { Libre, Reservas } from "./recorrido.ts";
 
 const IDS: Record<string, string> = { Artemis: "ctl3", Atlantis: "ctl4", "Founders Room": "ctl2", Voyager: "ctl5", Eagle: "ctl1", Garage: "gar" };
 const DIA = 86400000;
-/** Lo que el sitio nuevo informa y el agente usa. El hilo del sitio define los nombres exactos: cambiarlos SOLO aquí. */
+/** Lo que el sitio nuevo informa y el agente usa (contrato definitivo, 31 dic). Si el sitio cambia los nombres, cambiarlos SOLO aquí. */
 export const API_NUEVA = {
   /** Sala que solo se cotiza (hoy el Hangar): la IA no la ofrece ni la reserva, la pasa al flujo de cotización. */
   soloCotizacion: (e: any): boolean => e?.quoteOnly === true,
@@ -61,7 +61,8 @@ export function conectarSitio(o: { base: string; clave: string; local: Reservas;
     if (c.status !== 200) return no("el sitio de reservas no respondió");
     if (c.json?.open === false) return { cerrado: true, ...no(`el sitio marca cerrado ese día${c.json.closedReason ? `: ${String(c.json.closedReason).slice(0, 30)}` : ""}`) };
     const lista = (await Promise.all((L.libres as Libre[]).map(async (s) => { const q = await cupo(c.json, fecha, s.sala, hora, horas); return q ? [{ sala: s.sala, tarifa: q.tarifa || s.tarifa, capacidad: Math.min(s.capacidad, q.capacidad || s.capacidad) }] : []; }))).flat();
-    const solo_cotizacion = Object.entries(IDS).filter(([, id]) => (c.json?.spaces ?? []).some((x: any) => x.id === id && API_NUEVA.soloCotizacion(x))).map(([nombre]) => nombre);
+    const nombres: Record<string, string> = { ...Object.fromEntries(Object.entries(IDS).map(([n, id]) => [id, n])), hng: "Hangar" };
+    const solo_cotizacion = (c.json?.spaces ?? []).filter((x: any) => API_NUEVA.soloCotizacion(x) && nombres[x.id]).map((x: any) => nombres[x.id]);
     return { ok: true, libres: lista, cat: c.json, solo_cotizacion };
   };
   /** Apartar y confirmar no avisan si la clave está mal; buscar una reserva sí. Se busca una que no existe, con un teléfono inventado. */
