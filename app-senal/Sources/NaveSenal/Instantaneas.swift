@@ -111,6 +111,8 @@ import NaveCore
         ("mensajes-devuelta", { m in atender(m, devuelta: true); m.conversacion = "whatsapp:SV.2" }),
         ("mensajes-devuelta-pendiente", { m in atender(m, devuelta: true); m.conversacion = "whatsapp:SV.1" }),
         ("mensajes-reserva", { m in atender(m); m.conversacion = "whatsapp:SV.7" }),
+        ("mensajes-facebook-ia", { m in atender(m); m.conversacion = "facebook:t5" }),
+        ("mensajes-facebook-escalada", { m in atender(m); m.conversacion = "facebook:t6" }),
         ("mensajes-corte", { m in cortar(m); m.seccion = .mensajes; m.conversacion = "whatsapp:SV.1" }),
         ("ajustes-corte", { m in cortar(m); m.seccion = .ajustes; m.ajustes = .mensajes }),
         ("resultados", { $0.seccion = .resultados }),
@@ -183,14 +185,16 @@ import NaveCore
     static func atender(_ m: Mesa, devuelta: Bool = false) {
         let b = m.central.buzon, h = m.central.ahora(), e = (0..<4).map { _ in UUID() }
         func hace(_ min: Double) -> Date { h.addingTimeInterval(-min * 60) }
-        func conv(_ id: String, _ n: String, _ t: [(Mensaje.Autor, String, Double, UUID?)]) -> Conversacion {
-            var c = Conversacion(canal: .whatsapp, marca: .cafe, remoto: id, persona: id, nombre: n, usuario: "+503 7000 000\(id.last!)", actualizada: hace(t.last!.2))
+        func conv(_ id: String, _ n: String, _ t: [(Mensaje.Autor, String, Double, UUID?)], _ k: Canal = .whatsapp) -> Conversacion {
+            var c = Conversacion(canal: k, marca: .cafe, remoto: id, persona: id, nombre: n, usuario: k == .whatsapp ? "+503 7000 000\(id.last!)" : nil, actualizada: hace(t.last!.2))
             c.unir(t.enumerated().map { .init(id: "\(id)-\($0)", autor: $1.0, texto: $1.1, fecha: hace($1.2), estado: $1.0 == .app ? .entregado : nil, envio: $1.3) }); c.leidaHasta = h; return c
         }
         b.cargar(conversaciones(h) + [
             conv("SV.4", "Paola Rivas", [(.cliente, "Hola, ¿dónde están?", 6, nil), (.app, "¡Hola, Paola! Estamos en San Benito. Abrimos todos los días.", 5, e[0])]),
             conv("SV.5", "Rodrigo Paz", [(.cliente, "Buenas, ¿qué precio tienen las salas?", 0.5, nil)]),
             conv("SV.6", "Elena Soto", [(.cliente, "¿Qué incluyen las salas?", 31, nil), (.app, "¡Hola, Elena! Todas incluyen pantalla, internet y pizarra.", 30, e[1]), (.cliente, "Quiero hablar con una persona, por favor", 14, nil), (.app, "Claro, Elena. En un momento te atiende alguien del equipo.", 13, e[2])]),
+            conv("t5", "Nadia Solís", [(.cliente, "Hola, quiero reservar una sala el sábado a las 10", 21, nil), (.otro, "¡Hola, Nadia! Soy el asistente de IA de NAVE Café. La Sala 2 está libre de 10:00 a 12:00.", 20, nil), (.cliente, "Esa, gracias", 18, nil), (.otro, "Listo, Nadia. Te esperamos.", 17, nil)], .facebook),
+            conv("t6", "Iván Peña", [(.cliente, "¿Me pueden hacer un descuento?", 26, nil), (.otro, "En un momento te atiende alguien del equipo, Iván.", 25, nil)], .facebook),
             conv("SV.7", "Tomás Lara", [(.cliente, "Entonces el sábado de 10 a 12", 52, nil), (.app, "Listo, Tomás. Te esperamos.", 50, e[3])]),
         ])
         let dia = Calendar.nave.date(bySettingHour: 10, minute: 0, second: 0, of: h.mas(4))!
@@ -199,6 +203,8 @@ import NaveCore
             "whatsapp:SV.1": .init(ia: devuelta, motivo: devuelta ? nil : .respondio, devuelta: devuelta ? h : nil), "whatsapp:SV.2": .init(ia: devuelta, motivo: devuelta ? nil : .respondio, devuelta: devuelta ? h : nil),
             "whatsapp:SV.4": .init(ia: true, envios: [e[0]]), "whatsapp:SV.5": .init(ia: true),
             "whatsapp:SV.6": .init(ia: false, motivo: .escalo, escalo: hace(13), razon: "Pidió hablar con una persona.", envios: [e[1], e[2]]),
+            "facebook:t5": .init(ia: true, mensajes: ["t5-1", "t5-3"], reserva: .init(sala: "Sala 2", inicio: dia, fin: dia.addingTimeInterval(7200))),
+            "facebook:t6": .init(ia: false, motivo: .escalo, escalo: hace(25), razon: "Pide un descuento.", mensajes: ["t6-1"]),
             "whatsapp:SV.7": .init(ia: true, envios: [e[3]], reserva: .init(sala: "Atlantis", inicio: dia, fin: dia.addingTimeInterval(7200))),
         ], activa: true)
         m.seccion = .mensajes

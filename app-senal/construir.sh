@@ -26,8 +26,8 @@ cat > "$APP/Contents/Info.plist" <<'P'
 <key>CFBundleExecutable</key><string>NaveSenal</string>
 <key>CFBundleIconFile</key><string>Icono</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.3.4</string>
-<key>CFBundleVersion</key><string>10</string>
+<key>CFBundleShortVersionString</key><string>1.3.5</string>
+<key>CFBundleVersion</key><string>11</string>
 <key>CFBundleDevelopmentRegion</key><string>es</string>
 <key>CFBundleLocalizations</key><array><string>es</string></array>
 <key>LSMinimumSystemVersion</key><string>15.0</string>

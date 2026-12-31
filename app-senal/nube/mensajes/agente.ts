@@ -26,18 +26,21 @@ export function sugerencias(r: any) {
 }
 const hora = (x: unknown) => (typeof x === "string" && !isNaN(Date.parse(x)) ? x : null), corto = (x: unknown, n: number) => (typeof x === "string" && x ? x.slice(0, n) : null);
 /// Quién lleva cada conversación. Pasan solo los campos acordados, así nada nuevo de la base llega a la app sin revisarlo.
-export function conversaciones(r: any) {
+export function conversaciones(r: any, ia: any = []) {
   const l = Array.isArray(r?.conversaciones) ? r.conversaciones : [];
-  // «reactivable» le dice a la app que la base ya sabe devolverle una conversación a la IA.
-  return { activo: r?.activo === true, reactivable: r?.reactivable === true, conversaciones: l.filter((x: any) => typeof x?.contacto === "string" && (x.lleva === "ia" || x.lleva === "persona")).map((x: any) => ({
+  // Lo que la IA escribió en Facebook e Instagram. La app lee esos canales directo de Meta y solo conoce el identificador del mensaje.
+  const suyos = new Map((Array.isArray(ia) ? ia : []).map((x: any) => [`${x?.canal}:${x?.contacto}`, (Array.isArray(x?.mensajes) ? x.mensajes : []).filter((m: unknown) => typeof m === "string")]));
+  // «reactivable» le dice a la app que la base ya sabe devolverle una conversación a la IA. «reactivable_redes», que este servicio también pasa el canal.
+  return { activo: r?.activo === true, reactivable: r?.reactivable === true, reactivable_redes: r?.reactivable === true, conversaciones: l.filter((x: any) => typeof x?.contacto === "string" && (x.lleva === "ia" || x.lleva === "persona")).map((x: any) => ({
     marca: x.marca, canal: x.canal === "facebook" || x.canal === "instagram" ? x.canal : "whatsapp", contacto: x.contacto, lleva: x.lleva, motivo: corto(x.motivo, 40), procesando: x.procesando === true, escalo: hora(x.escalo), razon: corto(x.razon, 200), reactivada: hora(x.reactivada),
-    envios: (Array.isArray(x.envios) ? x.envios : []).filter((e: unknown) => typeof e === "string"),
+    envios: (Array.isArray(x.envios) ? x.envios : []).filter((e: unknown) => typeof e === "string"), mensajes_ia: suyos.get(`${x.canal}:${x.contacto}`) ?? [],
     reserva: esMapa(x.reserva) && hora(x.reserva.inicio) ? { estado: corto(x.reserva.estado, 20), sala: corto(x.reserva.sala, 60), inicio: x.reserva.inicio, fin: hora(x.reserva.fin) } : null,
   })) };
 }
-/// Devolverle una conversación a la IA, o dejarla como estaba.
+/// Devolverle una conversación a la IA, o dejarla como estaba. Sin canal es WhatsApp, como lo pide la app 1.3.4 y anteriores.
 export function reactivacion(c: any): Mapa | null {
-  return ["cafe", "systems"].includes(c?.marca) && typeof c.contacto === "string" && c.contacto.length > 0 && c.contacto.length <= 200 && typeof c.activa === "boolean" ? { marca: c.marca, contacto: c.contacto, activa: c.activa } : null;
+  const canal = c?.canal ?? "whatsapp";
+  return ["cafe", "systems"].includes(c?.marca) && ["whatsapp", "facebook", "instagram"].includes(canal) && typeof c.contacto === "string" && c.contacto.length > 0 && c.contacto.length <= 200 && typeof c.activa === "boolean" ? { marca: c.marca, canal, contacto: c.contacto, activa: c.activa } : null;
 }
 export function cierre(c: any): Mapa | null {
   return typeof c?.mensaje_id === "string" && c.mensaje_id.length > 0 && c.mensaje_id.length <= 300 && ESTADOS.has(c.estado) ? { mensaje_id: c.mensaje_id, estado: c.estado } : null;

@@ -1,6 +1,6 @@
 import Foundation
 
-/// El agente de la nube lee los mensajes nuevos de WhatsApp. Propone respuestas y, en conversaciones nuevas, envía solo la información fija que esté en automático.
+/// El agente de la nube lee los mensajes nuevos de WhatsApp y Facebook. Propone respuestas y, en conversaciones nuevas, envía solo la información fija que esté en automático.
 public struct AgenteRespuestas: Equatable, Sendable {
     public enum Modo: String, CaseIterable, Sendable { case apagado, sugerir, automatico
         public var nombre: String { ["apagado": "Apagado", "sugerir": "Sugerir", "automatico": "Automático"][rawValue]! }
@@ -41,7 +41,7 @@ public struct Sugerencia: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Quién lleva una conversación de WhatsApp, según la nube. Aquí no viajan nombres, teléfonos ni mensajes.
+/// Quién lleva una conversación, según la nube. Aquí no viajan nombres, teléfonos ni mensajes.
 public struct Atencion: Equatable, Sendable {
     public struct Reserva: Equatable, Sendable {
         public var hecha: Bool            // si no, está cancelada
@@ -55,10 +55,11 @@ public struct Atencion: Equatable, Sendable {
     public var escalo: Date?              // la IA la pasó a una persona y nadie ha respondido
     public var razon: String
     public var envios: Set<UUID>          // lo que la IA envió sola
+    public var mensajes: Set<String>      // lo mismo en Facebook e Instagram, que se leen directo de Meta y no traen el envío
     public var reserva: Reserva?
     public var devuelta: Date?            // cuándo se la devolvieron a la IA; solo contesta lo que llegue después
-    public init(ia: Bool, motivo: Motivo? = nil, escalo: Date? = nil, razon: String = "", envios: Set<UUID> = [], reserva: Reserva? = nil, devuelta: Date? = nil) {
-        self.devuelta = devuelta; self.ia = ia; self.motivo = motivo; self.escalo = escalo; self.razon = razon; self.envios = envios; self.reserva = reserva
+    public init(ia: Bool, motivo: Motivo? = nil, escalo: Date? = nil, razon: String = "", envios: Set<UUID> = [], mensajes: Set<String> = [], reserva: Reserva? = nil, devuelta: Date? = nil) {
+        self.mensajes = mensajes; self.devuelta = devuelta; self.ia = ia; self.motivo = motivo; self.escalo = escalo; self.razon = razon; self.envios = envios; self.reserva = reserva
     }
 }
 
@@ -72,21 +73,23 @@ public enum Turno: Equatable, Sendable {
 }
 
 extension Nube {
-    /// Si la IA contesta sola en este momento, si la nube sabe devolverle conversaciones, y quién lleva cada una.
-    public func atenciones() async throws -> (activa: Bool, devolver: Bool, conversaciones: [String: Atencion]) {
+    /// Si la IA contesta sola en este momento, en qué canales la nube sabe devolverle conversaciones, y quién lleva cada una por canal y persona.
+    public func atenciones() async throws -> (activa: Bool, devolver: Set<Canal>, conversaciones: [String: Atencion]) {
         let r = try await llamar("whatsapp_conversaciones"); var a: [String: Atencion] = [:]
         for x in r["conversaciones"] as? [[String: Any]] ?? [] {
             guard let c = x["contacto"] as? String, let quien = x["lleva"] as? String else { continue }
             var v = Atencion(ia: quien == "ia", motivo: (x["motivo"] as? String).flatMap(Atencion.Motivo.init), escalo: Self.fecha(x["escalo"]), razon: x["razon"] as? String ?? "",
-                             envios: Set((x["envios"] as? [String] ?? []).compactMap(UUID.init)), devuelta: Self.fecha(x["reactivada"]))
+                             envios: Set((x["envios"] as? [String] ?? []).compactMap(UUID.init)), mensajes: Set(x["mensajes_ia"] as? [String] ?? []), devuelta: Self.fecha(x["reactivada"]))
             if let y = x["reserva"] as? [String: Any], let e = y["estado"] as? String, ["confirmada", "cancelada"].contains(e), let i = Self.fecha(y["inicio"]) { v.reserva = .init(hecha: e == "confirmada", sala: y["sala"] as? String, inicio: i, fin: Self.fecha(y["fin"])) }
-            a["whatsapp:\(c)"] = v
+            // Una nube sin actualizar no dice el canal: entonces todo lo que entrega es de WhatsApp.
+            a["\(x["canal"] as? String ?? "whatsapp"):\(c)"] = v
         }
-        return (r["activo"] as? Bool ?? false, r["reactivable"] as? Bool ?? false, a)
+        let sabe: Set<Canal> = r["reactivable"] as? Bool != true ? [] : (r["reactivable_redes"] as? Bool == true ? Set(Canal.allCases) : [.whatsapp])
+        return (r["activo"] as? Bool ?? false, sabe, a)
     }
     /// Le devuelve la conversación a la IA, o la deja como estaba. Entrega la hora desde la que la IA contesta.
-    public func devolverIA(_ m: Marca, contacto: String, _ si: Bool) async throws -> Date? {
-        let r = try await llamar("whatsapp_reactivar_ia", ["marca": m.rawValue, "contacto": contacto, "activa": si])
+    public func devolverIA(_ m: Marca, _ canal: Canal, contacto: String, _ si: Bool) async throws -> Date? {
+        let r = try await llamar("whatsapp_reactivar_ia", ["marca": m.rawValue, "canal": canal.rawValue, "contacto": contacto, "activa": si])
         if si, Self.fecha(r["desde"]) == nil { throw ErrorNave("La nube no confirmó el cambio.", reintentable: true) }
         return Self.fecha(r["desde"])
     }

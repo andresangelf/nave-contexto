@@ -153,7 +153,13 @@ public struct MensajeroMeta: Sendable {
             guard let id = m["id"] as? String, let f = Self.fecha(m["created_time"]) else { return nil }
             let de = m["from"] as? [String: Any]
             let mio = mios.contains(de?["id"] as? String ?? "") || (cuenta.instagramUsuario != nil && de?["username"] as? String == cuenta.instagramUsuario)
+            // Las salas que manda la IA llegan como tarjeta. Se muestran como en WhatsApp: la foto con su descripción.
+            var pie = ""
             var a: [Adjunto] = ((m["attachments"] as? [String: Any])?["data"] as? [[String: Any]] ?? []).map { x in
+                if let g = x["generic_template"] as? [String: Any] ?? (x["generic_template"] as? [[String: Any]])?.first {
+                    pie = [g["title"], g["subtitle"]].compactMap { $0 as? String }.filter { !$0.isEmpty }.joined(separator: " · ")
+                    return .init(clase: .imagen, url: (g["media_url"] ?? g["medial_url"] ?? g["image_url"]) as? String)      // la referencia de Meta escribe «medial_url»
+                }
                 if let i = x["image_data"] as? [String: Any] { return .init(clase: .imagen, url: i["url"] as? String ?? i["preview_url"] as? String) }
                 if let v = x["video_data"] as? [String: Any] { return .init(clase: .video, url: v["url"] as? String) }
                 let mime = x["mime_type"] as? String ?? ""
@@ -162,7 +168,7 @@ public struct MensajeroMeta: Sendable {
             if let s = m["story"] as? [String: Any] { a.append(.init(clase: .historia, url: ((s["mention"] ?? s["reply_to"]) as? [String: Any])?["link"] as? String)) }
             a += ((m["shares"] as? [String: Any])?["data"] as? [[String: Any]] ?? []).map { .init(clase: .compartido, url: $0["link"] as? String, nombre: $0["name"] as? String) }
             if m["is_unsupported"] as? Bool == true { a.append(.init(clase: .otro)) }
-            return Mensaje(id: id, autor: mio ? .otro : .cliente, texto: m["message"] as? String ?? "", fecha: f, adjuntos: a)
+            return Mensaje(id: id, autor: mio ? .otro : .cliente, texto: (m["message"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? pie, fecha: f, adjuntos: a)
         }.sorted { $0.fecha < $1.fecha }
     }
 

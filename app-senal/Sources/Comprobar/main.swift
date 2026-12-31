@@ -391,6 +391,37 @@ do {
     await lleva(["lleva": "persona", "motivo": "anterior"], activo: false); ver("Devolver: con la IA apagada no se ofrece", !b.puedeDevolver(chat()))
     await llega(["lleva": ["contacto": "SV.1", "lleva": "persona", "motivo": "anterior"], "reactivable": false]); await b.latido(forzar: true); await limpiar(); await b.devolverIA(chat()); r = await registro(); ver("Devolver: con una nube sin actualizar no se ofrece ni se pide", b.iaActiva == true && !b.puedeDevolver(chat()) && cuenta(r, dv) == 0)
     await lleva(["lleva": "ia"])
+    // Lo mismo en Facebook, donde la conversación se llama por su hilo y la nube la conoce por la persona.
+    func fb() -> Conversacion { b.conversacion("facebook:t_fb1")! }
+    func llevaFB(_ x: [String: Any], redes: Bool = true, activo: Bool = true) async { await llega(["lleva": ["canal": "facebook", "contacto": "P1"].merging(x) { $1 }, "redes": redes, "activo": activo]); await b.latido(forzar: true) }
+    func escribeFB(_ t: String, de: String = "P1") async { try? await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": t, "de": de]); await b.latido(forzar: true) }
+    await escribeFB("Hola, quiero reservar"); ver("Facebook: sin datos de la nube no afirma quién la lleva", b.atencion(fb()) == nil && b.turno(fb()) == .pendiente && !b.puedeDevolver(fb()), b.turno(fb()))
+    await llevaFB(["lleva": "ia"]); ver("Facebook: dice que la IA está respondiendo", b.turno(fb()) == .respondiendo && b.atencion(chat())?.ia == true, b.turno(fb()))
+
+    await escribeFB("Soy el asistente de NAVE Café.", de: "PAG1"); let ajeno = fb().ultimo!
+    ver("Facebook: si contesta otro fuera de la app, avisa", b.respondieronHacePoco(fb())?.id == ajeno.id && !b.esDeIA(ajeno, fb()), ajeno)
+    await llevaFB(["lleva": "ia", "suyos": [ajeno.id]]); ver("Facebook: lo que escribió la IA se marca como suyo y no avisa", b.esDeIA(ajeno, fb()) && b.respondieronHacePoco(fb()) == nil && b.turno(fb()) == .ia && fb().mensajes.filter { b.esDeIA($0, fb()) }.count == 1, ajeno.id)
+    await llevaFB(["lleva": "persona", "motivo": "escalo", "escalo": "2026-12-30T23:36:00+00:00", "razon": "Quiere reservar.", "suyos": [ajeno.id]])
+    if case let .escalada(_, z) = b.turno(fb()) { ver("Facebook: avisa que necesita una persona", z == "Quiere reservar." && b.puedeDevolver(fb())) } else { ver("Facebook: avisa que necesita una persona", false, b.turno(fb())) }
+    await limpiar(); central.toast = nil; await b.devolverIA(fb()); r = await registro()
+    ver("Facebook: devolver la pasa a la IA, con su canal y su persona", opcion(r, dv, "canal") == "facebook" && opcion(r, dv, "contacto") == "P1" && opcion(r, dv, "activa") == "true" && cuenta(r, dv) == 1 && b.turno(fb()) == .ia && b.esDeIA(ajeno, fb()) && central.toast?.esError == false, r.last as Any)
+    ver("Facebook: devolverla no toca la de WhatsApp", b.atencion(chat())?.ia == true && b.atencion(chat())?.devuelta == nil)
+    await b.latido(forzar: true); ver("Facebook: queda igual al volver a leer la nube", b.turno(fb()) == .ia && b.atencion(fb())?.devuelta != nil)
+    await escribeFB("¿Cuánto cuesta?"); ver("Facebook: lo que llega después lo contesta la IA", b.turno(fb()) == .respondiendo, b.turno(fb()))
+    central.toast?.deshacer?(); try? await Task.sleep(for: .milliseconds(200)); r = await registro(); ver("Facebook: deshacer la deja como estaba", opcion(r, dv, "activa") == "false" && opcion(r, dv, "canal") == "facebook" && b.atencion(fb())?.motivo == .escalo)
+    await llevaFB(["lleva": "persona", "motivo": "escalo"], redes: false); ver("Facebook: con la nube anterior no ofrece el botón, y en WhatsApp sigue", b.atencion(fb()) == nil && !b.puedeDevolver(fb()) && b.sabeDevolver == [.whatsapp])
+    await lleva(["lleva": "persona", "motivo": "respondio_persona"]); await limpiar(); await b.devolverIA(chat()); r = await registro(); ver("Devolver: en WhatsApp la nube recibe su canal", opcion(r, dv, "canal") == "whatsapp" && opcion(r, dv, "contacto") == "SV.1" && b.atencion(chat())?.ia == true)
+    await lleva(["lleva": "ia"])
+    try? await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "", "de": "PAG1", "extra": ["attachments": ["data": [["id": "a1", "generic_template": ["title": "Sala 2", "subtitle": "hasta 6 personas · $15 la hora", "media_url": "https://ejemplo.test/sala2.jpg"]]]]]]); await b.latido(forzar: true)
+    ver("Facebook: la tarjeta de una sala se ve como foto con su descripción", fb().ultimo?.texto == "Sala 2 · hasta 6 personas · $15 la hora" && fb().ultimo?.adjuntos == [.init(clase: .imagen, url: "https://ejemplo.test/sala2.jpg")], fb().ultimo as Any)
+    // Sincronizar a mano.
+    await limpiar(); central.toast = nil; await b.sincronizar(); r = await registro()
+    ver("Sincronizar: lee los tres canales y quién lleva cada chat", cuenta(r, "nube/whatsapp_leer") == 1 && cuenta(r, "nube/whatsapp_conversaciones") == 1 && r.filter { ($0["ruta"] as? String)?.hasSuffix("conversations") == true }.count == 2 && central.toast?.texto == "Todo está al día. No hay mensajes nuevos.", (central.toast?.texto as Any, r.map { $0["ruta"] ?? "" }))
+    try? await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_fb1", "texto": "¿Sigue libre?"]); await llega(["wa": "SV.1", "id": "wamid.99", "texto": "¿Y mañana?"]); await b.sincronizar()
+    ver("Sincronizar: trae lo nuevo y lo cuenta", central.toast?.texto == "Llegaron 2 mensajes nuevos." && fb().ultimo?.texto == "¿Sigue libre?" && chat().ultimo?.texto == "¿Y mañana?", central.toast?.texto as Any)
+    await fallar(["ruta": "whatsapp_leer", "status": 503, "mensaje": "corte"]); await b.sincronizar(); ver("Sincronizar: si un canal falla, lo dice", central.toast?.esError == true && central.toast?.texto == "No se pudo leer WhatsApp." && !b.sincronizando, central.toast?.texto as Any)
+    await limpiar(); await fallar(["ruta": "whatsapp_leer", "espera": 300]); let encurso = Task { await b.latido(forzar: true) }; try? await Task.sleep(for: .milliseconds(80)); let s4 = Task { await b.sincronizar() }, s5 = Task { await b.sincronizar() }; await encurso.value; await s4.value; await s5.value; r = await registro()
+    ver("Sincronizar: espera la lectura en curso y dos clics cuentan como uno", cuenta(r, "nube/whatsapp_leer") == 2 && b.problemas.isEmpty, cuenta(r, "nube/whatsapp_leer"))
     b.borradores = [:]
     await limpiar(); await b.borrar(c.id); r = await registro()
     ver("WhatsApp: borrar también borra de la nube", opcion(r, "nube/whatsapp_borrar", "contacto") == "SV.1" && b.conversacion(c.id) == nil)

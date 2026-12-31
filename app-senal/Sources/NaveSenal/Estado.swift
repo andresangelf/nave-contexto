@@ -110,7 +110,7 @@ enum SeccionAjustes: String, CaseIterable { case cuentas, mensajes, agente, nube
     }
     func archivar(_ c: Conversacion) { central.buzon.archivar(c.id, !c.archivada); if !c.archivada, conversacion == c.id { conversacion = nil } }
     func confirmarBorrar(_ c: Conversacion) {
-        confirmar = .init(titulo: "¿Borrar la conversación con \(c.nombre)?", detalle: c.canal == .whatsapp ? "Se borra de esta Mac y de la nube, y no se puede deshacer. En el celular sigue igual." : "Se borra de esta Mac y no se puede deshacer. En \(c.canal.nombre) sigue igual.", boton: "Borrar") { [weak self] in
+        confirmar = .init(titulo: "¿Borrar la conversación con \(c.nombre)?", detalle: c.canal == .whatsapp ? "Se borra de esta Mac y de la nube, y no se puede deshacer. En el celular sigue igual." : "Se borra de esta Mac y no se puede deshacer. En \(c.canal.nombre) sigue igual, y lo que la nube haya guardado para la IA se borra solo a los 180 días.", boton: "Borrar") { [weak self] in
             Task { if await self?.central.buzon.borrar(c.id) == true, self?.conversacion == c.id { self?.conversacion = nil } }
         }
     }

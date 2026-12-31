@@ -42,9 +42,16 @@ private struct ListaMensajes: View {
         let b = mesa.central.buzon, todas = b.de(mesa.marca), cs = todas.filter(cabe)
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Mensajes").font(Letra.std(38, 700)).foregroundStyle(Tono.tinta).accessibilityAddTraits(.isHeader)
-                    TimelineView(.periodic(from: .now, by: 30)) { _ in Text(situacion).font(Letra.std(15)).foregroundStyle(Tono.suave) }
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Mensajes").font(Letra.std(38, 700)).foregroundStyle(Tono.tinta).accessibilityAddTraits(.isHeader)
+                        TimelineView(.periodic(from: .now, by: 30)) { _ in Text(situacion).font(Letra.std(15)).foregroundStyle(Tono.suave) }
+                    }
+                    Spacer(minLength: 0)
+                    if !canales.isEmpty {
+                        Button(b.sincronizando ? "Sincronizando" : "Sincronizar") { Task { await b.sincronizar() } }.buttonStyle(.secundario).disabled(b.sincronizando).fixedSize().padding(.top, 5)
+                            .keyboardShortcut("r", modifiers: .command).help("Trae lo nuevo de WhatsApp, Facebook e Instagram en este momento. ⌘R")
+                    }
                 }
                 Segmentos(opciones: [(nil, "Todos")] + Canal.allCases.map { (Optional($0), $0.nombre) }, valor: $mesa.canal)
                 HStack(spacing: 12) {
@@ -199,7 +206,7 @@ private struct QuienLleva: View {
                     Button(ocupado ? "Devolviendo" : "Devolver a la IA") { Task { await mesa.central.buzon.devolverIA(c) } }.buttonStyle(.secundario).disabled(ocupado).fixedSize()
                         .help("La IA contesta sola desde el próximo mensaje de esta persona.")
                 }
-            }.frame(maxWidth: .infinity, minHeight: mesa.central.buzon.sabeDevolver ? 38 : nil, alignment: .leading).padding(.horizontal, 32).padding(.vertical, 12).background(Tono.toque)
+            }.frame(maxWidth: .infinity, minHeight: mesa.central.buzon.sabeDevolver.contains(c.canal) ? 38 : nil, alignment: .leading).padding(.horizontal, 32).padding(.vertical, 12).background(Tono.toque)
             Raya()
         }
     }

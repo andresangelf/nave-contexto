@@ -160,11 +160,11 @@ let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(d
         let c = m.central, b = c.buzon, wa = "whatsapp:SV.1"
         func llega(_ o: [String: Any]) async { var r = URLRequest(url: URL(string: base + "/_llega")!); r.httpMethod = "POST"; r.httpBody = try? JSONSerialization.data(withJSONObject: o); _ = try? await URLSession.shared.data(for: r); await b.latido(forzar: true); await pausa(500) }
         c.preferir { $0.nubeURL = base; $0.nubeActiva = true }; await b.latido(forzar: true)
-        await clic("Ajustes"); await clic("Respuestas con IA"); await pausa(500); ver("La IA aparece apagada", b.agente?.encendido == false && buscar("Usar la IA en WhatsApp") != nil); foto("33-agente-apagado")
+        await clic("Ajustes"); await clic("Respuestas con IA"); await pausa(500); ver("La IA aparece apagada", b.agente?.encendido == false && buscar("Usar la IA en los mensajes") != nil); foto("33-agente-apagado")
         await clic("Automático"); await pausa(400); ver("Automático pide confirmar", m.confirmar != nil && b.agente?.modos.isEmpty == true); foto("33-automatico"); await clic("Activar"); await pausa(500); ver("Activa una respuesta en automático", b.agente?.modos == ["/salas": .automatico])
         await clic("Sugerir las que están apagadas"); await pausa(600); ver("Sugiere el resto sin tocar lo automático", b.agente?.modos.count == 17 && b.agente?.modos.values.filter { $0 == .sugerir }.count == 16 && b.agente?.modo("/salas") == .automatico && b.agente?.encendido == false)
         await clic("Sugerir"); await pausa(500); ver("Volver a Sugerir no pide nada", m.confirmar == nil && b.agente?.modo("/salas") == .sugerir)
-        await clic("Usar la IA en WhatsApp"); ver("Encender pide confirmar", m.confirmar != nil && b.agente?.encendido == false); foto("34-encender"); await clic("Encender"); await pausa(600); ver("Enciende las sugerencias", b.agente?.encendido == true); foto("35-agente-encendido")
+        await clic("Usar la IA en los mensajes"); ver("Encender pide confirmar", m.confirmar != nil && b.agente?.encendido == false); foto("34-encender"); await clic("Encender"); await pausa(600); ver("Enciende las sugerencias", b.agente?.encendido == true); foto("35-agente-encendido")
         await clic("Mensajes"); await clic("Carla"); b.borradores[wa] = ""
         await llega(["wa": "SV.1", "id": "wamid.50", "texto": "¿Cuánto cuestan las salas?", "propuesta": "¡Hola, [nombre]! La *Sala 2* es para [numero] personas.", "plantilla": "/precios"])
         ver("La sugerencia aparece en la conversación", buscar("Usar") != nil && b.conversacion(wa).flatMap(b.sugerencia)?.comando == "/precios"); foto("36-sugerida"); let n = b.conversacion(wa)!.mensajes.count
@@ -181,7 +181,14 @@ let du = NSSelectorFromString("undo:"), deshacer = { _ = ventana?.tryToPerform(d
         await llega(["lleva": ["contacto": "SV.1", "lleva": "persona", "motivo": "respondio_persona"]]); let habia = buscar("Devolver a la IA") != nil; foto("41-la-lleva-persona")
         await clic("Devolver a la IA"); await pausa(500); ver("Devolver a la IA cambia quién la lleva y deja deshacer", habia && b.conversacion(wa).flatMap(b.atencion)?.ia == true && buscar("Devolver a la IA") == nil && buscar("Deshacer") != nil); foto("42-devuelta")
         await clic("Deshacer"); await pausa(500); ver("Deshacer la regresa a la persona", b.conversacion(wa).flatMap(b.atencion)?.motivo == .respondio && buscar("Devolver a la IA") != nil)
-        await clic("Ajustes"); await clic("Respuestas con IA"); await clic("Usar la IA en WhatsApp"); await pausa(600); ver("Apagar no pide nada y vale al momento", m.confirmar == nil && b.agente?.encendido == false)
+        // Lo mismo en Facebook, y la lectura a mano.
+        let fb = "facebook:t_fb1", hora = ISO8601DateFormatter().string(from: Date()); try? await Task.sleep(for: .seconds(1.1))
+        await llega(["hilo": "t_fb1", "texto": "En un momento te atiende alguien.", "de": "PAG1"]); let suyo = b.conversacion(fb)?.ultimo?.id ?? ""
+        await llega(["lleva": ["canal": "facebook", "contacto": "P1", "lleva": "persona", "motivo": "escalo", "escalo": hora, "razon": "Quiere reservar.", "suyos": [suyo]]]); await clic("Lucía Prado"); await pausa(400)
+        ver("Facebook: se ve que necesita una persona y lo que escribió la IA", m.conversacion == fb && elementos(ventana).filter { nombre($0).lowercased().contains("necesita una persona") }.count >= 2 && elementos(ventana).contains { nombre($0).contains("La envió la IA") } && !elementos(ventana).contains { nombre($0).contains("fuera de esta app") }); foto("43-facebook-persona")
+        await clic("Devolver a la IA"); await pausa(500); ver("Facebook: Devolver a la IA funciona igual", b.conversacion(fb).flatMap(b.atencion)?.ia == true && buscar("Devolver a la IA") == nil && buscar("Deshacer") != nil); foto("44-facebook-devuelta")
+        await clic("Sincronizar"); await pausa(900); ver("Sincronizar lee todo y lo dice", !b.sincronizando && c.toast?.texto == "Todo está al día. No hay mensajes nuevos."); foto("45-sincronizar")
+        await clic("Ajustes"); await clic("Respuestas con IA"); await clic("Usar la IA en los mensajes"); await pausa(600); ver("Apagar no pide nada y vale al momento", m.confirmar == nil && b.agente?.encendido == false)
         c.preferir { $0.nubeActiva = false }
     }
     static func vincular(_ m: Mesa) async {
