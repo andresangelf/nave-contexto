@@ -21,11 +21,11 @@ Por dentro se camina con las flechas o con un clic en el piso, y se mira arrastr
 | Artemis | 2 a 8 | 2 a 12 | 2 a 6 | | |
 | Founders | 2 a 5 | 2 a 10 | 2 a 10 | | |
 | Eagle | 2 a 12 | 2 a 15 | 2 a 10 | | 4 a 8 |
-| Garage | 2 a 14 | 2 a 24 | 2 a 12 | 2 a 20 | |
+| Garage | 2 a 15 | 2 a 25 | 2 a 13 | 2 a 21 | |
 
 Son cálculos sobre los planos, **no un aforo oficial**. Con la cantidad máxima la gente queda justa. Tampoco consideran cuántas mesas y sillas hay hoy en cada sala. Herradura son las mesas en U, abiertas hacia la TV. 
 
-**Garage:** sus muebles y objetos (sofá, mesa baja, colchoneta, silla café, televisor antiguo, refrigerador, mesitas, pizarra y planta) nunca se mueven ni se quitan. Cada formato solo suma sillas y mesas alrededor, con muebles del Hangar. En todos los formatos cuentan los 4 lugares que ya existen: 3 en el sofá y 1 en la silla café. Los renders `Garage_auditorio` y `Garage_coctel` son de antes de esta regla: no muestran esos muebles y ya no salen en el visor.
+**Garage:** sus muebles y objetos (sofá, mesa baja, colchoneta, silla café, televisor antiguo, refrigerador, mesitas, pizarra y planta) nunca se mueven ni se quitan. Cada formato solo suma sillas y mesas alrededor, con muebles del Hangar. En todos los formatos cuentan los 5 lugares que ya existen: 4 en el sofá y 1 en la silla café. Los renders `Garage_auditorio` y `Garage_coctel` son de antes de esta regla: no muestran esos muebles y ya no salen en el visor.
 
 Los renders son imágenes fijas: muestran una sola cantidad y no cambian con la barra.
 
