@@ -4,7 +4,7 @@ Versión 1.3.3, puesta en la Mac de Ángel el 30 de diciembre y abierta desde la
 
 ## Resumen
 
-La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió el 28 de diciembre a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram sigue sin entregar mensajes: Meta rechazó la verificación del negocio, y lo más probable es que ese sea el primer paso que falta. También falta elegir la cuenta publicitaria.
+La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió el 28 de diciembre a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen, y desde el 30 de diciembre la página de Café también avisa a la nube, con la IA todavía apagada ahí. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram sigue sin entregar mensajes: Meta rechazó la verificación del negocio, y lo más probable es que ese sea el primer paso que falta. También falta elegir la cuenta publicitaria.
 
 ## Cortes de WhatsApp de Café, 29 de diciembre
 
@@ -22,6 +22,18 @@ Meta no dice la causa. Según su documentación, el número sale de la nube al c
 - Para comprobarlo: conectado, el número responde `platform_type: CLOUD_API` e `is_on_biz_app: true`. Desconectado responde `ON_PREMISE`.
 - Lo que llegó durante los cortes quedó solo en el celular.
 - La tabla `senal.avisos` anota cada aviso de Meta que no se guarda como mensaje: tipo, motivo, hora y cuántas veces. Nunca contenido, nombres, teléfonos ni identificadores. Se borra a los 30 días.
+
+## Mensajes de Facebook por la nube, 30 de diciembre
+
+Ángel pidió que la IA también atienda los mensajes de Facebook. La política de privacidad versión 6, publicada ese día a las 5:04 p. m., ya lo permite.
+
+- **Conectado a las 5:12 p. m.** La página Nave Café avisa a la app «Nave Señal» cuando entra un mensaje, y el aviso llega a `senal-mensajes`. La página de Systems no se conectó.
+- **La IA sigue apagada en Facebook** (`redes_activas` en falso). Mientras esté así, esos mensajes no se guardan en la nube. En la app se siguen leyendo desde la Mac, como antes.
+- **WhatsApp quedó igual.** Mismo destino, los mismos 11 campos y el número conectado. Falta ver entrar un mensaje real después del cambio.
+- **Permiso para clientes.** `pages_messaging` está en nivel de prueba («Listo para la prueba»). El panel de Meta dice que hace falta la revisión de la app para hablar con quien no tiene un rol en ella. Otra página de su documentación dice que no hace falta si la app solo atiende la página propia. No se ha probado con una persona ajena a la app. La verificación del negocio aparece como pendiente.
+- **Houston sigue conectado a la página.** El panel de «Nave Café Barista» muestra la página suscrita a `messages`, `messaging_postbacks`, `message_reads`, `message_deliveries` y `messaging_referrals`. Esa app está sin publicar, así que solo atendería a quien tenga un rol en ella. Si alguien del equipo prueba por Facebook con la IA encendida, pueden contestar los dos. Las últimas respuestas que parecen automáticas son del 22 de diciembre.
+- **Lo que contesta una persona desde Meta Business Suite** también se avisa: el campo `message_echoes` quedó activo a las 5:15 p. m., junto a `messages`. Sirve para que la IA no conteste encima del equipo. Falta verlo con una respuesta real.
+- La consulta `/{página}/subscribed_apps` con la clave de «Nave Señal» solo mostró «Nave Señal», aunque Houston también está suscrito. Para ver a Houston hay que mirar el panel de su app.
 
 ## Funciona con las cuentas reales (comprobado el 28 de diciembre)
 
