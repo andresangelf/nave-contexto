@@ -154,9 +154,9 @@ Cuánto cabe depende de cómo se arma la sala. Tabla en `funcion/cupos.ts` (cada
 | Artemis | 8 | 12 | 6 | – | – | – |
 | Founders Room | 5 | 10 | 10 | – | – | – |
 | Eagle | 12 | 15 | 10 | 8 | – | – |
-| Garage | 24 | 32 | 18 | – | 20 | 16* |
+| Garage | 24 | 32 | 18 | – | 20 | 6 |
 
-\* «Sala» (como está hoy en las fotos del Garage): ponen 16, el cupo de antes; por confirmar con Ángel. El cóctel ya no es solo del Hangar.
+«Sala» (como está hoy en las fotos del Garage): máximo 6 personas (Ángel, 31 dic). El cóctel ya no es solo del Hangar.
 
 Cuando el interruptor `senal.agente_reglas.cupos_por_distribucion` está encendido:
 - Se ofrecen las salas cuyo máximo (en su mejor distribución) alcanza para las personas, y la lista dice «según la distribución».

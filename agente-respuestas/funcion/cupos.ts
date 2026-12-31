@@ -7,8 +7,8 @@ export const CUPOS: Record<string, Record<string, number>> = {
   Artemis: { escuela: 8, auditorio: 12, reunion: 6 },
   "Founders Room": { escuela: 5, auditorio: 10, reunion: 10 },
   Eagle: { escuela: 12, auditorio: 15, reunion: 10, herradura: 8 },
-  // «Sala» es como está hoy en las fotos; su cupo (16) es el de antes, por confirmar con Ángel.
-  Garage: { escuela: 24, auditorio: 32, reunion: 18, coctel: 20, sala: 16 },
+  // «Sala» es como está hoy en las fotos; máximo 6 personas (Ángel, 31 dic).
+  Garage: { escuela: 24, auditorio: 32, reunion: 18, coctel: 20, sala: 6 },
 };
 export const NOMBRE_DIST: Record<string, string> = { auditorio: "auditorio", escuela: "escuela", reunion: "reunión", coctel: "cóctel", herradura: "herradura", sala: "sala" };
 const PARA: Record<string, string> = { auditorio: "charlas y presentaciones", escuela: "clases y talleres", reunion: "juntas y conversaciones en mesa", coctel: "convivios y eventos sociales", herradura: "talleres y presentaciones cara a cara", sala: "sala de estar, como en las fotos" };
