@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ciclo, agradecimiento, dijoSi, SALAS_SITIO, SIN_CONTENIDO } from "./ciclo.ts";
+import { avisoCierre, FOTOS_TEXTO, SEGUIMIENTO_EVENTO, ciclo, agradecimiento, dijoSi, SALAS_SITIO, SIN_CONTENIDO } from "./ciclo.ts";
 import { conectarSitio } from "./sitio.ts";
 import { pasoReserva, PREGUNTA_CONFIRMAR } from "./recorrido.ts";
 import { pedirFaltantes } from "./pedir.ts";
@@ -227,7 +227,7 @@ test("cotizar: tarifas y descuentos de la guía, solo en 8, 16 y 30 horas", () =
   assert.equal(cotizar("Eagle", "16", "10")?.total, "340");
   assert.equal(cotizar("Atlantis", "30", "2")?.total, "360");
   assert.equal(cotizar("Voyager", "6", "5")?.total, "120"); // 6 horas: sin descuento
-  assert.equal(cotizar("Voyager", "3", "11"), null);
+  assert.equal(cotizar("Voyager", "3", "13"), null); assert.equal(cotizar("Voyager", "3", "12")?.total, "60"); assert.equal(cotizar("Garage", "2", "16")?.total, "60"); assert.equal(cotizar("Garage", "2", "17"), null); assert.equal(cotizar("Eagle", "2", "11"), null);
   assert.equal(cotizar("Voyager", "0", "5"), null);
 });
 
@@ -585,12 +585,14 @@ test("sitio: la revisión dice si la clave sirve y nunca aparta ni reserva", asy
 });
 
 test("evento, Hangar o más de 10: una vez dice que se cotiza según el evento (sin precio), pide los datos y avisa al equipo; después atiende una persona", async () => {
-  for (const o of [{ intencion: "evento", plantilla: "/evento" }, { intencion: "reserva", plantilla: "/salas", campos: { ...base, personas: "40" } }, { intencion: "cotizacion", plantilla: "/cotizacion", campos: { personas: "15" } }]) {
+  for (const o of [{ intencion: "evento", plantilla: "/evento" }, { intencion: "reserva", plantilla: "/salas", campos: { ...base, personas: "40" } }, { intencion: "cotizacion", plantilla: "/cotizacion", campos: { personas: "20" } }]) {
     const m = montar({ pend: conv("Quiero cotizar un evento para 40"), salida: sal(o), reglas: reg(), rv: rvOk() }); await m.run();
     assert.deepEqual(m.enviados, [PL["/evento"]]); assert.match(m.enviados[0], /Se cotiza según el evento/); assert.ok(!/\$60|desde \$/.test(m.enviados[0]));
     assert.equal(resultado(m).accion, "avisar"); assert.equal(reservaron(m).length, 0); assert.ok(!m.llamadas.some((l) => l.accion === "excluir"));
     const n = montar({ pend: { ...pendiente(), hubo_nave: true, mensajes: [{ autor: "cliente", texto: "evento" }, { autor: "nave", texto: PL["/presentacion"] + "\n\n" + PL["/evento"] }, { autor: "cliente", texto: "Es una charla para 40 el 20 de enero" }] }, salida: sal(o), reglas: reg(), rv: rvOk() }); await n.run();
-    assert.equal(n.enviados.length, 0); assert.match(resultado(n).razon, /ya se le pidieron los datos/);
+    assert.equal(n.enviados.length, 1); assert.match(n.enviados[0], /Ya se los pasé a una persona/); assert.match(resultado(n).razon, /Siguió dando datos/); assert.equal(resultado(n).accion, "avisar");
+    // Una tercera vez ya no se repite el aviso: lo atiende una persona.
+    const n2 = montar({ pend: { ...pendiente(), hubo_nave: true, mensajes: [{ autor: "cliente", texto: "evento" }, { autor: "nave", texto: PL["/presentacion"] + "\n\n" + PL["/evento"] }, { autor: "cliente", texto: "Es para 40" }, { autor: "nave", texto: SEGUIMIENTO_EVENTO }, { autor: "cliente", texto: "El 20 de enero" }] }, salida: sal(o), reglas: reg(), rv: rvOk() }); await n2.run(); assert.equal(n2.enviados.length, 0);
   }
   const q = montar({ pend: conv("x"), salida: sal({ intencion: "evento", plantilla: "/evento" }), reglas: { por_plantilla: { ...TODO_AUTO, "/evento": "sugerir" } } }); await q.run(); assert.equal(q.enviados.length, 0); assert.equal(resultado(q).accion, "sugerir");
 });
@@ -644,4 +646,20 @@ test("redes: con redes_reservas el recorrido es el mismo; teléfono escrito (no 
   assert.equal(c.tarjetas.length, 3); assert.match(c.tarjetas[0].url, /salas-3d\/renders\/.+\.jpg$/); assert.match(c.tarjetas[0].sub, /hasta \d+ personas/); assert.ok(c.llam.every((l) => l.d.canal === undefined || l.d.canal === "facebook"));
   // Con el interruptor apagado sigue pasando a una persona.
   const d = await correr(MSG, { flag: false }); assert.match(d.enviados[0], /aviso a una persona/); assert.equal(d.s.pedidos.length, 0);
+});
+
+test("cierres: el horario avisa si hoy o mañana NAVE Café está cerrado y cuándo reabre", async () => {
+  assert.equal(avisoCierre(new Date("2026-12-31T16:00:00Z")), "Hoy estamos cerrados (cerramos el 24, 25 y 31 de diciembre y el 1 de enero); reabrimos el sábado 2 de enero a las 7:00 a. m.");
+  assert.match(avisoCierre(new Date("2026-12-30T16:00:00Z")), /^Ojo: mañana cerramos; reabrimos el sábado 2 de enero/);
+  assert.equal(avisoCierre(new Date("2026-12-29T16:00:00Z")), "");
+  assert.match(avisoCierre(new Date("2027-01-01T16:00:00Z")), /^Hoy estamos cerrados.*sábado 2 de enero/);
+  const m = montar({ pend: conv("¿Dónde están ubicados?"), salida: sal({ intencion: "ubicacion", plantilla: "/ubicacion" }) }); (m as any).ahora = undefined;
+  const k = await (async () => { const llam: any[] = [], env: string[] = []; await ciclo({ ahora: () => new Date("2026-12-31T16:00:00Z"), agente: async (a: string) => (a === "reglas" ? { ...reglasBase } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [conv("¿Dónde están ubicados?")] } : {}), mensajes: async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1", telefono: "0" } : {}), modelo: async () => sal({ intencion: "ubicacion", plantilla: "/ubicacion" }), enviar: async (_n: any, _c: string, _t: any, t: string) => { env.push(t); return { id: "w" }; }, uuid: () => "u", vigente: async () => true } as any); return env; })();
+  assert.match(k[0], /Abrimos de lunes a sábado[^\n]*\n\nHoy estamos cerrados/);
+});
+
+test("fotos: pedir fotos de las salas manda los renders de todas, sin pasar a una persona", async () => {
+  const fotos: { texto: string; foto?: string }[] = [], env: string[] = [];
+  await ciclo({ agente: async (a: string) => (a === "reglas" ? { ...reglasBase } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [conv("Buenos días. Envíe fotos por favor")] } : {}), mensajes: async (a: string) => (a === "numero" ? { numero_id: "n", cuenta_id: "c", token: "t" } : a === "preparar_envio" ? { nuevo: true, contacto: "c1", telefono: "0" } : {}), modelo: async () => sal({ intencion: "fotos", plantilla: "/salas", necesita_humano: true, motivo: "Solicita fotos", confianza: 0.6 }), avance: async () => ({ ok: true }), enviar: async (_n: any, _c: string, _t: any, t: string, f?: string) => { if (f) fotos.push({ texto: t, foto: f }); else env.push(t); return { id: "w" }; }, uuid: () => Math.random().toString(), vigente: async () => true } as any);
+  assert.equal(env[0].includes("Te comparto fotos de nuestras salas"), true, env[0]); assert.equal(fotos.length, 6); assert.ok(fotos.every((x) => /renders|voyager-3d/.test(x.foto!)));
 });

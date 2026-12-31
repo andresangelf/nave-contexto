@@ -70,7 +70,7 @@ async function otraHora(reservas: Reservas, b: { fecha: string; hora: number; ho
 export async function pasoReserva(a: { c: Record<string, string>; config?: Record<string, string[]> | null; plantillas: Record<string, string>; reservas: Reservas; contacto: string; telefono: string | null; numeroId: string; canal?: string; extra?: Datos; duiIntentos?: number; sitio?: boolean; confirmado?: (resumen: string) => boolean }): Promise<Paso | null> {
   const { c } = a, b = datosBase(c);
   if (!b) { const t = pedirFaltantes(c, true); return t ? { tipo: "texto", texto: t } : null; }
-  if (b.personas > 10) return { tipo: "avisar", razon: "Son más de 10 personas: respóndele tú." };
+  if (b.personas > 16) return { tipo: "avisar", razon: "Son más de 16 personas: respóndele tú." };
   if (a.sitio && b.horas < 1) return { tipo: "texto", texto: "Las salas se reservan desde una hora. ¿Te la busco por una hora o necesitas más tiempo?" };
   const L = await a.reservas("libres", { fecha: b.fecha, hora_inicio: b.hora, horas: b.horas });
   const otra = a.sitio && !L?.ok ? pedirOtraFecha(L, b) : "";

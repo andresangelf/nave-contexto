@@ -46,9 +46,9 @@ Información fija, sin compromisos:
 | Artemis | hasta 6 | $15 |
 | Atlantis | hasta 6 | $15 |
 | Founders Room | hasta 6 | $15 |
-| Voyager | hasta 10 | $20 |
+| Voyager | hasta 12 | $20 |
 | Eagle | hasta 10 | $25 |
-| Garage | hasta 10 | $30 |
+| Garage | hasta 16 | $30 |
 
 - **Hangar:** hasta 70 personas. Sin precio publicado: se cotiza por evento. El agente nunca da un precio del Hangar, pide los datos y le pasa el caso al equipo: **la cotización siempre la hace una persona** y no se reserva por chat.
 - Una cotización puntual con otro aforo no cambia estas capacidades: no la repitas a otros clientes.
@@ -91,7 +91,7 @@ El agente no responde y avisa a marketing cuando:
 
 - Piden usar una sala como **clínica, consultorio u oficina fija**.
 
-- Piden **cotización** de un evento, del Hangar, de una jornada, de una iglesia o de un grupo mayor a 10 personas.
+- Piden **cotización** de un evento, del Hangar, de una jornada, de una iglesia o de un grupo mayor a 16 personas.
 - Piden **factura**. (Hay una plantilla, pero la emite una persona.) Si preguntan por el IVA, el agente responde que **todos los precios ya incluyen IVA** (cambio del 30 dic).
 - Hay **queja**, enojo, un problema con un pago o dinero ya pagado.
 - Quieren **cambiar o cancelar** una reserva ya hecha.

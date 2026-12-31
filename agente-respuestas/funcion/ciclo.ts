@@ -6,6 +6,7 @@ import { cotizar, SALAS } from "./cotizar.ts";
 import { pedirFaltantes } from "./pedir.ts";
 import { pasoReserva, PREGUNTA_CONFIRMAR, type Paso } from "./recorrido.ts";
 import { extraer } from "./datos.ts";
+import { diaLargo } from "./fechas.ts";
 import { mismaReserva, paraGuardar, unirCampos } from "./memoria.ts";
 import type { PedirModelo } from "./openai.ts";
 
@@ -14,6 +15,7 @@ export type Deps = {
   agente: Rpc;                         // public.senal_agente
   mensajes: Rpc;                       // public.senal_mensajes (el mismo camino que usa la app para responder)
   modelo: PedirModelo | null;          // null = no hay llave de OpenAI cargada
+  ahora?: () => Date;                  // solo para las pruebas
   enviar: (n: any, contacto: string, telefono: string | null, texto: string, foto?: string) => Promise<{ id?: string; error?: string }>;
   redes?: { rpc: Rpc; enviar: (token: string, cuentaId: string, contacto: string, texto: string) => Promise<{ id?: string; error?: string }>; tarjeta?: (token: string, cuentaId: string, contacto: string, url: string, titulo: string, subtitulo: string) => Promise<{ id?: string; error?: string }> }; // Facebook e Instagram (senal_redes)
   uuid: () => string;
@@ -45,6 +47,19 @@ export function agradecimiento(mensajes: { autor: string; texto: string }[]): bo
 /** ¿El último mensaje es un sí limpio al resumen? Solo cuenta si NAVE acababa de preguntar; cualquier palabra de más pasa por el modelo. */
 const SI = new Set(["si", "confirmo", "confirmado", "confirmada", "confirmar", "confirmala", "dale", "ok", "okey", "vale", "listo", "correcto", "perfecto", "acepto", "claro", "acuerdo", "reservala"]);
 const RELLENO = new Set(["por", "favor", "porfa", "gracias", "muchas", "de", "todo", "bien", "esta", "la", "reserva", "mi", "que", "asi", "excelente"]);
+// Días que NAVE Café no abre, cada año (Ángel): 24, 25 y 31 de diciembre y 1 de enero.
+const CERRADO = new Set(["12-24", "12-25", "12-31", "01-01"]);
+const aSV = (d: Date) => new Date(d.getTime() - 6 * 3600000).toISOString().slice(0, 10);
+const cerrado = (iso: string) => CERRADO.has(iso.slice(5));
+const mas = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+/// Aviso de cierre para el horario: hoy o mañana cerrado, y cuándo reabre. Vacío si no aplica.
+export function avisoCierre(ahora: Date): string {
+  const hoy = aSV(ahora), manana = mas(hoy, 1);
+  if (!cerrado(hoy) && !cerrado(manana)) return "";
+  let r = mas(hoy, 1); while (cerrado(r)) r = mas(r, 1);
+  const reabre = `reabrimos el ${diaLargo(r)} a las 7:00 a. m.`;
+  return cerrado(hoy) ? `Hoy estamos cerrados (cerramos el 24, 25 y 31 de diciembre y el 1 de enero); ${reabre}` : `Ojo: mañana cerramos; ${reabre}`;
+}
 export const sinNegritas = (t: string) => t.replace(/\*([^*\n]+)\*/g, "$1").replace(/WhatsApp no me dejó leer tu mensaje/g, "No pude leer tu mensaje").replace(/este WhatsApp/g, "este chat");
 const plano = (t: string) => String(t ?? "").replace(/\*/g, "").replace(/\s+/g, " ").trim();
 export function dijoSi(mensajes: { autor: string; texto: string }[], resumen?: string): boolean {
@@ -59,6 +74,8 @@ export function dijoSi(mensajes: { autor: string; texto: string }[], resumen?: s
 }
 
 // Con el sitio conectado el agente sí ve las salas libres: el primer mensaje de reserva ya no promete que una persona confirma.
+export const FOTOS_TEXTO = "¡Claro! Te comparto fotos de nuestras salas. Si quieres reservar, cuéntame qué día, a qué hora y para cuántas personas, y te muestro las que están libres con su total.";
+export const SEGUIMIENTO_EVENTO = "¡Gracias por los datos! Ya se los pasé a una persona del equipo, que te prepara la cotización y te escribe por aquí lo antes posible.";
 export const SALAS_SITIO = "¡Con gusto te ayudo a reservar! Cuéntame:\n\n• Qué día\n• A qué hora y por cuánto tiempo\n• Cuántas personas serán\n\nCon eso te muestro las salas que están libres, con el total.";
 
 // Primer mensaje de alguien que WhatsApp avisó sin contenido y nunca completó: se le pide que lo repita, en vez de dejarlo sin respuesta.
@@ -98,12 +115,12 @@ export async function ciclo(d: Deps) {
     const pidePersona = (r?.intencion === "persona" && !p.adjuntos) || reservaRed;
     const razonP = reservaRed ? "Quiere reservar por Facebook o Instagram, sin teléfono verificado" : "Pidió hablar con una persona";
     if (pidePersona && r) { r.plantilla = "/persona"; r.necesita_humano = false; r.confianza = 1; }
-    // Evento, Hangar o más de 10 personas: la primera vez se da el precio «desde», se piden los datos y el equipo queda avisado. Lo que siga lo atiende una persona.
-    const grupo = Number(String(r?.campos.personas ?? "").replace(/[^\d]/g, "")) > 10;
-    let evento = false;
+    // Evento, Hangar o más de 16 personas: la primera vez se da el precio «desde», se piden los datos y el equipo queda avisado. Lo que siga lo atiende una persona.
+    const grupo = Number(String(r?.campos.personas ?? "").replace(/[^\d]/g, "")) > 16;
+    let evento = false, seguimiento = false;
     if (r && !pidePersona && !r.necesita_humano && (r.intencion === "evento" || r.plantilla === "/evento" || (grupo && ["reserva", "cotizacion"].includes(r.intencion)))) {
       const inicio = (plantillas["/evento"] ?? "").split("\n")[0].trim();
-      if (inicio && (p.mensajes ?? []).some((m: any) => m.autor !== "cliente" && String(m.texto ?? "").includes(inicio))) { r.necesita_humano = true; r.motivo = "Quiere un evento o el Hangar y ya se le pidieron los datos: respóndele tú."; }
+      if (inicio && (p.mensajes ?? []).some((m: any) => m.autor !== "cliente" && String(m.texto ?? "").includes(inicio))) { r.necesita_humano = true; r.motivo = "Quiere un evento o el Hangar y ya se le pidieron los datos: respóndele tú."; seguimiento = !(p.mensajes ?? []).some((m: any) => m.autor !== "cliente" && String(m.texto ?? "").includes(SEGUIMIENTO_EVENTO.slice(0, 40))); }
       else { r.intencion = "evento"; r.plantilla = "/evento"; evento = true; }
     }
     // Preguntar por una sala para un día concreto también es el recorrido: se le muestran las libres con el total.
@@ -139,6 +156,13 @@ export async function ciclo(d: Deps) {
       }
       if (!paso && r.plantilla !== "/salas") r.plantilla = "/salas";
     }
+    // Sigue dando datos de un evento que ya pasó al equipo: se le confirma una vez que una persona lo atiende (antes quedaba sin respuesta).
+    if (seguimiento && r && !paso) { r.necesita_humano = false; r.plantilla = "/persona"; r.confianza = Math.max(r.confianza, 0.95); paso = { tipo: "texto", texto: SEGUIMIENTO_EVENTO }; }
+    // Piden fotos de las salas o del lugar: se mandan los renders de todas, sin pasar a una persona.
+    if (r?.intencion === "fotos" && !p.adjuntos && !paso) {
+      r.plantilla = "/salas"; r.necesita_humano = false; r.confianza = Math.max(r.confianza, 0.95);
+      paso = { tipo: "texto", texto: FOTOS_TEXTO, fotos: Object.keys(RENDER) };
+    }
     const lleno = paso?.tipo === "texto" ? { texto: paso.texto, faltan: [] as string[] } : r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos, reservada ? (r.campos.nombre ?? "") : "") : { texto: "", faltan: [] as string[] };
     const dec = decidir(r, reglas, { adjuntos: p.adjuntos && !ilegible, adjuntoVacio: p.adjunto_vacio === true, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan, conversacionNueva: p.nueva === true && p.humano !== true });
     const base = { plantilla: r?.plantilla ?? "", intencion: r?.intencion ?? "", confianza: r?.confianza ?? 0 };
@@ -147,6 +171,8 @@ export async function ciclo(d: Deps) {
     let texto = pedido ?? (r?.plantilla ? lleno.texto : (r?.borrador ?? ""));
     if (d.sitio && reglas.reservas_activas === true && !paso && !pedido && r?.plantilla === "/salas") texto = SALAS_SITIO;
     if (ilegible) texto = SIN_CONTENIDO;
+    const cierre = texto.includes("Abrimos de lunes a sábado") ? avisoCierre(d.ahora?.() ?? new Date()) : "";
+    if (cierre) texto = texto.replace(/(Abrimos de lunes a sábado[^\n]*)/, `$1\n\n${cierre}`);
     if (paso?.tipo === "reservada" && paso.sitio) texto += `\n\nTu referencia es ${paso.sitio.referencia}.${paso.sitio.enlace ? ` Aquí puedes verla, cambiarla de hora o cancelarla: ${paso.sitio.enlace}` : ""}`;
     // Primera respuesta de NAVE en la conversación: se presenta como asistente virtual y deja la salida a una persona, una sola vez.
     const yaHuboRespuesta = p.hubo_nave === true || (p.mensajes ?? []).some((m: any) => m.autor !== "cliente");
@@ -171,6 +197,7 @@ export async function ciclo(d: Deps) {
     if (s.id) {
       // Si pidió a una persona, el equipo debe enterarse: queda como «avisar» (la app lo muestra) y sin texto para no reenviarlo.
       if (pidePersona) await cerrar({ ...base, accion: "avisar", razon: `${razonP}. Ya se le dijo que alguien del equipo le escribe: respóndele tú.`, texto: "", envio });
+      else if (seguimiento) await cerrar({ ...base, accion: "avisar", razon: "Siguió dando datos de su evento. Ya se le dijo que una persona prepara la cotización: respóndele tú.", texto: "", envio });
       else if (evento) await cerrar({ ...base, accion: "avisar", razon: "Quiere un evento o el Hangar. Ya se le dijo que se cotiza según el evento y se le pidieron los datos: prepara la cotización.", texto: "", envio });
       else await cerrar({ ...base, accion: "automatico", razon: dec.razon, texto, envio, estado: "enviada" });
       await callar();
