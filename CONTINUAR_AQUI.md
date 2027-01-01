@@ -104,3 +104,8 @@ Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_A
 - Publicada en Vercel (proyecto `nave-senal-privacidad`): https://nave-senal-privacidad-angel-b9fe.vercel.app/privacidad-senal/ y https://nave-senal-privacidad-angel-b9fe.vercel.app/eliminar-datos-senal/ (para los campos de Meta). Textos en `app-senal/privacidad/`.
 - Decisiones de Ángel: contacto marketing@nave.company, borrado a pedido en 30 días, conversaciones 180 días (WhatsApp en Supabase us-east-1 y Mac; FB/IG solo en Mac). 29 dic 2026: política v2 con uso de IA (OpenAI por API desde Supabase; Claude con ajuste de entrenamiento apagado, solo conversaciones posteriores). Si cambia algo en la app, actualiza los textos y vuelve a desplegar.
 - Dirección corta de la política (29 dic): https://nave-privacidad.vercel.app/privacidad (alias del mismo proyecto Vercel `nave-senal-privacidad`, con una ruta `/privacidad` que reescribe a `/privacidad-senal/`). Las direcciones anteriores siguen abiertas porque están registradas en Meta. Página de eliminación: https://nave-privacidad.vercel.app/eliminar-datos-senal/.
+
+## Tutorial para reservar una sala, versión del sitio nuevo (1 ene 2027)
+- Hecho: video vertical de 64 s con la duración hora por hora, el 10 % desde 8 horas y la sala en 3D.
+- Pendiente: publicarlo solo cuando la versión nueva del sitio esté en línea.
+- Dónde seguir: `cafe-stories/tutorial-reservar-sala-v3/README.md`.
