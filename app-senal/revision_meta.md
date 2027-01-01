@@ -104,20 +104,49 @@ We do not use quick replies or ice breakers. The screen recording shows what our
 
 ## Guion del video
 
-Una sola grabación sirve para todos los permisos. Meta pide 1080 de resolución o más, sin audio, con el puntero grande y la ventana de la app a pantalla completa. Como la app está en español, cada paso lleva un subtítulo en inglés.
+Se graba la pantalla de la Mac y la del celular, sin audio. Claude une las dos grabaciones, pone los subtítulos en inglés y tapa el correo de la entrada y los datos de otros clientes. Un solo video sirve para todos los permisos.
 
-Hacen falta la Mac con Nave Señal y un celular que grabe su pantalla con Messenger e Instagram. La persona que escribe debe usar su propia cuenta y aceptar salir en el video.
+### Antes de grabar
+
+1. Cierra NAVE Señal con ⌘Q y ábrela otra vez. En el menú NAVE Señal, Acerca de NAVE Señal, debe decir 1.3.6.
+2. Activa No molestar en la Mac y en el celular.
+3. Haz una prueba. Desde tu Instagram personal, escribe «Hola» a @nave.cafesv. En la app entra a Mensajes, elige Instagram y pulsa **Sincronizar**. Si el mensaje no aparece en un par de minutos, no grabes todavía y dile a Claude.
+4. Deja elegido Instagram en Mensajes, para que la grabación no muestre a otros clientes.
+5. Pon la app a pantalla completa con ⌃⌘F.
+
+El Instagram personal debe ser de alguien que administre la app «Nave Señal», con esa cuenta de Instagram unida a su Facebook. Antes de la aprobación, Meta solo entrega los mensajes de esas personas.
+
+### Qué grabar, paso a paso
+
+En la Mac, pulsa ⇧⌘5, elige Grabar toda la pantalla y Grabar. Desde el paso 3, graba también la pantalla del celular. Puedes parar entre un paso y otro y hacer varias grabaciones. Cuando un mensaje tarde en aparecer en la app, pulsa **Sincronizar**.
+
+1. **Entrar con Facebook.** En Ajustes, Cuentas, pulsa **Volver a vincular** en NAVE Café y después **Entrar con Facebook**. Entra con la cuenta que administra las páginas. Si Facebook dice que ya habías dado acceso, elige la opción de editarlo. Deja marcadas Nave Café y Nave Systems, el Instagram @nave.cafesv y todos los permisos. Si quitas Systems, esa marca se desconecta.
+2. **Mostrar la cuenta vinculada.** De vuelta en la app, pulsa **Renovar** en NAVE Café. Quédate tres segundos donde se lee NAVE Café, Instagram @nave.cafesv.
+3. **Recibir un mensaje de Instagram.** En la app abre Mensajes, Instagram. En el celular escribe a @nave.cafesv: «Hola, ¿qué salas tienen y cuánto cuestan?». En la app, abre la conversación cuando aparezca.
+4. **Ver la respuesta de la IA.** Espera la respuesta, que tarda menos de un minuto, y muéstrala en los dos lados. Después escribe: «Quiero reservar una sala mañana a las 2 pm, 2 horas, 4 personas». Muestra las tarjetas de las salas. No aceptes el resumen final, porque crea una reserva real.
+5. **Pedir una persona.** En el celular escribe: «Quiero hablar con una persona». En la app, muestra el aviso «Necesita una persona».
+6. **Responder como persona.** En la app escribe: «Hola, te atiende una persona del equipo de NAVE Café. ¿En qué te ayudo?» y pulsa **Enviar**. Muestra cómo llega al celular.
+7. **Recibir una foto y una nota de voz.** Envíalas desde el celular. En la app, muestra la foto y pulsa **Abrir** en la nota de voz.
+8. **Anular un mensaje.** En el celular escribe: «Este mensaje lo voy a anular». Cuando se vea en la app, mantenlo presionado en el celular y elige Anular envío. En la app pulsa **Sincronizar**: debe quedar «Mensaje eliminado».
+9. **Repetir en Messenger.** En la app elige Facebook y escribe tu nombre en Buscar. En el celular, escribe a la página Nave Café por Messenger y repite los pasos 3 a 6. Si la app dice que la lleva una persona, pulsa antes **Devolver a la IA**.
+10. **Mostrar las publicaciones.** En la app abre Calendario y toca una publicación que ya salió. Después abre Resultados, Redes, y baja hasta «Lo que más movió a la gente».
+
+Al terminar, pon las grabaciones en la carpeta APP MANAGEMENT del escritorio y avísale a Claude.
+
+### Subtítulos en inglés
+
+Los pone Claude al editar. Cada número es el paso de arriba.
 
 | Paso | Qué se ve | Subtítulo en inglés |
 | --- | --- | --- |
-| 1 | Ajustes, Cuentas, Vincular. Entrada con Facebook, elección de la página Nave Café y del Instagram, permisos aceptados | The Page admin logs in with Facebook, selects the Page and the Instagram account, and grants the permissions |
+| 1 | Ajustes, Cuentas, Volver a vincular. Entrada con Facebook, elección de la página Nave Café y del Instagram, permisos aceptados | The Page admin logs in with Facebook, selects the Page and the Instagram account, and grants the permissions |
 | 2 | La cuenta vinculada, con el nombre de la página y @nave.cafesv | The connected Page and Instagram account |
 | 3 | Celular: un mensaje a @nave.cafesv. App: el mensaje entra en Mensajes | A customer starts a conversation on Instagram. It appears in our inbox |
-| 4 | La IA contesta. Se ve en la app y en el celular | The automated assistant replies. The customer receives it on Instagram |
+| 4 | La IA contesta y muestra las salas en tarjetas. Se ve en la app y en el celular | The automated assistant replies and shows the free rooms as cards. The customer receives them on Instagram |
 | 5 | «Quiero hablar con una persona». La app muestra «Necesita una persona» | The customer asks for a person. The assistant stops and the chat is marked for our team |
 | 6 | Alguien escribe la respuesta en la app y pulsa Enviar. Llega al celular | A team member replies from the app. The customer receives it |
 | 7 | El celular envía una foto y un audio. La app los muestra | The inbox displays photos and voice messages |
-| 8 | El celular anula un mensaje. La app lo quita | The customer unsends a message. It is removed from our inbox |
+| 8 | El celular anula un mensaje. La app borra lo que decía y deja «Mensaje eliminado» | The customer unsends a message. Its content is deleted from our inbox |
 | 9 | Los pasos 3 a 6 en Messenger, con las tarjetas de las salas | The same flow on Messenger, including room cards |
 | 10 | Calendario y Resultados: una publicación de la página con su texto y su imagen | The app displays our own Page posts |
 
