@@ -106,6 +106,6 @@ Abre un hilo nuevo en el proyecto NAVE de claude.ai/code, pega «Lee CONTINUAR_A
 - Dirección corta de la política (29 dic): https://nave-privacidad.vercel.app/privacidad (alias del mismo proyecto Vercel `nave-senal-privacidad`, con una ruta `/privacidad` que reescribe a `/privacidad-senal/`). Las direcciones anteriores siguen abiertas porque están registradas en Meta. Página de eliminación: https://nave-privacidad.vercel.app/eliminar-datos-senal/.
 
 ## Tutorial para reservar una sala, versión del sitio nuevo (1 ene 2027)
-- Hecho: video vertical de 64 s con la duración hora por hora, el 10 % desde 8 horas y la sala en 3D.
-- Pendiente: publicarlo solo cuando la versión nueva del sitio esté en línea.
+- Hecho: video vertical de 71 s con la duración hora por hora, la sala en 3D y el agente en Instagram, Facebook y WhatsApp.
+- Pendiente: publicarlo solo cuando la versión nueva del sitio esté en línea y el agente conteste en los tres canales.
 - Dónde seguir: `cafe-stories/tutorial-reservar-sala-v3/README.md`.
