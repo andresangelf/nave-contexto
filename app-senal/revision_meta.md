@@ -118,7 +118,7 @@ Antes de la aprobación, Meta solo entrega los mensajes de personas con un rol e
 
 ### Qué grabar, paso a paso
 
-En la Mac, pulsa ⇧⌘5, elige Grabar toda la pantalla y Grabar. Desde el paso 3, graba también la pantalla del celular. Puedes parar entre un paso y otro y hacer varias grabaciones. Cuando un mensaje tarde en aparecer en la app, pulsa **Sincronizar**.
+En la Mac, pulsa ⇧⌘5 y elige Grabar toda la pantalla, que es el ícono del rectángulo completo con un círculo. El de la ventana graba una sola app. El celular se puede mostrar con la app Duplicación del iPhone, al lado de NAVE Señal: así todo queda en una grabación. Si no, desde el paso 3 graba también la pantalla del celular. Puedes parar entre un paso y otro y hacer varias grabaciones. Cuando un mensaje tarde en aparecer en la app, pulsa **Sincronizar**.
 
 1. **Entrar con Facebook.** En Ajustes, Cuentas, pulsa **Volver a vincular** en NAVE Café y después **Entrar con Facebook**. Entra con la cuenta que administra las páginas. Si Facebook dice que ya habías dado acceso, elige la opción de editarlo. Deja marcadas Nave Café y Nave Systems, el Instagram @nave.cafesv y todos los permisos. Si quitas Systems, esa marca se desconecta.
 2. **Mostrar la cuenta vinculada.** De vuelta en la app, pulsa **Renovar** en NAVE Café. Quédate tres segundos donde se lee NAVE Café, Instagram @nave.cafesv.
@@ -126,7 +126,7 @@ En la Mac, pulsa ⇧⌘5, elige Grabar toda la pantalla y Grabar. Desde el paso 
 4. **Ver la respuesta de la IA.** Espera la respuesta, que tarda menos de un minuto, y muéstrala en los dos lados. Después escribe: «Quiero reservar una sala mañana a las 2 pm, 2 horas, 4 personas». Muestra las tarjetas de las salas y pasa al paso 5. No sigas con la reserva: la IA te pediría tu DUI, tu correo y tu teléfono, y al aceptar el resumen crea una reserva real.
 5. **Pedir una persona.** En el celular escribe: «Quiero hablar con una persona». En la app, muestra el aviso «Necesita una persona».
 6. **Responder como persona.** En la app escribe: «Hola, te atiende una persona del equipo de NAVE Café. ¿En qué te ayudo?» y pulsa **Enviar**. Muestra cómo llega al celular.
-7. **Recibir una foto y una nota de voz.** Envíalas desde el celular. En la app, muestra la foto y pulsa **Abrir** en la nota de voz.
+7. **Recibir una foto.** Envíala desde el celular y muéstrala en la app. La nota de voz queda fuera: la app todavía no muestra las de Instagram.
 8. **Anular un mensaje.** En el celular escribe: «Este mensaje lo voy a anular». Cuando se vea en la app, mantenlo presionado en el celular y elige Anular envío. En la app pulsa **Sincronizar**: debe quedar «Mensaje eliminado».
 9. **Repetir en Messenger.** En la app elige Facebook y escribe tu nombre en Buscar. En el celular, escribe a la página Nave Café por Messenger y repite los pasos 3 a 6. Si la app dice que la lleva una persona, pulsa antes **Devolver a la IA**.
 10. **Mostrar las publicaciones.** En la app abre Calendario y toca una publicación que ya salió. Después abre Resultados, Redes, y baja hasta «Lo que más movió a la gente».
@@ -145,7 +145,7 @@ Los pone Claude al editar. Cada número es el paso de arriba.
 | 4 | La IA contesta y muestra las salas en tarjetas. Se ve en la app y en el celular | The automated assistant replies and shows the free rooms as cards. The customer receives them on Instagram |
 | 5 | «Quiero hablar con una persona». La app muestra «Necesita una persona» | The customer asks for a person. The assistant stops and the chat is marked for our team |
 | 6 | Alguien escribe la respuesta en la app y pulsa Enviar. Llega al celular | A team member replies from the app. The customer receives it |
-| 7 | El celular envía una foto y un audio. La app los muestra | The inbox displays photos and voice messages |
+| 7 | El celular envía una foto. La app la muestra | The customer sends a photo. The inbox displays it |
 | 8 | El celular anula un mensaje. La app borra lo que decía y deja «Mensaje eliminado» | The customer unsends a message. Its content is deleted from our inbox |
 | 9 | Los pasos 3 a 6 en Messenger, con las tarjetas de las salas | The same flow on Messenger, including room cards |
 | 10 | Calendario y Resultados: una publicación de la página con su texto y su imagen | The app displays our own Page posts |
@@ -157,7 +157,7 @@ Meta pide además una solicitud cURL de envío, creada con el asistente de integ
 - **Si Messenger ya responde a cualquier cliente.** Todo indica que sí. Han escrito cuatro perfiles distintos y la app solo tiene dos administradores. Lo confirma del todo saber que alguno no tiene relación con NAVE.
 - **Si `pages_messaging` necesita revisión.** Una página de Meta dice que no hace falta cuando la app solo atiende su propia página. El panel dice que sí. Pedirla junto con Instagram cubre los dos casos.
 - **Si Instagram necesita esta revisión.** Todo indica que sí. [Una tabla de Meta](https://developers.facebook.com/documentation/instagram-platform/app-review) dice que una app para tu propio negocio no la necesita, y [otra página](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/overview) dice lo contrario. En la prueba, Meta devolvía cero conversaciones, y empezó a entregar la de Ángel cuando su cuenta aceptó el rol de evaluadora. Las demás siguen sin aparecer.
-- **Qué falta ver con Instagram real.** El paso a una persona, la foto, la nota de voz y el mensaje anulado. Las respuestas, las tarjetas de las salas y la reserva ya funcionaron el 1 de enero.
+- **Qué falta ver con Instagram real.** El paso a una persona y la respuesta del equipo. Las respuestas de la IA, las tarjetas de las salas, la reserva, la foto y el mensaje anulado ya funcionaron el 1 de enero. La nota de voz entró, pero la app no la mostró.
 
 ## Fuentes de Meta
 
