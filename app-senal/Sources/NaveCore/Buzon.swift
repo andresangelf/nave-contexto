@@ -6,7 +6,7 @@ import Observation
 public final class Buzon {
     /// Días que se guarda un mensaje. La política de privacidad de NAVE promete este plazo; la nube usa el mismo.
     public static let conservar = 180
-    struct Archivo: Codable { var conversaciones: [Conversacion] = []; var cursor: Date?; var vistos: [String] = []; var borradas: [String: Date]? }
+    struct Archivo: Codable { var conversaciones: [Conversacion] = []; var cursor: Date?; var vistos: [String] = []; var borradas: [String: Date]?; var anulados: [String]? }
 
     public private(set) var conversaciones: [Conversacion] = []
     public private(set) var problemas: [Canal: String] = [:]          // por qué un canal no se está leyendo
@@ -61,13 +61,15 @@ public final class Buzon {
     @ObservationIgnored private var vistos: Set<String> = []          // canal y marca que ya hicieron su primera lectura
     @ObservationIgnored private var proximo: [Canal: Date] = [:]
     @ObservationIgnored private var borradas: [String: Date] = [:]    // no se vuelven a descargar salvo que la persona escriba otra vez
+    @ObservationIgnored private var anulados: Set<String> = []        // lo que se anuló en Facebook o Instagram, para no volver a mostrarlo
+    @ObservationIgnored private var porDepurar: Set<String> = []      // conversaciones con un anulado que no se encontró por su identificador
     @ObservationIgnored private let archivo: URL
     @ObservationIgnored private let cola = DispatchQueue(label: "nave.buzon")
 
     init(_ c: Central) {
         central = c; archivo = c.almacen.raiz.appendingPathComponent("mensajes.json")
         if let d = try? Data(contentsOf: archivo), let a = try? Almacen.decodificador().decode(Archivo.self, from: d) {
-            conversaciones = a.conversaciones; cursor = a.cursor; vistos = Set(a.vistos); borradas = a.borradas ?? [:]; olvidarViejos()
+            conversaciones = a.conversaciones; cursor = a.cursor; vistos = Set(a.vistos); borradas = a.borradas ?? [:]; anulados = Set(a.anulados ?? []); olvidarViejos()
             // Un envío que quedó a medias al cerrar la app no se da por hecho.
             for i in conversaciones.indices { for j in conversaciones[i].mensajes.indices where conversaciones[i].mensajes[j].estado == .enviando {
                 conversaciones[i].mensajes[j].estado = .fallido; conversaciones[i].mensajes[j].error = "La app se cerró antes de confirmar. Revisa si llegó antes de repetirlo."
@@ -84,7 +86,7 @@ public final class Buzon {
     }
     private func guardar() {
         olvidarViejos()
-        let a = Archivo(conversaciones: conversaciones, cursor: cursor, vistos: vistos.sorted(), borradas: borradas), u = archivo
+        let a = Archivo(conversaciones: conversaciones, cursor: cursor, vistos: vistos.sorted(), borradas: borradas, anulados: anulados.sorted()), u = archivo
         cola.async {
             guard let d = try? Almacen.codificador().encode(a) else { return }
             try? d.write(to: u, options: .atomic)
@@ -208,6 +210,7 @@ public final class Buzon {
             if let b = borradas[id] { ms.removeAll { $0.fecha <= b } }
             var c = ya ?? Conversacion(canal: canal, marca: m, remoto: f.id, persona: f.persona, nombre: f.nombre, usuario: f.usuario, actualizada: f.actualizada)
             c.nombre = f.nombre; c.usuario = f.usuario ?? c.usuario; c.persona = f.persona
+            if porDepurar.remove(id) != nil { depurar(&c, ms) }
             incorporar(&c, ms, primera: primera && ya == nil, pendientes: f.pendientes)
             c.revisada = f.actualizada
             guardarConversacion(c)
@@ -261,6 +264,8 @@ public final class Buzon {
     private func incorporar(_ c: inout Conversacion, _ ms: [Mensaje], primera: Bool, pendientes: Int?) {
         let conocidos = Set(c.mensajes.map(\.id)), t = central.ahora()
         c.unir(ms)
+        // Meta podría seguir entregando un mensaje que ya se anuló.
+        if c.canal != .whatsapp { for i in c.mensajes.indices where anulados.contains(c.mensajes[i].id) { c.mensajes[i].retirar() } }
         let nuevos = c.mensajes.filter { !$0.mio && !conocidos.contains($0.id) }
         // Una respuesta que no salió de aquí puede ser de la IA: se pregunta en esta misma lectura.
         if !nuevos.isEmpty || c.mensajes.contains(where: { $0.autor == .otro && !conocidos.contains($0.id) }) { proximasAtenciones = .distantPast }
@@ -410,7 +415,7 @@ public final class Buzon {
         let v = cambiosIA
         do {
             let r = try await central.nube().atenciones(); guard v == cambiosIA else { proximasAtenciones = .distantPast; return }
-            atencionesLeidas = central.ahora(); if r.devolver != sabeDevolver { sabeDevolver = r.devolver }
+            atencionesLeidas = central.ahora(); retirar(r.anulados); if r.devolver != sabeDevolver { sabeDevolver = r.devolver }
             if r.activa != iaActiva { iaActiva = r.activa }
             guard r.conversaciones != atenciones else { return }
             // La nube se entera antes que la lectura de Meta: si algo cambió en un canal, se lee en el siguiente latido.
@@ -420,6 +425,24 @@ public final class Buzon {
             // Tras diez minutos sin noticias se deja de afirmar quién la lleva.
             if central.ahora().timeIntervalSince(atencionesLeidas) > 600 { olvidarAtenciones() }
         }
+    }
+    /// Borra de esta Mac lo que la persona anuló en Facebook o Instagram. En WhatsApp la nube ya entrega el mensaje cambiado.
+    private func retirar(_ l: [Anulado]) {
+        let nuevos = l.filter { !anulados.contains($0.id) }
+        anulados = Set(l.map(\.id))      // la nube los recuerda el mismo plazo que se guarda un mensaje
+        guard !nuevos.isEmpty else { return }
+        for a in nuevos {
+            guard let i = conversaciones.firstIndex(where: { $0.canal == a.canal && $0.persona == a.contacto }) else { continue }
+            if let j = conversaciones[i].mensajes.firstIndex(where: { $0.id == a.id }) { conversaciones[i].mensajes[j].retirar() }
+            else { conversaciones[i].revisada = nil; porDepurar.insert(conversaciones[i].id); proximo[a.canal] = nil }
+        }
+        guardar()
+    }
+    /// Meta avisó de un anulado que aquí no está con ese identificador. Lo de la persona que ya no venga en la lectura, dentro del mismo tramo, es lo que anuló.
+    private func depurar(_ c: inout Conversacion, _ ms: [Mensaje]) {
+        guard let desde = ms.first?.fecha else { return }
+        let siguen = Set(ms.map(\.id))
+        for i in c.mensajes.indices where !c.mensajes[i].mio && c.mensajes[i].fecha > desde && !siguen.contains(c.mensajes[i].id) { c.mensajes[i].retirar() }
     }
     private func olvidarAtenciones() { if iaActiva != nil { iaActiva = nil }; if !sabeDevolver.isEmpty { sabeDevolver = [] }; if !atenciones.isEmpty { atenciones = [:] } }
     /// En Facebook e Instagram la conversación se llama por su hilo de Meta, y la nube la conoce por la persona.
@@ -523,5 +546,5 @@ public final class Buzon {
     public func cargar(cortes c: [Marca: ConexionWhatsApp]) { cortes = c }
     public func cargar(_ a: AgenteRespuestas?, _ s: [Sugerencia]) { agente = a; sugerencias = s; enCaja = [:]; cerradas = []; porCerrar = [:] }
     public func cargar(atenciones a: [String: Atencion], activa: Bool?, devolver: Set<Canal> = Set(Canal.allCases)) { atenciones = a; iaActiva = activa; sabeDevolver = devolver }
-    public func borrarTodo() { cargar(nil, []); olvidarAtenciones(); proximasAtenciones = .distantPast; conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; instagramVacio = [:]; consultaNegocio = [:]; cortes = [:]; proximaConexion = .distantPast; guardar() }
+    public func borrarTodo() { cargar(nil, []); olvidarAtenciones(); proximasAtenciones = .distantPast; conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; anulados = []; porDepurar = []; instagramVacio = [:]; consultaNegocio = [:]; cortes = [:]; proximaConexion = .distantPast; guardar() }
 }

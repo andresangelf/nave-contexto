@@ -437,6 +437,23 @@ try await tramo10()
     await fallar(["ruta": "whatsapp_leer", "status": 503, "mensaje": "corte"]); await b.sincronizar(); ver("Sincronizar: si un canal falla, lo dice", central.toast?.esError == true && central.toast?.texto == "No se pudo leer WhatsApp." && !b.sincronizando, central.toast?.texto as Any)
     await limpiar(); await fallar(["ruta": "whatsapp_leer", "espera": 300]); let encurso = Task { await b.latido(forzar: true) }; try? await Task.sleep(for: .milliseconds(80)); let s4 = Task { await b.sincronizar() }, s5 = Task { await b.sincronizar() }; await encurso.value; await s4.value; await s5.value; r = await registro()
     ver("Sincronizar: espera la lectura en curso y dos clics cuentan como uno", cuenta(r, "nube/whatsapp_leer") == 2 && b.problemas.isEmpty, cuenta(r, "nube/whatsapp_leer"))
+    // Lo que la persona anula en Instagram.
+    func ig() -> Conversacion { b.conversacion("instagram:t_ig1")! }
+    func anula(_ id: String, de: String = "I1", quita: String? = nil) async {
+        let x: [String: Any] = ["canal": "instagram", "contacto": de, "id": id]; var o: [String: Any] = ["anula": x]
+        if let quita { o["hilo"] = "t_ig1"; o["quita"] = quita }
+        await llega(o)
+    }
+    let teniaFoto: Bool = ig().mensajes.first?.adjuntos.count == 1; let antesFB: [Mensaje] = fb().mensajes
+    await anula("t_ig1_m0"); await b.latido(forzar: true); let primero: Mensaje? = ig().mensajes.first
+    ver("Anulado: se borran el texto y la foto, y el resto queda igual", teniaFoto && primero?.id == "t_ig1_m0" && primero?.texto == "Mensaje eliminado" && primero?.adjuntos.isEmpty == true && ig().mensajes.dropFirst().map(\.texto) == ["Qué bonito lugar", "Gracias por venir"] && fb().mensajes == antesFB, ig().mensajes)
+    try? await Task.sleep(for: .seconds(1.1)); await llega(["hilo": "t_ig1", "texto": "Mi número es secreto"]); await b.latido(forzar: true)
+    let sigue: Mensaje? = ig().mensajes.first; ver("Anulado: si Meta lo sigue entregando, no vuelve a aparecer", sigue?.texto == "Mensaje eliminado" && sigue?.adjuntos.isEmpty == true && ig().ultimo?.texto == "Mi número es secreto", ig().mensajes)
+    await anula("x1", de: "I77"); await b.latido(forzar: true); await b.latido(forzar: true); ver("Anulado: el de alguien que no está aquí no cambia nada", ig().ultimo?.texto == "Mi número es secreto")
+    await anula("con_otro_identificador", quita: "Mi número es secreto"); await b.latido(forzar: true); await b.latido(forzar: true)
+    let textosIG: [String] = ig().mensajes.map(\.texto); ver("Anulado: se reconoce aunque llegue con otro identificador", textosIG == ["Mensaje eliminado", "Qué bonito lugar", "Gracias por venir", "Mensaje eliminado"], textosIG)
+    b.esperarEscritura(); let guardado: String = (try? String(contentsOf: raiz.appendingPathComponent("mensajes.json"), encoding: .utf8)) ?? ""
+    ver("Anulado: lo que decía tampoco queda en el archivo", guardado.contains("Mensaje eliminado") && !guardado.contains("Mi número es secreto") && !guardado.contains("ejemplo.test/a.jpg"))
     b.borradores = [:]
     await limpiar(); await b.borrar(c.id); r = await registro()
     ver("WhatsApp: borrar también borra de la nube", opcion(r, "nube/whatsapp_borrar", "contacto") == "SV.1" && b.conversacion(c.id) == nil)

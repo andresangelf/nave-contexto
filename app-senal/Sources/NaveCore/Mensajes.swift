@@ -44,6 +44,8 @@ public struct Mensaje: Codable, Hashable, Identifiable, Sendable {
     public init(id: String, autor: Autor, texto: String, fecha: Date, adjuntos: [Adjunto] = [], estado: Estado? = nil, error: String? = nil, envio: UUID? = nil) {
         self.id = id; self.autor = autor; self.texto = texto; self.fecha = fecha; self.adjuntos = adjuntos; self.estado = estado; self.error = error; self.envio = envio
     }
+    /// La persona lo anuló: se borra lo que decía y sus archivos. Queda la misma frase que en WhatsApp.
+    mutating func retirar() { texto = "Mensaje eliminado"; adjuntos = [] }
     public func resumen(_ c: Canal) -> String { texto.isEmpty && c == .whatsapp && adjuntos.first?.clase == .otro ? "Sin texto. Léelo en el celular" : resumen }
     public var resumen: String { texto.isEmpty ? (adjuntos.first?.clase.nombre ?? "Mensaje sin texto") : texto.replacingOccurrences(of: "\n", with: " ") }
 }

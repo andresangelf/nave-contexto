@@ -43,13 +43,13 @@ hilo("t_fb2", "messenger", { id: "P2", name: "Mario Cea" }, [["P2", "¿A qué ho
 hilo("t_fb3", "messenger", { id: "P3", name: "Ana Ruiz" }, [["P3", "Gracias", 60 * 24 * 9]]);
 hilo("t_ig1", "instagram", { id: "I1", username: "sofi.cafe" }, [["I1", "", 90, { attachments: { data: [{ image_data: { url: "https://ejemplo.test/a.jpg" } }] } }], ["I1", "Qué bonito lugar", 89]]);
 // El agente de respuestas, apagado como en la nube de verdad
-const A = { redes: true, vieja: false, activo: false, reactivable: true, conv: {}, encendido: false, houston_activo: true, politica_publicada: false, por_plantilla: {}, l: [{ mensaje_id: "wamid.1", accion: "sugerir", plantilla: "/precios", texto: "¡Hola, [nombre]! Tenemos *cuatro salas*. ¿Para qué día la necesitas?", razon: "Modo sugerir.", estado: "nueva" }] };
+const A = { redes: true, anulados: [], vieja: false, activo: false, reactivable: true, conv: {}, encendido: false, houston_activo: true, politica_publicada: false, por_plantilla: {}, l: [{ mensaje_id: "wamid.1", accion: "sugerir", plantilla: "/precios", texto: "¡Hola, [nombre]! Tenemos *cuatro salas*. ¿Para qué día la necesitas?", razon: "Modo sugerir.", estado: "nueva" }] };
 // La nube anterior no decía el canal ni sabía devolver conversaciones de Facebook.
-const sinRedes = (r) => { if (A.redes) return r; delete r.reactivable_redes; for (const x of r.conversaciones) { delete x.canal; delete x.mensajes_ia; } return r; };
+const sinRedes = (r) => { if (A.redes) return r; delete r.reactivable_redes; delete r.anulados; for (const x of r.conversaciones) { delete x.canal; delete x.mensajes_ia; } return r; };
 function agente(c) {
   if (c.accion === "whatsapp_agente") return ok(reglas(A));
   if (c.accion === "whatsapp_agente_cambiar") { const d = cambios(c, A); if (!d) return { status: 400, cuerpo: { error: "Ese cambio no está permitido." } }; Object.assign(A, d); return ok(reglas(A)); }
-  if (c.accion === "whatsapp_conversaciones") return A.vieja ? { status: 400, cuerpo: { error: "Acción desconocida" } } : ok(sinRedes(conversaciones({ activo: A.activo, reactivable: A.reactivable, conversaciones: Object.values(A.conv) }, Object.values(A.conv).map((v) => ({ canal: v.canal, contacto: v.contacto, mensajes: v.suyos })))));
+  if (c.accion === "whatsapp_conversaciones") return A.vieja ? { status: 400, cuerpo: { error: "Acción desconocida" } } : ok(sinRedes(conversaciones({ activo: A.activo, reactivable: A.reactivable, conversaciones: Object.values(A.conv) }, Object.values(A.conv).map((v) => ({ canal: v.canal, contacto: v.contacto, mensajes: v.suyos })), A.anulados)));
   if (c.accion === "whatsapp_reactivar_ia") {
     const d = reactivacion(c), k = `${d?.canal}:${d?.contacto}`, v = d && A.conv[k]; if (!v) return { status: 409, cuerpo: { error: "La nube no encontró esa conversación." } };
     if (!d.activa) { A.conv[k] = v.antes ?? v; return ok({ ok: true, desde: null }); }
@@ -60,6 +60,7 @@ function agente(c) {
   const s = A.l.find((x) => x.mensaje_id === d.mensaje_id); if (s) s.estado = d.estado; return ok({ ok: true });
 }
 function llega(x) {
+  if (x.anula) { A.anulados.push(x.anula); if (x.hilo) { const t = T.get(x.hilo); t.ms = t.ms.filter((m) => m.texto !== x.quita); } return; }   // «quita»: Meta deja de entregarlo
   if (x.conectado !== undefined) { W.conectado = x.conectado; return; }
   if (x.lleva) { A.activo = x.activo ?? true; A.vieja = x.vieja ?? false; A.reactivable = x.reactivable ?? true; A.redes = x.redes ?? true; for (const l of [].concat(x.lleva)) A.conv[`${l.canal ?? "whatsapp"}:${l.contacto}`] = { marca: "cafe", canal: "whatsapp", motivo: null, procesando: false, escalo: null, razon: null, envios: [], reserva: null, ...l }; return; }
   if (x.wa) { W.ms.push({ id: x.id, marca: "cafe", contacto: x.wa, telefono: null, nombre: null, autor: x.autor ?? "cliente", texto: x.texto, adjuntos: [], fecha: new Date(Date.now() - (x.hace ?? 0) * 1000).toISOString(), estado: null, envio: x.envio }); if (x.propuesta !== undefined) A.l.push({ mensaje_id: x.id, accion: x.accion ?? "sugerir", plantilla: x.plantilla ?? "", texto: x.propuesta, razon: x.razon ?? "", estado: "nueva" }); return; }

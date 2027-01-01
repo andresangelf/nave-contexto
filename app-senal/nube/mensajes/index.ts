@@ -41,6 +41,8 @@ async function recibir(req: Request) {
   // Mensajes directos de Facebook e Instagram: solo se guardan si el interruptor redes_activas está encendido (la base lo revisa).
   if (cuerpo?.object === "page" || cuerpo?.object === "instagram") {
     const r = leerRedes(cuerpo), g = r.mensajes.length ? await operar("recibir", { mensajes: r.mensajes }, "senal_redes") : null;
+    // Meta pide borrar lo que la persona anuló. Se hace aunque el interruptor esté apagado.
+    if (r.anulados.length) await operar("anular", { mensajes: r.anulados }, "senal_anulados");
     await anotar(r.avisos.concat(g?.ok === false ? [{ tipo: cuerpo.object, motivo: "redes_apagadas" }] : []));
     return new Response("ok");
   }
@@ -110,9 +112,10 @@ async function atender(req: Request, llave: string) {
       return responder(await operar("cerrar_sugerencia", d, "senal_agente"));
     }
     case "whatsapp_conversaciones": {
-      // Sin la lista de lo que escribió la IA en redes, lo demás se entrega igual.
-      const [r, ia] = await Promise.all([operar("conversaciones", {}, "senal_agente"), operar("listar", {}, "senal_mensajes_ia").catch(() => [])]);
-      return responder(conversaciones(r, ia));
+      // Sin la lista de lo que escribió la IA en redes, o de lo que se anuló, lo demás se entrega igual.
+      const lista = (puerta: string) => operar("listar", {}, puerta).catch(() => []);
+      const [r, ia, anulados] = await Promise.all([operar("conversaciones", {}, "senal_agente"), lista("senal_mensajes_ia"), lista("senal_anulados")]);
+      return responder(conversaciones(r, ia, anulados));
     }
     case "whatsapp_reactivar_ia": {
       const d = reactivacion(c); if (!d) return responder({ error: "Falta decir qué conversación." }, 400);

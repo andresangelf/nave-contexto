@@ -50,7 +50,7 @@ struct MensajesAjustes: View {
             }
         }
         Bloque(titulo: "Privacidad") {
-            Text("Los mensajes se guardan \(Buzon.conservar) días y después se borran solos. Los de Facebook e Instagram quedan solo en esta Mac. Los de WhatsApp pasan por tu nube, porque WhatsApp los entrega ahí. No entran en los respaldos ni se envían a ningún otro servicio, salvo el texto de WhatsApp si enciendes las respuestas sugeridas. Borrar una conversación la quita de los dos lados.").font(Letra.std(15)).lineSpacing(3).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true)
+            Text("Los mensajes se guardan \(Buzon.conservar) días y después se borran solos. Los de WhatsApp pasan por tu nube, porque WhatsApp los entrega ahí. Los de Facebook e Instagram se leen directo de Meta, y los nuevos también pasan por la nube para que la IA pueda contestar. No entran en los respaldos ni se envían a ningún otro servicio, salvo el texto de la conversación si enciendes las respuestas con IA. Si alguien anula un mensaje, lo que decía se borra de la nube y de esta Mac. Borrar una conversación de WhatsApp la quita de los dos lados. Una de Facebook o Instagram se quita de esta Mac.").font(Letra.std(15)).lineSpacing(3).foregroundStyle(Tono.suave).fixedSize(horizontal: false, vertical: true)
         }
     }
 

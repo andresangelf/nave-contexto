@@ -1,6 +1,6 @@
 import Foundation
 
-/// El agente de la nube lee los mensajes nuevos de WhatsApp y Facebook. Propone respuestas y, en conversaciones nuevas, envía solo la información fija que esté en automático.
+/// El agente de la nube lee los mensajes nuevos de WhatsApp, Facebook e Instagram. Propone respuestas y, en conversaciones nuevas, envía solo la información fija que esté en automático.
 public struct AgenteRespuestas: Equatable, Sendable {
     public enum Modo: String, CaseIterable, Sendable { case apagado, sugerir, automatico
         public var nombre: String { ["apagado": "Apagado", "sugerir": "Sugerir", "automatico": "Automático"][rawValue]! }
@@ -63,6 +63,12 @@ public struct Atencion: Equatable, Sendable {
     }
 }
 
+/// Un mensaje que se anuló en Facebook o Instagram. La nube solo dice cuál era y de quién: el contenido ya no está.
+public struct Anulado: Hashable, Sendable {
+    public var canal: Canal, contacto: String, id: String
+    public init(canal: Canal, contacto: String, id: String) { self.canal = canal; self.contacto = contacto; self.id = id }
+}
+
 /// A quién le toca en una conversación.
 public enum Turno: Equatable, Sendable {
     case escalada(Date, String)           // la IA la pasó a una persona y nadie ha respondido
@@ -73,8 +79,8 @@ public enum Turno: Equatable, Sendable {
 }
 
 extension Nube {
-    /// Si la IA contesta sola en este momento, en qué canales la nube sabe devolverle conversaciones, y quién lleva cada una por canal y persona.
-    public func atenciones() async throws -> (activa: Bool, devolver: Set<Canal>, conversaciones: [String: Atencion]) {
+    /// Si la IA contesta sola en este momento, en qué canales la nube sabe devolverle conversaciones, quién lleva cada una por canal y persona, y qué mensajes se anularon.
+    public func atenciones() async throws -> (activa: Bool, devolver: Set<Canal>, conversaciones: [String: Atencion], anulados: [Anulado]) {
         let r = try await llamar("whatsapp_conversaciones"); var a: [String: Atencion] = [:]
         for x in r["conversaciones"] as? [[String: Any]] ?? [] {
             guard let c = x["contacto"] as? String, let quien = x["lleva"] as? String else { continue }
@@ -85,7 +91,11 @@ extension Nube {
             a["\(x["canal"] as? String ?? "whatsapp"):\(c)"] = v
         }
         let sabe: Set<Canal> = r["reactivable"] as? Bool != true ? [] : (r["reactivable_redes"] as? Bool == true ? Set(Canal.allCases) : [.whatsapp])
-        return (r["activo"] as? Bool ?? false, sabe, a)
+        let anulados: [Anulado] = (r["anulados"] as? [[String: Any]] ?? []).compactMap { x in
+            guard let k = (x["canal"] as? String).flatMap(Canal.init), let c = x["contacto"] as? String, let id = x["id"] as? String else { return nil }
+            return Anulado(canal: k, contacto: c, id: id)
+        }
+        return (r["activo"] as? Bool ?? false, sabe, a, anulados)
     }
     /// Le devuelve la conversación a la IA, o la deja como estaba. Entrega la hora desde la que la IA contesta.
     public func devolverIA(_ m: Marca, _ canal: Canal, contacto: String, _ si: Bool) async throws -> Date? {
