@@ -1,10 +1,10 @@
-# NAVE Señal: estado al 1 de enero de 2027, 12:30 p. m.
+# NAVE Señal: estado al 1 de enero de 2027, 2:50 p. m.
 
-Versión 1.3.5, puesta en la Mac de Ángel el 30 de diciembre por la tarde. Lleva a Facebook e Instagram lo que ya hacía WhatsApp: quién lleva cada chat, «Reserva hecha», los mensajes de la IA marcados y el botón **Devolver a la IA**. También agrega el botón **Sincronizar** en Mensajes. La 1.3.4, del mismo día, muestra en el calendario lo que se programa directo en la nube. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
+Versión 1.3.6, puesta en la Mac de Ángel el 1 de enero a la 1:52 p. m. Entra al cerrar y abrir la app. Cuando alguien anula un mensaje en Facebook o Instagram, lo que decía se borra de la nube y de la app, y queda «Mensaje eliminado», igual que en WhatsApp. Meta pide verlo para aprobar los mensajes de Instagram. La 1.3.5, del 30 de diciembre, lleva a Facebook e Instagram lo que ya hacía WhatsApp: quién lleva cada chat, «Reserva hecha», los mensajes de la IA marcados y el botón **Devolver a la IA**. También agrega el botón **Sincronizar** en Mensajes. La 1.3.4, del mismo día, muestra en el calendario lo que se programa directo en la nube. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
-La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió el 28 de diciembre a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen, y desde el 30 de diciembre la página de Café también avisa a la nube y la IA contesta ahí. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram sigue sin entregar mensajes. Meta verificó el negocio el 31 de diciembre, y falta el acceso avanzado. También falta elegir la cuenta publicitaria.
+La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió el 28 de diciembre a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen, y desde el 30 de diciembre la página de Café también avisa a la nube y la IA contesta ahí. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram sigue sin entregar mensajes. Meta verificó el negocio el 31 de diciembre. Falta la revisión de Meta: Ángel aprobó los textos el 1 de enero, la app está lista para grabar el video y la solicitud no se ha enviado. También falta elegir la cuenta publicitaria.
 
 ## Cortes de WhatsApp de Café, 29 de diciembre
 
@@ -28,12 +28,14 @@ Meta no dice la causa. Según su documentación, el número sale de la nube al c
 Ángel pidió que la IA también atienda los mensajes de Facebook. La política de privacidad versión 6, publicada ese día a las 5:04 p. m., ya lo permite.
 
 - **Conectado a las 5:12 p. m.** La página Nave Café avisa a la app «Nave Señal» cuando entra un mensaje, y el aviso llega a `senal-mensajes`. La página de Systems no se conectó.
-- **La IA está encendida en Facebook desde las 5:19 p. m.** (`redes_activas`), y hace reservas completas desde las 5:45 p. m. (`redes_reservas`), después de publicar la política versión 7. Instagram sigue apagado.
+- **La IA está encendida en Facebook desde las 5:19 p. m.** (`redes_activas`), y hace reservas completas desde las 5:45 p. m. (`redes_reservas`), después de publicar la política versión 7.
+- **Instagram quedó conectado a la IA el 1 de enero, 2:43 p. m.** La app «Nave Señal» recibe los avisos de Instagram (campo `messages`), con el mismo destino. El agente responde por la dirección de la página, como documenta Meta (`senal-agente` versión 33). Todavía no ha entrado ningún mensaje de Instagram, así que falta verlo con uno real.
+- **Mensajes anulados.** `nube/09_anulados.sql` y `senal-mensajes` (versión 13) están publicados desde el 1 de enero, 2:41 p. m. Se comprobó en la nube real con un aviso inventado y firmado, que después se borró. Meta documenta ese aviso para Instagram. Para Messenger no lo documenta, así que ahí podría no llegar.
 - **Quién lleva cada chat.** La app 1.3.5 lo muestra en Facebook e Instagram igual que en WhatsApp, y permite devolverlo a la IA. La parte de la nube está publicada desde el 30 de diciembre, 6:24 p. m.: `nube/08_mensajes_ia.sql` y `senal-mensajes` (versión 12).
 - **Mensajes de la IA.** La app lee Facebook directo de Meta, donde todo aparece como enviado por la página. Por eso la 1.3.4 marcaba las respuestas de la IA como «Fuera de esta app». Ahora la nube dice qué identificadores escribió la IA.
-- **WhatsApp quedó igual.** Mismo destino, los mismos 11 campos y el número conectado. Falta ver entrar un mensaje real después del cambio.
+- **WhatsApp quedó igual.** Mismo destino, los mismos 11 campos y el número conectado. Después del 30 de diciembre siguieron entrando mensajes reales. Con la versión 13 de `senal-mensajes`, del 1 de enero, el número sigue conectado y la app lee sin errores. Falta ver entrar un mensaje nuevo.
 - **Permiso para clientes.** `pages_messaging` está en nivel de prueba («Listo para la prueba»). La app tiene dos administradores y ningún otro rol. Al 1 de enero han escrito cuatro perfiles distintos por Messenger, y salieron respuestas a tres de ellos. Todo indica que ya funciona con cualquier cliente. El negocio está verificado desde el 31 de diciembre.
-- **Solicitud de revisión.** Está redactada en `revision_meta.md`: textos, pasos de prueba y guion del video. No se ha enviado.
+- **Solicitud de revisión.** Está en `revision_meta.md`: textos, aprobados por Ángel el 1 de enero, pasos de prueba y guion del video paso a paso. No se ha enviado.
 - **Houston sigue conectado a la página.** El panel de «Nave Café Barista» muestra la página suscrita a `messages`, `messaging_postbacks`, `message_reads`, `message_deliveries` y `messaging_referrals`. Esa app está sin publicar, así que solo atendería a quien tenga un rol en ella. Si alguien del equipo prueba por Facebook con la IA encendida, pueden contestar los dos. Las últimas respuestas que parecen automáticas son del 22 de diciembre.
 - **Lo que contesta una persona desde Meta Business Suite** también se avisa: el campo `message_echoes` quedó activo a las 5:15 p. m., junto a `messages`. Sirve para que la IA no conteste encima del equipo. Falta verlo con una respuesta real.
 - La consulta `/{página}/subscribed_apps` con la clave de «Nave Señal» solo mostró «Nave Señal», aunque Houston también está suscrito. Para ver a Houston hay que mirar el panel de su app.
@@ -55,7 +57,7 @@ Meta no dice la causa. Según su documentación, el número sale de la nube al c
 
 ## Construido y probado solo con datos simulados
 
-Pasa 190 comprobaciones del motor, 111 de la ventana, 16 de la nube, 46 de los avisos de WhatsApp, 13 del registro de avisos y 13 de cómo se guardan los mensajes. Ninguna usa cuentas reales.
+La 1.3.6 pasa 226 comprobaciones del motor, 114 de la ventana, 48 de los avisos de WhatsApp y 17 de los mensajes anulados. Ninguna usa cuentas reales.
 
 - **Lo programado directo en la nube aparece en el calendario, nuevo en la 1.3.4.** Puesta en la Mac de Ángel el 30 de diciembre, con 204 comprobaciones del motor. Con la nube real entró el reel recap, ya publicado, en Instagram y Facebook, como una sola publicación. Los 16 envíos en espera ya estaban en el calendario y no se duplicaron ni cambiaron. Falta ver con datos reales uno en espera, con la descarga de su archivo.
   - Cada 5 minutos, al abrir la app y con **Actualizar** en Ajustes, Nube, la app pide la lista a `senal-lista`. Trae lo que espera y lo de los últimos 7 días. Lo recién programado tarda al menos dos minutos en aparecer.
@@ -111,7 +113,7 @@ Pasa 190 comprobaciones del motor, 111 de la ventana, 16 de la nube, 46 de los a
 ## Depende de Ángel
 
 1. **Elegir la cuenta publicitaria** de cada marca. Resultados la pide la primera vez.
-2. **Destrabar los mensajes de Instagram.** Meta verificó el negocio el 31 de diciembre, a nombre de «Nave Systems». Sigue la revisión de `instagram_manage_messages`, preparada en `revision_meta.md` y sin enviar: espera el visto bueno de Ángel.
+2. **Destrabar los mensajes de Instagram.** Meta verificó el negocio el 31 de diciembre, a nombre de «Nave Systems». Sigue la revisión de `instagram_manage_messages`, preparada en `revision_meta.md`. Ángel aprobó los textos y graba el video. Enviarla, y pulsar antes «Conviértete en proveedor de tecnología», espera su visto bueno.
 3. **No registrar el 2501 5032 en la API.** Saldría del celular.
 4. **Vincular un Instagram a la página de Systems**, si se va a usar. Después, **Volver a vincular** en Systems.
 
@@ -134,7 +136,7 @@ Para la revisión, Meta pide:
 - Explicar que `business_management` es una dependencia de los permisos de mensajes.
 - Agente humano, opcional, para responder hasta 7 días después.
 
-Antes de grabar el video hay que cambiar la app para que quite los mensajes que la persona anuló. Hoy los conserva.
+Desde la 1.3.6 la app borra lo que la persona anuló. Antes de grabar hay que probar con el Instagram personal de un administrador de la app, porque sin la aprobación Meta solo entrega los mensajes de esas personas.
 
 Mientras tanto, los mensajes de Instagram se responden desde Instagram o Meta Business Suite.
 
