@@ -1,12 +1,12 @@
 # Solicitud de revisión de Meta para Nave Señal
 
-30 de diciembre de 2026. Borrador, no se ha enviado a Meta. Versión para editar: https://claude.ai/artifact/YCLyrbmPscGVunN9qyxMdn
+1 de enero de 2027. Borrador, no se ha enviado a Meta. Versión para editar: https://claude.ai/artifact/YCLyrbmPscGVunN9qyxMdn
 
 ## Qué se pide
 
 La solicitud está redactada y no se ha enviado. Pide tres cosas para que NAVE Café atienda a cualquier cliente por Messenger e Instagram: `instagram_manage_messages`, `pages_messaging` y la función Human Agent.
 
-Hoy los permisos de mensajes de la app «Nave Señal» están en nivel estándar («Listo para la prueba»). Instagram no entrega ninguna conversación. Messenger ya entregó dos respuestas de la IA a un perfil que no figura en los roles de la app, el 30 de diciembre.
+Hoy los permisos de mensajes de la app «Nave Señal» están en nivel estándar («Listo para la prueba»). Instagram no entrega ninguna conversación. Messenger sí funciona: al 1 de enero le han escrito a la página cuatro perfiles distintos, y la IA contestó a dos.
 
 | Permiso | Para qué lo usa NAVE | Estado hoy |
 | --- | --- | --- |
@@ -19,12 +19,12 @@ Todo va en un solo envío. Meta permite tres solicitudes en curso y recomienda j
 
 ## Orden para enviarla
 
-La solicitud espera a que Meta apruebe la validación del negocio. Está en revisión para «Nave Systems», y Meta calcula unos dos días laborables. Sin esa aprobación, Meta no completa la revisión de la app.
+Meta verificó el negocio el 31 de diciembre de 2026, a nombre de «Nave Systems». Era el requisito para completar la revisión de la app. Ahora faltan la preparación de Instagram, el video y el visto bueno de Ángel.
 
-1. **Meta aprueba el negocio.** El estado se ve en el Centro de seguridad de Meta Business Suite.
+1. **Meta aprueba el negocio.** Listo desde el 31 de diciembre de 2026.
 2. **Preparar Instagram en la app.** Claude conecta la IA a Instagram y hace que la app quite los mensajes que la persona anula. Meta pide ver las dos cosas en el video.
 3. **Grabar el video.** Son unos cuatro minutos, sin audio y con subtítulos en inglés. El guion está más abajo.
-4. **Pegar los textos** en Meta for Developers, app «Nave Señal», Revisión de la app. Cada permiso lleva su texto y su video.
+4. **Pegar los textos** en Meta for Developers, app «Nave Señal», Revisión de la app. Cada permiso lleva su texto y su video. Esa sección todavía no aparece: el panel pide pulsar antes «Conviértete en proveedor de tecnología», que cambia la clasificación de la app.
 5. **Responder las preguntas sobre manejo de datos.** Aparecen cuando el negocio ya está verificado. Las respondes tú, porque son declaraciones de la empresa.
 6. **Enviar.** Meta suele contestar en una semana.
 
@@ -125,14 +125,15 @@ Meta pide además una solicitud cURL de envío, creada con el asistente de integ
 
 ## Lo que falta confirmar
 
-- **Si Messenger ya responde a cualquier cliente.** El perfil que probó no está entre los dos administradores de la app, y Meta aceptó las dos respuestas. Puede tener un rol en la página o en el negocio, que también cuenta. Lo confirma un mensaje de alguien sin ninguna relación con NAVE.
+- **Si Messenger ya responde a cualquier cliente.** Todo indica que sí. Han escrito cuatro perfiles distintos y la app solo tiene dos administradores. Lo confirma del todo saber que alguno no tiene relación con NAVE.
 - **Si `pages_messaging` necesita revisión.** Una página de Meta dice que no hace falta cuando la app solo atiende su propia página. El panel dice que sí. Pedirla junto con Instagram cubre los dos casos.
+- **Si Instagram necesita esta revisión.** Meta se contradice. [Una tabla](https://developers.facebook.com/documentation/instagram-platform/app-review) dice que una app para tu propio negocio no la necesita. [Otra página](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/overview) dice que, sin ella, la app solo trata con personas que tienen un rol en la app. La prueba del punto siguiente lo aclara.
 - **Cómo grabar Instagram antes de la aprobación.** Meta hoy devuelve cero conversaciones de @nave.cafesv. Según su documentación, sin aprobación solo entrega las de personas con un rol en la app. Hay que probar con la cuenta de Instagram de un administrador.
 - **El texto de Human Agent.** Dice que las cotizaciones de eventos y los mensajes de noche o de fin de semana pueden tardar más de 24 horas. Confirma que es así antes de enviarlo.
 
 ## Fuentes de Meta
 
-Consultadas el 30 de diciembre de 2026.
+Consultadas el 30 de diciembre de 2026 y el 1 de enero de 2027.
 
 - [Revisión de apps para tu propio negocio](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/app-review/apps-for-your-own-business)
 - [Permisos y qué incluir en cada solicitud](https://developers.facebook.com/docs/permissions)
