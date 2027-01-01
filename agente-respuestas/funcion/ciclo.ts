@@ -221,7 +221,7 @@ export async function ciclo(d: Deps) {
     if (d.avance) await d.avance("envio_agente", { envio }).catch((e) => console.error("agente envio", String((e as Error).message).slice(0, 120)));
     const prep = red ? await d.redes!.rpc("preparar_envio", { marca: p.marca, canal: p.canal, contacto: p.contacto, texto, envio }) : await d.mensajes("preparar_envio", { marca: p.marca, contacto: p.contacto, texto, envio, adjuntos: [] });
     if (!prep?.nuevo) { await cerrar({ ...base, accion: "avisar", razon: `${reservada ? "La reserva SÍ quedó guardada. " : ""}El envío ya existía.`, texto }); continue; }
-    const s = red ? await d.redes!.enviar(n.token, n.cuenta_id, prep.contacto, texto) : await d.enviar(n, prep.contacto, prep.telefono, texto);
+    const s = red ? await d.redes!.enviar(n.token, n.pagina_id ?? n.cuenta_id, prep.contacto, texto) : await d.enviar(n, prep.contacto, prep.telefono, texto);
     await (red ? d.redes!.rpc : d.mensajes)("cerrar_envio", { envio, id: s.id, estado: s.id ? "enviado" : "fallido", error: s.error ?? null });
     if (s.id) {
       // Si pidió a una persona, el equipo debe enterarse: queda como «avisar» (la app lo muestra) y sin texto para no reenviarlo.
@@ -237,7 +237,7 @@ export async function ciclo(d: Deps) {
           await d.avance("envio_agente", { envio: e2, foto: true });
           const p2 = await d.redes.rpc("preparar_envio", { marca: p.marca, canal: p.canal, contacto: p.contacto, texto: pie, envio: e2 });
           if (!p2?.nuevo) continue;
-          const f = await d.redes.tarjeta(n.token, n.cuenta_id, p2.contacto, url, titulo, resto.join(" · "));
+          const f = await d.redes.tarjeta(n.token, n.pagina_id ?? n.cuenta_id, p2.contacto, url, titulo, resto.join(" · "));
           await d.redes.rpc("cerrar_envio", { envio: e2, id: f.id, estado: f.id ? "enviado" : "fallido", error: f.error ?? null });
         } catch (e) { console.error("agente foto red", String((e as Error).message).slice(0, 120)); }
       }

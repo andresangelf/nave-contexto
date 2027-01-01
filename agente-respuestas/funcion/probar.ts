@@ -598,18 +598,22 @@ test("evento, Hangar o más de 10: una vez dice que se cotiza según el evento (
 });
 
 // ---- Facebook e Instagram ----
-function montarRed(canal: string, salida: object, opts: { redes?: boolean } = {}) {
-  const llam: { p: string; a: string; d: any }[] = [], enviados: string[] = [];
+function montarRed(canal: string, salida: object, opts: { redes?: boolean; pagina?: string } = {}) {
+  const llam: { p: string; a: string; d: any }[] = [], enviados: string[] = [], cuentasUsadas: string[] = [];
   const agente = async (a: string, d: any = {}) => { llam.push({ p: "agente", a, d }); return a === "reglas" ? { ...reglasBase, reservas_activas: true } : a === "plantillas" ? PL : a === "tomar" ? { pendientes: [{ ...pendiente(), canal, telefono: null }] } : {}; };
   const mensajes = async (a: string, d: any = {}) => { llam.push({ p: "mensajes", a, d }); return {}; };
-  const redes = opts.redes === false ? undefined : { rpc: async (a: string, d: any = {}) => { llam.push({ p: "redes", a, d }); return a === "numero" ? { cuenta_id: "PAG", token: "T" } : a === "preparar_envio" ? { nuevo: true, contacto: "U1" } : {}; },
-    enviar: async (_t: string, _c: string, _u: string, texto: string) => { enviados.push(texto); return { id: "mid.1" }; } };
+  const redes = opts.redes === false ? undefined : { rpc: async (a: string, d: any = {}) => { llam.push({ p: "redes", a, d }); return a === "numero" ? { cuenta_id: "PAG", ...(opts.pagina ? { pagina_id: opts.pagina } : {}), token: "T" } : a === "preparar_envio" ? { nuevo: true, contacto: "U1" } : {}; },
+    enviar: async (_t: string, c: string, _u: string, texto: string) => { enviados.push(texto); cuentasUsadas.push(c); return { id: "mid.1" }; } };
   const modelo = async () => JSON.stringify(salida);
-  return { llam, enviados, run: () => ciclo({ agente, mensajes, modelo, redes, reservas: async () => { throw new Error("no debe reservar por redes"); }, enviar: async () => ({ error: "no debe usarse WhatsApp" }), uuid: () => "u-1", vigente: async () => true }) };
+  return { llam, enviados, cuentasUsadas, run: () => ciclo({ agente, mensajes, modelo, redes, reservas: async () => { throw new Error("no debe reservar por redes"); }, enviar: async () => ({ error: "no debe usarse WhatsApp" }), uuid: () => "u-1", vigente: async () => true }) };
 }
 const salidaInfo = { intencion: "precios", plantilla: "/precios", campos: {}, borrador: "", necesita_humano: false, motivo: "", confianza: 0.97 };
 test("Instagram/Facebook: responde por la API de la Página, no por WhatsApp", async () => {
   for (const canal of ["facebook", "instagram"]) { const m = montarRed(canal, salidaInfo); await m.run(); assert.equal(m.enviados.length, 1, canal); assert.ok(m.llam.some((l) => l.p === "redes" && l.a === "preparar_envio" && l.d.canal === canal)); assert.ok(!m.llam.some((l) => l.p === "mensajes")); }
+});
+test("Instagram: responde a /PAGE-ID/messages (pagina_id) y, sin él, a la cuenta de siempre", async () => {
+  const a = montarRed("instagram", salidaInfo, { pagina: "PGX" }); await a.run(); assert.deepEqual(a.cuentasUsadas, ["PGX"]);
+  const b = montarRed("facebook", salidaInfo); await b.run(); assert.deepEqual(b.cuentasUsadas, ["PAG"]);
 });
 test("Instagram/Facebook: quiere reservar → se le avisa que sigue una persona, no se reserva y el chat queda para el equipo", async () => {
   const m = await montarRed("instagram", { ...salidaInfo, intencion: "reserva", plantilla: "/salas", campos: { fecha_iso: "2027-01-19", hora_decimal: "9", horas: "2", personas: "3" } }); await m.run();

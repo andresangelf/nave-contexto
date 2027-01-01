@@ -1,5 +1,5 @@
 // Copia de enviar() y motivo() de app-senal/nube/mensajes/whatsapp.ts. Si cambian allá, actualizar aquí.
-export type Numero = { numero_id: string; cuenta_id: string; token: string };
+export type Numero = { numero_id: string; cuenta_id: string; pagina_id?: string; token: string };
 type Error_ = { mensaje: string; dudoso: boolean };
 
 const CODIGOS: Record<number, string> = {
