@@ -482,11 +482,20 @@ test("primer mensaje sin contenido: pide que lo repita, sin llamar al modelo; co
   const vacio = { ...pendiente(""), adjuntos: true, adjunto_vacio: true };
   const m = montar({ pend: vacio }); await m.run();
   assert.deepEqual(m.enviados, [SIN_CONTENIDO]); assert.equal(m.prompts.length, 0); assert.equal(resultado(m).accion, "automatico");
-  for (const x of [{ hubo_nave: true }, { humano: true }, { nueva: false }, { adjunto_vacio: false }, { mensajes: [{ autor: "cliente", texto: "Hola" }, { autor: "cliente", texto: "" }] }]) {
+  for (const x of [{ hubo_nave: true }, { humano: true }, { nueva: false }, { adjunto_vacio: false }]) {
     const n = montar({ pend: { ...vacio, ...x } }); await n.run();
     assert.equal(n.enviados.length, 0, JSON.stringify(x)); assert.equal(resultado(n).accion, "avisar");
   }
   const b = montar({ pend: { ...vacio, bloqueado: true } }); await b.run(); assert.equal(b.enviados.length, 0);
+});
+
+test("un mensaje vacío que llega junto al texto no lo tapa: se contesta el texto; solo el vacío sigue pasando a una persona", async () => {
+  const junto = { ...pendiente(""), canal: "instagram", adjuntos: true, adjunto_vacio: true, nueva: false, mensajes: [{ autor: "cliente", texto: "Hola, ¿qué salas tienen?" }, { autor: "cliente", texto: "" }] };
+  const a = montar({ pend: junto }); await a.run(); assert.ok(a.prompts.length > 0, "el modelo ve el texto"); assert.notEqual(resultado(a).accion, "avisar");
+  const solo = montar({ pend: { ...junto, mensajes: [{ autor: "nave", texto: "¡Hola!" }, { autor: "cliente", texto: "" }] } }); await solo.run();
+  assert.equal(solo.enviados.length, 0); assert.equal(resultado(solo).accion, "avisar"); assert.match(resultado(solo).razon, /^Instagram no entregó/);
+  const previo = montar({ pend: { ...junto, mensajes: [{ autor: "cliente", texto: "Hola" }, { autor: "nave", texto: "¡Hola!" }, { autor: "cliente", texto: "" }] } }); await previo.run();
+  assert.equal(resultado(previo).accion, "avisar");
 });
 
 // ---- Sitio cafe.nave.company (simulado según el manual de la API) ----

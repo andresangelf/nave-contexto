@@ -1,7 +1,7 @@
 // Decide qué hacer con la propuesta del modelo. Código común y corriente: el modelo no puede cambiar estas reglas.
 export type Propuesta = { intencion: string; plantilla: string; campos: Record<string, string>; borrador: string; necesita_humano: boolean; motivo: string; confianza: number };
 export type Reglas = { encendido: boolean; reservas_activas?: boolean; politica_publicada?: boolean; houston_activo?: boolean; umbral?: number; limite_por_hora?: number; distribuciones?: Record<string, string[]> | null; mensajes_modelo?: number; por_plantilla?: Record<string, string> };
-export type Contexto = { adjuntos?: boolean; adjuntoVacio?: boolean; autosRecientes?: number; contactoBloqueado?: boolean; ventanaAbierta?: boolean; faltan?: string[]; conversacionNueva?: boolean };
+export type Contexto = { adjuntos?: boolean; adjuntoVacio?: boolean; canal?: string; autosRecientes?: number; contactoBloqueado?: boolean; ventanaAbierta?: boolean; faltan?: string[]; conversacionNueva?: boolean };
 export type Decision = { accion: "nada" | "sugerir" | "automatico" | "avisar"; razon: string };
 
 // Estas respuestas comprometen a NAVE (disponibilidad, plata, reservas): NUNCA salen solas, diga lo que diga la base de datos.
@@ -35,7 +35,7 @@ export function decidir(r: Propuesta | null, reglas: Reglas, c: Contexto): Decis
   if (!reglas?.encendido) return { accion: "nada", razon: "El agente está apagado." };
   if (!r) return { accion: "avisar", razon: "La respuesta del modelo no se pudo leer." };
   if (c.contactoBloqueado) return { accion: "nada", razon: "La persona está excluida del agente." };
-  if (c.adjuntos) return { accion: "avisar", razon: c.adjuntoVacio ? "WhatsApp no entregó el contenido de este mensaje." : "Trae foto, audio o documento." };
+  if (c.adjuntos) return { accion: "avisar", razon: c.adjuntoVacio ? `${c.canal === "instagram" ? "Instagram" : c.canal === "facebook" ? "Facebook" : "WhatsApp"} no entregó el contenido de este mensaje.` : "Trae foto, audio o documento." };
   if (r.necesita_humano) return { accion: "avisar", razon: r.motivo || "El modelo pide a una persona." };
   if (!r.plantilla) return { accion: r.borrador ? "sugerir" : "avisar", razon: "Sin plantilla aprobada." };
   const modo = reglas.por_plantilla?.[r.plantilla] ?? "apagado";
