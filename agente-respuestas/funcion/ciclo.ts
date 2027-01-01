@@ -92,7 +92,11 @@ export async function ciclo(d: Deps) {
   const { pendientes = [] } = await d.agente("tomar", { limite: 10 });
   const informe: { id: string; accion: string; razon: string }[] = [];
 
-  for (const p of pendientes) {
+  for (const p0 of pendientes) {
+    // Un adjunto que el canal no entregó (llega vacío, a veces junto con el texto) no tapa el texto que lo acompaña: se contesta ese texto.
+    // Si solo llega el vacío, sigue pasando a una persona, como siempre.
+    const vacioAcompanado = p0.adjunto_vacio === true && (() => { const m = p0.mensajes ?? [], i = m.map((x: any) => x.autor).lastIndexOf("cliente"); let j = i; while (j >= 0 && m[j].autor === "cliente") j--; return m.slice(j + 1).some((x: any) => x.autor === "cliente" && String(x.texto ?? "").trim()); })();
+    const p = vacioAcompanado ? { ...p0, adjuntos: false, adjunto_vacio: false } : p0;
     const cerrar = async (x: Record<string, unknown>) => { await d.agente("resultado", { mensaje_id: p.mensaje_id, ...x }); informe.push({ id: p.mensaje_id, accion: String(x.accion), razon: String(x.razon ?? "") }); };
     let r = null;
     const ilegible = p.adjunto_vacio === true && p.nueva === true && p.humano !== true && p.hubo_nave !== true && (p.mensajes ?? []).every((m: any) => !m.texto);
@@ -167,7 +171,7 @@ export async function ciclo(d: Deps) {
       paso = { tipo: "texto", texto: FOTOS_TEXTO, fotos: Object.keys(RENDER) };
     }
     const lleno = paso?.tipo === "texto" ? { texto: paso.texto, faltan: [] as string[] } : r?.plantilla ? llenar(plantillas[r.plantilla] ?? "", r.campos, reservada ? (r.campos.nombre ?? "") : "") : { texto: "", faltan: [] as string[] };
-    const dec = decidir(r, reglas, { adjuntos: p.adjuntos && !ilegible, adjuntoVacio: p.adjunto_vacio === true, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan, conversacionNueva: p.nueva === true && p.humano !== true });
+    const dec = decidir(r, reglas, { adjuntos: p.adjuntos && !ilegible, adjuntoVacio: p.adjunto_vacio === true, canal: p.canal, autosRecientes: p.autos_recientes, contactoBloqueado: p.bloqueado, ventanaAbierta: p.ventana_abierta, faltan: lleno.faltan, conversacionNueva: p.nueva === true && p.humano !== true });
     const base = { plantilla: r?.plantilla ?? "", intencion: r?.intencion ?? "", confianza: r?.confianza ?? 0 };
     // Si ya dio una parte de los datos, solo se le pide lo que falta (texto armado en código); si no dio nada, va /salas completo.
     const pedido = !paso && r?.plantilla === "/salas" && !pidePersona ? pedirFaltantes(r.campos, reglas.reservas_activas === true) : null;
