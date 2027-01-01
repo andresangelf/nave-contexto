@@ -6,11 +6,11 @@
 
 La solicitud está lista y no se ha enviado. Ángel aprobó los textos el 1 de enero de 2027. Pide tres cosas para que NAVE Café atienda a cualquier cliente por Messenger e Instagram: `instagram_manage_messages`, `pages_messaging` y la función Human Agent.
 
-Hoy los permisos de mensajes de la app «Nave Señal» están en nivel estándar («Listo para la prueba»). Instagram no entrega ninguna conversación. Messenger sí funciona: al 1 de enero le han escrito a la página cuatro perfiles distintos, y la IA contestó a dos.
+Hoy los permisos de mensajes de la app «Nave Señal» están en nivel estándar («Listo para la prueba»). Instagram solo entrega la conversación de Ángel, que tiene un rol en la app. Messenger sí funciona: al 1 de enero le han escrito a la página cuatro perfiles distintos, y la IA contestó a dos.
 
 | Permiso | Para qué lo usa NAVE | Estado hoy |
 | --- | --- | --- |
-| `instagram_manage_messages` | Leer y responder los mensajes de @nave.cafesv | Estándar, cero conversaciones |
+| `instagram_manage_messages` | Leer y responder los mensajes de @nave.cafesv | Estándar, solo personas con un rol |
 | `pages_messaging` | Leer y responder los mensajes de la página Nave Café | Estándar, responde |
 | Human Agent | Que una persona responda entre 24 horas y 7 días después | Sin agregar a la app |
 | `instagram_basic`, `pages_show_list`, `pages_read_engagement`, `pages_manage_metadata`, `business_management` | Los exigen los dos permisos de mensajes | Estándar |
@@ -110,11 +110,11 @@ Se graba la pantalla de la Mac y la del celular, sin audio. Claude une las dos g
 
 1. Cierra NAVE Señal con ⌘Q y ábrela otra vez. En el menú NAVE Señal, Acerca de NAVE Señal, debe decir 1.3.6.
 2. Activa No molestar en la Mac y en el celular.
-3. Haz una prueba. Desde tu Instagram personal, escribe «Hola» a @nave.cafesv. En la app entra a Mensajes, elige Instagram y pulsa **Sincronizar**. Si el mensaje no aparece en un par de minutos, no grabes todavía y dile a Claude. Haz lo mismo si te llegan dos respuestas automáticas.
+3. La prueba con Instagram ya funcionó. El 1 de enero a las 2:51 p. m. entró un mensaje del Instagram personal de Ángel, y la IA le contestó 37 segundos después. Graba con esa misma cuenta.
 4. Deja elegido Instagram en Mensajes, para que la grabación no muestre a otros clientes.
 5. Pon la app a pantalla completa con ⌃⌘F.
 
-El Instagram personal debe ser de alguien que administre la app «Nave Señal», con esa cuenta de Instagram unida a su Facebook. Antes de la aprobación, Meta solo entrega los mensajes de esas personas.
+Antes de la aprobación, Meta solo entrega los mensajes de personas con un rol en la app «Nave Señal». La cuenta de Ángel está agregada como evaluadora. Si escribe otra persona, hay que agregarla primero.
 
 ### Qué grabar, paso a paso
 
@@ -156,8 +156,8 @@ Meta pide además una solicitud cURL de envío, creada con el asistente de integ
 
 - **Si Messenger ya responde a cualquier cliente.** Todo indica que sí. Han escrito cuatro perfiles distintos y la app solo tiene dos administradores. Lo confirma del todo saber que alguno no tiene relación con NAVE.
 - **Si `pages_messaging` necesita revisión.** Una página de Meta dice que no hace falta cuando la app solo atiende su propia página. El panel dice que sí. Pedirla junto con Instagram cubre los dos casos.
-- **Si Instagram necesita esta revisión.** Meta se contradice. [Una tabla](https://developers.facebook.com/documentation/instagram-platform/app-review) dice que una app para tu propio negocio no la necesita. [Otra página](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/overview) dice que, sin ella, la app solo trata con personas que tienen un rol en la app. La prueba del punto siguiente lo aclara.
-- **Cómo grabar Instagram antes de la aprobación.** Meta hoy devuelve cero conversaciones de @nave.cafesv. Según su documentación, sin aprobación solo entrega las de personas con un rol en la app. Hay que probar con la cuenta de Instagram de un administrador.
+- **Si Instagram necesita esta revisión.** Todo indica que sí. [Una tabla de Meta](https://developers.facebook.com/documentation/instagram-platform/app-review) dice que una app para tu propio negocio no la necesita, y [otra página](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/overview) dice lo contrario. En la prueba, Meta devolvía cero conversaciones, y empezó a entregar la de Ángel cuando su cuenta aceptó el rol de evaluadora. Las demás siguen sin aparecer.
+- **Qué falta ver con Instagram real.** Las tarjetas de las salas, el paso a una persona, la foto, la nota de voz y el mensaje anulado. Se ven al grabar.
 
 ## Fuentes de Meta
 

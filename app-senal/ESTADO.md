@@ -1,10 +1,10 @@
-# NAVE Señal: estado al 1 de enero de 2027, 2:50 p. m.
+# NAVE Señal: estado al 1 de enero de 2027, 2:55 p. m.
 
 Versión 1.3.6, puesta en la Mac de Ángel el 1 de enero a la 1:52 p. m. Entra al cerrar y abrir la app. Cuando alguien anula un mensaje en Facebook o Instagram, lo que decía se borra de la nube y de la app, y queda «Mensaje eliminado», igual que en WhatsApp. Meta pide verlo para aprobar los mensajes de Instagram. La 1.3.5, del 30 de diciembre, lleva a Facebook e Instagram lo que ya hacía WhatsApp: quién lleva cada chat, «Reserva hecha», los mensajes de la IA marcados y el botón **Devolver a la IA**. También agrega el botón **Sincronizar** en Mensajes. La 1.3.4, del mismo día, muestra en el calendario lo que se programa directo en la nube. Cada conversación muestra quién la lleva y qué falta, y la app avisa si Meta desconecta WhatsApp. Desde las 2:51 p. m. la IA contesta sola la información fija en conversaciones nuevas. La app de Meta se llama «Nave Señal» y ya está publicada.
 
 ## Resumen
 
-La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió el 28 de diciembre a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen, y desde el 30 de diciembre la página de Café también avisa a la nube y la IA contesta ahí. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram sigue sin entregar mensajes. Meta verificó el negocio el 31 de diciembre. Falta la revisión de Meta: Ángel aprobó los textos el 1 de enero, la app está lista para grabar el video y la solicitud no se ha enviado. También falta elegir la cuenta publicitaria.
+La app ya publica en las cuentas reales de NAVE Café. La primera publicación salió el 28 de diciembre a las 12:30 p. m.: una historia en Instagram y Facebook, enviada desde la nube. Los mensajes de Facebook ya se leen, y desde el 30 de diciembre la página de Café también avisa a la nube y la IA contesta ahí. WhatsApp de Café ya recibe y responde mensajes reales, y muestra lo que se contesta desde el celular. Instagram entrega solo los mensajes de personas con un rol en la app. Meta verificó el negocio el 31 de diciembre. Falta la revisión de Meta: Ángel aprobó los textos el 1 de enero, la app está lista para grabar el video y la solicitud no se ha enviado. También falta elegir la cuenta publicitaria.
 
 ## Cortes de WhatsApp de Café, 29 de diciembre
 
@@ -29,7 +29,7 @@ Meta no dice la causa. Según su documentación, el número sale de la nube al c
 
 - **Conectado a las 5:12 p. m.** La página Nave Café avisa a la app «Nave Señal» cuando entra un mensaje, y el aviso llega a `senal-mensajes`. La página de Systems no se conectó.
 - **La IA está encendida en Facebook desde las 5:19 p. m.** (`redes_activas`), y hace reservas completas desde las 5:45 p. m. (`redes_reservas`), después de publicar la política versión 7.
-- **Instagram quedó conectado a la IA el 1 de enero, 2:43 p. m.** La app «Nave Señal» recibe los avisos de Instagram (campo `messages`), con el mismo destino. El agente responde por la dirección de la página, como documenta Meta (`senal-agente` versión 33). Todavía no ha entrado ningún mensaje de Instagram, así que falta verlo con uno real.
+- **Instagram quedó conectado a la IA el 1 de enero, 2:43 p. m.** La app «Nave Señal» recibe los avisos de Instagram (campo `messages`), con el mismo destino. El agente responde por la dirección de la página, como documenta Meta (`senal-agente` versión 33). Confirmado a las 2:51 p. m. con un mensaje real de Ángel: entró en un segundo, la IA contestó a los 37 segundos, le llegó a su Instagram y la app lo mostró. Meta empezó a entregar su conversación cuando su cuenta aceptó el rol de evaluadora de la app.
 - **Mensajes anulados.** `nube/09_anulados.sql` y `senal-mensajes` (versión 13) están publicados desde el 1 de enero, 2:41 p. m. Se comprobó en la nube real con un aviso inventado y firmado, que después se borró. Meta documenta ese aviso para Instagram. Para Messenger no lo documenta, así que ahí podría no llegar.
 - **Quién lleva cada chat.** La app 1.3.5 lo muestra en Facebook e Instagram igual que en WhatsApp, y permite devolverlo a la IA. La parte de la nube está publicada desde el 30 de diciembre, 6:24 p. m.: `nube/08_mensajes_ia.sql` y `senal-mensajes` (versión 12).
 - **Mensajes de la IA.** La app lee Facebook directo de Meta, donde todo aparece como enviado por la página. Por eso la 1.3.4 marcaba las respuestas de la IA como «Fuera de esta app». Ahora la nube dice qué identificadores escribió la IA.
@@ -123,10 +123,10 @@ La app hace bien la consulta. El 28 de diciembre, con «Permitir acceso a los me
 
 La documentación de Meta pide dos cosas para leer en Instagram a personas que no tienen un rol en la app, y falta la segunda:
 
-1. **Negocio verificado: listo.** La app pertenece al portafolio «Nave Company». Meta lo verificó el 31 de diciembre, a nombre de «Nave Systems». Al 1 de enero Instagram sigue en cero conversaciones, así que la verificación sola no bastó.
+1. **Negocio verificado: listo.** La app pertenece al portafolio «Nave Company». Meta lo verificó el 31 de diciembre, a nombre de «Nave Systems». La verificación sola no bastó: Instagram siguió en cero conversaciones hasta que la cuenta de Ángel tuvo un rol en la app, y las de los clientes siguen sin aparecer.
 2. **Acceso avanzado** de `instagram_manage_messages`, que se obtiene con la revisión de la app.
 
-Meta no explica el motivo en su respuesta, así que esta causa se deduce de su documentación.
+Meta no explica el motivo en su respuesta. La prueba del 1 de enero lo apoya: entregó la conversación de quien tiene un rol, y ninguna otra.
 
 Para la revisión, Meta pide:
 
@@ -136,7 +136,7 @@ Para la revisión, Meta pide:
 - Explicar que `business_management` es una dependencia de los permisos de mensajes.
 - Agente humano, opcional, para responder hasta 7 días después.
 
-Desde la 1.3.6 la app borra lo que la persona anuló. Antes de grabar hay que probar con el Instagram personal de un administrador de la app, porque sin la aprobación Meta solo entrega los mensajes de esas personas.
+Desde la 1.3.6 la app borra lo que la persona anuló. El video se graba con el Instagram de Ángel, que ya funciona.
 
 Mientras tanto, los mensajes de Instagram se responden desde Instagram o Meta Business Suite.
 
