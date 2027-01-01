@@ -104,7 +104,7 @@ We do not use quick replies or ice breakers. The screen recording shows what our
 
 ## Guion del video
 
-Se graba la pantalla de la Mac y la del celular, sin audio. Claude une las dos grabaciones, pone los subtítulos en inglés y tapa el correo de la entrada y los datos de otros clientes. Un solo video sirve para todos los permisos.
+Se graba la pantalla de la Mac y la del celular, sin audio. Claude une las dos grabaciones, pone los subtítulos en inglés y tapa el correo de la entrada, tus datos personales y los de otros clientes. Un solo video sirve para todos los permisos.
 
 ### Antes de grabar
 
@@ -123,7 +123,7 @@ En la Mac, pulsa ⇧⌘5, elige Grabar toda la pantalla y Grabar. Desde el paso 
 1. **Entrar con Facebook.** En Ajustes, Cuentas, pulsa **Volver a vincular** en NAVE Café y después **Entrar con Facebook**. Entra con la cuenta que administra las páginas. Si Facebook dice que ya habías dado acceso, elige la opción de editarlo. Deja marcadas Nave Café y Nave Systems, el Instagram @nave.cafesv y todos los permisos. Si quitas Systems, esa marca se desconecta.
 2. **Mostrar la cuenta vinculada.** De vuelta en la app, pulsa **Renovar** en NAVE Café. Quédate tres segundos donde se lee NAVE Café, Instagram @nave.cafesv.
 3. **Recibir un mensaje de Instagram.** En la app abre Mensajes, Instagram. En el celular escribe a @nave.cafesv: «Hola, ¿qué salas tienen y cuánto cuestan?». En la app, abre la conversación cuando aparezca.
-4. **Ver la respuesta de la IA.** Espera la respuesta, que tarda menos de un minuto, y muéstrala en los dos lados. Después escribe: «Quiero reservar una sala mañana a las 2 pm, 2 horas, 4 personas». Muestra las tarjetas de las salas. No aceptes el resumen final, porque crea una reserva real.
+4. **Ver la respuesta de la IA.** Espera la respuesta, que tarda menos de un minuto, y muéstrala en los dos lados. Después escribe: «Quiero reservar una sala mañana a las 2 pm, 2 horas, 4 personas». Muestra las tarjetas de las salas y pasa al paso 5. No sigas con la reserva: la IA te pediría tu DUI, tu correo y tu teléfono, y al aceptar el resumen crea una reserva real.
 5. **Pedir una persona.** En el celular escribe: «Quiero hablar con una persona». En la app, muestra el aviso «Necesita una persona».
 6. **Responder como persona.** En la app escribe: «Hola, te atiende una persona del equipo de NAVE Café. ¿En qué te ayudo?» y pulsa **Enviar**. Muestra cómo llega al celular.
 7. **Recibir una foto y una nota de voz.** Envíalas desde el celular. En la app, muestra la foto y pulsa **Abrir** en la nota de voz.
@@ -157,7 +157,7 @@ Meta pide además una solicitud cURL de envío, creada con el asistente de integ
 - **Si Messenger ya responde a cualquier cliente.** Todo indica que sí. Han escrito cuatro perfiles distintos y la app solo tiene dos administradores. Lo confirma del todo saber que alguno no tiene relación con NAVE.
 - **Si `pages_messaging` necesita revisión.** Una página de Meta dice que no hace falta cuando la app solo atiende su propia página. El panel dice que sí. Pedirla junto con Instagram cubre los dos casos.
 - **Si Instagram necesita esta revisión.** Todo indica que sí. [Una tabla de Meta](https://developers.facebook.com/documentation/instagram-platform/app-review) dice que una app para tu propio negocio no la necesita, y [otra página](https://developers.facebook.com/documentation/business-messaging/instagram-messaging/overview) dice lo contrario. En la prueba, Meta devolvía cero conversaciones, y empezó a entregar la de Ángel cuando su cuenta aceptó el rol de evaluadora. Las demás siguen sin aparecer.
-- **Qué falta ver con Instagram real.** Las tarjetas de las salas, el paso a una persona, la foto, la nota de voz y el mensaje anulado. Se ven al grabar.
+- **Qué falta ver con Instagram real.** El paso a una persona, la foto, la nota de voz y el mensaje anulado. Las respuestas, las tarjetas de las salas y la reserva ya funcionaron el 1 de enero.
 
 ## Fuentes de Meta
 
