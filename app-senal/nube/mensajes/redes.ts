@@ -1,6 +1,6 @@
 // Mensajes directos de Facebook Messenger e Instagram. No toca la red ni la base: se prueba solo.
 // Los comentarios públicos (campo «feed» / «comments») no se leen. Solo mensajes directos.
-import type { Adjunto, Aviso } from "./leer.ts";
+import { type Adjunto, type Aviso, clave } from "./leer.ts";
 
 export type MensajeRed = { id: string; canal: "facebook" | "instagram"; cuenta_id: string; contacto: string; nombre: null; autor: "cliente" | "otro"; texto: string; adjuntos: Adjunto[]; fecha: string; estado: string | null };
 /// Un mensaje que su autor anuló. Solo se sabe cuál era y de qué conversación.
@@ -32,6 +32,8 @@ export function leerRedes(cuerpo: any): { mensajes: MensajeRed[]; anulados: Anul
       const contacto = String(eco ? ev?.recipient?.id ?? "" : ev?.sender?.id ?? "");
       if (!contacto || contacto === cuenta) { avisos.push({ tipo: canal, motivo: "sin_remitente" }); continue; }
       const adjuntos: Adjunto[] = (Array.isArray(m.attachments) ? m.attachments : []).map((a: any) => ({ clase: CLASES[a?.type] ?? "otro", url: typeof a?.payload?.url === "string" ? a.payload.url : undefined }));
+      // Un archivo que no se reconoce deja anotado su tipo, sin nada de la persona.
+      for (const a of Array.isArray(m.attachments) ? m.attachments : []) if (!CLASES[a?.type]) avisos.push({ tipo: canal, motivo: `adjunto ${clave(a?.type)}` });
       mensajes.push({ id: String(m.mid), canal, cuenta_id: cuenta, contacto, nombre: null, autor: eco ? "otro" : "cliente", texto: typeof m.text === "string" ? m.text : "", adjuntos, fecha: fecha(ev.timestamp), estado: eco ? "enviado" : null });
     }
   }

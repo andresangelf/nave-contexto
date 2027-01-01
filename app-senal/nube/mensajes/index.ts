@@ -105,6 +105,11 @@ async function atender(req: Request, llave: string) {
       const m = await medio(n, GRAPH, VERSION, c.referencia);
       return m.bytes ? new Response(m.bytes, { headers: { "Content-Type": m.mime! } }) : responder({ error: m.error }, 409);
     }
+    // Los archivos que Meta entrega en el aviso y no al leer la conversación, como las notas de voz de Instagram.
+    case "whatsapp_medios_redes": {
+      const ids = (Array.isArray(c.ids) ? c.ids : []).filter((x: unknown) => typeof x === "string" && x.length > 0 && x.length <= 300).slice(0, 50);
+      return responder({ mensajes: ids.length ? await operar("buscar", { ids }, "senal_medios_redes") : [] });
+    }
     // El agente de respuestas. Su función solo acepta la llave de servicio, que se queda aquí.
     case "whatsapp_sugerencias": return responder(sugerencias(await operar("leer_sugerencias", {}, "senal_agente")));
     case "whatsapp_cerrar_sugerencia": {

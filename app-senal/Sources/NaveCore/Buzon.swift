@@ -63,6 +63,7 @@ public final class Buzon {
     @ObservationIgnored private var borradas: [String: Date] = [:]    // no se vuelven a descargar salvo que la persona escriba otra vez
     @ObservationIgnored private var anulados: Set<String> = []        // lo que se anuló en Facebook o Instagram, para no volver a mostrarlo
     @ObservationIgnored private var porDepurar: Set<String> = []      // conversaciones con un anulado que no se encontró por su identificador
+    @ObservationIgnored private var sinArchivo: Set<String> = []      // la nube tampoco tiene su archivo
     @ObservationIgnored private let archivo: URL
     @ObservationIgnored private let cola = DispatchQueue(label: "nave.buzon")
 
@@ -208,6 +209,7 @@ public final class Buzon {
             n += 1
             var ms = try await x.mensajes(f.id)
             if let b = borradas[id] { ms.removeAll { $0.fecha <= b } }
+            await completar(&ms, ya)
             var c = ya ?? Conversacion(canal: canal, marca: m, remoto: f.id, persona: f.persona, nombre: f.nombre, usuario: f.usuario, actualizada: f.actualizada)
             c.nombre = f.nombre; c.usuario = f.usuario ?? c.usuario; c.persona = f.persona
             if porDepurar.remove(id) != nil { depurar(&c, ms) }
@@ -218,6 +220,15 @@ public final class Buzon {
         if !quedan { vistos.insert(clave) }
         if canal == .instagram { await explicarInstagram(m, x, vacio: fichas.isEmpty) }
         guardar()
+    }
+
+    /// Instagram dice que las notas de voz no están admitidas, pero el archivo sí llegó en el aviso. Se pide a la nube.
+    private func completar(_ ms: inout [Mensaje], _ ya: Conversacion?) async {
+        func falta(_ m: Mensaje) -> Bool { !m.mio && m.adjuntos.count == 1 && m.adjuntos[0].clase == .otro }
+        for i in ms.indices where falta(ms[i]) { if let v = ya?.mensajes.first(where: { $0.id == ms[i].id }), v.adjuntos.first?.clase != .otro { ms[i].adjuntos = v.adjuntos } }
+        let ids = ms.filter { m in falta(m) && !sinArchivo.contains(m.id) }.map(\.id)
+        guard !ids.isEmpty, central.nubeActiva, let r = try? await central.nube().mediosRedes(ids) else { return }
+        for i in ms.indices where falta(ms[i]) { if let a = r[ms[i].id] { ms[i].adjuntos = a } else if central.ahora().timeIntervalSince(ms[i].fecha) > 300 { sinArchivo.insert(ms[i].id) } }      // uno recién llegado puede venir en camino
     }
 
     /// Meta no avisa cuando retiene los mensajes de Instagram: entrega la lista vacía. Se consulta el negocio una vez por hora para decir qué falta.
@@ -546,5 +557,5 @@ public final class Buzon {
     public func cargar(cortes c: [Marca: ConexionWhatsApp]) { cortes = c }
     public func cargar(_ a: AgenteRespuestas?, _ s: [Sugerencia]) { agente = a; sugerencias = s; enCaja = [:]; cerradas = []; porCerrar = [:] }
     public func cargar(atenciones a: [String: Atencion], activa: Bool?, devolver: Set<Canal> = Set(Canal.allCases)) { atenciones = a; iaActiva = activa; sabeDevolver = devolver }
-    public func borrarTodo() { cargar(nil, []); olvidarAtenciones(); proximasAtenciones = .distantPast; conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; anulados = []; porDepurar = []; instagramVacio = [:]; consultaNegocio = [:]; cortes = [:]; proximaConexion = .distantPast; guardar() }
+    public func borrarTodo() { cargar(nil, []); olvidarAtenciones(); proximasAtenciones = .distantPast; conversaciones = []; cursor = nil; vistos = []; proximo = [:]; borradas = [:]; anulados = []; porDepurar = []; sinArchivo = []; instagramVacio = [:]; consultaNegocio = [:]; cortes = [:]; proximaConexion = .distantPast; guardar() }
 }

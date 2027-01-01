@@ -247,6 +247,19 @@ extension Nube {
         guard let id = r["id"] as? String else { throw ErrorNave("WhatsApp no confirmó el envío. Revisa la conversación antes de repetirlo.", dudoso: true) }
         return (id, r["referencia"] as? String)
     }
+    /// Los archivos de Facebook e Instagram que Meta solo entrega en el aviso, por mensaje. Una nube sin actualizar no los sabe.
+    public func mediosRedes(_ ids: [String]) async throws -> [String: [Adjunto]] {
+        let r = try await llamar("whatsapp_medios_redes", ["ids": ids]); var s: [String: [Adjunto]] = [:]
+        for x in r["mensajes"] as? [[String: Any]] ?? [] {
+            guard let id = x["id"] as? String else { continue }
+            let a: [Adjunto] = (x["adjuntos"] as? [[String: Any]] ?? []).compactMap { y in
+                guard let k = (y["clase"] as? String).flatMap(Adjunto.Clase.init), k != .otro, let u = y["url"] as? String else { return nil }
+                return Adjunto(clase: k, url: u)
+            }
+            if !a.isEmpty { s[id] = a }
+        }
+        return s
+    }
     public func borrarWhatsApp(_ m: Marca, contacto: String) async throws { try await llamar("whatsapp_borrar", ["marca": m.rawValue, "contacto": contacto]) }
     public func medioWhatsApp(_ m: Marca, _ referencia: String) async throws -> Data { try await llamarBytes("whatsapp_medio", ["marca": m.rawValue, "referencia": referencia]) }
 }

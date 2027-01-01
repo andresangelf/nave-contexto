@@ -29,7 +29,7 @@ Instagram no tiene programación propia en su API, por eso existe el servicio. V
 - `Sources/NaveCore`: modelos, reglas de cada red, horarios, preparación de fotos y videos, envío a Meta y conexión con la nube.
 - `Sources/NaveSenal`: la app, en SwiftUI, con la línea gráfica de NAVE.
 - `Sources/Comprobar`: pruebas del motor.
-- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-lista` (carpeta `lista`) solo lee lo que hay en espera; `senal-mensajes` recibe y envía WhatsApp, y es la única puerta de la app al agente de respuestas (`mensajes/agente.ts` dice qué puede pedir). `07_listar.sql` le muestra a la app lo que se programó directo en la nube. `09_anulados.sql` borra lo que alguien anula en Facebook o Instagram y se lo dice a la app. `05_avisos.sql` crea el registro de avisos de Meta y de cortes, sin datos de personas.
+- `nube`: base de datos, reloj y función del servicio. En `02_reloj.sql` hay que cambiar `PROYECTO` por la referencia del proyecto. La función `senal` publica; `senal-lista` (carpeta `lista`) solo lee lo que hay en espera; `senal-mensajes` recibe y envía WhatsApp, y es la única puerta de la app al agente de respuestas (`mensajes/agente.ts` dice qué puede pedir). `07_listar.sql` le muestra a la app lo que se programó directo en la nube. `09_anulados.sql` borra lo que alguien anula en Facebook o Instagram y se lo dice a la app. `10_medios_redes.sql` le da a la app las notas de voz de Instagram. `05_avisos.sql` crea el registro de avisos de Meta y de cortes, sin datos de personas.
 - `recursos/Guia de conexion.md`: pasos para conectar las cuentas de Meta. Va dentro de la app.
 - `pruebas`: Meta simulado y ensayos de la nube. Nada de esto publica en cuentas reales.
 
@@ -76,7 +76,7 @@ Para recorrer la ventana real con datos de muestra:
 "NAVE Señal.app/Contents/MacOS/NaveSenal" --recorrido /tmp/recorrido --medios carpeta-con-fotos --meta http://127.0.0.1:8099
 ```
 
-El nombre de las fotos debe llevar un guion bajo, como `sala_1.jpg`. Con `--meta`, los envíos del recorrido van al Meta simulado. Para la recepción de WhatsApp: `deno run --allow-all pruebas/probar-avisos.ts`. Para saber qué mensajes escribió la IA: `deno run --allow-all pruebas/probar-mensajes-ia.ts`. Para los mensajes que alguien anula: `deno run --allow-all pruebas/probar-anulados.ts`. Para el registro de avisos: `deno run --allow-all pruebas/probar-registro.ts`. Para cómo se guardan los mensajes: `deno run --allow-all pruebas/probar-mensajes.ts`. Para la lista de lo que hay en la nube: `deno run --allow-all pruebas/probar-lista.ts`.
+El nombre de las fotos debe llevar un guion bajo, como `sala_1.jpg`. Con `--meta`, los envíos del recorrido van al Meta simulado. Para la recepción de WhatsApp: `deno run --allow-all pruebas/probar-avisos.ts`. Para saber qué mensajes escribió la IA: `deno run --allow-all pruebas/probar-mensajes-ia.ts`. Para los mensajes que alguien anula: `deno run --allow-all pruebas/probar-anulados.ts`. Para las notas de voz de Instagram: `deno run --allow-all pruebas/probar-medios-redes.ts`. Para el registro de avisos: `deno run --allow-all pruebas/probar-registro.ts`. Para cómo se guardan los mensajes: `deno run --allow-all pruebas/probar-mensajes.ts`. Para la lista de lo que hay en la nube: `deno run --allow-all pruebas/probar-lista.ts`.
 
 ## Estado
 

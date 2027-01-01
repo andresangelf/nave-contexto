@@ -1,0 +1,20 @@
+// Los archivos que Meta solo entrega en el aviso, como las notas de voz de Instagram, en una base de prueba en memoria: deno run -A pruebas/probar-medios-redes.ts
+import { PGlite } from "npm:@electric-sql/pglite@0.3.7";
+import { leerRedes } from "../nube/mensajes/redes.ts";
+let bien = 0, mal = 0;
+const js = JSON.stringify, ver = (n: string, c: boolean, d: unknown = "") => { c ? bien++ : mal++; console.log(`${c ? "✓" : "✗ FALLA"} ${n}`, c ? "" : js(d)); };
+const aviso = (attachments: unknown) => leerRedes({ object: "instagram", entry: [{ id: "IG1", messaging: [{ sender: { id: "I9" }, recipient: { id: "IG1" }, timestamp: 1, message: { mid: "m_1", attachments } }] }] });
+let r = aviso([{ type: "audio", payload: { url: "https://cdn.test/a" } }]); ver("Aviso: una nota de voz entra con su dirección y no anota nada", js(r.mensajes[0].adjuntos) === js([{ clase: "audio", url: "https://cdn.test/a" }]) && !r.avisos.length, r);
+r = aviso([{ type: "ig_reel", payload: {} }, { type: "Carla 7039", payload: {} }, null]); ver("Aviso: lo que no se reconoce deja anotado su tipo, sin nada de la persona", js(r.avisos) === js([{ tipo: "instagram", motivo: "adjunto ig_reel" }, { tipo: "instagram", motivo: "adjunto otro" }, { tipo: "instagram", motivo: "adjunto otro" }]) && r.mensajes.length === 1 && r.avisos.every((x) => /^[a-z_]{1,40}( [a-z_]{1,40}){0,2}$/.test(x.motivo)), r);
+const db = new PGlite();
+await db.exec(`create role anon; create role authenticated; create role service_role; create schema senal;
+ create table senal.mensajes (id text primary key, canal text, texto text, adjuntos jsonb default '[]');
+ insert into senal.mensajes values ('voz', 'instagram', '', '[{"clase":"audio","url":"https://cdn.test/a","nombre":"x"}]'), ('raro', 'instagram', '', '[{"clase":"otro"}]'), ('sin', 'instagram', 'Secreto', '[]'), ('local', 'facebook', '', '[{"clase":"audio","url":"http://mal.test/a"}]'), ('wa', 'whatsapp', '', '[{"clase":"audio","url":"https://cdn.test/w"}]');`);
+for (let i = 0; i < 2; i++) await db.exec(await Deno.readTextFile(new URL("../nube/10_medios_redes.sql", import.meta.url)));
+const pedir = async (d: unknown) => ((await db.query("select public.senal_medios_redes('buscar', $1::jsonb) r", [js(d)])).rows[0] as any).r;
+const t = await pedir({ ids: ["voz", "raro", "sin", "local", "wa", "nada"] });
+ver("Base: entrega solo la clase y la dirección, de lo que sí tiene archivo", js(t) === js([{ id: "voz", adjuntos: [{ url: "https://cdn.test/a", clase: "audio" }] }]) || js(t) === js([{ id: "voz", adjuntos: [{ clase: "audio", url: "https://cdn.test/a" }] }]), t);
+ver("Base: sin pedir nada, no entrega nada", js(await pedir({})) === "[]" && js(await pedir({ ids: [] })) === "[]");
+const p = (await db.query(`select has_function_privilege('anon', 'public.senal_medios_redes(text, jsonb)', 'execute') a, has_function_privilege('authenticated', 'public.senal_medios_redes(text, jsonb)', 'execute') b, has_function_privilege('service_role', 'public.senal_medios_redes(text, jsonb)', 'execute') c`)).rows[0] as any;
+ver("Base: solo la llave de servicio la puede usar", !p.a && !p.b && p.c, p);
+console.log(`\n${bien} bien, ${mal} mal`); Deno.exit(mal ? 1 : 0);

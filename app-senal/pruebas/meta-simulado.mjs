@@ -60,6 +60,7 @@ function agente(c) {
   const s = A.l.find((x) => x.mensaje_id === d.mensaje_id); if (s) s.estado = d.estado; return ok({ ok: true });
 }
 function llega(x) {
+  if (x.medios) { A.medios = x.medios; return; }
   if (x.anula) { A.anulados.push(x.anula); if (x.hilo) { const t = T.get(x.hilo); t.ms = t.ms.filter((m) => m.texto !== x.quita); } return; }   // «quita»: Meta deja de entregarlo
   if (x.conectado !== undefined) { W.conectado = x.conectado; return; }
   if (x.lleva) { A.activo = x.activo ?? true; A.vieja = x.vieja ?? false; A.reactivable = x.reactivable ?? true; A.redes = x.redes ?? true; for (const l of [].concat(x.lleva)) A.conv[`${l.canal ?? "whatsapp"}:${l.contacto}`] = { marca: "cafe", canal: "whatsapp", motivo: null, procesando: false, escalo: null, razon: null, envios: [], reserva: null, ...l }; return; }
@@ -91,6 +92,7 @@ function nube(req, c) {
   if (c.accion === "whatsapp_leer") return ok({ mensajes: W.ms, hasta: new Date(Date.now() - 120000).toISOString().replace("Z", "123+00:00"), mas: false });
   if (c.accion === "whatsapp_responder") { const id = "wamid." + nuevo(); W.ms.push({ id, marca: c.marca, contacto: c.contacto, telefono: null, nombre: null, autor: "app", texto: c.texto, adjuntos: c.imagen ? [{ clase: "imagen", referencia: "M" + id }] : [], fecha: new Date().toISOString(), estado: "entregado", envio: c.envio }); return ok({ id, estado: "enviado", ...(c.imagen ? { referencia: "M" + id } : {}) }); }
   if (/^whatsapp_(agente|sugerencias|cerrar|conversaciones|reactivar)/.test(c.accion)) return agente(c);
+  if (c.accion === "whatsapp_medios_redes") return A.medios ? ok({ mensajes: c.ids.filter((i) => A.medios[i]).map((id) => ({ id, adjuntos: [A.medios[id]] })) }) : { status: 400, cuerpo: { error: "Acción desconocida" } };
   if (c.accion === "whatsapp_borrar") { W.ms = W.ms.filter((m) => m.contacto !== c.contacto); return ok({ borrados: 1 }); }
   return ok({ ok: true, hora: new Date().toISOString(), en_cola: 0, cuentas: [], trabajos: [] });
 }
